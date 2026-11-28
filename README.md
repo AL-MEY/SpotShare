@@ -61,6 +61,8 @@ Détails : [docs/backend-firebase.md](docs/backend-firebase.md#données-de-démo
 | `image_picker` | Photo depuis l'appareil photo ou la galerie, redimensionnée à la source (avatar, photos de spots) : plugin officiel de l'équipe Flutter, sans dépendance de compression en plus |
 | `cached_network_image` | Cache disque des images distantes (consultation hors-ligne) |
 | `video_player` | Lecture des vidéos de spots en plein écran : package officiel de l'équipe Flutter, aucun lecteur natif à écrire |
+| `maplibre` | Carte de l'accueil : seul moteur qui incline la carte et extrude les bâtiments (`flutter_map` ne le fait pas), avec un style entièrement personnalisable depuis le thème. Rendu dans une `Texture` Flutter, donc les marqueurs et le panneau sont de simples widgets posés dessus. Aucune clé d'API : les tuiles viennent d'OpenFreeMap (données OpenStreetMap) |
+| `geolocator` | Position de l'utilisateur et demande de permission, pour centrer la carte et chercher les spots proches |
 | `connectivity_plus` | Détection du réseau pour le mode hors-ligne et la synchronisation différée |
 | `shared_preferences` | Persistance locale des préférences (langue choisie) |
 | `slang`, `slang_flutter`, `intl`, `flutter_localizations` | Traductions FR/EN typées, générées depuis des fichiers YAML |

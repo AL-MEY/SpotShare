@@ -53,6 +53,8 @@ dependencies:
   google_sign_in: ^7.2.0
   image_picker: ^1.2.4
   video_player: ^2.14.1
+  maplibre: ^0.4.0
+  geolocator: ^14.0.1
 
 dev_dependencies:
   flutter_test:
