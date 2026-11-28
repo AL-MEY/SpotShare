@@ -51,6 +51,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$onboarding$fr onboarding = Translations$onboarding$fr.internal(_root);
 	late final Translations$profile$fr profile = Translations$profile$fr.internal(_root);
 	late final Translations$errors$fr errors = Translations$errors$fr.internal(_root);
+	late final Translations$map$fr map = Translations$map$fr.internal(_root);
 	late final Translations$spot$fr spot = Translations$spot$fr.internal(_root);
 }
 
@@ -263,6 +264,8 @@ class Translations$errors$fr {
 	late final Translations$errors$invalidCredentials$fr invalidCredentials = Translations$errors$invalidCredentials$fr.internal(_root);
 	late final Translations$errors$emailAlreadyUsed$fr emailAlreadyUsed = Translations$errors$emailAlreadyUsed$fr.internal(_root);
 	late final Translations$errors$weakPassword$fr weakPassword = Translations$errors$weakPassword$fr.internal(_root);
+	late final Translations$errors$locationDenied$fr locationDenied = Translations$errors$locationDenied$fr.internal(_root);
+	late final Translations$errors$locationUnavailable$fr locationUnavailable = Translations$errors$locationUnavailable$fr.internal(_root);
 	late final Translations$errors$unknown$fr unknown = Translations$errors$unknown$fr.internal(_root);
 
 	/// fr: 'Réessayer'
@@ -273,6 +276,65 @@ class Translations$errors$fr {
 
 	/// fr: 'Retour à l’accueil'
 	String get backHome => 'Retour à l’accueil';
+}
+
+// Path: map
+class Translations$map$fr {
+	Translations$map$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Rechercher un spot, un tag…'
+	String get searchHint => 'Rechercher un spot, un tag…';
+
+	/// fr: 'Tous'
+	String get all => 'Tous';
+
+	/// fr: 'Recentrer sur ma position'
+	String get recenter => 'Recentrer sur ma position';
+
+	/// fr: 'Mon profil'
+	String get profile => 'Mon profil';
+
+	/// fr: '(zero) {Aucun spot autour de toi} (one) {${n} spot autour de toi} (other) {${n} spots autour de toi}'
+	String nearbyCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		zero: 'Aucun spot autour de toi',
+		one: '${n} spot autour de toi',
+		other: '${n} spots autour de toi',
+	);
+
+	/// fr: '(zero) {Aucun spot dans cette zone} (one) {${n} spot dans cette zone} (other) {${n} spots dans cette zone}'
+	String areaCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		zero: 'Aucun spot dans cette zone',
+		one: '${n} spot dans cette zone',
+		other: '${n} spots dans cette zone',
+	);
+
+	/// fr: 'Aucun spot ne correspond à ta recherche.'
+	String get noMatch => 'Aucun spot ne correspond à ta recherche.';
+
+	/// fr: '(one) {${n} spot regroupé} (other) {${n} spots regroupés}'
+	String cluster({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} spot regroupé',
+		other: '${n} spots regroupés',
+	);
+
+	/// fr: '${n} m'
+	String meters({required Object n}) => '${n} m';
+
+	/// fr: '${n} km'
+	String kilometers({required Object n}) => '${n} km';
+
+	/// fr: 'Carte centrée sur Paris en attendant ta position.'
+	String get defaultCenter => 'Carte centrée sur Paris en attendant ta position.';
+
+	/// fr: 'Voir la liste'
+	String get expandList => 'Voir la liste';
+
+	/// fr: 'Réduire la liste'
+	String get collapseList => 'Réduire la liste';
 }
 
 // Path: spot
@@ -434,6 +496,36 @@ class Translations$errors$weakPassword$fr {
 
 	/// fr: 'Choisis un mot de passe plus long.'
 	String get message => 'Choisis un mot de passe plus long.';
+}
+
+// Path: errors.locationDenied
+class Translations$errors$locationDenied$fr {
+	Translations$errors$locationDenied$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Localisation refusée'
+	String get title => 'Localisation refusée';
+
+	/// fr: 'Autorise la localisation pour voir les spots autour de toi.'
+	String get message => 'Autorise la localisation pour voir les spots autour de toi.';
+}
+
+// Path: errors.locationUnavailable
+class Translations$errors$locationUnavailable$fr {
+	Translations$errors$locationUnavailable$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Position introuvable'
+	String get title => 'Position introuvable';
+
+	/// fr: 'Impossible d’obtenir ta position. Vérifie que la localisation est activée.'
+	String get message => 'Impossible d’obtenir ta position. Vérifie que la localisation est activée.';
 }
 
 // Path: errors.unknown
@@ -649,11 +741,28 @@ extension on Translations {
 			'errors.emailAlreadyUsed.message' => 'Un compte existe déjà avec cet e-mail. Connecte-toi.',
 			'errors.weakPassword.title' => 'Mot de passe trop faible',
 			'errors.weakPassword.message' => 'Choisis un mot de passe plus long.',
+			'errors.locationDenied.title' => 'Localisation refusée',
+			'errors.locationDenied.message' => 'Autorise la localisation pour voir les spots autour de toi.',
+			'errors.locationUnavailable.title' => 'Position introuvable',
+			'errors.locationUnavailable.message' => 'Impossible d’obtenir ta position. Vérifie que la localisation est activée.',
 			'errors.unknown.title' => 'Oups',
 			'errors.unknown.message' => 'Une erreur est survenue. Réessaie.',
 			'errors.retry' => 'Réessayer',
 			'errors.close' => 'Fermer',
 			'errors.backHome' => 'Retour à l’accueil',
+			'map.searchHint' => 'Rechercher un spot, un tag…',
+			'map.all' => 'Tous',
+			'map.recenter' => 'Recentrer sur ma position',
+			'map.profile' => 'Mon profil',
+			'map.nearbyCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, zero: 'Aucun spot autour de toi', one: '${n} spot autour de toi', other: '${n} spots autour de toi', ), 
+			'map.areaCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, zero: 'Aucun spot dans cette zone', one: '${n} spot dans cette zone', other: '${n} spots dans cette zone', ), 
+			'map.noMatch' => 'Aucun spot ne correspond à ta recherche.',
+			'map.cluster' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} spot regroupé', other: '${n} spots regroupés', ), 
+			'map.meters' => ({required Object n}) => '${n} m',
+			'map.kilometers' => ({required Object n}) => '${n} km',
+			'map.defaultCenter' => 'Carte centrée sur Paris en attendant ta position.',
+			'map.expandList' => 'Voir la liste',
+			'map.collapseList' => 'Réduire la liste',
 			'spot.category.cafe' => 'Café',
 			'spot.category.viewpoint' => 'Point de vue',
 			'spot.category.streetArt' => 'Street art',

@@ -10,6 +10,8 @@ extension FailureMessage on Failure {
     InvalidCredentialsFailure() => t.errors.invalidCredentials.title,
     EmailAlreadyUsedFailure() => t.errors.emailAlreadyUsed.title,
     WeakPasswordFailure() => t.errors.weakPassword.title,
+    LocationDeniedFailure() => t.errors.locationDenied.title,
+    LocationUnavailableFailure() => t.errors.locationUnavailable.title,
     UnknownFailure() => t.errors.unknown.title,
   };
 
@@ -21,6 +23,8 @@ extension FailureMessage on Failure {
     InvalidCredentialsFailure() => t.errors.invalidCredentials.message,
     EmailAlreadyUsedFailure() => t.errors.emailAlreadyUsed.message,
     WeakPasswordFailure() => t.errors.weakPassword.message,
+    LocationDeniedFailure() => t.errors.locationDenied.message,
+    LocationUnavailableFailure() => t.errors.locationUnavailable.message,
     UnknownFailure() => t.errors.unknown.message,
   };
 }

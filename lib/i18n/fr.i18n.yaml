@@ -67,12 +67,40 @@ errors:
   weakPassword:
     title: Mot de passe trop faible
     message: Choisis un mot de passe plus long.
+  locationDenied:
+    title: Localisation refusée
+    message: Autorise la localisation pour voir les spots autour de toi.
+  locationUnavailable:
+    title: Position introuvable
+    message: Impossible d’obtenir ta position. Vérifie que la localisation est activée.
   unknown:
     title: Oups
     message: Une erreur est survenue. Réessaie.
   retry: Réessayer
   close: Fermer
   backHome: Retour à l’accueil
+map:
+  searchHint: Rechercher un spot, un tag…
+  all: Tous
+  recenter: Recentrer sur ma position
+  profile: Mon profil
+  nearbyCount:
+    zero: Aucun spot autour de toi
+    one: ${n} spot autour de toi
+    other: ${n} spots autour de toi
+  areaCount:
+    zero: Aucun spot dans cette zone
+    one: ${n} spot dans cette zone
+    other: ${n} spots dans cette zone
+  noMatch: Aucun spot ne correspond à ta recherche.
+  cluster:
+    one: ${n} spot regroupé
+    other: ${n} spots regroupés
+  meters: ${n} m
+  kilometers: ${n} km
+  defaultCenter: Carte centrée sur Paris en attendant ta position.
+  expandList: Voir la liste
+  collapseList: Réduire la liste
 spot:
   category:
     cafe: Café

@@ -49,6 +49,7 @@ class TranslationsEn extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$onboarding$en onboarding = _Translations$onboarding$en._(_root);
 	@override late final _Translations$profile$en profile = _Translations$profile$en._(_root);
 	@override late final _Translations$errors$en errors = _Translations$errors$en._(_root);
+	@override late final _Translations$map$en map = _Translations$map$en._(_root);
 	@override late final _Translations$spot$en spot = _Translations$spot$en._(_root);
 }
 
@@ -185,10 +186,45 @@ class _Translations$errors$en extends Translations$errors$fr {
 	@override late final _Translations$errors$invalidCredentials$en invalidCredentials = _Translations$errors$invalidCredentials$en._(_root);
 	@override late final _Translations$errors$emailAlreadyUsed$en emailAlreadyUsed = _Translations$errors$emailAlreadyUsed$en._(_root);
 	@override late final _Translations$errors$weakPassword$en weakPassword = _Translations$errors$weakPassword$en._(_root);
+	@override late final _Translations$errors$locationDenied$en locationDenied = _Translations$errors$locationDenied$en._(_root);
+	@override late final _Translations$errors$locationUnavailable$en locationUnavailable = _Translations$errors$locationUnavailable$en._(_root);
 	@override late final _Translations$errors$unknown$en unknown = _Translations$errors$unknown$en._(_root);
 	@override String get retry => 'Try again';
 	@override String get close => 'Close';
 	@override String get backHome => 'Back to home';
+}
+
+// Path: map
+class _Translations$map$en extends Translations$map$fr {
+	_Translations$map$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get searchHint => 'Search a spot, a tag…';
+	@override String get all => 'All';
+	@override String get recenter => 'Recenter on my position';
+	@override String get profile => 'My profile';
+	@override String nearbyCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		zero: 'No spots around you',
+		one: '${n} spot around you',
+		other: '${n} spots around you',
+	);
+	@override String areaCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		zero: 'No spots in this area',
+		one: '${n} spot in this area',
+		other: '${n} spots in this area',
+	);
+	@override String get noMatch => 'No spot matches your search.';
+	@override String cluster({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} grouped spot',
+		other: '${n} grouped spots',
+	);
+	@override String meters({required Object n}) => '${n} m';
+	@override String kilometers({required Object n}) => '${n} km';
+	@override String get defaultCenter => 'Map centred on Paris until we get your position.';
+	@override String get expandList => 'Show the list';
+	@override String get collapseList => 'Collapse the list';
 }
 
 // Path: spot
@@ -297,6 +333,28 @@ class _Translations$errors$weakPassword$en extends Translations$errors$weakPassw
 	// Translations
 	@override String get title => 'Password too weak';
 	@override String get message => 'Pick a longer password.';
+}
+
+// Path: errors.locationDenied
+class _Translations$errors$locationDenied$en extends Translations$errors$locationDenied$fr {
+	_Translations$errors$locationDenied$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Location denied';
+	@override String get message => 'Allow location access to see the spots around you.';
+}
+
+// Path: errors.locationUnavailable
+class _Translations$errors$locationUnavailable$en extends Translations$errors$locationUnavailable$fr {
+	_Translations$errors$locationUnavailable$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Position not found';
+	@override String get message => 'Can’t get your position. Check that location is turned on.';
 }
 
 // Path: errors.unknown
@@ -448,11 +506,28 @@ extension on TranslationsEn {
 			'errors.emailAlreadyUsed.message' => 'An account already exists with this email. Sign in instead.',
 			'errors.weakPassword.title' => 'Password too weak',
 			'errors.weakPassword.message' => 'Pick a longer password.',
+			'errors.locationDenied.title' => 'Location denied',
+			'errors.locationDenied.message' => 'Allow location access to see the spots around you.',
+			'errors.locationUnavailable.title' => 'Position not found',
+			'errors.locationUnavailable.message' => 'Can’t get your position. Check that location is turned on.',
 			'errors.unknown.title' => 'Oops',
 			'errors.unknown.message' => 'Something went wrong. Try again.',
 			'errors.retry' => 'Try again',
 			'errors.close' => 'Close',
 			'errors.backHome' => 'Back to home',
+			'map.searchHint' => 'Search a spot, a tag…',
+			'map.all' => 'All',
+			'map.recenter' => 'Recenter on my position',
+			'map.profile' => 'My profile',
+			'map.nearbyCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: 'No spots around you', one: '${n} spot around you', other: '${n} spots around you', ), 
+			'map.areaCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: 'No spots in this area', one: '${n} spot in this area', other: '${n} spots in this area', ), 
+			'map.noMatch' => 'No spot matches your search.',
+			'map.cluster' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} grouped spot', other: '${n} grouped spots', ), 
+			'map.meters' => ({required Object n}) => '${n} m',
+			'map.kilometers' => ({required Object n}) => '${n} km',
+			'map.defaultCenter' => 'Map centred on Paris until we get your position.',
+			'map.expandList' => 'Show the list',
+			'map.collapseList' => 'Collapse the list',
 			'spot.category.cafe' => 'Café',
 			'spot.category.viewpoint' => 'Viewpoint',
 			'spot.category.streetArt' => 'Street art',

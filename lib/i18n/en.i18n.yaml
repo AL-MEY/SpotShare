@@ -67,12 +67,40 @@ errors:
   weakPassword:
     title: Password too weak
     message: Pick a longer password.
+  locationDenied:
+    title: Location denied
+    message: Allow location access to see the spots around you.
+  locationUnavailable:
+    title: Position not found
+    message: Can’t get your position. Check that location is turned on.
   unknown:
     title: Oops
     message: Something went wrong. Try again.
   retry: Try again
   close: Close
   backHome: Back to home
+map:
+  searchHint: Search a spot, a tag…
+  all: All
+  recenter: Recenter on my position
+  profile: My profile
+  nearbyCount:
+    zero: No spots around you
+    one: ${n} spot around you
+    other: ${n} spots around you
+  areaCount:
+    zero: No spots in this area
+    one: ${n} spot in this area
+    other: ${n} spots in this area
+  noMatch: No spot matches your search.
+  cluster:
+    one: ${n} grouped spot
+    other: ${n} grouped spots
+  meters: ${n} m
+  kilometers: ${n} km
+  defaultCenter: Map centred on Paris until we get your position.
+  expandList: Show the list
+  collapseList: Collapse the list
 spot:
   category:
     cafe: Café

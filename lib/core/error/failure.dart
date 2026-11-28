@@ -30,6 +30,14 @@ final class WeakPasswordFailure extends Failure {
   const WeakPasswordFailure();
 }
 
+final class LocationDeniedFailure extends Failure {
+  const LocationDeniedFailure();
+}
+
+final class LocationUnavailableFailure extends Failure {
+  const LocationUnavailableFailure();
+}
+
 final class UnknownFailure extends Failure {
   const UnknownFailure([this.cause]);
 
