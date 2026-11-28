@@ -292,6 +292,18 @@ class Translations$map$fr {
 	/// fr: 'Recentrer sur ma position'
 	String get recenter => 'Recentrer sur ma position';
 
+	/// fr: '2D'
+	String get view2d => '2D';
+
+	/// fr: '3D'
+	String get view3d => '3D';
+
+	/// fr: 'Passer en vue 2D'
+	String get switchTo2d => 'Passer en vue 2D';
+
+	/// fr: 'Passer en vue 3D'
+	String get switchTo3d => 'Passer en vue 3D';
+
 	/// fr: 'Mon profil'
 	String get profile => 'Mon profil';
 
@@ -733,6 +745,10 @@ extension on Translations {
 			'map.searchHint' => 'Rechercher un spot, un tag…',
 			'map.all' => 'Tous',
 			'map.recenter' => 'Recentrer sur ma position',
+			'map.view2d' => '2D',
+			'map.view3d' => '3D',
+			'map.switchTo2d' => 'Passer en vue 2D',
+			'map.switchTo3d' => 'Passer en vue 3D',
 			'map.profile' => 'Mon profil',
 			'map.nearbyCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, zero: 'Aucun spot autour de toi', one: '${n} spot autour de toi', other: '${n} spots autour de toi', ), 
 			'map.areaCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, zero: 'Aucun spot dans cette zone', one: '${n} spot dans cette zone', other: '${n} spots dans cette zone', ), 

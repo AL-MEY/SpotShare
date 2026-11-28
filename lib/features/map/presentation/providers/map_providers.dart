@@ -176,6 +176,24 @@ final mapMarkersProvider = Provider.autoDispose<List<MapMarker>>((ref) {
 // Ce que les widgets peuvent demander à la carte, sans dépendre de MapLibre.
 abstract interface class MapCamera {
   void moveTo(GeoPosition target, {double? zoom});
+
+  // Incline la carte et extrude les bâtiments (3D), ou la remet à plat vue du dessus (2D).
+  void setTilted({required bool tilted});
+}
+
+final mapTiltedProvider = NotifierProvider.autoDispose<MapTilted, bool>(
+  MapTilted.new,
+);
+
+// Vue en relief (3D) ou à plat (2D) ; en relief à l'ouverture.
+class MapTilted extends Notifier<bool> {
+  @override
+  bool build() => true;
+
+  void toggle() {
+    state = !state;
+    ref.read(mapCameraProvider)?.setTilted(tilted: state);
+  }
 }
 
 final mapCameraProvider =

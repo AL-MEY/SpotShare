@@ -82,6 +82,10 @@ map:
   searchHint: Search a spot, a tag…
   all: All
   recenter: Recenter on my position
+  view2d: 2D
+  view3d: 3D
+  switchTo2d: Switch to 2D view
+  switchTo3d: Switch to 3D view
   profile: My profile
   nearbyCount:
     zero: No spots around you

@@ -82,6 +82,10 @@ map:
   searchHint: Rechercher un spot, un tag…
   all: Tous
   recenter: Recentrer sur ma position
+  view2d: 2D
+  view3d: 3D
+  switchTo2d: Passer en vue 2D
+  switchTo3d: Passer en vue 3D
   profile: Mon profil
   nearbyCount:
     zero: Aucun spot autour de toi

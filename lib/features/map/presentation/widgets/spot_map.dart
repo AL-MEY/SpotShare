@@ -12,9 +12,6 @@ import 'package:spotshare/features/spot/domain/entities/geo_position.dart';
 class SpotMap extends ConsumerWidget {
   const SpotMap({super.key, required this.center, this.bottomInset = 0});
 
-  static const pitch = 50.0;
-  static const bearing = -20.0;
-
   final GeoPosition center;
   final double bottomInset;
 
@@ -28,14 +25,19 @@ class SpotMap extends ConsumerWidget {
         initCamera: CameraUpdate.position(
           center: Geographic(lon: center.longitude, lat: center.latitude),
           zoom: initialMapZoom,
-          pitch: pitch,
-          bearing: bearing,
+          pitch: MapLibreCamera.tiltedPitch,
+          bearing: MapLibreCamera.tiltedBearing,
           padding: padding,
         ),
       ),
       onMapCreated: (controller) => ref
           .read(mapCameraProvider.notifier)
           .attach(MapLibreCamera(controller, padding: padding)),
+      // Un changement de thème recharge le style : on y remet la vue choisie.
+      onStyleLoaded: (style) => MapLibreCamera.showBuildings(
+        style,
+        tilted: ref.read(mapTiltedProvider),
+      ),
       onCameraMoveEnd: (event) {
         final camera = event.camera;
         ref.read(mapZoomProvider.notifier).update(camera.zoom);

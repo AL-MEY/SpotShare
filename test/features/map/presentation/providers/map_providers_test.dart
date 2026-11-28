@@ -8,6 +8,7 @@ import 'package:spotshare/features/spot/domain/entities/spot_category.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
 
 import '../../../../helpers/fake_location_repository.dart';
+import '../../../../helpers/fake_spot_map.dart';
 import '../../../../helpers/fake_spot_repository.dart';
 import '../../../../helpers/spot_fixtures.dart';
 
@@ -198,6 +199,22 @@ void main() {
 
     container.read(mapZoomProvider.notifier).update(0);
     expect(container.read(mapMarkersProvider).single, isA<ClusterMarker>());
+  });
+
+  test('la bascule 2D / 3D change l’état et prévient la caméra', () {
+    final container = createContainer();
+    container.listen(mapTiltedProvider, (_, _) {});
+    container.listen(mapCameraProvider, (_, _) {});
+    final camera = FakeMapCamera();
+    container.read(mapCameraProvider.notifier).attach(camera);
+
+    expect(container.read(mapTiltedProvider), isTrue);
+
+    container.read(mapTiltedProvider.notifier).toggle();
+    expect(container.read(mapTiltedProvider), isFalse);
+
+    container.read(mapTiltedProvider.notifier).toggle();
+    expect(camera.tilts, [false, true]);
   });
 
   test('le zoom est arrondi au demi-niveau', () {

@@ -3,8 +3,9 @@ import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/features/map/presentation/widgets/map_category_chips.dart';
 import 'package:spotshare/features/map/presentation/widgets/map_locate_button.dart';
 import 'package:spotshare/features/map/presentation/widgets/map_search_bar.dart';
+import 'package:spotshare/features/map/presentation/widgets/map_tilt_button.dart';
 
-// Commandes flottantes au-dessus de la carte : recherche, filtres, recentrage.
+// Commandes flottantes au-dessus de la carte : recherche, filtres, recentrage, bascule 2D / 3D.
 class MapOverlays extends StatelessWidget {
   const MapOverlays({super.key});
 
@@ -27,9 +28,12 @@ class MapOverlays extends StatelessWidget {
           const MapCategoryChips(),
           Padding(
             padding: EdgeInsets.all(theme.spacing.spacingM),
-            child: const Align(
+            child: Align(
               alignment: Alignment.centerRight,
-              child: MapLocateButton(),
+              child: Column(
+                spacing: theme.spacing.spacingXs,
+                children: const [MapLocateButton(), MapTiltButton()],
+              ),
             ),
           ),
         ],

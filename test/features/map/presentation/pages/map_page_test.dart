@@ -258,6 +258,20 @@ void main() {
     expect(find.text('Café du coin'), findsOneWidget);
   });
 
+  testWidgets('le bouton 2D / 3D bascule la vue et change de libellé', (
+    tester,
+  ) async {
+    final camera = await pumpMap(tester);
+
+    expect(find.text('2D'), findsOneWidget);
+    await tester.tap(find.byTooltip('Passer en vue 2D'));
+    await tester.pumpAndSettle();
+
+    expect(camera.tilts, [false]);
+    expect(find.text('3D'), findsOneWidget);
+    expect(find.byTooltip('Passer en vue 3D'), findsOneWidget);
+  });
+
   testWidgets('Recentrer ramène la carte sur la position', (tester) async {
     final camera = await pumpMap(tester);
 

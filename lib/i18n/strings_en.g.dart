@@ -203,6 +203,10 @@ class _Translations$map$en extends Translations$map$fr {
 	@override String get searchHint => 'Search a spot, a tag…';
 	@override String get all => 'All';
 	@override String get recenter => 'Recenter on my position';
+	@override String get view2d => '2D';
+	@override String get view3d => '3D';
+	@override String get switchTo2d => 'Switch to 2D view';
+	@override String get switchTo3d => 'Switch to 3D view';
 	@override String get profile => 'My profile';
 	@override String nearbyCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		zero: 'No spots around you',
@@ -504,6 +508,10 @@ extension on TranslationsEn {
 			'map.searchHint' => 'Search a spot, a tag…',
 			'map.all' => 'All',
 			'map.recenter' => 'Recenter on my position',
+			'map.view2d' => '2D',
+			'map.view3d' => '3D',
+			'map.switchTo2d' => 'Switch to 2D view',
+			'map.switchTo3d' => 'Switch to 3D view',
 			'map.profile' => 'My profile',
 			'map.nearbyCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: 'No spots around you', one: '${n} spot around you', other: '${n} spots around you', ), 
 			'map.areaCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: 'No spots in this area', one: '${n} spot in this area', other: '${n} spots in this area', ), 
