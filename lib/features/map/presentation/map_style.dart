@@ -6,6 +6,11 @@ import 'package:spotshare/core/theme/app_theme.dart';
 const _source = 'openmaptiles';
 const _tilesUrl = 'https://tiles.openfreemap.org/planet';
 const buildingsMinZoom = 14.0;
+const buildings3dLayerId = 'building-3d';
+const buildingsFlatLayerId = 'building-flat';
+
+// Hauteur à partir de laquelle un bâtiment prend la teinte la plus soutenue.
+const _tallBuildingHeight = 60;
 
 // Style MapLibre (JSON) construit depuis les tokens du thème : clair et sombre sans fichier séparé.
 String buildMapStyle(AppColorsTheme colors) => jsonEncode({
@@ -13,7 +18,13 @@ String buildMapStyle(AppColorsTheme colors) => jsonEncode({
   'sources': {
     _source: {'type': 'vector', 'url': _tilesUrl},
   },
-  'light': {'anchor': 'viewport', 'color': '#ffffff', 'intensity': 0.35},
+  // Lumière de côté : les façades se détachent des toits.
+  'light': {
+    'anchor': 'viewport',
+    'color': '#ffffff',
+    'intensity': 0.45,
+    'position': [1.15, 210, 35],
+  },
   'layers': [
     {
       'id': 'background',
@@ -48,23 +59,62 @@ String buildMapStyle(AppColorsTheme colors) => jsonEncode({
       'track',
       'path',
     ], _zoomWidth(13, 0.5, 20, 16)),
-    _road('road-major', colors.mapRoad, [
+    _road('road-major', colors.mapRoadMajor, [
       'motorway',
       'trunk',
       'primary',
       'secondary',
       'tertiary',
     ], _zoomWidth(8, 1, 20, 26)),
+    // Vue 2D : empreintes à plat, masquées tant que la carte est en relief.
     {
-      'id': 'building-3d',
+      'id': buildingsFlatLayerId,
+      'type': 'fill',
+      'source': _source,
+      'source-layer': 'building',
+      'minzoom': buildingsMinZoom,
+      'layout': {'visibility': 'none'},
+      'paint': {
+        'fill-color': _hex(colors.mapBuilding),
+        'fill-outline-color': _hex(colors.mapBuildingTall),
+      },
+    },
+    {
+      'id': buildings3dLayerId,
       'type': 'fill-extrusion',
       'source': _source,
       'source-layer': 'building',
       'minzoom': buildingsMinZoom,
       'paint': {
-        'fill-extrusion-color': _hex(colors.mapBuilding),
-        'fill-extrusion-height': ['get', 'render_height'],
-        'fill-extrusion-base': ['get', 'render_min_height'],
+        // Plus un bâtiment est haut, plus sa teinte est soutenue.
+        'fill-extrusion-color': [
+          'interpolate',
+          ['linear'],
+          ['get', 'render_height'],
+          0,
+          _hex(colors.mapBuilding),
+          _tallBuildingHeight,
+          _hex(colors.mapBuildingTall),
+        ],
+        // Les bâtiments sortent du sol en zoomant : de loin, un quartier dense reste lisible.
+        'fill-extrusion-height': [
+          'interpolate',
+          ['linear'],
+          ['zoom'],
+          buildingsMinZoom,
+          0,
+          buildingsMinZoom + 1.5,
+          ['get', 'render_height'],
+        ],
+        'fill-extrusion-base': [
+          'interpolate',
+          ['linear'],
+          ['zoom'],
+          buildingsMinZoom,
+          0,
+          buildingsMinZoom + 1.5,
+          ['get', 'render_min_height'],
+        ],
         'fill-extrusion-opacity': 1,
       },
     },

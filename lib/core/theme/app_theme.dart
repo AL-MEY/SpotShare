@@ -59,6 +59,8 @@ class AppColorsTheme extends ThemeExtension<AppColorsTheme>
     required this.mapPark,
     required this.mapWater,
     required this.mapBuilding,
+    required this.mapRoadMajor,
+    required this.mapBuildingTall,
   });
 
   @override
@@ -132,6 +134,12 @@ class AppColorsTheme extends ThemeExtension<AppColorsTheme>
 
   @override
   final Color mapBuilding;
+
+  @override
+  final Color mapRoadMajor;
+
+  @override
+  final Color mapBuildingTall;
 }
 
 @TailorMixin(themeGetter: ThemeGetter.none)

@@ -114,6 +114,8 @@ mixin _$AppColorsThemeTailorMixin on ThemeExtension<AppColorsTheme> {
   Color get mapPark;
   Color get mapWater;
   Color get mapBuilding;
+  Color get mapRoadMajor;
+  Color get mapBuildingTall;
 
   @override
   AppColorsTheme copyWith({
@@ -141,6 +143,8 @@ mixin _$AppColorsThemeTailorMixin on ThemeExtension<AppColorsTheme> {
     Color? mapPark,
     Color? mapWater,
     Color? mapBuilding,
+    Color? mapRoadMajor,
+    Color? mapBuildingTall,
   }) {
     return AppColorsTheme(
       background: background ?? this.background,
@@ -167,6 +171,8 @@ mixin _$AppColorsThemeTailorMixin on ThemeExtension<AppColorsTheme> {
       mapPark: mapPark ?? this.mapPark,
       mapWater: mapWater ?? this.mapWater,
       mapBuilding: mapBuilding ?? this.mapBuilding,
+      mapRoadMajor: mapRoadMajor ?? this.mapRoadMajor,
+      mapBuildingTall: mapBuildingTall ?? this.mapBuildingTall,
     );
   }
 
@@ -201,6 +207,8 @@ mixin _$AppColorsThemeTailorMixin on ThemeExtension<AppColorsTheme> {
       mapPark: Color.lerp(mapPark, other.mapPark, t)!,
       mapWater: Color.lerp(mapWater, other.mapWater, t)!,
       mapBuilding: Color.lerp(mapBuilding, other.mapBuilding, t)!,
+      mapRoadMajor: Color.lerp(mapRoadMajor, other.mapRoadMajor, t)!,
+      mapBuildingTall: Color.lerp(mapBuildingTall, other.mapBuildingTall, t)!,
     );
   }
 
@@ -256,6 +264,14 @@ mixin _$AppColorsThemeTailorMixin on ThemeExtension<AppColorsTheme> {
             const DeepCollectionEquality().equals(
               mapBuilding,
               other.mapBuilding,
+            ) &&
+            const DeepCollectionEquality().equals(
+              mapRoadMajor,
+              other.mapRoadMajor,
+            ) &&
+            const DeepCollectionEquality().equals(
+              mapBuildingTall,
+              other.mapBuildingTall,
             ));
   }
 
@@ -287,6 +303,8 @@ mixin _$AppColorsThemeTailorMixin on ThemeExtension<AppColorsTheme> {
       const DeepCollectionEquality().hash(mapPark),
       const DeepCollectionEquality().hash(mapWater),
       const DeepCollectionEquality().hash(mapBuilding),
+      const DeepCollectionEquality().hash(mapRoadMajor),
+      const DeepCollectionEquality().hash(mapBuildingTall),
     ]);
   }
 }

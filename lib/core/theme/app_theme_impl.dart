@@ -23,10 +23,17 @@ abstract final class _Palette {
   static const brand300 = Color(0xFF14213D);
   static const error100 = Color(0xFFFF8FA3);
   static const error200 = Color(0xFFA8182A);
-  static const park100 = Color(0xFFCDE8C4);
-  static const park200 = Color(0xFF1C3B34);
-  static const water100 = Color(0xFFA8D2F2);
-  static const water200 = Color(0xFF1A3F68);
+  static const park100 = Color(0xFFB7E3A8);
+  static const park200 = Color(0xFF1F4D3B);
+  static const water100 = Color(0xFF8CC8F5);
+  static const water200 = Color(0xFF17477A);
+  static const sun100 = Color(0xFFFFE7A3);
+  static const sun200 = Color(0xFF5A5536);
+  static const slate100 = Color(0xFFD0DAF0);
+  static const slate200 = Color(0xFFA3B6DF);
+  static const slate300 = Color(0xFF1D2A4A);
+  static const slate400 = Color(0xFF2C3F6E);
+  static const slate500 = Color(0xFF34456F);
 }
 
 const _lightColors = AppColorsTheme(
@@ -53,7 +60,9 @@ const _lightColors = AppColorsTheme(
   mapRoad: _Palette.neutral100,
   mapPark: _Palette.park100,
   mapWater: _Palette.water100,
-  mapBuilding: _Palette.neutral100,
+  mapBuilding: _Palette.slate100,
+  mapRoadMajor: _Palette.sun100,
+  mapBuildingTall: _Palette.slate200,
 );
 
 const _darkColors = AppColorsTheme(
@@ -77,10 +86,12 @@ const _darkColors = AppColorsTheme(
   mediaButton: _Palette.neutralAlpha30,
   mediaLabel: _Palette.neutralAlpha40,
   mapLand: _Palette.neutral1200,
-  mapRoad: _Palette.neutral800,
+  mapRoad: _Palette.slate500,
   mapPark: _Palette.park200,
   mapWater: _Palette.water200,
-  mapBuilding: _Palette.neutral900,
+  mapBuilding: _Palette.slate300,
+  mapRoadMajor: _Palette.sun200,
+  mapBuildingTall: _Palette.slate400,
 );
 
 const _fontFamily = 'InstrumentSans';
