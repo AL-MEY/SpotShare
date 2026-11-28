@@ -57,6 +57,8 @@ class AppColorsTheme extends ThemeExtension<AppColorsTheme>
     required this.mapLand,
     required this.mapRoad,
     required this.mapPark,
+    required this.mapWater,
+    required this.mapBuilding,
   });
 
   @override
@@ -124,6 +126,12 @@ class AppColorsTheme extends ThemeExtension<AppColorsTheme>
 
   @override
   final Color mapPark;
+
+  @override
+  final Color mapWater;
+
+  @override
+  final Color mapBuilding;
 }
 
 @TailorMixin(themeGetter: ThemeGetter.none)
@@ -210,6 +218,7 @@ class AppRadiusTheme extends ThemeExtension<AppRadiusTheme>
     required this.rXs,
     required this.rS,
     required this.rM,
+    required this.rL,
     required this.full,
   });
 
@@ -224,6 +233,9 @@ class AppRadiusTheme extends ThemeExtension<AppRadiusTheme>
 
   @override
   final double rM;
+
+  @override
+  final double rL;
 
   @override
   final double full;

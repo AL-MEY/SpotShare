@@ -70,7 +70,7 @@ Une seule `ThemeExtension` est enregistrée : `AppTheme`. Elle regroupe des sous
 | `colors` | `AppColorsTheme` | Alias de couleur fonctionnels | oui |
 | `textStyles` | `AppTextStylesTheme` | `h1`–`h3`, `b1`–`b3`, `l1` | non |
 | `spacing` | `AppSpacingTheme` | `spacing3xs` → `spacing4xl` (2 à 48) | non |
-| `radius` | `AppRadiusTheme` | `none`, `rXs`, `rS`, `rM`, `full` | non |
+| `radius` | `AppRadiusTheme` | `none`, `rXs`, `rS`, `rM`, `rL`, `full` | non |
 | `stroke` | `AppStrokeTheme` | `strokeS`, `strokeM`, `strokeL` | non |
 | `shadows` | `AppShadowsTheme` | `float`, `focusRing` | oui |
 | `opacity` | `AppOpacityTheme` | calques d'état et désactivé | non |
@@ -90,12 +90,16 @@ Padding(
 
 Le design system a deux couches de couleurs :
 
-- **Primitives** (`neutral100` à `neutral1200`, `brand100` à `brand300`, `error100`, `error200`, `neutralAlpha*`) : des gammes sans signification. Elles sont **privées**, dans la classe `_Palette` de l'impl.
+- **Primitives** (`neutral100` à `neutral1200`, `brand100` à `brand300`, `error100`, `error200`, `park*`, `water*`, `neutralAlpha*`) : des gammes sans signification. Elles sont **privées**, dans la classe `_Palette` de l'impl.
 - **Alias fonctionnels** (`background`, `surface`, `foreground`, `action`, `accent`, `border`…) : ce qu'une couleur *veut dire*. Ce sont les seuls champs de `AppColorsTheme`, donc les seuls accessibles aux widgets.
 
 Un widget écrit `colors.foreground`, jamais « le neutre 1100 ». En sombre, `foreground` pointe vers une autre primitive : le widget n'a rien à gérer, et l'accessibilité (les contrastes) se règle à un seul endroit.
 
 Deux alias nomment des primitives utilisées directement sur les photos : `mediaButton` (`neutralAlpha30`) et `mediaLabel` (`neutralAlpha40`).
+
+La palette actuelle (« Ciel ») : des neutres légèrement bleutés (blanc, gris-bleu, marine), le marine pour le texte et les actions, et un jaune soleil en `accent` (`onAccent` est marine dans les deux thèmes, pour rester lisible sur le jaune).
+
+Cinq alias colorent la carte : `mapLand` (terrain), `mapRoad` (routes), `mapPark` (parcs et végétation), `mapWater` (eau) et `mapBuilding` (bâtiments en relief). `buildMapStyle` les convertit en style MapLibre : passer du clair au sombre recolore la carte sans autre code.
 
 ### Correspondance avec Material 3
 

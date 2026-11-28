@@ -28,7 +28,7 @@ void main() {
     });
   }
 
-  test('le vermillon change de teinte entre clair et sombre', () {
+  test('l’accent change de teinte entre clair et sombre', () {
     final light = lightTheme.extension<AppTheme>()!.colors.accent;
     final dark = darkTheme.extension<AppTheme>()!.colors.accent;
 

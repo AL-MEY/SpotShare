@@ -12,7 +12,8 @@
 
 - Dans un widget, tout passe par `context.appTheme` : `colors`, `textStyles`, `spacing`, `radius`, `stroke`, `shadows`, `opacity`.
 - Aucune couleur, taille de texte, marge ou rayon en dur dans un widget.
-- `accent` (le vermillon) est réservé au favori, aux marqueurs et au spot sélectionné : jamais sur un bouton d'action, qui utilise `action`.
+- `accent` (le jaune) est réservé au favori, aux étoiles de note, aux marqueurs et au spot sélectionné : jamais sur un bouton d'action, qui utilise `action`. Ce qui se pose dessus (icône d'un marqueur) utilise `onAccent`.
+- La carte suit le thème : ses couleurs sont les tokens `mapLand`, `mapRoad`, `mapPark`, `mapWater` et `mapBuilding`, injectés dans le style par `buildMapStyle` (`features/map/presentation/map_style.dart`). Aucune couleur n'est écrite dans un fichier de style à part.
 - Fonctionnement du thème (fichiers, primitives et alias, correspondance Material 3, police) et ajout d'un token : [theme.md](theme.md).
 - Respecter les zones sécurisées : `SafeArea` sur chaque page (ou `Scaffold` qui la gère correctement).
 

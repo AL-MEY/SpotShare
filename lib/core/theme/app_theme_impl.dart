@@ -3,25 +3,30 @@ import 'package:spotshare/core/theme/app_theme.dart';
 
 abstract final class _Palette {
   static const neutral100 = Color(0xFFFFFFFF);
-  static const neutral200 = Color(0xFFF7F7F4);
-  static const neutral300 = Color(0xFFEDEDEA);
-  static const neutral400 = Color(0xFFE4E3E0);
-  static const neutral500 = Color(0xFFA5A4A2);
-  static const neutral600 = Color(0xFF7C7C79);
-  static const neutral700 = Color(0xFF5E5E5B);
-  static const neutral800 = Color(0xFF302F2D);
-  static const neutral900 = Color(0xFF262523);
-  static const neutral1000 = Color(0xFF1C1C1A);
-  static const neutral1100 = Color(0xFF171614);
-  static const neutral1200 = Color(0xFF121210);
-  static const neutralAlpha30 = Color.fromRGBO(18, 18, 16, 0.3);
-  static const neutralAlpha40 = Color.fromRGBO(18, 18, 16, 0.4);
-  static const neutralAlpha60 = Color.fromRGBO(18, 18, 16, 0.6);
-  static const brand100 = Color(0xFFFF7A57);
-  static const brand200 = Color(0xFFCC3F1C);
-  static const brand300 = Color(0xFF2A0A02);
+  static const neutral200 = Color(0xFFF3F5F9);
+  static const neutral250 = Color(0xFFEAEEF4);
+  static const neutral300 = Color(0xFFE1E7F0);
+  static const neutral400 = Color(0xFFD3DAE5);
+  static const neutral500 = Color(0xFFA3ADC2);
+  static const neutral600 = Color(0xFF6B7690);
+  static const neutral700 = Color(0xFF566079);
+  static const neutral800 = Color(0xFF2B3A5E);
+  static const neutral900 = Color(0xFF1F2D4F);
+  static const neutral1000 = Color(0xFF172340);
+  static const neutral1100 = Color(0xFF14213D);
+  static const neutral1200 = Color(0xFF0E1526);
+  static const neutralAlpha30 = Color.fromRGBO(14, 21, 38, 0.3);
+  static const neutralAlpha40 = Color.fromRGBO(14, 21, 38, 0.4);
+  static const neutralAlpha60 = Color.fromRGBO(14, 21, 38, 0.6);
+  static const brand100 = Color(0xFFFFD15C);
+  static const brand200 = Color(0xFFFFC42E);
+  static const brand300 = Color(0xFF14213D);
   static const error100 = Color(0xFFFF8FA3);
   static const error200 = Color(0xFFA8182A);
+  static const park100 = Color(0xFFCDE8C4);
+  static const park200 = Color(0xFF1C3B34);
+  static const water100 = Color(0xFFA8D2F2);
+  static const water200 = Color(0xFF1A3F68);
 }
 
 const _lightColors = AppColorsTheme(
@@ -35,7 +40,7 @@ const _lightColors = AppColorsTheme(
   action: _Palette.neutral1100,
   onAction: _Palette.neutral100,
   accent: _Palette.brand200,
-  onAccent: _Palette.neutral100,
+  onAccent: _Palette.brand300,
   error: _Palette.error200,
   focus: _Palette.neutral1100,
   inverse: _Palette.neutral1000,
@@ -44,9 +49,11 @@ const _lightColors = AppColorsTheme(
   onMedia: _Palette.neutral100,
   mediaButton: _Palette.neutralAlpha30,
   mediaLabel: _Palette.neutralAlpha40,
-  mapLand: _Palette.neutral200,
+  mapLand: _Palette.neutral250,
   mapRoad: _Palette.neutral100,
-  mapPark: _Palette.neutral300,
+  mapPark: _Palette.park100,
+  mapWater: _Palette.water100,
+  mapBuilding: _Palette.neutral100,
 );
 
 const _darkColors = AppColorsTheme(
@@ -69,9 +76,11 @@ const _darkColors = AppColorsTheme(
   onMedia: _Palette.neutral100,
   mediaButton: _Palette.neutralAlpha30,
   mediaLabel: _Palette.neutralAlpha40,
-  mapLand: _Palette.neutral1100,
+  mapLand: _Palette.neutral1200,
   mapRoad: _Palette.neutral800,
-  mapPark: _Palette.neutral1000,
+  mapPark: _Palette.park200,
+  mapWater: _Palette.water200,
+  mapBuilding: _Palette.neutral900,
 );
 
 const _fontFamily = 'InstrumentSans';
@@ -144,7 +153,14 @@ const _spacing = AppSpacingTheme(
   spacing4xl: 48,
 );
 
-const _radius = AppRadiusTheme(none: 0, rXs: 8, rS: 12, rM: 20, full: 999);
+const _radius = AppRadiusTheme(
+  none: 0,
+  rXs: 8,
+  rS: 12,
+  rM: 20,
+  rL: 28,
+  full: 999,
+);
 
 const _stroke = AppStrokeTheme(strokeS: 1, strokeM: 2, strokeL: 3);
 
