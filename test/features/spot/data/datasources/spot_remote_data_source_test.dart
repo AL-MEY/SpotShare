@@ -57,4 +57,42 @@ void main() {
       expect(spots.map((s) => s.id), ['b', 'c']);
     },
   );
+
+  group('watchSpotsByGeohash', () {
+    Future<void> addSpot(String id, String geohash) => firestore
+        .collection('spots')
+        .doc(id)
+        .set({..._data(id, DateTime(2026, 11)), 'geohash': geohash});
+
+    test(
+      'émet les spots des cellules demandées, toutes cellules fusionnées',
+      () async {
+        await addSpot('paris', 'u09tvw0f6');
+        await addSpot('voisin', 'u09wj0000');
+        await addSpot('lyon', 'u05kq514x');
+
+        final spots = await dataSource.watchSpotsByGeohash({
+          'u09tv',
+          'u09wj',
+        }).first;
+
+        expect(spots.map((s) => s.id), unorderedEquals(['paris', 'voisin']));
+      },
+    );
+
+    test('émet à nouveau quand un spot arrive dans une cellule', () async {
+      final emissions = <List<String>>[];
+      final subscription = dataSource
+          .watchSpotsByGeohash({'u09tv', 'u05kq'})
+          .listen((spots) => emissions.add([for (final s in spots) s.id]));
+      addTearDown(subscription.cancel);
+      await pumpEventQueue();
+
+      await addSpot('lyon', 'u05kq514x');
+      await pumpEventQueue();
+
+      expect(emissions.first, isEmpty);
+      expect(emissions.last, ['lyon']);
+    });
+  });
 }

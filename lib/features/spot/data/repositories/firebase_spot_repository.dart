@@ -1,7 +1,10 @@
 import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/core/error/firebase_failure.dart';
+import 'package:spotshare/core/geo/geo_distance.dart';
+import 'package:spotshare/core/geo/geohash.dart';
 import 'package:spotshare/features/spot/data/datasources/spot_remote_data_source.dart';
 import 'package:spotshare/features/spot/data/mappers/spot_mapper.dart';
+import 'package:spotshare/features/spot/domain/entities/geo_position.dart';
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
 import 'package:spotshare/features/spot/domain/repositories/spot_repository.dart';
 
@@ -28,4 +31,35 @@ class FirebaseSpotRepository implements SpotRepository {
       .watchRecentSpots(limit)
       .map((dtos) => dtos.map((d) => d.toEntity()).toList())
       .handleError((Object e) => throw failureFrom(e));
+
+  @override
+  Stream<List<Spot>> watchNearbySpots(
+    GeoPosition center, {
+    double radiusInMeters = SpotRepository.defaultNearbyRadiusInMeters,
+  }) {
+    double distanceTo(Spot spot) => distanceInMeters(
+      center.latitude,
+      center.longitude,
+      spot.location.latitude,
+      spot.location.longitude,
+    );
+    return _remote
+        .watchSpotsByGeohash(
+          geohashPrefixesAround(
+            center.latitude,
+            center.longitude,
+            radiusInMeters,
+          ),
+        )
+        .map(
+          // Les cellules débordent du disque : on refiltre sur la distance réelle.
+          (dtos) =>
+              dtos
+                  .map((d) => d.toEntity())
+                  .where((spot) => distanceTo(spot) <= radiusInMeters)
+                  .toList()
+                ..sort((a, b) => distanceTo(a).compareTo(distanceTo(b))),
+        )
+        .handleError((Object e) => throw failureFrom(e));
+  }
 }

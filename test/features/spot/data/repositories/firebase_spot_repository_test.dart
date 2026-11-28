@@ -5,6 +5,7 @@ import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/features/spot/data/datasources/spot_remote_data_source.dart';
 import 'package:spotshare/features/spot/data/models/spot_dto.dart';
 import 'package:spotshare/features/spot/data/repositories/firebase_spot_repository.dart';
+import 'package:spotshare/features/spot/domain/entities/geo_position.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_category.dart';
 
 class _MockRemote extends Mock implements SpotRemoteDataSource {}
@@ -82,5 +83,68 @@ void main() {
     final spots = await repository.watchRecentSpots(limit: 5).first;
 
     expect(spots.single.id, 's1');
+  });
+
+  group('watchNearbySpots', () {
+    const paris = GeoPosition(latitude: 48.8566, longitude: 2.3522);
+
+    SpotDto dtoAt(String id, double latitude, double longitude) => SpotDto(
+      id: id,
+      title: id,
+      description: 'desc',
+      category: 'cafe',
+      address: 'adresse',
+      location: GeoPoint(latitude, longitude),
+      media: const [],
+      tags: const [],
+      authorId: 'author',
+      createdAt: DateTime(2026, 11),
+      averageRating: 0,
+      ratingCount: 0,
+      commentCount: 0,
+      favoriteCount: 0,
+    );
+
+    test('interroge les cellules autour du centre', () async {
+      when(() => remote.watchSpotsByGeohash(any()))
+          .thenAnswer((_) => Stream.value(const []));
+
+      await repository.watchNearbySpots(paris).first;
+
+      final prefixes =
+          verify(() => remote.watchSpotsByGeohash(captureAny())).captured.single
+              as Set<String>;
+      expect(prefixes, contains('u09tv'));
+    });
+
+    test(
+      'écarte les spots hors du rayon et trie du plus proche au plus loin',
+      () async {
+        when(() => remote.watchSpotsByGeohash(any())).thenAnswer(
+          (_) => Stream.value([
+            dtoAt('loin', 48.8656, 2.3522),
+            dtoAt('hors-rayon', 48.9566, 2.3522),
+            dtoAt('proche', 48.8575, 2.3522),
+          ]),
+        );
+
+        final spots = await repository.watchNearbySpots(paris).first;
+
+        expect(spots.map((s) => s.id), ['proche', 'loin']);
+      },
+    );
+
+    test('convertit une erreur Firestore en Failure', () {
+      when(() => remote.watchSpotsByGeohash(any())).thenAnswer(
+        (_) => Stream.error(
+          FirebaseException(plugin: 'firestore', code: 'unavailable'),
+        ),
+      );
+
+      expect(
+        repository.watchNearbySpots(paris).first,
+        throwsA(isA<NetworkFailure>()),
+      );
+    });
   });
 }
