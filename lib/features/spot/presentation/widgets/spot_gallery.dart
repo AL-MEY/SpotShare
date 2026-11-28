@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:spotshare/core/router/app_router.dart';
+import 'package:spotshare/core/router/hero_tags.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
-import 'package:spotshare/features/spot/presentation/hero_tags.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_media_thumbnail.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 

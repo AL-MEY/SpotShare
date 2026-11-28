@@ -1,7 +1,6 @@
 app:
   title: SpotShare
 home:
-  welcome: Welcome to SpotShare
   signOut: Sign out
 welcome:
   tagline: Share your best spots
@@ -157,6 +156,3 @@ spot:
     unmute: Unmute
     videoError: This video can’t be played.
     close: Close
-  recent:
-    title: Recent spots
-    empty: No spots yet.

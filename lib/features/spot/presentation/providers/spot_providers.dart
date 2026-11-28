@@ -85,11 +85,6 @@ final spotContentProvider = Provider.autoDispose
       ),
     );
 
-final recentSpotsProvider = StreamProvider.autoDispose<List<Spot>>(
-  (ref) => ref.watch(spotRepositoryProvider).watchRecentSpots(),
-  retry: (_, _) => null,
-);
-
 final spotAuthorProvider = StreamProvider.autoDispose
     .family<SpotAuthor?, String>(
       (ref, userId) =>

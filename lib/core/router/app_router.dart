@@ -7,6 +7,7 @@ import 'package:spotshare/features/auth/presentation/pages/login_page.dart';
 import 'package:spotshare/features/auth/presentation/pages/sign_up_page.dart';
 import 'package:spotshare/features/auth/presentation/pages/welcome_page.dart';
 import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
+import 'package:spotshare/features/map/presentation/pages/map_page.dart';
 import 'package:spotshare/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:spotshare/features/profile/presentation/pages/profile_loading_page.dart';
 import 'package:spotshare/features/profile/presentation/pages/profile_setup_page.dart';
@@ -14,7 +15,6 @@ import 'package:spotshare/features/profile/presentation/providers/profile_provid
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
 import 'package:spotshare/features/spot/presentation/pages/spot_detail_page.dart';
 import 'package:spotshare/features/spot/presentation/pages/spot_media_viewer_page.dart';
-import 'package:spotshare/home_page.dart';
 
 abstract final class AppRoutes {
   static const home = '/';
@@ -65,7 +65,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(
         path: AppRoutes.home,
-        builder: (context, state) => const HomePage(),
+        builder: (context, state) => const MapPage(),
       ),
       GoRoute(
         path: AppRoutes.welcome,

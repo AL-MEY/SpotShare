@@ -5,7 +5,7 @@ import 'package:spotshare/core/router/app_router.dart';
 import 'package:spotshare/features/auth/presentation/pages/forgot_password_page.dart';
 import 'package:spotshare/features/auth/presentation/pages/login_page.dart';
 import 'package:spotshare/features/auth/presentation/pages/welcome_page.dart';
-import 'package:spotshare/home_page.dart';
+import 'package:spotshare/features/map/presentation/pages/map_page.dart';
 
 import '../../../../helpers/fake_auth_repository.dart';
 import '../../../../helpers/fake_spot_repository.dart';
@@ -45,7 +45,7 @@ void main() {
 
     await _fillAndSubmit(tester);
 
-    expect(find.byType(HomePage), findsOneWidget);
+    expect(find.byType(MapPage), findsOneWidget);
   });
 
   testWidgets('affiche la bottom sheet quand les identifiants sont faux', (
@@ -67,9 +67,11 @@ void main() {
 
     await tester.tap(find.text('Continuer avec Google'));
     await tester.pumpAndSettle();
-    expect(find.byType(HomePage), findsOneWidget);
+    expect(find.byType(MapPage), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Se déconnecter'));
+    await tester.tap(find.byTooltip('Mon profil'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Se déconnecter'));
     await tester.pumpAndSettle();
     expect(find.byType(WelcomePage), findsOneWidget);
   });

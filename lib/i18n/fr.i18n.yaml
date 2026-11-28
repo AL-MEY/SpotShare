@@ -1,7 +1,6 @@
 app:
   title: SpotShare
 home:
-  welcome: Bienvenue sur SpotShare
   signOut: Se déconnecter
 welcome:
   tagline: Partage tes meilleurs spots
@@ -157,6 +156,3 @@ spot:
     unmute: Activer le son
     videoError: Impossible de lire cette vidéo.
     close: Fermer
-  recent:
-    title: Spots récents
-    empty: Aucun spot pour le moment.

@@ -10,10 +10,11 @@ lib/
 ├── app.dart                   # MaterialApp.router, thèmes, localisation
 ├── core/                      # transverse, sans logique métier de feature
 │   ├── error/                 # Failure, exceptions typées
+│   ├── geo/                   # geohash et distance à vol d'oiseau (Dart pur)
 │   ├── layout/                # WindowSize (breakpoints compact / medium / expanded)
 │   ├── network/               # connectivityProvider, isOnlineProvider
 │   ├── providers/             # notifiers génériques (SubmitController)
-│   ├── router/                # go_router + routes
+│   ├── router/                # go_router + routes, tags Hero partagés (hero_tags.dart)
 │   ├── theme/                 # ThemeData clair/sombre + AppTheme (theme_tailor)
 │   └── widgets/               # widgets génériques réutilisables (ErrorBottomSheet, LoadingButton…)
 ├── i18n/                      # fr.i18n.yaml, en.i18n.yaml + strings*.g.dart (slang)
@@ -64,7 +65,7 @@ presentation  ──►  domain  ◄──  data
 
 Tout est dans `core/error/` :
 
-- `failure.dart` : sealed class `Failure implements Exception`, Dart pur (importable depuis le domaine). Sous-types : `NetworkFailure`, `UnauthenticatedFailure`, `PermissionFailure`, `NotFoundFailure`, `UnknownFailure`, et pour l'auth `InvalidCredentialsFailure`, `EmailAlreadyUsedFailure`, `WeakPasswordFailure`. La classe étant `sealed`, tout sous-type se déclare dans ce fichier.
+- `failure.dart` : sealed class `Failure implements Exception`, Dart pur (importable depuis le domaine). Sous-types : `NetworkFailure`, `UnauthenticatedFailure`, `PermissionFailure`, `NotFoundFailure`, `UnknownFailure`, pour l'auth `InvalidCredentialsFailure`, `EmailAlreadyUsedFailure`, `WeakPasswordFailure`, et pour la position `LocationDeniedFailure` (permission refusée), `LocationUnavailableFailure` (localisation coupée ou position introuvable). La classe étant `sealed`, tout sous-type se déclare dans ce fichier.
 - `firebase_failure.dart` : `failureFrom(error)` convertit une exception technique en `Failure`. Les repositories l'appellent dans leur `catch` : `catch (e) { throw failureFrom(e); }`. Les codes propres à une feature (ex. `wrong-password`) se traitent dans son repository avant de retomber sur `failureFrom`.
 - `failure_message.dart` : `failure.title(t)` et `failure.message(t)` renvoient les textes localisés (`errors.<type>.title` / `.message` dans les `.i18n.yaml`). Les `switch` sont exhaustifs : un nouveau sous-type ne compile pas sans ses textes.
 - `core/widgets/error_bottom_sheet.dart` : `showErrorBottomSheet(context, failure, onRetry: …)` affiche l'erreur à l'utilisateur (icône, titre et message selon le type de `Failure`, bouton « Réessayer » si `onRetry` est fourni). À déclencher depuis un `ref.listen`, pas depuis `build`.
@@ -81,13 +82,14 @@ Les `Failure` sont **levées** (`throw`), pas renvoyées dans un `Either`/`Resul
 
 - Chemins déclarés dans `AppRoutes` ; naviguer avec `context.go(AppRoutes.xxx)`, jamais avec une chaîne en dur.
 - Ajouter un écran = une constante dans `AppRoutes` + un `GoRoute` dans `routerProvider`.
-- Fiche spot : `AppRoutes.spotDetail(spotId)` (`/spots/:spotId`, `SpotDetailPage`), réservée aux connectés comme toute route hors `AppRoutes.public`. Le spot de la liste est passé en `extra` (`context.push(..., extra: spot)`) et reçu en `initialSpot` : affiché pendant le chargement, il donne sa cible à la transition `Hero`. Sans `extra` (lien direct), chargement : `SpotDetailSkeleton`. Erreur (dont spot supprimé) : `SpotLoadError` avec « Réessayer ». `AppRoutes.spotMedia(spotId, index)` pointe vers la route enfant `media` (visionneuse plein écran). `spotMediaHeroTag` (`hero_tags.dart`) fournit le tag `Hero` partagé entre liste, fiche et visionneuse.
+- Fiche spot : `AppRoutes.spotDetail(spotId)` (`/spots/:spotId`, `SpotDetailPage`), réservée aux connectés comme toute route hors `AppRoutes.public`. Le spot de la liste est passé en `extra` (`context.push(..., extra: spot)`) et reçu en `initialSpot` : affiché pendant le chargement, il donne sa cible à la transition `Hero`. Sans `extra` (lien direct), chargement : `SpotDetailSkeleton`. Erreur (dont spot supprimé) : `SpotLoadError` avec « Réessayer ». `AppRoutes.spotMedia(spotId, index)` pointe vers la route enfant `media` (visionneuse plein écran). `spotMediaHeroTag` (`core/router/hero_tags.dart`) fournit le tag `Hero` partagé entre la liste de la carte, la fiche et la visionneuse.
 - Route inconnue : `NotFoundPage` (`core/router/not_found_page.dart`).
 - Garde dans le `redirect` du `GoRouter`, réévaluée à chaque changement de `authStateProvider` ou de `currentProfileProvider` :
   - visiteur : seulement les routes de `AppRoutes.public` (sinon retour à `welcome`). Une route accessible sans compte s'ajoute à `AppRoutes.public` ;
   - connecté, profil en chargement ou en erreur : `profileLoading` (`ProfileLoadingPage`, avec « Réessayer » en cas d'erreur) ;
   - connecté sans profil : `profileSetup` (`ProfileSetupPage`) ;
   - connecté avec profil : renvoyé vers `home` s'il est sur une route publique ou d'attente du profil.
+- `home` (`/`) affiche `MapPage`, la carte des spots autour de soi (voir « Carte »).
 
 ## Authentification
 
@@ -132,13 +134,13 @@ presentation/
 
 ## Spot
 
-Feature `spot` (fiche détail d'un spot) : `domain`, `data` et `presentation` (fiche, visionneuse plein écran, liste temporaire des spots récents).
+Feature `spot` (fiche détail d'un spot) : `domain`, `data` et `presentation` (fiche, visionneuse plein écran).
 
 ```
 domain/  entities/spot.dart                    Spot (titre, catégorie, position, médias, tags, auteur, compteurs, moyenne)
          entities/spot_media.dart              SpotMedia scellé : SpotPhoto | SpotVideo
          entities/                             geo_position, spot_category, rating, spot_comment, spot_author
-         repositories/spot_repository.dart     watchSpot(id), watchRecentSpots(limit:)
+         repositories/spot_repository.dart     watchSpot(id), watchRecentSpots(limit:), watchNearbySpots(center, radiusInMeters:)
          repositories/rating_repository.dart   watchMyRating(spotId, userId), rate(...)
          repositories/comment_repository.dart  watchComments(spotId, limit:), addComment, deleteComment
          repositories/spot_author_repository.dart  watchAuthor(userId)
@@ -151,13 +153,12 @@ presentation/
          providers/spot_providers.dart         tous les providers de la feature (voir ci-dessous)
          pages/spot_detail_page.dart           SpotDetailPage : squelette / erreur / SpotDetailLayout
          pages/spot_media_viewer_page.dart     SpotMediaViewerPage : visionneuse plein écran
-         hero_tags.dart                        spotMediaHeroTag(spotId, index)
          widgets/                              un widget par fichier : spot_detail_layout (galerie au-dessus
                                                ou à côté selon la largeur), spot_detail_content (en-tête,
                                                description, tags, note, commentaires), spot_gallery,
                                                spot_media_pager, zoomable_photo, spot_video_player,
                                                my_rating_stars, comment_composer, comment_list,
-                                               comment_tile, recent_spots_list, spot_list_tile…
+                                               comment_tile…
 ```
 
 - Lecture directe sur Firestore, avec son cache natif hors-ligne : pas de base locale pour l'instant (approche A du design `docs/superpowers/specs/2026-11-23-spot-detail-design.md`, §4). Toutes les lectures sont exposées en `Stream` (les écritures sont des `Future`).
@@ -173,14 +174,14 @@ presentation/
 - **Galerie** : `SpotGallery` (`PageView` de vignettes, compteur « 1 sur N ») ; un tap ouvre `SpotMediaViewerPage`, dont `SpotMediaPager` affiche `ZoomablePhoto` (pager bloqué tant que la photo est zoomée) ou `SpotVideoPlayer` (`video_player`, indicateur pendant l'initialisation, contrôles dans `SpotVideoControls`).
 - **Note** : `SpotRatingSummary` (moyenne et nombre de notes) et `MyRatingStars` (ma note, 1 à 5, via `rateSpotControllerProvider`).
 - **Commentaires** : `CommentComposer` (1 à 500 caractères), `CommentList` (« Voir plus » par 20, liste conservée pendant le chargement, seuls les nouveaux commentaires s'animent), `CommentTile` (suppression de ses propres commentaires après confirmation).
-- **Spots récents** : `RecentSpotsList` sur `HomePage`, point d'entrée temporaire vers la fiche en attendant le feed. `SpotListTile` porte le même `Hero` que la première image de la galerie.
+- **Entrée** : la fiche s'ouvre depuis la liste de la carte (`NearbySpotTile`), qui porte le même `Hero` que la première image de la galerie. `watchRecentSpots` reste disponible pour le feed, sans écran pour l'instant.
 
 ### Providers
 
 Fichier unique `presentation/providers/spot_providers.dart`, écrit à la main (pas de codegen).
 
 - **Infrastructure** : `spotRepositoryProvider`, `ratingRepositoryProvider`, `commentRepositoryProvider`, `spotAuthorRepositoryProvider` (construits sur `FirebaseFirestore.instance`), et les cas d'usage `rateSpotProvider`, `addCommentProvider`, `deleteCommentProvider`.
-- **Lectures** (`StreamProvider.autoDispose`) : `spotProvider(spotId)`, `recentSpotsProvider` (20 derniers spots), `spotAuthorProvider(userId)`, `myRatingProvider(spotId)` (`null` sans utilisateur connecté).
+- **Lectures** (`StreamProvider.autoDispose`) : `spotProvider(spotId)`, `spotAuthorProvider(userId)`, `myRatingProvider(spotId)` (`null` sans utilisateur connecté).
 - **Contenu sans compteurs** : `spotContentProvider(spotId)` (`Provider.autoDispose`) est ce que `SpotDetailPage` observe ; il met note et compteurs à 0 et retire le geohash (`withoutServerFields`, appliqué aussi au spot reçu en `extra`) pour ne notifier que si le contenu change. Les widgets qui affichent les compteurs les lisent via `.select` sur `spotProvider`.
 - **Pagination des commentaires** : `commentsLimitProvider(spotId)` (`CommentsLimit`, 20 par page, `showMore()`) ; `commentsProvider(spotId)` le `watch`, donc le flux est rouvert avec une limite plus grande à chaque `showMore()`.
 - **Actions** (`AsyncNotifierProvider.autoDispose<SubmitController, void>`) : `rateSpotControllerProvider`, `commentComposerControllerProvider`, `deleteCommentControllerProvider`.
@@ -188,7 +189,49 @@ Fichier unique `presentation/providers/spot_providers.dart`, écrit à la main (
 
 **Mise à jour optimiste (latency compensation)** : Firestore émet l'écriture locale immédiatement dans les flux ouverts, puis l'annule si le serveur la rejette. `myRatingProvider` reste donc un simple `StreamProvider` : pas d'état optimiste géré à la main. L'erreur de l'écriture n'arrive pas par ce flux mais par `rateSpotControllerProvider` (`AsyncError`).
 
-**Lisibles par les autres features** (le feed par exemple) : uniquement les providers d'infrastructure `spotRepositoryProvider`, `ratingRepositoryProvider`, `commentRepositoryProvider`, `spotAuthorRepositoryProvider`, `rateSpotProvider`, `addCommentProvider`, `deleteCommentProvider`. Les providers d'état d'écran et les contrôleurs (`spotProvider`, `recentSpotsProvider`, `myRatingProvider`, `commentsLimitProvider`, `commentsProvider`, `spotAuthorProvider`, les trois `*ControllerProvider`) appartiennent aux écrans de `spot`.
+**Lisibles par les autres features** (le feed par exemple) : uniquement les providers d'infrastructure `spotRepositoryProvider`, `ratingRepositoryProvider`, `commentRepositoryProvider`, `spotAuthorRepositoryProvider`, `rateSpotProvider`, `addCommentProvider`, `deleteCommentProvider`. Les providers d'état d'écran et les contrôleurs (`spotProvider`, `myRatingProvider`, `commentsLimitProvider`, `commentsProvider`, `spotAuthorProvider`, les trois `*ControllerProvider`) appartiennent aux écrans de `spot`.
+
+## Carte
+
+Feature `map` : l'accueil. Une carte inclinée avec les bâtiments en relief, les spots proches en marqueurs et en liste.
+
+```
+domain/  entities/map_marker.dart              MapMarker scellé : SpotMarker | ClusterMarker
+         entities/search_area.dart             SearchArea : centre + rayon de la recherche
+         repositories/location_repository.dart currentPosition()
+         usecases/                             get_current_position, cluster_spots (regroupement),
+                                               filter_spots (catégorie + texte),
+                                               search_area_for (zone à charger selon la caméra)
+data/    repositories/geolocator_location_repository.dart  permission + position (geolocator), converties en Failure
+presentation/
+         providers/map_providers.dart          tous les providers de la feature (voir ci-dessous)
+         map_style.dart                        buildMapStyle(colors) : style MapLibre depuis les tokens du thème
+         maplibre_camera.dart                  MapLibreCamera : implémente MapCamera sur le contrôleur MapLibre
+         spot_category_icon.dart, distance_label.dart   icône/libellé d'une catégorie, « 350 m » / « 1,2 km »
+         pages/map_page.dart                   MapPage : panneau en bas (téléphone) ou colonne à gauche (écran large)
+         widgets/                              un widget par fichier : spot_map (MapLibre), spot_markers_layer,
+                                               spot_pin, cluster_pin, user_location_dot/halo, map_search_bar,
+                                               map_category_chips, map_locate_button, nearby_spots_sheet,
+                                               nearby_spots_panel, nearby_spots_list, nearby_spot_tile…
+```
+
+- **Moteur** : `maplibre` rend la carte dans une `Texture` Flutter. Les marqueurs sont des widgets (`WidgetLayer`), pas des images : même thème, mêmes `Semantics`, mêmes tests que le reste de l'app. Les tuiles vectorielles viennent d'OpenFreeMap (données OpenStreetMap, sans clé d'API) ; l'attribution reste affichée sur la carte (`SourceAttribution`).
+- **Style** : `buildMapStyle` écrit le style MapLibre en JSON à partir des tokens `map*` du thème (terrain, routes, végétation, eau, bâtiments extrudés à leur hauteur réelle). Clair et sombre viennent du même code.
+- **Spots d'une zone** : `SpotRepository.watchNearbySpots(center, radiusInMeters:)` interroge Firestore par plages de `geohash` (une requête par cellule recouvrant le rayon, `core/geo/geohash.dart`), fusionne les résultats, puis refiltre sur la distance réelle et trie du plus proche au plus loin. La précision des cellules s'adapte au rayon (5 caractères pour un quartier, 1 pour un continent) et chaque cellule est limitée à 100 spots, pour borner les lectures quand la carte est très dézoomée. Un spot dont le `geohash` n'est pas encore écrit par la Cloud Function n'apparaît pas.
+- **La recherche suit la carte** : au départ, la zone est un disque de 2 km autour de la position. À la fin de chaque mouvement de caméra, `SearchAreaFor` calcule la zone affichée (centre de la caméra, rayon déduit du zoom, 2 km au minimum) ; elle ne remplace la zone chargée que si la carte a glissé de plus de 40 % du rayon ou si le zoom a nettement changé, pour ne pas rouvrir les flux Firestore à chaque petit geste. Le titre du panneau passe alors de « autour de toi » à « dans cette zone », et « Recentrer » revient à la recherche autour de la position. Les distances de la liste restent mesurées depuis la position réelle (absentes si elle est inconnue).
+- **Regroupement** : `ClusterSpots` projette chaque spot en pixels (Web Mercator) au zoom courant et regroupe ceux qui tombent dans la même case de 56 px. Recalculé seulement quand le zoom change d'un demi-niveau (`mapZoomProvider`). Toucher un groupe zoome dessus.
+- **Position** : demandée à l'ouverture. Refusée ou introuvable, la carte se centre sur Paris (`defaultMapCenter`) et le panneau affiche un bandeau avec « Réessayer » ; l'app reste utilisable.
+- **Testabilité** : les widgets ne connaissent ni MapLibre ni son contrôleur. Ils passent par `spotMapBuilderProvider` (fabrique de la carte, surchargée en test par `FakeSpotMap`) et par l'interface `MapCamera` (`moveTo`), dont l'implémentation réelle est `MapLibreCamera`.
+
+### Providers
+
+- **Infrastructure** : `locationRepositoryProvider`, `getCurrentPositionProvider`, `clusterSpotsProvider`, `filterSpotsProvider`, `searchAreaForProvider`, `spotMapBuilderProvider`.
+- **Données** : `userPositionProvider` (en erreur si la position est refusée), `mapCenterProvider` (position, sinon centre de repli : ne passe jamais en erreur), `movedSearchAreaProvider` (zone choisie en déplaçant la carte, `null` au départ), `searchAreaProvider` (zone effective), `nearbySpotsProvider` (flux des spots de cette zone).
+- **Filtres et sélection** (`Notifier`) : `mapCategoryFilterProvider`, `mapSearchQueryProvider`, `selectedSpotIdProvider`, `mapZoomProvider`.
+- **Dérivés** : `visibleSpotsProvider` (spots proches filtrés, ce que liste et carte affichent), `mapMarkersProvider` (spots visibles regroupés selon le zoom).
+- **Caméra** : `mapCameraProvider` porte le `MapCamera` de la carte affichée. `MapCanvas` l'écoute pour le garder en vie tant que la page existe.
+
+Rebuilds : `SpotMap` ne dépend que du thème. Seul `SpotMarkersLayer` se reconstruit quand les spots, la sélection ou la position changent ; la liste et le titre du panneau observent chacun leur provider.
 
 ## Offline et persistance locale
 

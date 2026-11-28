@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/features/auth/presentation/pages/welcome_page.dart';
+import 'package:spotshare/features/map/presentation/pages/map_page.dart';
 import 'package:spotshare/features/profile/presentation/pages/profile_loading_page.dart';
-import 'package:spotshare/home_page.dart';
 
 import '../../../../helpers/fake_auth_repository.dart';
 import '../../../../helpers/fake_profile_repository.dart';
@@ -40,7 +40,7 @@ void main() {
     await tester.tap(find.text('Réessayer'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(HomePage), findsOneWidget);
+    expect(find.byType(MapPage), findsOneWidget);
   });
 
   testWidgets('permet de se déconnecter quand le profil ne charge pas', (

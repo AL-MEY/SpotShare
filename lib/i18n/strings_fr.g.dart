@@ -75,9 +75,6 @@ class Translations$home$fr {
 
 	// Translations
 
-	/// fr: 'Bienvenue sur SpotShare'
-	String get welcome => 'Bienvenue sur SpotShare';
-
 	/// fr: 'Se déconnecter'
 	String get signOut => 'Se déconnecter';
 }
@@ -390,7 +387,6 @@ class Translations$spot$fr {
 
 	late final Translations$spot$comments$fr comments = Translations$spot$comments$fr.internal(_root);
 	late final Translations$spot$media$fr media = Translations$spot$media$fr.internal(_root);
-	late final Translations$spot$recent$fr recent = Translations$spot$recent$fr.internal(_root);
 }
 
 // Path: errors.network
@@ -666,21 +662,6 @@ class Translations$spot$media$fr {
 	String get close => 'Fermer';
 }
 
-// Path: spot.recent
-class Translations$spot$recent$fr {
-	Translations$spot$recent$fr.internal(this._root);
-
-	final Translations _root; // ignore: unused_field
-
-	// Translations
-
-	/// fr: 'Spots récents'
-	String get title => 'Spots récents';
-
-	/// fr: 'Aucun spot pour le moment.'
-	String get empty => 'Aucun spot pour le moment.';
-}
-
 /// The flat map containing all translations for locale <fr>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -690,7 +671,6 @@ extension on Translations {
 	dynamic _flatMapFunction(String path) {
 		return switch (path) {
 			'app.title' => 'SpotShare',
-			'home.welcome' => 'Bienvenue sur SpotShare',
 			'home.signOut' => 'Se déconnecter',
 			'welcome.tagline' => 'Partage tes meilleurs spots',
 			'welcome.start' => 'Commencer',
@@ -803,8 +783,6 @@ extension on Translations {
 			'spot.media.unmute' => 'Activer le son',
 			'spot.media.videoError' => 'Impossible de lire cette vidéo.',
 			'spot.media.close' => 'Fermer',
-			'spot.recent.title' => 'Spots récents',
-			'spot.recent.empty' => 'Aucun spot pour le moment.',
 			_ => null,
 		};
 	}

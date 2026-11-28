@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/core/router/app_router.dart';
 import 'package:spotshare/features/auth/presentation/pages/sign_up_page.dart';
-import 'package:spotshare/home_page.dart';
+import 'package:spotshare/features/map/presentation/pages/map_page.dart';
 
 import '../../../../helpers/fake_auth_repository.dart';
 import '../../../../helpers/pump_app.dart';
@@ -35,7 +35,7 @@ void main() {
   testWidgets('l’inscription mène à l’accueil', (tester) async {
     await _signUp(tester, FakeAuthRepository());
 
-    expect(find.byType(HomePage), findsOneWidget);
+    expect(find.byType(MapPage), findsOneWidget);
   });
 
   testWidgets('affiche la bottom sheet quand l’e-mail est déjà utilisé', (
@@ -59,6 +59,6 @@ void main() {
     await tester.tap(find.text('Continuer avec Google'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(HomePage), findsOneWidget);
+    expect(find.byType(MapPage), findsOneWidget);
   });
 }

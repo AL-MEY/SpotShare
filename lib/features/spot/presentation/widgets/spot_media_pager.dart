@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:spotshare/core/router/hero_tags.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_media.dart';
-import 'package:spotshare/features/spot/presentation/hero_tags.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_video_player.dart';
 import 'package:spotshare/features/spot/presentation/widgets/zoomable_photo.dart';
 import 'package:spotshare/i18n/strings.g.dart';

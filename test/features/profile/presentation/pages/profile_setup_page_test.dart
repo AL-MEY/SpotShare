@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/features/auth/presentation/pages/welcome_page.dart';
+import 'package:spotshare/features/map/presentation/pages/map_page.dart';
 import 'package:spotshare/features/profile/domain/entities/user_profile.dart';
 import 'package:spotshare/features/profile/presentation/pages/profile_setup_page.dart';
-import 'package:spotshare/home_page.dart';
 
 import '../../../../helpers/fake_auth_repository.dart';
 import '../../../../helpers/fake_profile_repository.dart';
@@ -64,7 +64,7 @@ void main() {
       profile.saved,
       const UserProfile(id: 'uid', displayName: 'Camille', bio: 'Cafés'),
     );
-    expect(find.byType(HomePage), findsOneWidget);
+    expect(find.byType(MapPage), findsOneWidget);
   });
 
   testWidgets('affiche la bottom sheet si l’enregistrement échoue', (

@@ -70,7 +70,6 @@ class _Translations$home$en extends Translations$home$fr {
 	final TranslationsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get welcome => 'Welcome to SpotShare';
 	@override String get signOut => 'Sign out';
 }
 
@@ -255,7 +254,6 @@ class _Translations$spot$en extends Translations$spot$fr {
 	@override String get offline => 'Offline, some data may be out of date.';
 	@override late final _Translations$spot$comments$en comments = _Translations$spot$comments$en._(_root);
 	@override late final _Translations$spot$media$en media = _Translations$spot$media$en._(_root);
-	@override late final _Translations$spot$recent$en recent = _Translations$spot$recent$en._(_root);
 }
 
 // Path: errors.network
@@ -435,17 +433,6 @@ class _Translations$spot$media$en extends Translations$spot$media$fr {
 	@override String get close => 'Close';
 }
 
-// Path: spot.recent
-class _Translations$spot$recent$en extends Translations$spot$recent$fr {
-	_Translations$spot$recent$en._(TranslationsEn root) : this._root = root, super.internal(root);
-
-	final TranslationsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Recent spots';
-	@override String get empty => 'No spots yet.';
-}
-
 /// The flat map containing all translations for locale <en>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -455,7 +442,6 @@ extension on TranslationsEn {
 	dynamic _flatMapFunction(String path) {
 		return switch (path) {
 			'app.title' => 'SpotShare',
-			'home.welcome' => 'Welcome to SpotShare',
 			'home.signOut' => 'Sign out',
 			'welcome.tagline' => 'Share your best spots',
 			'welcome.start' => 'Get started',
@@ -568,8 +554,6 @@ extension on TranslationsEn {
 			'spot.media.unmute' => 'Unmute',
 			'spot.media.videoError' => 'This video can’t be played.',
 			'spot.media.close' => 'Close',
-			'spot.recent.title' => 'Recent spots',
-			'spot.recent.empty' => 'No spots yet.',
 			_ => null,
 		};
 	}

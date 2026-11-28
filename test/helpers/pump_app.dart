@@ -4,13 +4,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spotshare/app.dart';
 import 'package:spotshare/core/network/connectivity_provider.dart';
 import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
+import 'package:spotshare/features/map/presentation/providers/map_providers.dart';
 import 'package:spotshare/features/profile/presentation/providers/profile_providers.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
 import 'fake_auth_repository.dart';
 import 'fake_connectivity.dart';
+import 'fake_location_repository.dart';
 import 'fake_profile_repository.dart';
+import 'fake_spot_map.dart';
 import 'fake_spot_repository.dart';
 
 Future<ProviderContainer> pumpApp(
@@ -19,6 +22,7 @@ Future<ProviderContainer> pumpApp(
   FakeAuthRepository? auth,
   FakeProfileRepository? profile,
   FakeSpotRepository? spots,
+  FakeLocationRepository? location,
   bool online = true,
   List<Override> overrides = const [],
 }) async {
@@ -35,6 +39,12 @@ Future<ProviderContainer> pumpApp(
         authRepositoryProvider.overrideWithValue(authRepository),
         profileRepositoryProvider.overrideWithValue(profileRepository),
         spotRepositoryProvider.overrideWithValue(spotRepository),
+        locationRepositoryProvider.overrideWithValue(
+          location ?? FakeLocationRepository(),
+        ),
+        spotMapBuilderProvider.overrideWithValue(
+          (context, center, bottomInset) => FakeSpotMap(center: center),
+        ),
         connectivityProvider.overrideWithValue(
           FakeConnectivity(online: online),
         ),
