@@ -44,6 +44,15 @@ class _ReviewEditorState extends ConsumerState<ReviewEditor> {
 
   void _send(String userId) {
     if (_rating == 0 || !_formKey.currentState!.validate()) return;
+    final initial = widget.initial;
+    final text = _controller.text.trim();
+    // Rien n'a changé : pas d'écriture, sinon l'avis passerait « (modifié) ».
+    if (initial != null &&
+        initial.rating.value == _rating &&
+        initial.text == text) {
+      widget.onDone?.call();
+      return;
+    }
     ref
         .read(saveReviewControllerProvider.notifier)
         .submit(
@@ -51,8 +60,8 @@ class _ReviewEditorState extends ConsumerState<ReviewEditor> {
             spotId: widget.spotId,
             userId: userId,
             rating: Rating(_rating),
-            text: _controller.text.trim(),
-            isNew: widget.initial == null,
+            text: text,
+            isNew: initial == null,
           ),
         );
   }

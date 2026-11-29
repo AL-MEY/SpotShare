@@ -139,10 +139,32 @@ void main() {
 
     expect(find.text('Bof'), findsOneWidget);
     expect(find.byIcon(Icons.star), findsNWidgets(2));
+    await tapStar(tester, 3);
     await tester.tap(find.widgetWithText(FilledButton, 'Mettre à jour'));
     await tester.pumpAndSettle();
 
-    expect(reviews.saved, [(rating: 2, text: 'Bof', isNew: false)]);
+    expect(reviews.saved, [(rating: 3, text: 'Bof', isNew: false)]);
+  });
+
+  testWidgets('mettre à jour sans changement n’écrit rien et appelle onDone', (
+    tester,
+  ) async {
+    var done = 0;
+    await pumpEditor(
+      tester,
+      editor: ReviewEditor(
+        spotId: spotId,
+        initial: buildReview(rating: 2, text: 'Bof'),
+        onDone: () => done++,
+      ),
+    );
+
+    await tester.enterText(find.byType(TextField), '  Bof  ');
+    await tester.tap(find.widgetWithText(FilledButton, 'Mettre à jour'));
+    await tester.pumpAndSettle();
+
+    expect(reviews.saved, isEmpty);
+    expect(done, 1);
   });
 
   testWidgets('appelle onDone après l’envoi et onDone via Annuler', (
@@ -158,6 +180,7 @@ void main() {
       ),
     );
 
+    await tester.enterText(find.byType(TextField), 'Encore mieux');
     await tester.tap(find.widgetWithText(FilledButton, 'Mettre à jour'));
     await tester.pumpAndSettle();
     expect(done, 1);
