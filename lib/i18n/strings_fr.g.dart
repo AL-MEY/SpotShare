@@ -430,6 +430,7 @@ class Translations$spotEditor$fr {
 	late final Translations$spotEditor$discard$fr discard = Translations$spotEditor$discard$fr.internal(_root);
 	late final Translations$spotEditor$photos$fr photos = Translations$spotEditor$photos$fr.internal(_root);
 	late final Translations$spotEditor$annotation$fr annotation = Translations$spotEditor$annotation$fr.internal(_root);
+	late final Translations$spotEditor$location$fr location = Translations$spotEditor$location$fr.internal(_root);
 }
 
 // Path: errors.network
@@ -921,6 +922,39 @@ class Translations$spotEditor$annotation$fr {
 	String get canvas => 'Photo à annoter';
 }
 
+// Path: spotEditor.location
+class Translations$spotEditor$location$fr {
+	Translations$spotEditor$location$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Utiliser ma position'
+	String get useMyPosition => 'Utiliser ma position';
+
+	/// fr: 'Adresse'
+	String get address => 'Adresse';
+
+	/// fr: 'Cherche une adresse ou saisis-la'
+	String get addressHint => 'Cherche une adresse ou saisis-la';
+
+	/// fr: 'Recherche…'
+	String get searching => 'Recherche…';
+
+	/// fr: 'Aucune adresse trouvée.'
+	String get noSuggestion => 'Aucune adresse trouvée.';
+
+	/// fr: 'Recherche indisponible, saisis l’adresse à la main.'
+	String get searchUnavailable => 'Recherche indisponible, saisis l’adresse à la main.';
+
+	/// fr: 'Position enregistrée (${latitude}, ${longitude})'
+	String positioned({required Object latitude, required Object longitude}) => 'Position enregistrée (${latitude}, ${longitude})';
+
+	/// fr: 'Aucune position pour le moment'
+	String get notPositioned => 'Aucune position pour le moment';
+}
+
 /// The flat map containing all translations for locale <fr>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -1101,6 +1135,14 @@ extension on Translations {
 			'spotEditor.annotation.clear' => 'Tout effacer',
 			'spotEditor.annotation.color' => ({required Object n}) => 'Couleur ${n}',
 			'spotEditor.annotation.canvas' => 'Photo à annoter',
+			'spotEditor.location.useMyPosition' => 'Utiliser ma position',
+			'spotEditor.location.address' => 'Adresse',
+			'spotEditor.location.addressHint' => 'Cherche une adresse ou saisis-la',
+			'spotEditor.location.searching' => 'Recherche…',
+			'spotEditor.location.noSuggestion' => 'Aucune adresse trouvée.',
+			'spotEditor.location.searchUnavailable' => 'Recherche indisponible, saisis l’adresse à la main.',
+			'spotEditor.location.positioned' => ({required Object latitude, required Object longitude}) => 'Position enregistrée (${latitude}, ${longitude})',
+			'spotEditor.location.notPositioned' => 'Aucune position pour le moment',
 			_ => null,
 		};
 	}

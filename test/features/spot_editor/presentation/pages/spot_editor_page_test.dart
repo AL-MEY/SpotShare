@@ -12,8 +12,8 @@ import '../../../../helpers/pump_editor.dart';
 import '../../../../helpers/spot_fixtures.dart';
 
 final _titleField = find.widgetWithText(TextFormField, 'Titre');
-// Champs de texte dans l'ordre de l'écran : titre, description, tag.
-final _tagField = find.byType(TextField).at(2);
+// Le champ des tags est le dernier champ de texte de l'écran.
+final _tagField = find.byType(TextField).last;
 
 Future<void> _goBack(WidgetTester tester) async {
   await tester.tap(find.byType(BackButton));
@@ -43,7 +43,7 @@ void main() {
     testWidgets('mémorise la catégorie choisie', (tester) async {
       final container = await pumpEditor(tester);
 
-      await tester.tap(find.text('Parc'));
+      await tapVisible(tester, find.text('Parc'));
       await tester.pump();
 
       expect(
@@ -61,8 +61,7 @@ void main() {
       expect(find.text('#calme'), findsOneWidget);
       expect(find.text('1 sur 10'), findsOneWidget);
 
-      await tester.ensureVisible(find.byTooltip('Retirer le tag calme'));
-      await tester.tap(find.byTooltip('Retirer le tag calme'));
+      await tapVisible(tester, find.byTooltip('Retirer le tag calme'));
       await tester.pump();
       expect(find.text('#calme'), findsNothing);
     });
@@ -74,12 +73,16 @@ void main() {
       await pumpEditor(tester, editor: editor);
 
       await tester.enterText(_titleField, 'Café du coin');
-      await tester.ensureVisible(find.text('Publier'));
-      await tester.tap(find.text('Publier'));
+      await tapVisible(tester, find.text('Publier'));
       await tester.pump();
 
       expect(find.text('Choisis une catégorie.'), findsOneWidget);
       expect(find.text('Ajoute au moins une photo.'), findsOneWidget);
+      expect(
+        find.text('Place le spot avec ta position ou une recherche d’adresse.'),
+        findsOneWidget,
+      );
+      expect(find.text('Indique l’adresse du lieu.'), findsOneWidget);
       expect(editor.created, isEmpty);
     });
 

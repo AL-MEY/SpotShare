@@ -45,3 +45,10 @@ Future<ProviderContainer> pumpEditor(
   await tester.pumpAndSettle();
   return container;
 }
+
+// Le formulaire défile : fait venir le widget à l'écran avant de le toucher.
+Future<void> tapVisible(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+}
