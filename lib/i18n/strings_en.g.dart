@@ -279,6 +279,7 @@ class _Translations$spotEditor$en extends Translations$spotEditor$fr {
 	@override late final _Translations$spotEditor$discard$en discard = _Translations$spotEditor$discard$en._(_root);
 	@override late final _Translations$spotEditor$photos$en photos = _Translations$spotEditor$photos$en._(_root);
 	@override late final _Translations$spotEditor$annotation$en annotation = _Translations$spotEditor$annotation$en._(_root);
+	@override late final _Translations$spotEditor$location$en location = _Translations$spotEditor$location$en._(_root);
 }
 
 // Path: errors.network
@@ -572,6 +573,23 @@ class _Translations$spotEditor$annotation$en extends Translations$spotEditor$ann
 	@override String get canvas => 'Photo to annotate';
 }
 
+// Path: spotEditor.location
+class _Translations$spotEditor$location$en extends Translations$spotEditor$location$fr {
+	_Translations$spotEditor$location$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get useMyPosition => 'Use my position';
+	@override String get address => 'Address';
+	@override String get addressHint => 'Search for an address or type it';
+	@override String get searching => 'Searching…';
+	@override String get noSuggestion => 'No address found.';
+	@override String get searchUnavailable => 'Search unavailable, type the address by hand.';
+	@override String positioned({required Object latitude, required Object longitude}) => 'Position saved (${latitude}, ${longitude})';
+	@override String get notPositioned => 'No position yet';
+}
+
 /// The flat map containing all translations for locale <en>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -752,6 +770,14 @@ extension on TranslationsEn {
 			'spotEditor.annotation.clear' => 'Clear all',
 			'spotEditor.annotation.color' => ({required Object n}) => 'Color ${n}',
 			'spotEditor.annotation.canvas' => 'Photo to annotate',
+			'spotEditor.location.useMyPosition' => 'Use my position',
+			'spotEditor.location.address' => 'Address',
+			'spotEditor.location.addressHint' => 'Search for an address or type it',
+			'spotEditor.location.searching' => 'Searching…',
+			'spotEditor.location.noSuggestion' => 'No address found.',
+			'spotEditor.location.searchUnavailable' => 'Search unavailable, type the address by hand.',
+			'spotEditor.location.positioned' => ({required Object latitude, required Object longitude}) => 'Position saved (${latitude}, ${longitude})',
+			'spotEditor.location.notPositioned' => 'No position yet',
 			_ => null,
 		};
 	}

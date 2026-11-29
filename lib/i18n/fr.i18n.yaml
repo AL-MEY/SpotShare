@@ -223,3 +223,12 @@ spotEditor:
     clear: Tout effacer
     color: Couleur ${n}
     canvas: Photo à annoter
+  location:
+    useMyPosition: Utiliser ma position
+    address: Adresse
+    addressHint: Cherche une adresse ou saisis-la
+    searching: Recherche…
+    noSuggestion: Aucune adresse trouvée.
+    searchUnavailable: Recherche indisponible, saisis l’adresse à la main.
+    positioned: Position enregistrée (${latitude}, ${longitude})
+    notPositioned: Aucune position pour le moment

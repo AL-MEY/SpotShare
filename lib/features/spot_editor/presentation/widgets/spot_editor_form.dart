@@ -15,6 +15,7 @@ import 'package:spotshare/features/spot_editor/presentation/widgets/editor_secti
 import 'package:spotshare/features/spot_editor/presentation/widgets/spot_category_selector.dart';
 import 'package:spotshare/features/spot_editor/presentation/widgets/spot_description_field.dart';
 import 'package:spotshare/features/spot_editor/presentation/widgets/spot_editor_layout.dart';
+import 'package:spotshare/features/spot_editor/presentation/widgets/spot_location_section.dart';
 import 'package:spotshare/features/spot_editor/presentation/widgets/spot_media_section.dart';
 import 'package:spotshare/features/spot_editor/presentation/widgets/spot_tags_field.dart';
 import 'package:spotshare/features/spot_editor/presentation/widgets/spot_title_field.dart';
@@ -38,6 +39,7 @@ class _SpotEditorFormState extends ConsumerState<SpotEditorForm> {
   };
   late final _title = TextEditingController(text: _initial.title);
   late final _description = TextEditingController(text: _initial.description);
+  late final _address = TextEditingController(text: _initial.address);
 
   String? get _spotId => widget.spot?.id;
 
@@ -45,13 +47,18 @@ class _SpotEditorFormState extends ConsumerState<SpotEditorForm> {
   void dispose() {
     _title.dispose();
     _description.dispose();
+    _address.dispose();
     super.dispose();
   }
 
   // Le brouillon complet : ce que garde le provider, plus le texte des champs.
   SpotDraft _currentDraft() => ref
       .read(spotDraftProvider(_spotId))
-      .copyWith(title: _title.text, description: _description.text);
+      .copyWith(
+        title: _title.text,
+        description: _description.text,
+        address: _address.text,
+      );
 
   void _submit() {
     final fieldsAreValid = _formKey.currentState!.validate();
@@ -112,7 +119,13 @@ class _SpotEditorFormState extends ConsumerState<SpotEditorForm> {
             key: _formKey,
             autovalidateMode: AutovalidateMode.onUserInteraction,
             child: SpotEditorLayout(
-              primary: [SpotMediaSection(spotId: _spotId)],
+              primary: [
+                SpotMediaSection(spotId: _spotId),
+                SpotLocationSection(
+                  spotId: _spotId,
+                  addressController: _address,
+                ),
+              ],
               secondary: [
                 EditorSection(
                   title: t.sections.info,
