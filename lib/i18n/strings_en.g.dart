@@ -282,6 +282,7 @@ class _Translations$spotEditor$en extends Translations$spotEditor$fr {
 	@override late final _Translations$spotEditor$annotation$en annotation = _Translations$spotEditor$annotation$en._(_root);
 	@override late final _Translations$spotEditor$location$en location = _Translations$spotEditor$location$en._(_root);
 	@override late final _Translations$spotEditor$menu$en menu = _Translations$spotEditor$menu$en._(_root);
+	@override late final _Translations$spotEditor$deleteDialog$en deleteDialog = _Translations$spotEditor$deleteDialog$en._(_root);
 }
 
 // Path: errors.network
@@ -601,6 +602,20 @@ class _Translations$spotEditor$menu$en extends Translations$spotEditor$menu$fr {
 	// Translations
 	@override String get tooltip => 'Spot actions';
 	@override String get edit => 'Edit';
+	@override String get delete => 'Delete';
+}
+
+// Path: spotEditor.deleteDialog
+class _Translations$spotEditor$deleteDialog$en extends Translations$spotEditor$deleteDialog$fr {
+	_Translations$spotEditor$deleteDialog$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Delete this spot?';
+	@override String get message => 'Its reviews and photos will be deleted too. This cannot be undone.';
+	@override String get confirm => 'Delete';
+	@override String get cancel => 'Cancel';
 }
 
 /// The flat map containing all translations for locale <en>.
@@ -794,6 +809,11 @@ extension on TranslationsEn {
 			'spotEditor.location.notPositioned' => 'No position yet',
 			'spotEditor.menu.tooltip' => 'Spot actions',
 			'spotEditor.menu.edit' => 'Edit',
+			'spotEditor.menu.delete' => 'Delete',
+			'spotEditor.deleteDialog.title' => 'Delete this spot?',
+			'spotEditor.deleteDialog.message' => 'Its reviews and photos will be deleted too. This cannot be undone.',
+			'spotEditor.deleteDialog.confirm' => 'Delete',
+			'spotEditor.deleteDialog.cancel' => 'Cancel',
 			_ => null,
 		};
 	}

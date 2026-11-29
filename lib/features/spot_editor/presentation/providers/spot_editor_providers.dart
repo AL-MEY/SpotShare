@@ -6,6 +6,7 @@ import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:spotshare/core/providers/image_picker_provider.dart';
+import 'package:spotshare/core/providers/submit_controller.dart';
 import 'package:spotshare/features/spot/domain/entities/geo_position.dart';
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_category.dart';
@@ -192,3 +193,9 @@ class SpotEditorController extends AsyncNotifier<String?> {
     if (ref.mounted) state = result;
   }
 }
+
+// État de la suppression d'un spot depuis sa fiche.
+final deleteSpotControllerProvider =
+    AsyncNotifierProvider.autoDispose<SubmitController, void>(
+      SubmitController.new,
+    );
