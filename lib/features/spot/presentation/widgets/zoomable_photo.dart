@@ -1,6 +1,6 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/features/spot/presentation/widgets/spot_preview_image.dart';
 
 class ZoomablePhoto extends StatefulWidget {
   const ZoomablePhoto({super.key, required this.url, this.onZoomChanged});
@@ -43,14 +43,18 @@ class _ZoomablePhotoState extends State<ZoomablePhoto> {
     final icon = Center(
       child: Icon(Icons.image_outlined, color: colors.onInverse),
     );
+    final galleryWidth =
+        MediaQuery.sizeOf(context).width *
+        MediaQuery.devicePixelRatioOf(context);
     return InteractiveViewer(
       transformationController: _transformation,
       maxScale: 4,
-      child: CachedNetworkImage(
-        imageUrl: widget.url,
+      // Aperçu = l'image de la galerie, puis la pleine résolution pour le zoom.
+      child: SpotPreviewImage(
+        url: widget.url,
+        previewWidth: galleryWidth.round(),
         fit: BoxFit.contain,
-        placeholder: (_, _) => icon,
-        errorWidget: (_, _, _) => icon,
+        fallback: icon,
       ),
     );
   }

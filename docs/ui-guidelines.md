@@ -35,6 +35,7 @@
 ## Images
 
 - `CachedNetworkImage` pour toute image distante, avec `memCacheWidth`/`memCacheHeight` adaptés à la taille affichée et un placeholder.
+- Image d'arrivée d'un `Hero` (fiche, plein écran) : `SpotPreviewImage`, sans fondu, qui affiche d'abord la version déjà décodée par l'écran précédent (même URL et même largeur de décodage, ex. `spotListThumbnailSize`) puis la remplace par la version nette.
 
 ## Localisation FR / EN
 

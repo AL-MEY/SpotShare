@@ -1,7 +1,8 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:spotshare/core/router/hero_tags.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_media.dart';
+import 'package:spotshare/features/spot/presentation/widgets/spot_preview_image.dart';
 
 class SpotMediaThumbnail extends StatelessWidget {
   const SpotMediaThumbnail({
@@ -23,13 +24,12 @@ class SpotMediaThumbnail extends StatelessWidget {
         child: Icon(Icons.image_outlined, color: theme.colors.foregroundMuted),
       ),
     );
-    final image = CachedNetworkImage(
-      imageUrl: media.previewUrl,
+    final image = SpotPreviewImage(
+      url: media.previewUrl,
+      decodeWidth: (width * dpr).round(),
+      previewWidth: (spotListThumbnailSize * dpr).round(),
       fit: BoxFit.cover,
-      width: width,
-      memCacheWidth: (width * dpr).round(),
-      placeholder: (_, _) => fallback,
-      errorWidget: (_, _, _) => fallback,
+      fallback: fallback,
     );
     return switch (media) {
       SpotPhoto() => image,

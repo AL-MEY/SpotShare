@@ -19,8 +19,6 @@ class NearbySpotTile extends StatelessWidget {
     required this.selected,
   });
 
-  static const _thumbnailSize = 60.0;
-
   final Spot spot;
   final double? distanceInMeters;
   final bool selected;
@@ -59,14 +57,14 @@ class NearbySpotTile extends StatelessWidget {
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(theme.radius.rS),
                   child: SizedBox.square(
-                    dimension: _thumbnailSize,
+                    dimension: spotListThumbnailSize,
                     child: coverUrl == null
                         ? placeholder
                         : CachedNetworkImage(
                             imageUrl: coverUrl,
                             fit: BoxFit.cover,
                             memCacheWidth:
-                                (_thumbnailSize *
+                                (spotListThumbnailSize *
                                         MediaQuery.devicePixelRatioOf(context))
                                     .round(),
                             placeholder: (_, _) => placeholder,
