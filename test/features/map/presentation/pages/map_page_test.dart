@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotshare/core/error/failure.dart';
-import 'package:spotshare/core/router/hero_tags.dart';
+import 'package:spotshare/core/router/spot_media_transition.dart';
 import 'package:spotshare/features/map/presentation/pages/map_page.dart';
 import 'package:spotshare/features/map/presentation/providers/map_providers.dart';
 import 'package:spotshare/features/map/presentation/widgets/cluster_pin.dart';
@@ -147,7 +147,7 @@ void main() {
     expect(camera.moves.single.zoom, greaterThan(initialMapZoom));
   });
 
-  testWidgets('ouvre la fiche au tap, avec le Hero de la vignette', (
+  testWidgets('ouvre la fiche au tap, avec le même Hero que la vignette', (
     tester,
   ) async {
     await pumpMap(tester);
@@ -163,6 +163,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(SpotDetailPage), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(SpotDetailPage),
+        matching: find.byWidgetPredicate(
+          (w) => w is Hero && w.tag == spotMediaHeroTag('a', 0),
+        ),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('localisation refusée : bandeau, centre de repli, Réessayer', (

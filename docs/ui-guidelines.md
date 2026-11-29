@@ -28,7 +28,7 @@
 
 ## Animations et fluidité
 
-- Transitions `Hero` entre une carte du feed / de la carte et la fiche détaillée (même `tag` unique, ex. `spot-image-$id`).
+- Transitions `Hero` entre une carte du feed / de la carte et la fiche détaillée (même `tag` unique, `spotMediaHeroTag(spotId, index)`, soit `spot-media-$spotId-$index`).
 - `AnimatedSwitcher` pour les transitions d'état (loading → data, favori on/off).
 - Objectif 60/120 fps : listes avec `ListView.builder` / `PageView.builder`, pas de travail lourd dans `build`, pas de rebuild global.
 

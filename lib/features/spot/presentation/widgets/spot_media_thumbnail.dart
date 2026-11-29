@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:spotshare/core/router/hero_tags.dart';
+import 'package:spotshare/core/router/spot_media_transition.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_media.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_preview_image.dart';

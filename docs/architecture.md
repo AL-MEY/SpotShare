@@ -15,7 +15,7 @@ lib/
 │   ├── layout/                # WindowSize (breakpoints compact / medium / expanded)
 │   ├── network/               # connectivityProvider, isOnlineProvider, isOnlineNowProvider
 │   ├── providers/             # notifiers génériques (SubmitController)
-│   ├── router/                # go_router + routes, tags Hero partagés (hero_tags.dart)
+│   ├── router/                # go_router + routes, tag Hero et taille de vignette partagés (spot_media_transition.dart)
 │   ├── theme/                 # ThemeData clair/sombre + AppTheme (theme_tailor)
 │   └── widgets/               # widgets génériques réutilisables (ErrorBottomSheet, LoadingButton…)
 ├── i18n/                      # fr.i18n.yaml, en.i18n.yaml + strings*.g.dart (slang)
@@ -83,7 +83,7 @@ Les `Failure` sont **levées** (`throw`), pas renvoyées dans un `Either`/`Resul
 
 - Chemins déclarés dans `AppRoutes` ; naviguer avec `context.go(AppRoutes.xxx)`, jamais avec une chaîne en dur.
 - Ajouter un écran = une constante dans `AppRoutes` + un `GoRoute` dans `routerProvider`.
-- Fiche spot : `AppRoutes.spotDetail(spotId)` (`/spots/:spotId`, `SpotDetailPage`), réservée aux connectés comme toute route hors `AppRoutes.public`. Le spot de la liste est passé en `extra` (`context.push(..., extra: spot)`) et reçu en `initialSpot` : affiché pendant le chargement, il donne sa cible à la transition `Hero`. Sans `extra` (lien direct), chargement : `SpotDetailSkeleton`. Erreur (dont spot supprimé) : `SpotLoadError` avec « Réessayer ». `AppRoutes.spotMedia(spotId, index)` pointe vers la route enfant `media` (visionneuse plein écran). `spotMediaHeroTag` (`core/router/hero_tags.dart`) fournit le tag `Hero` partagé entre la liste de la carte, la fiche et la visionneuse.
+- Fiche spot : `AppRoutes.spotDetail(spotId)` (`/spots/:spotId`, `SpotDetailPage`), réservée aux connectés comme toute route hors `AppRoutes.public`. Le spot de la liste est passé en `extra` (`context.push(..., extra: spot)`) et reçu en `initialSpot` : affiché pendant le chargement, il donne sa cible à la transition `Hero`. Sans `extra` (lien direct), chargement : `SpotDetailSkeleton`. Erreur (dont spot supprimé) : `SpotLoadError` avec « Réessayer ». `AppRoutes.spotMedia(spotId, index)` pointe vers la route enfant `media` (visionneuse plein écran). `spotMediaHeroTag` (`core/router/spot_media_transition.dart`) fournit le tag `Hero` partagé entre la liste de la carte, la fiche et la visionneuse.
 - Route inconnue : `NotFoundPage` (`core/router/not_found_page.dart`).
 - Garde dans le `redirect` du `GoRouter`, réévaluée à chaque changement de `authStateProvider` ou de `currentProfileProvider` :
   - visiteur : seulement les routes de `AppRoutes.public` (sinon retour à `welcome`). Une route accessible sans compte s'ajoute à `AppRoutes.public` ;
