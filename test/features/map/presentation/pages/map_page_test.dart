@@ -14,6 +14,7 @@ import 'package:spotshare/features/spot/domain/entities/geo_position.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_category.dart';
 import 'package:spotshare/features/spot/presentation/pages/spot_detail_page.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
+import 'package:spotshare/features/spot_editor/presentation/pages/spot_editor_page.dart';
 
 import '../../../../helpers/fake_auth_repository.dart';
 import '../../../../helpers/fake_location_repository.dart';
@@ -301,5 +302,15 @@ void main() {
     await tester.pump();
 
     expect(camera.moves.single.target, FakeLocationRepository.paris);
+  });
+
+  testWidgets('le bouton + ouvre le formulaire de création', (tester) async {
+    await pumpMap(tester);
+
+    await tester.tap(find.byTooltip('Ajouter un spot'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SpotEditorPage), findsOneWidget);
+    expect(find.text('Nouveau spot'), findsOneWidget);
   });
 }

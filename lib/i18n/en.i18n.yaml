@@ -81,6 +81,7 @@ map:
   searchHint: Search a spot, a tag…
   all: All
   recenter: Recenter on my position
+  addSpot: Add a spot
   view2d: 2D
   view3d: 3D
   switchTo2d: Switch to 2D view

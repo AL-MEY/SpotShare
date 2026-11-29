@@ -203,6 +203,7 @@ class _Translations$map$en extends Translations$map$fr {
 	@override String get searchHint => 'Search a spot, a tag…';
 	@override String get all => 'All';
 	@override String get recenter => 'Recenter on my position';
+	@override String get addSpot => 'Add a spot';
 	@override String get view2d => '2D';
 	@override String get view3d => '3D';
 	@override String get switchTo2d => 'Switch to 2D view';
@@ -660,6 +661,7 @@ extension on TranslationsEn {
 			'map.searchHint' => 'Search a spot, a tag…',
 			'map.all' => 'All',
 			'map.recenter' => 'Recenter on my position',
+			'map.addSpot' => 'Add a spot',
 			'map.view2d' => '2D',
 			'map.view3d' => '3D',
 			'map.switchTo2d' => 'Switch to 2D view',
