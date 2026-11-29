@@ -71,6 +71,20 @@ void main() {
     expect(repository.newSpotId(), 'abc');
   });
 
+  test('spotExists vient de la source de données', () async {
+    when(() => remote.spotExists('s1')).thenAnswer((_) async => true);
+
+    expect(await repository.spotExists('s1'), isTrue);
+  });
+
+  test('spotExists convertit une panne réseau en NetworkFailure', () {
+    when(() => remote.spotExists(any())).thenThrow(
+      FirebaseException(plugin: 'cloud_firestore', code: 'unavailable'),
+    );
+
+    expect(repository.spotExists('s1'), throwsA(isA<NetworkFailure>()));
+  });
+
   group('createSpot', () {
     test('envoie les photos puis écrit le document avec leurs URL', () async {
       final draft = buildDraft(

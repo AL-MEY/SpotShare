@@ -17,6 +17,9 @@ class SpotEditorRemoteDataSource {
   // Calculé sur l'appareil, sans réseau.
   String newSpotId() => _spots.doc().id;
 
+  Future<bool> spotExists(String spotId) async =>
+      (await _spots.doc(spotId).get()).exists;
+
   Future<void> createSpot(
     String spotId,
     SpotWriteDto spot, {

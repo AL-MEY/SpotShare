@@ -1,6 +1,7 @@
 import 'package:spotshare/features/spot/domain/entities/geo_position.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_category.dart';
 import 'package:spotshare/features/spot_editor/domain/entities/draft_media.dart';
+import 'package:spotshare/features/spot_editor/domain/entities/pending_spot.dart';
 import 'package:spotshare/features/spot_editor/domain/entities/spot_draft.dart';
 
 const paris = GeoPosition(latitude: 48.8566, longitude: 2.3522);
@@ -22,4 +23,19 @@ SpotDraft buildDraft({
   location: location,
   media: media,
   tags: tags,
+);
+
+// Spot en attente de publication, valide par défaut.
+PendingSpot buildPending({
+  String spotId = 'p1',
+  String authorId = 'uid',
+  SpotDraft? draft,
+  DateTime? queuedAt,
+  PendingSpotStatus status = PendingSpotStatus.waiting,
+}) => PendingSpot(
+  spotId: spotId,
+  authorId: authorId,
+  draft: draft ?? buildDraft(),
+  queuedAt: queuedAt ?? DateTime(2026, 11, 29),
+  status: status,
 );

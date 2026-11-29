@@ -17,6 +17,15 @@ class FirebaseSpotEditorRepository implements SpotEditorRepository {
   String newSpotId() => _remote.newSpotId();
 
   @override
+  Future<bool> spotExists(String spotId) async {
+    try {
+      return await _remote.spotExists(spotId);
+    } catch (e) {
+      throw failureFrom(e);
+    }
+  }
+
+  @override
   Future<void> createSpot(
     String spotId,
     SpotDraft draft, {

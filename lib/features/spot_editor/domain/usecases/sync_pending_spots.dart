@@ -1,0 +1,58 @@
+import 'package:spotshare/core/error/failure.dart';
+import 'package:spotshare/features/spot_editor/domain/entities/pending_spot.dart';
+import 'package:spotshare/features/spot_editor/domain/entities/spot_draft_rules.dart';
+import 'package:spotshare/features/spot_editor/domain/repositories/geocoding_repository.dart';
+import 'package:spotshare/features/spot_editor/domain/repositories/pending_spot_repository.dart';
+import 'package:spotshare/features/spot_editor/domain/repositories/spot_editor_repository.dart';
+
+// Au retour du réseau : publie les spots mis en attente par un utilisateur, du plus ancien au plus récent.
+class SyncPendingSpots {
+  const SyncPendingSpots(this._queue, this._editor, this._geocoding);
+
+  final PendingSpotRepository _queue;
+  final SpotEditorRepository _editor;
+  final GeocodingRepository _geocoding;
+
+  // Renvoie le nombre de spots publiés.
+  Future<int> call({
+    required String authorId,
+    required String languageCode,
+  }) async {
+    var published = 0;
+    for (final pending in await _queue.load()) {
+      if (pending.authorId != authorId) continue;
+      if (pending.status != PendingSpotStatus.waiting) continue;
+      try {
+        await _publish(pending, languageCode);
+        await _queue.remove(pending.spotId);
+        published++;
+      } on NetworkFailure {
+        // Toujours pas de réseau : inutile d'essayer les suivants, on reprendra au prochain retour.
+        break;
+      } on Failure {
+        // Refus qui ne se réglera pas tout seul (droits, contenu) : on le signale et on passe au suivant.
+        await _queue.setStatus(pending.spotId, PendingSpotStatus.failed);
+      }
+    }
+    return published;
+  }
+
+  Future<void> _publish(PendingSpot pending, String languageCode) async {
+    // Déjà publié lors d'un essai coupé juste avant le retrait de la file : rien à renvoyer.
+    if (await _editor.spotExists(pending.spotId)) return;
+    var draft = pending.draft;
+    final location = draft.location;
+    if (draft.address.trim().isEmpty && location != null) {
+      final address = await _geocoding.addressOf(
+        location,
+        languageCode: languageCode,
+      );
+      draft = draft.copyWith(address: address);
+    }
+    await _editor.createSpot(
+      pending.spotId,
+      SpotDraftRules.validated(draft),
+      authorId: pending.authorId,
+    );
+  }
+}
