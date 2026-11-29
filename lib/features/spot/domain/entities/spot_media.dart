@@ -26,8 +26,6 @@ final class SpotVideo extends SpotMedia {
     required this.duration,
   });
 
-  static const maxDuration = Duration(seconds: 60);
-
   final String thumbnailUrl;
   final Duration duration;
 

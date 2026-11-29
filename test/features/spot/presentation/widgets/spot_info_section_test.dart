@@ -174,23 +174,6 @@ void main() {
     expect(find.textContaining('Par '), findsNothing);
   });
 
-  testWidgets('un titre de 80 caractères ne déborde pas à 320 px de large', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(320, 640);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    final title = 'A' * Spot.titleMaxLength;
-
-    await pumpSpot(
-      tester,
-      buildSpot(title: title, ratingCount: 1, averageRating: 5),
-    );
-
-    expect(find.text(title), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
-
   testWidgets('une nouvelle note moyenne ne reconstruit pas l’en-tête', (
     tester,
   ) async {

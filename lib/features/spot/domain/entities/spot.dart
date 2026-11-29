@@ -19,14 +19,6 @@ class Spot {
     required this.favoriteCount,
   });
 
-  static const titleMinLength = 3;
-  static const titleMaxLength = 80;
-  static const descriptionMaxLength = 2000;
-  static const addressMaxLength = 200;
-  static const maxMedia = 10;
-  static const maxTags = 10;
-  static const tagMaxLength = 24;
-
   final String id;
   final String title;
   final String description;
