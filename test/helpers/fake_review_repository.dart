@@ -1,0 +1,135 @@
+import 'dart:async';
+
+import 'package:spotshare/core/error/failure.dart';
+import 'package:spotshare/features/spot/domain/entities/rating.dart';
+import 'package:spotshare/features/spot/domain/entities/review_reply.dart';
+import 'package:spotshare/features/spot/domain/entities/spot_review.dart';
+import 'package:spotshare/features/spot/domain/repositories/review_repository.dart';
+
+class FakeReviewRepository implements ReviewRepository {
+  FakeReviewRepository([List<SpotReview>? reviews]) : _reviews = reviews ?? [];
+
+  List<SpotReview> _reviews;
+  SpotReview? _myReview;
+  final _replies = <String, List<ReviewReply>>{};
+  Failure? failure;
+  // Si non nul, chaque écriture l'attend avant d'être journalisée.
+  Completer<void>? gate;
+  final saved = <({int rating, String text, bool isNew})>[];
+  final deletedReviews = <String>[];
+  final addedReplies = <({String reviewId, String text})>[];
+  final deletedReplies = <String>[];
+  final requestedLimits = <int>[];
+  final _reviewsController = StreamController<List<SpotReview>>.broadcast();
+  final _myReviewController = StreamController<SpotReview?>.broadcast();
+  final _repliesController =
+      StreamController<(String, List<ReviewReply>)>.broadcast();
+
+  Future<void> dispose() => Future.wait([
+    _reviewsController.close(),
+    _myReviewController.close(),
+    _repliesController.close(),
+  ]);
+
+  void emit(List<SpotReview> reviews) {
+    _reviews = reviews;
+    _reviewsController.add(reviews);
+  }
+
+  void emitMyReview(SpotReview? review) {
+    _myReview = review;
+    _myReviewController.add(review);
+  }
+
+  void emitReplies(String reviewId, List<ReviewReply> replies) {
+    _replies[reviewId] = replies;
+    _repliesController.add((reviewId, replies));
+  }
+
+  Future<void> _beforeWrite() async {
+    final failure = this.failure;
+    if (failure != null) throw failure;
+    await gate?.future;
+  }
+
+  @override
+  Stream<List<SpotReview>> watchReviews(
+    String spotId, {
+    required int limit,
+  }) async* {
+    requestedLimits.add(limit);
+    final failure = this.failure;
+    if (failure != null) throw failure;
+    // Comme Firestore, chaque émission est tronquée à la limite demandée.
+    yield _reviews.take(limit).toList();
+    yield* _reviewsController.stream.map((r) => r.take(limit).toList());
+  }
+
+  @override
+  Stream<SpotReview?> watchMyReview({
+    required String spotId,
+    required String userId,
+  }) async* {
+    final failure = this.failure;
+    if (failure != null) throw failure;
+    yield _myReview;
+    yield* _myReviewController.stream;
+  }
+
+  @override
+  Future<void> saveReview({
+    required String spotId,
+    required String userId,
+    required Rating rating,
+    required String text,
+    required bool isNew,
+  }) async {
+    await _beforeWrite();
+    saved.add((rating: rating.value, text: text, isNew: isNew));
+  }
+
+  @override
+  Future<void> deleteReview({
+    required String spotId,
+    required String userId,
+  }) async {
+    await _beforeWrite();
+    deletedReviews.add(userId);
+  }
+
+  @override
+  Stream<List<ReviewReply>> watchReplies({
+    required String spotId,
+    required String reviewId,
+    required int limit,
+  }) async* {
+    requestedLimits.add(limit);
+    final failure = this.failure;
+    if (failure != null) throw failure;
+    yield (_replies[reviewId] ?? const []).take(limit).toList();
+    yield* _repliesController.stream
+        .where((e) => e.$1 == reviewId)
+        .map((e) => e.$2.take(limit).toList());
+  }
+
+  @override
+  Future<void> addReply({
+    required String spotId,
+    required String reviewId,
+    required String authorId,
+    required String text,
+  }) async {
+    await _beforeWrite();
+    addedReplies.add((reviewId: reviewId, text: text));
+  }
+
+  @override
+  Future<void> deleteReply({
+    required String spotId,
+    required String reviewId,
+    required String replyId,
+  }) async {
+    await _beforeWrite();
+    deletedReplies.add(replyId);
+  }
+}

@@ -1,8 +1,11 @@
 import 'package:spotshare/features/spot/domain/entities/geo_position.dart';
+import 'package:spotshare/features/spot/domain/entities/rating.dart';
+import 'package:spotshare/features/spot/domain/entities/review_reply.dart';
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_category.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_comment.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_media.dart';
+import 'package:spotshare/features/spot/domain/entities/spot_review.dart';
 
 const spotId = 's1';
 
@@ -54,6 +57,34 @@ SpotComment buildComment({
   String text = 'Super endroit',
   DateTime? createdAt,
 }) => SpotComment(
+  id: id,
+  authorId: authorId,
+  text: text,
+  createdAt: createdAt ?? DateTime(2026, 11, 2),
+);
+
+SpotReview buildReview({
+  String authorId = 'other',
+  int rating = 4,
+  String text = 'Super endroit',
+  DateTime? createdAt,
+  DateTime? updatedAt,
+  int replyCount = 0,
+}) => SpotReview(
+  authorId: authorId,
+  rating: Rating(rating),
+  text: text,
+  createdAt: createdAt ?? DateTime(2026, 11),
+  updatedAt: updatedAt ?? createdAt ?? DateTime(2026, 11),
+  replyCount: replyCount,
+);
+
+ReviewReply buildReply({
+  String id = 'r1',
+  String authorId = 'other',
+  String text = 'Merci !',
+  DateTime? createdAt,
+}) => ReviewReply(
   id: id,
   authorId: authorId,
   text: text,
