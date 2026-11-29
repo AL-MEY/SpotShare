@@ -18,32 +18,28 @@ class SpotDetailPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(spotContentProvider(spotId));
     final initial = initialSpot;
-    // Le spot de la liste s'affiche dès la 1re frame : la transition Hero a sa cible.
-    final spot = switch (state) {
-      AsyncError() => null,
-      AsyncData(:final value) => value,
-      _ => initial == null ? null : withoutServerFields(initial),
+    final Widget body = switch (state) {
+      AsyncError(:final error) => SpotLoadError(
+        failure: asFailure(error),
+        onRetry: () => ref.invalidate(spotProvider(spotId)),
+      ),
+      AsyncData(:final value) => SpotDetailLayout(spot: value),
+      // Le spot de la liste s'affiche dès la 1re frame : la transition Hero a sa cible.
+      _ when initial != null => SpotDetailLayout(
+        spot: withoutServerFields(initial),
+      ),
+      // Lien direct sans spot transmis : squelette.
+      _ => const SpotDetailSkeleton(),
     };
     return Scaffold(
       // Retour seulement hors fiche : la fiche a sa propre barre.
-      appBar: spot != null
+      appBar: body is SpotDetailLayout
           ? null
           : AppBar(
               backgroundColor: Colors.transparent,
               leading: const SpotBackButton(),
             ),
-      body: AnimatedSwitcher(
-        duration: kThemeAnimationDuration,
-        child: switch (state) {
-          AsyncError(:final error) => SpotLoadError(
-            failure: asFailure(error),
-            onRetry: () => ref.invalidate(spotProvider(spotId)),
-          ),
-          _ when spot != null => SpotDetailLayout(spot: spot),
-          // Lien direct sans spot transmis : squelette.
-          _ => const SpotDetailSkeleton(),
-        },
-      ),
+      body: AnimatedSwitcher(duration: kThemeAnimationDuration, child: body),
     );
   }
 }
