@@ -39,3 +39,20 @@ PendingSpot buildPending({
   queuedAt: queuedAt ?? DateTime(2026, 11, 29),
   status: status,
 );
+
+// Spot enregistré hors ligne avec une adresse tapée : il n'a pas encore de position.
+PendingSpot buildUnplacedPending({
+  String spotId = 'p1',
+  String address = 'place du tertre',
+}) => PendingSpot(
+  spotId: spotId,
+  authorId: 'uid',
+  draft: SpotDraft(
+    title: 'Belvédère',
+    category: SpotCategory.viewpoint,
+    address: address,
+    media: const [LocalPhoto('/tmp/photo1.jpg')],
+  ),
+  queuedAt: DateTime(2026, 11, 29),
+  status: PendingSpotStatus.needsLocation,
+);

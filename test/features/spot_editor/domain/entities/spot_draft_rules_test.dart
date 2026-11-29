@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
+import 'package:spotshare/features/spot/domain/entities/spot_category.dart';
 import 'package:spotshare/features/spot_editor/domain/entities/draft_media.dart';
 import 'package:spotshare/features/spot_editor/domain/entities/spot_draft.dart';
 import 'package:spotshare/features/spot_editor/domain/entities/spot_draft_issue.dart';
@@ -162,6 +163,44 @@ void main() {
       final draft = buildDraft(title: 'ab');
 
       expect(() => SpotDraftRules.validated(draft), throwsArgumentError);
+    });
+  });
+
+  group('hors ligne', () {
+    test('une position sans adresse suffit', () {
+      expect(SpotDraftRules.allOffline(buildDraft(address: '')), isEmpty);
+    });
+
+    test('une adresse sans position suffit', () {
+      final draft = SpotDraft(
+        title: 'Café du coin',
+        category: SpotCategory.cafe,
+        address: 'place du tertre',
+        media: buildDraft().media,
+      );
+
+      expect(SpotDraftRules.allOffline(draft), isEmpty);
+      expect(SpotDraftRules.validatedOffline(draft).location, isNull);
+    });
+
+    test('sans adresse ni position, les deux manquent', () {
+      final draft = SpotDraft(
+        title: 'Café du coin',
+        category: SpotCategory.cafe,
+        media: buildDraft().media,
+      );
+
+      expect(SpotDraftRules.allOffline(draft), {
+        SpotDraftIssue.addressMissing,
+        SpotDraftIssue.locationMissing,
+      });
+      expect(() => SpotDraftRules.validatedOffline(draft), throwsArgumentError);
+    });
+
+    test('les autres règles restent exigées', () {
+      final issues = SpotDraftRules.allOffline(buildDraft(media: const []));
+
+      expect(issues, {SpotDraftIssue.mediaMissing});
     });
   });
 }

@@ -639,6 +639,10 @@ class _Translations$spotEditor$offline$en extends Translations$spotEditor$offlin
 	@override String get failed => 'Publication refused';
 	@override String retry({required Object title}) => 'Try publishing ${title} again';
 	@override String remove({required Object title}) => 'Remove ${title} from the queue';
+	@override String get needsLocation => 'Address to confirm';
+	@override String confirm({required Object title}) => 'Confirm the address of ${title}';
+	@override String confirmTitle({required Object title}) => 'Where is ${title}?';
+	@override String confirmHint({required Object address}) => 'Address entered: ${address}';
 }
 
 /// The flat map containing all translations for locale <en>.
@@ -847,6 +851,10 @@ extension on TranslationsEn {
 			'spotEditor.offline.failed' => 'Publication refused',
 			'spotEditor.offline.retry' => ({required Object title}) => 'Try publishing ${title} again',
 			'spotEditor.offline.remove' => ({required Object title}) => 'Remove ${title} from the queue',
+			'spotEditor.offline.needsLocation' => 'Address to confirm',
+			'spotEditor.offline.confirm' => ({required Object title}) => 'Confirm the address of ${title}',
+			'spotEditor.offline.confirmTitle' => ({required Object title}) => 'Where is ${title}?',
+			'spotEditor.offline.confirmHint' => ({required Object address}) => 'Address entered: ${address}',
 			_ => null,
 		};
 	}

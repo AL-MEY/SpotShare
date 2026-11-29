@@ -6,6 +6,14 @@ import 'package:spotshare/features/spot_editor/domain/entities/pending_spot.dart
 import 'package:spotshare/features/spot_editor/domain/entities/spot_draft.dart';
 
 extension PendingSpotDtoMapper on PendingSpotDto {
+  GeoPosition? get _location => switch ((latitude, longitude)) {
+    (final latitude?, final longitude?) => GeoPosition(
+      latitude: latitude,
+      longitude: longitude,
+    ),
+    _ => null,
+  };
+
   PendingSpot toEntity() => PendingSpot(
     spotId: spotId,
     authorId: authorId,
@@ -23,7 +31,7 @@ extension PendingSpotDtoMapper on PendingSpotDto {
         orElse: () => SpotCategory.other,
       ),
       address: address,
-      location: GeoPosition(latitude: latitude, longitude: longitude),
+      location: _location,
       media: [for (final path in photoPaths) LocalPhoto(path)],
       tags: tags,
     ),
@@ -31,13 +39,10 @@ extension PendingSpotDtoMapper on PendingSpotDto {
 }
 
 extension PendingSpotMapper on PendingSpot {
-  // Un spot en file a toujours une catégorie et une position : QueueSpot l'a vérifié avant.
+  // Un spot en file a toujours une catégorie : QueueSpot l'a vérifié avant. Sa position, elle, peut encore manquer.
   PendingSpotDto toDto() {
     final category = draft.category;
-    final location = draft.location;
-    if (category == null || location == null) {
-      throw StateError('spot en attente incomplet');
-    }
+    if (category == null) throw StateError('spot en attente sans catégorie');
     return PendingSpotDto(
       spotId: spotId,
       authorId: authorId,
@@ -47,8 +52,8 @@ extension PendingSpotMapper on PendingSpot {
       description: draft.description,
       category: category.name,
       address: draft.address,
-      latitude: location.latitude,
-      longitude: location.longitude,
+      latitude: draft.location?.latitude,
+      longitude: draft.location?.longitude,
       photoPaths: [
         for (final media in draft.media)
           if (media case LocalPhoto(:final path)) path,

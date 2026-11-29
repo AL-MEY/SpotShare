@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotshare/features/spot_editor/domain/entities/pending_spot.dart';
+import 'package:spotshare/features/spot_editor/domain/entities/spot_draft.dart';
 import 'package:spotshare/features/spot_editor/domain/usecases/queue_spot.dart';
 
 import '../../../../helpers/fake_pending_spot_repository.dart';
@@ -58,6 +59,32 @@ void main() {
       () => queueSpot(buildDraft(media: const []), authorId: 'uid'),
       throwsArgumentError,
     );
+    expect(queue.spots, isEmpty);
+  });
+
+  test('une adresse tapée sans position attend d\'être placée', () async {
+    final draft = SpotDraft(
+      title: 'Belvédère',
+      category: buildDraft().category,
+      address: ' place du tertre ',
+      media: buildDraft().media,
+    );
+
+    final pending = await queueSpot(draft, authorId: 'uid');
+
+    expect(pending.status, PendingSpotStatus.needsLocation);
+    expect(pending.draft.address, 'place du tertre');
+    expect(pending.draft.location, isNull);
+  });
+
+  test('refuse un spot sans adresse ni position', () {
+    final draft = SpotDraft(
+      title: 'Belvédère',
+      category: buildDraft().category,
+      media: buildDraft().media,
+    );
+
+    expect(() => queueSpot(draft, authorId: 'uid'), throwsArgumentError);
     expect(queue.spots, isEmpty);
   });
 }

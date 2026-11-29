@@ -16,7 +16,16 @@ class PendingSpotsBanner extends ConsumerWidget {
     final spots = ref.watch(pendingSpotsProvider).value ?? const [];
     if (spots.isEmpty) return const SizedBox.shrink();
     final hasFailure = spots.any((s) => s.status == PendingSpotStatus.failed);
+    // Une adresse à confirmer demande un geste de l'utilisateur : l'icône le signale.
+    final needsAction = spots.any(
+      (s) => s.status == PendingSpotStatus.needsLocation,
+    );
     final color = hasFailure ? theme.colors.error : theme.colors.foreground;
+    final icon = switch ((hasFailure, needsAction)) {
+      (true, _) => Icons.error_outline,
+      (false, true) => Icons.edit_location_alt_outlined,
+      (false, false) => Icons.cloud_upload_outlined,
+    };
     return Material(
       color: theme.colors.background,
       shape: const StadiumBorder(),
@@ -38,11 +47,7 @@ class PendingSpotsBanner extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             spacing: theme.spacing.spacingXs,
             children: [
-              Icon(
-                hasFailure ? Icons.error_outline : Icons.cloud_upload_outlined,
-                size: theme.spacing.spacingL,
-                color: color,
-              ),
+              Icon(icon, size: theme.spacing.spacingL, color: color),
               Flexible(
                 child: Text(
                   context.t.spotEditor.offline.banner(n: spots.length),

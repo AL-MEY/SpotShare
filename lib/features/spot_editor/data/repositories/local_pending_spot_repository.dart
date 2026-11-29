@@ -64,6 +64,18 @@ class LocalPendingSpotRepository implements PendingSpotRepository {
   });
 
   @override
+  Future<void> update(PendingSpot spot) => _oneAtATime(() async {
+    try {
+      await _save([
+        for (final current in await load())
+          current.spotId == spot.spotId ? spot : current,
+      ]);
+    } catch (e) {
+      throw failureFrom(e);
+    }
+  });
+
+  @override
   Future<void> setStatus(String spotId, PendingSpotStatus status) =>
       _oneAtATime(() async {
         try {

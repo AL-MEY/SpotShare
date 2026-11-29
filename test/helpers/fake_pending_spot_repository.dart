@@ -34,6 +34,14 @@ class FakePendingSpotRepository implements PendingSpotRepository {
   }
 
   @override
+  Future<void> update(PendingSpot spot) async {
+    final index = _spots.indexWhere((s) => s.spotId == spot.spotId);
+    if (index < 0) return;
+    _spots[index] = spot;
+    _changed();
+  }
+
+  @override
   Future<void> setStatus(String spotId, PendingSpotStatus status) async {
     final index = _spots.indexWhere((s) => s.spotId == spotId);
     if (index < 0) return;

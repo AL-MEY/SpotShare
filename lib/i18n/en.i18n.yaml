@@ -255,3 +255,7 @@ spotEditor:
     failed: Publication refused
     retry: Try publishing ${title} again
     remove: Remove ${title} from the queue
+    needsLocation: Address to confirm
+    confirm: Confirm the address of ${title}
+    confirmTitle: Where is ${title}?
+    confirmHint: 'Address entered: ${address}'

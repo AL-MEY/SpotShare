@@ -24,8 +24,8 @@ class PendingSpotDto {
     description: json['description'] as String,
     category: json['category'] as String,
     address: json['address'] as String,
-    latitude: (json['latitude'] as num).toDouble(),
-    longitude: (json['longitude'] as num).toDouble(),
+    latitude: (json['latitude'] as num?)?.toDouble(),
+    longitude: (json['longitude'] as num?)?.toDouble(),
     photoPaths: (json['photoPaths'] as List<dynamic>).cast<String>(),
     tags: (json['tags'] as List<dynamic>).cast<String>(),
   );
@@ -38,8 +38,9 @@ class PendingSpotDto {
   final String description;
   final String category;
   final String address;
-  final double latitude;
-  final double longitude;
+  // Absentes pour un spot enregistré avec une adresse tapée, pas encore placé.
+  final double? latitude;
+  final double? longitude;
   // Chemins des photos sur l'appareil : un spot créé hors ligne n'a encore rien en ligne.
   final List<String> photoPaths;
   final List<String> tags;

@@ -1,8 +1,11 @@
+import 'package:spotshare/features/spot_editor/domain/entities/address_suggestion.dart';
 import 'package:spotshare/features/spot_editor/domain/entities/spot_draft.dart';
 
 enum PendingSpotStatus {
   // Attend le réseau : sera publié au prochain essai.
   waiting,
+  // Enregistré avec une adresse tapée mais sans position : il faut d'abord trouver où il est.
+  needsLocation,
   // Refusé pour une autre raison que le réseau : ne repart que si l'utilisateur le demande.
   failed,
 }
@@ -32,6 +35,12 @@ class PendingSpot {
         queuedAt: queuedAt,
         status: status ?? this.status,
       );
+
+  // Le même spot une fois son adresse retrouvée : il a une position, il peut partir.
+  PendingSpot locatedAt(AddressSuggestion choice) => copyWith(
+    draft: draft.copyWith(address: choice.label, location: choice.position),
+    status: PendingSpotStatus.waiting,
+  );
 
   @override
   bool operator ==(Object other) =>

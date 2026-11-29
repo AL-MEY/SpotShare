@@ -13,15 +13,18 @@ class QueueSpot {
   final SpotEditorRepository _editor;
   final DateTime Function() _now;
 
-  // L'adresse peut manquer : sans réseau on ne peut pas la chercher, elle sera trouvée à la publication.
+  // Sans réseau, ni recherche d'adresse ni adresse d'une position : il suffit d'avoir l'une des deux.
   Future<PendingSpot> call(SpotDraft draft, {required String authorId}) {
-    final cleaned = SpotDraftRules.validated(draft, allowMissingAddress: true);
+    final cleaned = SpotDraftRules.validatedOffline(draft);
     return _queue.add(
       PendingSpot(
         spotId: _editor.newSpotId(),
         authorId: authorId,
         draft: cleaned,
         queuedAt: _now(),
+        status: cleaned.location == null
+            ? PendingSpotStatus.needsLocation
+            : PendingSpotStatus.waiting,
       ),
     );
   }

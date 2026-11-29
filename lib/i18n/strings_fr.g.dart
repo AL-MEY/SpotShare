@@ -1040,6 +1040,18 @@ class Translations$spotEditor$offline$fr {
 
 	/// fr: 'Retirer ${title} de la file'
 	String remove({required Object title}) => 'Retirer ${title} de la file';
+
+	/// fr: 'Adresse à confirmer'
+	String get needsLocation => 'Adresse à confirmer';
+
+	/// fr: 'Confirmer l’adresse de ${title}'
+	String confirm({required Object title}) => 'Confirmer l’adresse de ${title}';
+
+	/// fr: 'Où se trouve ${title} ?'
+	String confirmTitle({required Object title}) => 'Où se trouve ${title} ?';
+
+	/// fr: 'Adresse saisie : ${address}'
+	String confirmHint({required Object address}) => 'Adresse saisie : ${address}';
 }
 
 /// The flat map containing all translations for locale <fr>.
@@ -1248,6 +1260,10 @@ extension on Translations {
 			'spotEditor.offline.failed' => 'Publication refusée',
 			'spotEditor.offline.retry' => ({required Object title}) => 'Réessayer de publier ${title}',
 			'spotEditor.offline.remove' => ({required Object title}) => 'Retirer ${title} de la file',
+			'spotEditor.offline.needsLocation' => 'Adresse à confirmer',
+			'spotEditor.offline.confirm' => ({required Object title}) => 'Confirmer l’adresse de ${title}',
+			'spotEditor.offline.confirmTitle' => ({required Object title}) => 'Où se trouve ${title} ?',
+			'spotEditor.offline.confirmHint' => ({required Object address}) => 'Adresse saisie : ${address}',
 			_ => null,
 		};
 	}

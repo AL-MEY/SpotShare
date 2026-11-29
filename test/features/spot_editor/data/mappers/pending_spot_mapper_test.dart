@@ -45,7 +45,16 @@ void main() {
     expect(dto.toEntity().status, PendingSpotStatus.waiting);
   });
 
-  test('refuse d\'écrire un spot sans catégorie ni position', () {
+  test('un spot pas encore placé garde une position absente', () {
+    final unplaced = buildUnplacedPending();
+
+    final restored = _roundTrip(unplaced);
+
+    expect(restored, unplaced);
+    expect(restored.draft.location, isNull);
+  });
+
+  test('refuse d\'écrire un spot sans catégorie', () {
     final incomplete = buildPending(draft: const SpotDraft(title: 'Café'));
 
     expect(incomplete.toDto, throwsStateError);

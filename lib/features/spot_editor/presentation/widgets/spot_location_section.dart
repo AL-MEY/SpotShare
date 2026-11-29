@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/error/failure.dart';
+import 'package:spotshare/core/network/connectivity_provider.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/core/widgets/error_bottom_sheet.dart';
 import 'package:spotshare/features/map/presentation/providers/map_providers.dart';
@@ -73,7 +74,11 @@ class SpotLocationSection extends ConsumerWidget {
     final location = ref.watch(
       spotDraftProvider(spotId).select((draft) => draft.location),
     );
-    final showIssue = ref.watch(draftIssuesVisibleProvider(spotId));
+    // Création hors ligne : une adresse tapée suffit, c'est le champ d'adresse qui porte l'erreur.
+    final isOnline = ref.watch(isOnlineProvider).value ?? true;
+    final needsPosition = spotId != null || isOnline;
+    final showIssue =
+        needsPosition && ref.watch(draftIssuesVisibleProvider(spotId));
     return EditorSection(
       title: t.spotEditor.sections.location,
       error: showIssue ? SpotDraftRules.location(location)?.message(t) : null,

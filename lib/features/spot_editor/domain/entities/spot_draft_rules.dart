@@ -50,15 +50,24 @@ abstract final class SpotDraftRules {
   static Set<SpotDraftIssue> all(
     SpotDraft draft, {
     bool allowMissingAddress = false,
+    bool allowMissingLocation = false,
   }) => {
     ?title(draft.title),
     ?description(draft.description),
     ?category(draft.category),
     ?address(draft.address, allowEmpty: allowMissingAddress),
-    ?location(draft.location),
+    if (!allowMissingLocation) ?location(draft.location),
     ?media(draft.media),
     ?tags(draft.tags),
   };
+
+  // Hors ligne, on ne peut ni chercher une adresse ni trouver celle d'une position : il suffit de savoir
+  // où est le spot d'une des deux façons. L'autre sera complétée au retour du réseau.
+  static Set<SpotDraftIssue> allOffline(SpotDraft draft) => all(
+    draft,
+    allowMissingAddress: draft.location != null,
+    allowMissingLocation: draft.address.trim().isNotEmpty,
+  );
 
   // « #Café » devient « café » ; null si le tag est vide, trop long ou contient une virgule (refusée par firestore.rules).
   static String? normalizeTag(String raw) {
@@ -86,12 +95,18 @@ abstract final class SpotDraftRules {
   );
 
   // Brouillon nettoyé et vérifié. L'écran valide avant d'enregistrer : un brouillon invalide ici est une erreur de programmation.
-  static SpotDraft validated(
-    SpotDraft draft, {
-    bool allowMissingAddress = false,
-  }) {
+  static SpotDraft validated(SpotDraft draft) => _checked(draft, all);
+
+  // Même vérification, avec les règles d'un spot gardé hors ligne.
+  static SpotDraft validatedOffline(SpotDraft draft) =>
+      _checked(draft, allOffline);
+
+  static SpotDraft _checked(
+    SpotDraft draft,
+    Set<SpotDraftIssue> Function(SpotDraft) issuesOf,
+  ) {
     final cleaned = clean(draft);
-    final issues = all(cleaned, allowMissingAddress: allowMissingAddress);
+    final issues = issuesOf(cleaned);
     if (issues.isNotEmpty) {
       throw ArgumentError.value(issues, 'draft', 'brouillon invalide');
     }
