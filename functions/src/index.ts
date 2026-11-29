@@ -8,6 +8,7 @@ import {
 } from 'firebase-functions/v2/firestore';
 import { ratingChanged, recomputeCount, recomputeRatingStats, updateIfExists } from './aggregates.js';
 import { geohashFor, locationChanged } from './geohash.js';
+import { deleteRepliesBefore } from './replies.js';
 
 // Doit correspondre à la localisation de la base Firestore (nam5 → us-central1).
 export const REGION = 'us-central1';
@@ -24,6 +25,10 @@ export const onReviewWritten = onDocumentWritten('spots/{spotId}/reviews/{uid}',
   if (!ratingChanged(event.data?.before.data(), event.data?.after.data())) return;
   return recomputeRatingStats(db, event.params.spotId);
 });
+
+export const onReviewDeleted = onDocumentDeleted('spots/{spotId}/reviews/{uid}', (event) =>
+  deleteRepliesBefore(db, event.params.spotId, event.params.uid, new Date(event.time)),
+);
 
 export const onCommentCreated = onDocumentCreated('spots/{spotId}/comments/{commentId}', (event) =>
   recomputeCount(db, event.params.spotId, comments),
