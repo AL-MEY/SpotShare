@@ -42,7 +42,6 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 
 	// Translations
 	late final Translations$app$fr app = Translations$app$fr.internal(_root);
-	late final Translations$home$fr home = Translations$home$fr.internal(_root);
 	late final Translations$welcome$fr welcome = Translations$welcome$fr.internal(_root);
 	late final Translations$auth$fr auth = Translations$auth$fr.internal(_root);
 	late final Translations$login$fr login = Translations$login$fr.internal(_root);
@@ -65,18 +64,6 @@ class Translations$app$fr {
 
 	/// fr: 'SpotShare'
 	String get title => 'SpotShare';
-}
-
-// Path: home
-class Translations$home$fr {
-	Translations$home$fr.internal(this._root);
-
-	final Translations _root; // ignore: unused_field
-
-	// Translations
-
-	/// fr: 'Se déconnecter'
-	String get signOut => 'Se déconnecter';
 }
 
 // Path: welcome
@@ -732,7 +719,6 @@ extension on Translations {
 	dynamic _flatMapFunction(String path) {
 		return switch (path) {
 			'app.title' => 'SpotShare',
-			'home.signOut' => 'Se déconnecter',
 			'welcome.tagline' => 'Partage tes meilleurs spots',
 			'welcome.start' => 'Commencer',
 			'welcome.alreadyHaveAccount' => 'J’ai déjà un compte',

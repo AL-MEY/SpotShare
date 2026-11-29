@@ -25,7 +25,7 @@ class MapProfileButton extends ConsumerWidget {
       itemBuilder: (context) => [
         PopupMenuItem<void>(
           onTap: () => ref.read(signOutProvider)(),
-          child: Text(t.home.signOut),
+          child: Text(t.profile.signOut),
         ),
       ],
       child: SizedBox.square(

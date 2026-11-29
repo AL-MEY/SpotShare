@@ -1,7 +1,5 @@
 app:
   title: SpotShare
-home:
-  signOut: Sign out
 welcome:
   tagline: Share your best spots
   start: Get started

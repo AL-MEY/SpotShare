@@ -40,7 +40,6 @@ class TranslationsEn extends Translations with BaseTranslations<AppLocale, Trans
 
 	// Translations
 	@override late final _Translations$app$en app = _Translations$app$en._(_root);
-	@override late final _Translations$home$en home = _Translations$home$en._(_root);
 	@override late final _Translations$welcome$en welcome = _Translations$welcome$en._(_root);
 	@override late final _Translations$auth$en auth = _Translations$auth$en._(_root);
 	@override late final _Translations$login$en login = _Translations$login$en._(_root);
@@ -61,16 +60,6 @@ class _Translations$app$en extends Translations$app$fr {
 
 	// Translations
 	@override String get title => 'SpotShare';
-}
-
-// Path: home
-class _Translations$home$en extends Translations$home$fr {
-	_Translations$home$en._(TranslationsEn root) : this._root = root, super.internal(root);
-
-	final TranslationsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get signOut => 'Sign out';
 }
 
 // Path: welcome
@@ -471,7 +460,6 @@ extension on TranslationsEn {
 	dynamic _flatMapFunction(String path) {
 		return switch (path) {
 			'app.title' => 'SpotShare',
-			'home.signOut' => 'Sign out',
 			'welcome.tagline' => 'Share your best spots',
 			'welcome.start' => 'Get started',
 			'welcome.alreadyHaveAccount' => 'I already have an account',
