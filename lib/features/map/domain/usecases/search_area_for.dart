@@ -29,7 +29,7 @@ class SearchAreaFor {
     );
   }
 
-  // Vrai quand la carte montre autre chose que la zone déjà chargée : elle a trop glissé, ou le zoom a nettement changé.
+  // Vrai si la carte a trop glissé ou si le zoom a nettement changé.
   bool isStale({required SearchArea loaded, required SearchArea shown}) {
     final drift = distanceInMeters(
       loaded.center.latitude,

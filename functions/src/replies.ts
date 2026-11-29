@@ -28,6 +28,7 @@ export async function deleteRepliesBefore(
   await Promise.all([...deletions, writer.close()]);
 }
 
+// Recompte au lieu d'incrémenter : un événement rejoué donne le même total.
 export async function recomputeReplyCount(
   db: Firestore,
   spotId: string,

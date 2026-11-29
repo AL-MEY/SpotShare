@@ -63,6 +63,7 @@ final deleteReplyProvider = Provider(
 
 final spotProvider = StreamProvider.autoDispose.family<Spot, String>(
   (ref, spotId) => ref.watch(spotRepositoryProvider).watchSpot(spotId),
+  // Pas de relance auto de Riverpod : l'erreur s'affiche tout de suite.
   retry: (_, _) => null,
 );
 
@@ -143,6 +144,7 @@ final reviewPageProvider = Provider.autoDispose
       );
     });
 
+// reviewId = uid de l'auteur : un seul avis par personne.
 typedef ReviewKey = ({String spotId, String reviewId});
 
 final reviewProvider = Provider.autoDispose.family<SpotReview?, ReviewKey>(

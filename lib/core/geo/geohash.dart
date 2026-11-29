@@ -35,7 +35,7 @@ String geohashFor(double latitude, double longitude, {int precision = 9}) {
 
 const _maxPrefixPrecision = 5;
 
-// Préfixes des cellules qui recouvrent le disque. La précision est la plus fine dont une cellule reste plus grande que le rayon : une grille 3 × 3 autour du centre suffit alors.
+// Grille 3 × 3 autour du centre, à la précision la plus fine dont une cellule couvre le rayon.
 Set<String> geohashPrefixesAround(
   double latitude,
   double longitude,

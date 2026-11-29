@@ -63,6 +63,7 @@ class NearbySpotTile extends StatelessWidget {
                         : CachedNetworkImage(
                             imageUrl: coverUrl,
                             fit: BoxFit.cover,
+                            // Même largeur que previewWidth de la galerie : même clé de cache.
                             memCacheWidth:
                                 (spotListThumbnailSize *
                                         MediaQuery.devicePixelRatioOf(context))

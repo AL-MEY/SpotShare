@@ -37,6 +37,7 @@ service cloud.firestore {
         allow create: if isOwner(reviewId)
           && exists(/databases/$(database)/documents/spots/$(spotId))
           && get(/databases/$(database)/documents/spots/$(spotId)).data.authorId != request.auth.uid
+          // hasOnly + hasAll : exactement ces champs, ni plus ni moins.
           && request.resource.data.keys().hasOnly(['rating', 'text', 'createdAt', 'updatedAt'])
           && request.resource.data.keys().hasAll(['rating', 'text', 'createdAt', 'updatedAt'])
           && isValidReviewContent(request.resource.data)

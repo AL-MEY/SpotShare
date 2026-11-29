@@ -38,6 +38,7 @@ final searchAreaForProvider = Provider((ref) => const SearchAreaFor());
 // Position de l'utilisateur ; en erreur si la localisation est refusée ou coupée.
 final userPositionProvider = FutureProvider.autoDispose<GeoPosition>(
   (ref) => ref.watch(getCurrentPositionProvider)(),
+  // Pas de relance auto de Riverpod : l'erreur s'affiche tout de suite.
   retry: (_, _) => null,
 );
 

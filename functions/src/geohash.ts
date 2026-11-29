@@ -7,7 +7,7 @@ export function geohashFor(lat: number, lng: number): string {
   return geohashForLocation([lat, lng], 9);
 }
 
-// Faux à la suppression ; sert aussi de garde-fou contre la boucle d'écriture de la function.
+// Faux à la suppression du spot.
 export function locationChanged(before?: LatLng, after?: LatLng): boolean {
   if (!after) return false;
   if (!before) return true;

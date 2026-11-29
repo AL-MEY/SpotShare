@@ -27,6 +27,7 @@ export function ratingChanged(
   return before?.rating !== after?.rating;
 }
 
+// Recompte au lieu d'incrémenter : un événement rejoué donne le même total.
 export async function recomputeRatingStats(db: Firestore, spotId: string): Promise<void> {
   const snapshot = await db
     .collection(`spots/${spotId}/reviews`)

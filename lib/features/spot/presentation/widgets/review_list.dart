@@ -44,6 +44,7 @@ class ReviewList extends ConsumerWidget {
         }
         return SliverList.builder(
           itemCount: ids.length + (data.hasMore ? 1 : 0),
+          // Retrouve la tuile par id quand un avis s'insère en tête : son fil déplié est conservé.
           findChildIndexCallback: (key) {
             final id = (key as ValueKey<String>).value;
             final i = ids.indexOf(id);

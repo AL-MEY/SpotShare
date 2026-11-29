@@ -45,7 +45,7 @@ export const onFavoriteDeleted = onDocumentDeleted('spots/{spotId}/favorites/{ui
   recomputeFavoriteCount(db, event.params.spotId),
 );
 
-// Ne réécrit rien si la position est inchangée : sans cette garde, l'écriture du geohash relancerait la function.
+// Garde anti-boucle : écrire le geohash relance la Function, qui ne doit alors rien réécrire.
 export const onSpotWritten = onDocumentWritten('spots/{spotId}', (event) => {
   const before = event.data?.before.data()?.location;
   const after = event.data?.after.data()?.location;
