@@ -445,6 +445,14 @@ class _Translations$spot$reviews$en extends Translations$spot$reviews$fr {
 	@override String get edited => '(edited)';
 	@override String tooLong({required Object max}) => '${max} characters max.';
 	@override String get ownSpot => 'This is your spot: you can’t review it, but you can reply to reviews.';
+	@override String get none => 'No reviews yet. Be the first!';
+	@override String get showMore => 'Show more reviews';
+	@override String get reply => 'Reply';
+	@override String showReplies({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Show reply',
+		other: 'Show ${n} replies',
+	);
+	@override String get hideReplies => 'Hide replies';
 }
 
 // Path: spot.media
@@ -594,6 +602,11 @@ extension on TranslationsEn {
 			'spot.reviews.edited' => '(edited)',
 			'spot.reviews.tooLong' => ({required Object max}) => '${max} characters max.',
 			'spot.reviews.ownSpot' => 'This is your spot: you can’t review it, but you can reply to reviews.',
+			'spot.reviews.none' => 'No reviews yet. Be the first!',
+			'spot.reviews.showMore' => 'Show more reviews',
+			'spot.reviews.reply' => 'Reply',
+			'spot.reviews.showReplies' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Show reply', other: 'Show ${n} replies', ), 
+			'spot.reviews.hideReplies' => 'Hide replies',
 			'spot.media.position' => ({required Object current, required Object total}) => '${current} of ${total}',
 			'spot.media.play' => 'Play video',
 			'spot.media.pause' => 'Pause',

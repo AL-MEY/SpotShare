@@ -168,6 +168,13 @@ spot:
     edited: (edited)
     tooLong: ${max} characters max.
     ownSpot: "This is your spot: you can’t review it, but you can reply to reviews."
+    none: No reviews yet. Be the first!
+    showMore: Show more reviews
+    reply: Reply
+    showReplies:
+      one: Show reply
+      other: Show ${n} replies
+    hideReplies: Hide replies
   media:
     position: ${current} of ${total}
     play: Play video

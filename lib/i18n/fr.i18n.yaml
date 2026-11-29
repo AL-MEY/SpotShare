@@ -168,6 +168,13 @@ spot:
     edited: (modifié)
     tooLong: ${max} caractères maximum.
     ownSpot: "C’est ton spot : tu ne peux pas lui donner d’avis, mais tu peux répondre aux avis."
+    none: Aucun avis pour le moment. Donne le premier !
+    showMore: Voir plus d’avis
+    reply: Répondre
+    showReplies:
+      one: Voir la réponse
+      other: Voir les ${n} réponses
+    hideReplies: Masquer les réponses
   media:
     position: ${current} sur ${total}
     play: Lire la vidéo

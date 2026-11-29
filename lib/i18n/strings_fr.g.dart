@@ -694,6 +694,24 @@ class Translations$spot$reviews$fr {
 
 	/// fr: 'C’est ton spot : tu ne peux pas lui donner d’avis, mais tu peux répondre aux avis.'
 	String get ownSpot => 'C’est ton spot : tu ne peux pas lui donner d’avis, mais tu peux répondre aux avis.';
+
+	/// fr: 'Aucun avis pour le moment. Donne le premier !'
+	String get none => 'Aucun avis pour le moment. Donne le premier !';
+
+	/// fr: 'Voir plus d’avis'
+	String get showMore => 'Voir plus d’avis';
+
+	/// fr: 'Répondre'
+	String get reply => 'Répondre';
+
+	/// fr: '(one) {Voir la réponse} (other) {Voir les ${n} réponses}'
+	String showReplies({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'Voir la réponse',
+		other: 'Voir les ${n} réponses',
+	);
+
+	/// fr: 'Masquer les réponses'
+	String get hideReplies => 'Masquer les réponses';
 }
 
 // Path: spot.media
@@ -857,6 +875,11 @@ extension on Translations {
 			'spot.reviews.edited' => '(modifié)',
 			'spot.reviews.tooLong' => ({required Object max}) => '${max} caractères maximum.',
 			'spot.reviews.ownSpot' => 'C’est ton spot : tu ne peux pas lui donner d’avis, mais tu peux répondre aux avis.',
+			'spot.reviews.none' => 'Aucun avis pour le moment. Donne le premier !',
+			'spot.reviews.showMore' => 'Voir plus d’avis',
+			'spot.reviews.reply' => 'Répondre',
+			'spot.reviews.showReplies' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Voir la réponse', other: 'Voir les ${n} réponses', ), 
+			'spot.reviews.hideReplies' => 'Masquer les réponses',
 			'spot.media.position' => ({required Object current, required Object total}) => '${current} sur ${total}',
 			'spot.media.play' => 'Lire la vidéo',
 			'spot.media.pause' => 'Mettre en pause',
