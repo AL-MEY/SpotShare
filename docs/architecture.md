@@ -148,7 +148,7 @@ domain/  entities/spot.dart                    Spot (titre, catégorie, position
          repositories/spot_author_repository.dart  watchAuthor(userId)
          usecases/                             save_review et add_reply (trim du texte), delete_review, delete_reply
 data/    models/                               spot_dto, review_dto, review_reply_dto, spot_author_dto (format Firestore)
-         mappers/                              DTO -> entité ; spot_mapper ignore les médias mal formés, review_mapper et review_reply_mapper les avis et réponses mal formés
+         mappers/                              DTO -> entité ; spot_mapper ignore les médias mal formés et renvoie null pour un spot incomplet, review_mapper et review_reply_mapper les avis et réponses mal formés
          datasources/                          un fichier par source : spot, review (avis et réponses), spot_author
          repositories/firebase_*_repository.dart  orchestrent la source et convertissent en Failure
 presentation/
@@ -165,6 +165,7 @@ presentation/
 
 - Lecture directe sur Firestore, avec son cache natif hors-ligne : pas de base locale pour l'instant (approche A du design `docs/superpowers/specs/2026-11-23-spot-detail-design.md`, §4). Toutes les lectures sont exposées en `Stream` (les écritures sont des `Future`).
 - Spot absent : `NotFoundFailure` si la réponse vient du serveur, `NetworkFailure` si elle vient du cache (on ne sait pas encore s'il existe).
+- Spot mal formé (champ requis absent ou mal typé) : écarté des listes ; `watchSpot` le traite comme introuvable (`NotFoundFailure`).
 - Média sans `type` ou sans champ requis : ignoré par le mapper, le reste du spot s'affiche. Catégorie inconnue : `SpotCategory.other`.
 - Avis : `spots/{id}/reviews/{uid}` (note 1 à 5 et message facultatif), l'id du document est l'uid, donc un seul avis par utilisateur par construction ; du plus récent au plus ancien. Réponses : `spots/{id}/reviews/{uid}/replies/{id}`, à un seul niveau, du plus ancien au plus récent ; l'avis porte `replyCount`.
 - Auteur : lu dans `users/{uid}` par la source de données propre à `spot` (`SpotAuthorRemoteDataSource`), sans importer `profile`. Un profil absent du cache est ignoré jusqu'à la réponse du serveur.
