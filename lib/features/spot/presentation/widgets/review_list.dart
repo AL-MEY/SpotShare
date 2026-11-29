@@ -96,14 +96,12 @@ class _ReviewListState extends ConsumerState<ReviewList> {
               );
             }
             final id = ids[i];
-            final tile = ReviewTile(spotId: spotId, reviewId: id);
-            if (!_appearing.contains(id)) {
-              return KeyedSubtree(key: ValueKey(id), child: tile);
-            }
+            // Même type de widget à chaque build : la tuile garde son fil déplié.
             return _Appearing(
               key: ValueKey(id),
+              animate: _appearing.contains(id),
               onEnd: () => _appearing.remove(id),
-              child: tile,
+              child: ReviewTile(spotId: spotId, reviewId: id),
             );
           },
         );
@@ -134,8 +132,14 @@ class _NoReviews extends ConsumerWidget {
 }
 
 class _Appearing extends StatelessWidget {
-  const _Appearing({super.key, required this.onEnd, required this.child});
+  const _Appearing({
+    super.key,
+    required this.animate,
+    required this.onEnd,
+    required this.child,
+  });
 
+  final bool animate;
   final VoidCallback onEnd;
   final Widget child;
 
@@ -143,7 +147,8 @@ class _Appearing extends StatelessWidget {
   Widget build(BuildContext context) {
     return TweenAnimationBuilder<double>(
       onEnd: onEnd,
-      tween: Tween(begin: 0, end: 1),
+      // Seul le premier begin compte : passer animate à false ne relance rien.
+      tween: Tween(begin: animate ? 0 : 1, end: 1),
       duration: const Duration(milliseconds: 250),
       builder: (_, value, child) => Align(
         alignment: Alignment.topCenter,

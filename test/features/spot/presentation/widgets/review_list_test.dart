@@ -6,6 +6,7 @@ import 'package:spotshare/core/theme/app_theme_impl.dart';
 import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_review.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
+import 'package:spotshare/features/spot/presentation/widgets/reply_composer.dart';
 import 'package:spotshare/features/spot/presentation/widgets/reply_thread.dart';
 import 'package:spotshare/features/spot/presentation/widgets/review_list.dart';
 import 'package:spotshare/features/spot/presentation/widgets/review_tile.dart';
@@ -213,5 +214,23 @@ void main() {
     await pumpList(tester, ratingCount: 27);
 
     expect(find.text('Avis (27)'), findsOneWidget);
+  });
+
+  testWidgets('un avis arrivé en direct garde son fil ouvert quand la liste '
+      'se reconstruit', (tester) async {
+    final a = buildReview(authorId: 'a', text: 'Ancien');
+    final b = buildReview(authorId: 'b', text: 'Nouveau');
+    await pumpList(tester, initial: [a]);
+    reviews.emit([b, a]);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Répondre').first);
+    await tester.pumpAndSettle();
+    expect(find.byType(ReplyComposer), findsOneWidget);
+
+    reviews.emit([buildReview(authorId: 'c', text: 'Encore'), b, a]);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ReplyComposer), findsOneWidget);
   });
 }
