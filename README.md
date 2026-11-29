@@ -74,6 +74,7 @@ Détails : [docs/backend-firebase.md](docs/backend-firebase.md#données-de-démo
 | `geolocator` | Position de l'utilisateur et demande de permission, pour centrer la carte et chercher les spots proches |
 | `connectivity_plus` | Détection du réseau pour le mode hors-ligne et la synchronisation différée |
 | `shared_preferences` | Persistance locale des préférences (langue choisie) |
+| `path_provider` | Dossier « documents » de l'app, pour garder les spots créés hors ligne et une copie de leurs photos jusqu'à leur publication : le cache où `image_picker` range les photos peut être vidé par le système. Plugin officiel de l'équipe Flutter, déjà présent indirectement (via `cached_network_image`) |
 | `slang`, `slang_flutter`, `intl`, `flutter_localizations` | Traductions FR/EN typées, générées depuis des fichiers YAML |
 | `theme_tailor_annotation` | Tokens de thème typés (espacements, rayons, couleurs hors Material) via `ThemeExtension` |
 | dev : `build_runner`, `theme_tailor` | Génération de code du thème (les traductions sont générées par la CLI de `slang`) |
