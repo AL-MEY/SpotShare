@@ -95,21 +95,18 @@ final myReviewProvider = StreamProvider.autoDispose.family<SpotReview?, String>(
   retry: (_, _) => null,
 );
 
-final reviewsLimitProvider = NotifierProvider.autoDispose
-    .family<ReviewsLimit, int, String>(ReviewsLimit.new);
-
-class ReviewsLimit extends Notifier<int> {
-  ReviewsLimit(this.spotId);
-
+// Taille de page courante d'une liste paginée (avis ou réponses).
+class PageLimit extends Notifier<int> {
   static const pageSize = 20;
-
-  final String spotId;
 
   @override
   int build() => pageSize;
 
   void showMore() => state += pageSize;
 }
+
+final reviewsLimitProvider = NotifierProvider.autoDispose
+    .family<PageLimit, int, String>((_) => PageLimit());
 
 // Page brute renvoyée par Firestore, mon avis compris.
 final reviewsProvider = StreamProvider.autoDispose
@@ -158,20 +155,7 @@ final reviewProvider = Provider.autoDispose.family<SpotReview?, ReviewKey>(
 );
 
 final repliesLimitProvider = NotifierProvider.autoDispose
-    .family<RepliesLimit, int, ReviewKey>(RepliesLimit.new);
-
-class RepliesLimit extends Notifier<int> {
-  RepliesLimit(this.key);
-
-  static const pageSize = 20;
-
-  final ReviewKey key;
-
-  @override
-  int build() => pageSize;
-
-  void showMore() => state += pageSize;
-}
+    .family<PageLimit, int, ReviewKey>((_) => PageLimit());
 
 final repliesProvider = StreamProvider.autoDispose
     .family<List<ReviewReply>, ReviewKey>((ref, key) {
@@ -202,10 +186,4 @@ final deleteReplyControllerProvider =
 
 // Un contrôleur par avis (spot + auteur) : répondre à un avis ne met pas les autres en chargement.
 final replyControllerProvider = AsyncNotifierProvider.autoDispose
-    .family<ReplyController, void, ReviewKey>(ReplyController.new);
-
-class ReplyController extends SubmitController {
-  ReplyController(this.key);
-
-  final ReviewKey key;
-}
+    .family<SubmitController, void, ReviewKey>((_) => SubmitController());
