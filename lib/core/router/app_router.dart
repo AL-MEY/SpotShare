@@ -15,6 +15,7 @@ import 'package:spotshare/features/profile/presentation/providers/profile_provid
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
 import 'package:spotshare/features/spot/presentation/pages/spot_detail_page.dart';
 import 'package:spotshare/features/spot/presentation/pages/spot_media_viewer_page.dart';
+import 'package:spotshare/features/spot_editor/presentation/pages/spot_editor_page.dart';
 
 abstract final class AppRoutes {
   static const home = '/';
@@ -29,6 +30,12 @@ abstract final class AppRoutes {
 
   static const _spotsPrefix = '/spots';
 
+  static const spotCreate = '$_spotsPrefix/$_newSegment';
+  static const _newSegment = 'new';
+  static const _editSegment = 'edit';
+
+  static String spotEdit(String spotId) =>
+      '${spotDetail(spotId)}/$_editSegment';
   static String spotDetail(String spotId) => '$_spotsPrefix/$spotId';
   static String spotMedia(String spotId, int index) =>
       '${spotDetail(spotId)}/media?index=$index';
@@ -86,6 +93,16 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.profileSetup,
         builder: (context, state) => const ProfileSetupPage(),
+      ),
+      // Avant « /spots/:spotId » : sinon go_router prendrait « new » pour l'id d'un spot.
+      GoRoute(
+        path: AppRoutes.spotCreate,
+        builder: (context, state) => const SpotEditorPage(),
+      ),
+      GoRoute(
+        path: '${AppRoutes._spotsPrefix}/:spotId/${AppRoutes._editSegment}',
+        builder: (context, state) =>
+            SpotEditorPage(spotId: state.pathParameters['spotId']),
       ),
       GoRoute(
         path: '${AppRoutes._spotsPrefix}/:spotId',

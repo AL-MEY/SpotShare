@@ -172,3 +172,39 @@ spot:
     unmute: Activer le son
     videoError: Impossible de lire cette vidéo.
     close: Fermer
+spotEditor:
+  createTitle: Nouveau spot
+  editTitle: Modifier le spot
+  publish: Publier
+  save: Enregistrer
+  sections:
+    photos: Photos
+    info: Infos
+    category: Catégorie
+    location: Lieu
+    tags: Tags
+  title: Titre
+  titleHint: Le nom du lieu
+  description: Description
+  descriptionHint: Ce qui rend ce lieu spécial (facultatif)
+  issues:
+    titleTooShort: Au moins ${min} caractères.
+    titleTooLong: ${max} caractères maximum.
+    descriptionTooLong: ${max} caractères maximum.
+    categoryMissing: Choisis une catégorie.
+    addressMissing: Indique l’adresse du lieu.
+    addressTooLong: ${max} caractères maximum.
+    locationMissing: Place le spot avec ta position ou une recherche d’adresse.
+    mediaMissing: Ajoute au moins une photo.
+    tooManyMedia: ${max} photos maximum.
+    tooManyTags: ${max} tags maximum.
+  tags:
+    hint: Ajouter un tag
+    add: Ajouter le tag
+    remove: Retirer le tag ${tag}
+    counter: ${count} sur ${max}
+  discard:
+    title: Quitter sans enregistrer ?
+    message: Tes modifications seront perdues.
+    confirm: Quitter
+    cancel: Rester

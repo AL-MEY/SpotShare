@@ -172,3 +172,39 @@ spot:
     unmute: Unmute
     videoError: This video can’t be played.
     close: Close
+spotEditor:
+  createTitle: New spot
+  editTitle: Edit spot
+  publish: Publish
+  save: Save
+  sections:
+    photos: Photos
+    info: Info
+    category: Category
+    location: Location
+    tags: Tags
+  title: Title
+  titleHint: The name of the place
+  description: Description
+  descriptionHint: What makes this place special (optional)
+  issues:
+    titleTooShort: At least ${min} characters.
+    titleTooLong: ${max} characters maximum.
+    descriptionTooLong: ${max} characters maximum.
+    categoryMissing: Pick a category.
+    addressMissing: Enter the address of the place.
+    addressTooLong: ${max} characters maximum.
+    locationMissing: Place the spot with your position or an address search.
+    mediaMissing: Add at least one photo.
+    tooManyMedia: ${max} photos maximum.
+    tooManyTags: ${max} tags maximum.
+  tags:
+    hint: Add a tag
+    add: Add the tag
+    remove: Remove the tag ${tag}
+    counter: ${count} of ${max}
+  discard:
+    title: Leave without saving?
+    message: Your changes will be lost.
+    confirm: Leave
+    cancel: Stay

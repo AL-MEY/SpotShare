@@ -7,12 +7,15 @@ import 'package:spotshare/features/auth/presentation/providers/auth_providers.da
 import 'package:spotshare/features/map/presentation/providers/map_providers.dart';
 import 'package:spotshare/features/profile/presentation/providers/profile_providers.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
+import 'package:spotshare/features/spot_editor/presentation/providers/spot_editor_providers.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
 import 'fake_auth_repository.dart';
 import 'fake_connectivity.dart';
+import 'fake_geocoding_repository.dart';
 import 'fake_location_repository.dart';
 import 'fake_profile_repository.dart';
+import 'fake_spot_editor_repository.dart';
 import 'fake_spot_map.dart';
 import 'fake_spot_repository.dart';
 
@@ -23,6 +26,8 @@ Future<ProviderContainer> pumpApp(
   FakeProfileRepository? profile,
   FakeSpotRepository? spots,
   FakeLocationRepository? location,
+  FakeSpotEditorRepository? editor,
+  FakeGeocodingRepository? geocoding,
   bool online = true,
   List<Override> overrides = const [],
 }) async {
@@ -47,6 +52,12 @@ Future<ProviderContainer> pumpApp(
         ),
         connectivityProvider.overrideWithValue(
           FakeConnectivity(online: online),
+        ),
+        spotEditorRepositoryProvider.overrideWithValue(
+          editor ?? FakeSpotEditorRepository(),
+        ),
+        geocodingRepositoryProvider.overrideWithValue(
+          geocoding ?? FakeGeocodingRepository(),
         ),
         ...overrides,
       ],

@@ -53,6 +53,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$errors$fr errors = Translations$errors$fr.internal(_root);
 	late final Translations$map$fr map = Translations$map$fr.internal(_root);
 	late final Translations$spot$fr spot = Translations$spot$fr.internal(_root);
+	late final Translations$spotEditor$fr spotEditor = Translations$spotEditor$fr.internal(_root);
 }
 
 // Path: app
@@ -390,6 +391,45 @@ class Translations$spot$fr {
 	late final Translations$spot$media$fr media = Translations$spot$media$fr.internal(_root);
 }
 
+// Path: spotEditor
+class Translations$spotEditor$fr {
+	Translations$spotEditor$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Nouveau spot'
+	String get createTitle => 'Nouveau spot';
+
+	/// fr: 'Modifier le spot'
+	String get editTitle => 'Modifier le spot';
+
+	/// fr: 'Publier'
+	String get publish => 'Publier';
+
+	/// fr: 'Enregistrer'
+	String get save => 'Enregistrer';
+
+	late final Translations$spotEditor$sections$fr sections = Translations$spotEditor$sections$fr.internal(_root);
+
+	/// fr: 'Titre'
+	String get title => 'Titre';
+
+	/// fr: 'Le nom du lieu'
+	String get titleHint => 'Le nom du lieu';
+
+	/// fr: 'Description'
+	String get description => 'Description';
+
+	/// fr: 'Ce qui rend ce lieu spécial (facultatif)'
+	String get descriptionHint => 'Ce qui rend ce lieu spécial (facultatif)';
+
+	late final Translations$spotEditor$issues$fr issues = Translations$spotEditor$issues$fr.internal(_root);
+	late final Translations$spotEditor$tags$fr tags = Translations$spotEditor$tags$fr.internal(_root);
+	late final Translations$spotEditor$discard$fr discard = Translations$spotEditor$discard$fr.internal(_root);
+}
+
 // Path: errors.network
 class Translations$errors$network$fr {
 	Translations$errors$network$fr.internal(this._root);
@@ -717,6 +757,111 @@ class Translations$spot$media$fr {
 	String get close => 'Fermer';
 }
 
+// Path: spotEditor.sections
+class Translations$spotEditor$sections$fr {
+	Translations$spotEditor$sections$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Photos'
+	String get photos => 'Photos';
+
+	/// fr: 'Infos'
+	String get info => 'Infos';
+
+	/// fr: 'Catégorie'
+	String get category => 'Catégorie';
+
+	/// fr: 'Lieu'
+	String get location => 'Lieu';
+
+	/// fr: 'Tags'
+	String get tags => 'Tags';
+}
+
+// Path: spotEditor.issues
+class Translations$spotEditor$issues$fr {
+	Translations$spotEditor$issues$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Au moins ${min} caractères.'
+	String titleTooShort({required Object min}) => 'Au moins ${min} caractères.';
+
+	/// fr: '${max} caractères maximum.'
+	String titleTooLong({required Object max}) => '${max} caractères maximum.';
+
+	/// fr: '${max} caractères maximum.'
+	String descriptionTooLong({required Object max}) => '${max} caractères maximum.';
+
+	/// fr: 'Choisis une catégorie.'
+	String get categoryMissing => 'Choisis une catégorie.';
+
+	/// fr: 'Indique l’adresse du lieu.'
+	String get addressMissing => 'Indique l’adresse du lieu.';
+
+	/// fr: '${max} caractères maximum.'
+	String addressTooLong({required Object max}) => '${max} caractères maximum.';
+
+	/// fr: 'Place le spot avec ta position ou une recherche d’adresse.'
+	String get locationMissing => 'Place le spot avec ta position ou une recherche d’adresse.';
+
+	/// fr: 'Ajoute au moins une photo.'
+	String get mediaMissing => 'Ajoute au moins une photo.';
+
+	/// fr: '${max} photos maximum.'
+	String tooManyMedia({required Object max}) => '${max} photos maximum.';
+
+	/// fr: '${max} tags maximum.'
+	String tooManyTags({required Object max}) => '${max} tags maximum.';
+}
+
+// Path: spotEditor.tags
+class Translations$spotEditor$tags$fr {
+	Translations$spotEditor$tags$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Ajouter un tag'
+	String get hint => 'Ajouter un tag';
+
+	/// fr: 'Ajouter le tag'
+	String get add => 'Ajouter le tag';
+
+	/// fr: 'Retirer le tag ${tag}'
+	String remove({required Object tag}) => 'Retirer le tag ${tag}';
+
+	/// fr: '${count} sur ${max}'
+	String counter({required Object count, required Object max}) => '${count} sur ${max}';
+}
+
+// Path: spotEditor.discard
+class Translations$spotEditor$discard$fr {
+	Translations$spotEditor$discard$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Quitter sans enregistrer ?'
+	String get title => 'Quitter sans enregistrer ?';
+
+	/// fr: 'Tes modifications seront perdues.'
+	String get message => 'Tes modifications seront perdues.';
+
+	/// fr: 'Quitter'
+	String get confirm => 'Quitter';
+
+	/// fr: 'Rester'
+	String get cancel => 'Rester';
+}
+
 /// The flat map containing all translations for locale <fr>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -853,6 +998,37 @@ extension on Translations {
 			'spot.media.unmute' => 'Activer le son',
 			'spot.media.videoError' => 'Impossible de lire cette vidéo.',
 			'spot.media.close' => 'Fermer',
+			'spotEditor.createTitle' => 'Nouveau spot',
+			'spotEditor.editTitle' => 'Modifier le spot',
+			'spotEditor.publish' => 'Publier',
+			'spotEditor.save' => 'Enregistrer',
+			'spotEditor.sections.photos' => 'Photos',
+			'spotEditor.sections.info' => 'Infos',
+			'spotEditor.sections.category' => 'Catégorie',
+			'spotEditor.sections.location' => 'Lieu',
+			'spotEditor.sections.tags' => 'Tags',
+			'spotEditor.title' => 'Titre',
+			'spotEditor.titleHint' => 'Le nom du lieu',
+			'spotEditor.description' => 'Description',
+			'spotEditor.descriptionHint' => 'Ce qui rend ce lieu spécial (facultatif)',
+			'spotEditor.issues.titleTooShort' => ({required Object min}) => 'Au moins ${min} caractères.',
+			'spotEditor.issues.titleTooLong' => ({required Object max}) => '${max} caractères maximum.',
+			'spotEditor.issues.descriptionTooLong' => ({required Object max}) => '${max} caractères maximum.',
+			'spotEditor.issues.categoryMissing' => 'Choisis une catégorie.',
+			'spotEditor.issues.addressMissing' => 'Indique l’adresse du lieu.',
+			'spotEditor.issues.addressTooLong' => ({required Object max}) => '${max} caractères maximum.',
+			'spotEditor.issues.locationMissing' => 'Place le spot avec ta position ou une recherche d’adresse.',
+			'spotEditor.issues.mediaMissing' => 'Ajoute au moins une photo.',
+			'spotEditor.issues.tooManyMedia' => ({required Object max}) => '${max} photos maximum.',
+			'spotEditor.issues.tooManyTags' => ({required Object max}) => '${max} tags maximum.',
+			'spotEditor.tags.hint' => 'Ajouter un tag',
+			'spotEditor.tags.add' => 'Ajouter le tag',
+			'spotEditor.tags.remove' => ({required Object tag}) => 'Retirer le tag ${tag}',
+			'spotEditor.tags.counter' => ({required Object count, required Object max}) => '${count} sur ${max}',
+			'spotEditor.discard.title' => 'Quitter sans enregistrer ?',
+			'spotEditor.discard.message' => 'Tes modifications seront perdues.',
+			'spotEditor.discard.confirm' => 'Quitter',
+			'spotEditor.discard.cancel' => 'Rester',
 			_ => null,
 		};
 	}
