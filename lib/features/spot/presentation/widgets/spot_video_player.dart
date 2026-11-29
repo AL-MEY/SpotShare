@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_media.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
-import 'package:spotshare/features/spot/presentation/widgets/spot_media_thumbnail.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_video_controls.dart';
+import 'package:spotshare/features/spot/presentation/widgets/spot_video_poster.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 import 'package:video_player/video_player.dart';
 
@@ -80,13 +80,12 @@ class _SpotVideoPlayerState extends ConsumerState<SpotVideoPlayer> {
   @override
   Widget build(BuildContext context) {
     final theme = context.appTheme;
-    final width = MediaQuery.sizeOf(context).width;
-    final thumbnail = SpotMediaThumbnail(media: widget.video, width: width);
+    final poster = SpotVideoPoster(video: widget.video);
     if (_failed) {
       return Stack(
         fit: StackFit.expand,
         children: [
-          thumbnail,
+          poster,
           Center(
             child: Text(
               context.t.spot.media.videoError,
@@ -104,7 +103,7 @@ class _SpotVideoPlayerState extends ConsumerState<SpotVideoPlayer> {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            thumbnail,
+            poster,
             Center(
               child: CircularProgressIndicator(color: theme.colors.onMedia),
             ),

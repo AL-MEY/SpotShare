@@ -4,6 +4,7 @@ import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_media.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_video_player.dart';
+import 'package:spotshare/features/spot/presentation/widgets/spot_video_poster.dart';
 import 'package:spotshare/features/spot/presentation/widgets/zoomable_photo.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
@@ -51,6 +52,13 @@ class _SpotMediaPagerState extends State<SpotMediaPager> {
           onPageChanged: (i) => setState(() => _current = i),
           itemBuilder: (context, i) => Hero(
             tag: spotMediaHeroTag(widget.spot.id, i),
+            // Une vidéo vole sous forme d'affiche : ni icône play, ni spinner en vol.
+            flightShuttleBuilder: switch (media[i]) {
+              final SpotVideo video => (_, _, _, _, _) => SpotVideoPoster(
+                video: video,
+              ),
+              SpotPhoto() => null,
+            },
             child: switch (media[i]) {
               SpotPhoto(:final url) => ZoomablePhoto(
                 url: url,

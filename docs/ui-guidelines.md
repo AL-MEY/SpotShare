@@ -36,6 +36,7 @@
 
 - `CachedNetworkImage` pour toute image distante, avec `memCacheWidth`/`memCacheHeight` adaptés à la taille affichée et un placeholder.
 - Image d'arrivée d'un `Hero` (fiche, plein écran) : `SpotPreviewImage`, sans fondu, qui affiche d'abord la version déjà décodée par l'écran précédent (même URL et même largeur de décodage, ex. `spotListThumbnailSize`) puis la remplace par la version nette.
+- Plein écran d'un média : route en fondu (`CustomTransitionPage`), pour que seul le `Hero` bouge ; une vidéo vole sous forme d'affiche (`SpotVideoPoster`, cadrée comme le lecteur).
 
 ## Localisation FR / EN
 

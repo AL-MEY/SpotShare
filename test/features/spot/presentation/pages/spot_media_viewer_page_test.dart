@@ -4,8 +4,10 @@ import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/core/router/app_router.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_media.dart';
 import 'package:spotshare/features/spot/presentation/pages/spot_detail_page.dart';
+import 'package:spotshare/features/spot/presentation/pages/spot_media_viewer_page.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_video_player.dart';
+import 'package:spotshare/features/spot/presentation/widgets/spot_video_poster.dart';
 import 'package:spotshare/features/spot/presentation/widgets/zoomable_photo.dart';
 
 import '../../../../helpers/fake_auth_repository.dart';
@@ -65,6 +67,22 @@ void main() {
 
     expect(find.text('1 sur 2'), findsOneWidget);
   });
+
+  testWidgets('sur iOS, le plein écran apparaît en fondu, sans glissement', (
+    tester,
+  ) async {
+    await pumpViewer(tester, 0);
+
+    final viewer = find.byType(SpotMediaViewerPage);
+    expect(
+      find.ancestor(of: viewer, matching: find.byType(FadeTransition)),
+      findsWidgets,
+    );
+    expect(
+      find.ancestor(of: viewer, matching: find.byType(SlideTransition)),
+      findsNothing,
+    );
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('un glissement sur une photo zoomée ne change pas de page', (
     tester,
@@ -175,6 +193,9 @@ void main() {
       await pumpVideo(tester);
 
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      // Affiche cadrée comme la vidéo, sans l'icône play de la galerie.
+      expect(find.byType(SpotVideoPoster), findsOneWidget);
+      expect(find.byIcon(Icons.play_circle_fill), findsNothing);
 
       video.completeInitialization();
       await tester.pumpAndSettle();

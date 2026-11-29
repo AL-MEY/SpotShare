@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:spotshare/core/router/not_found_page.dart';
@@ -100,10 +100,16 @@ final routerProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(
             path: 'media',
-            builder: (context, state) => SpotMediaViewerPage(
-              spotId: state.pathParameters['spotId']!,
-              initialIndex:
-                  int.tryParse(state.uri.queryParameters['index'] ?? '') ?? 0,
+            // Fondu plutôt que glissement : seule l'image en Hero bouge à l'écran.
+            pageBuilder: (context, state) => CustomTransitionPage(
+              key: state.pageKey,
+              child: SpotMediaViewerPage(
+                spotId: state.pathParameters['spotId']!,
+                initialIndex:
+                    int.tryParse(state.uri.queryParameters['index'] ?? '') ?? 0,
+              ),
+              transitionsBuilder: (_, animation, _, child) =>
+                  FadeTransition(opacity: animation, child: child),
             ),
           ),
         ],
