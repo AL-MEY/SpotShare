@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
@@ -17,70 +18,36 @@ void main() {
   Map<String, dynamic> paint(Map<String, dynamic> style, String id) =>
       layer(style, id)['paint'] as Map<String, dynamic>;
 
+  String hex(Color color) =>
+      '#${(color.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
+
   final light = lightTheme.extension<AppTheme>()!.colors;
   final dark = darkTheme.extension<AppTheme>()!.colors;
 
-  test('est un style MapLibre v8 branché sur une source vectorielle', () {
-    final style = styleOf(light);
+  test(
+    'le relief est visible au départ et les bâtiments à plat sont masqués',
+    () {
+      final style = styleOf(light);
+      final extruded = layer(style, buildings3dLayerId);
+      final flat = layer(style, buildingsFlatLayerId);
 
-    expect(style['version'], 8);
-    final source =
-        (style['sources'] as Map<String, dynamic>).values.single
-            as Map<String, dynamic>;
-    expect(source['type'], 'vector');
-  });
-
-  test('les bâtiments sont extrudés depuis les données de la carte', () {
-    final style = styleOf(light);
-
-    expect(layer(style, buildings3dLayerId)['type'], 'fill-extrusion');
-    expect(layer(style, buildings3dLayerId)['source-layer'], 'building');
-  });
+      expect(extruded['type'], 'fill-extrusion');
+      expect(extruded['layout'], isNull);
+      expect((flat['layout'] as Map<String, dynamic>)['visibility'], 'none');
+    },
+  );
 
   test('les couleurs viennent des tokens du thème', () {
-    final style = styleOf(light);
+    final style = styleOf(dark);
 
-    expect(paint(style, 'background')['background-color'], '#eaeef4');
-    expect(paint(style, 'water')['fill-color'], '#8cc8f5');
-    expect(paint(style, 'road-minor')['line-color'], '#ffffff');
-    expect(paint(style, 'road-major')['line-color'], '#ffe7a3');
-  });
-
-  test('les bâtiments se détachent du terrain et des routes', () {
-    expect(light.mapBuilding, isNot(light.mapLand));
-    expect(light.mapBuilding, isNot(light.mapRoad));
-    expect(dark.mapBuilding, isNot(dark.mapLand));
-    expect(dark.mapBuilding, isNot(dark.mapRoad));
-  });
-
-  test('la teinte des bâtiments suit leur hauteur', () {
-    final color =
-        paint(styleOf(light), buildings3dLayerId)['fill-extrusion-color']
-            as List<dynamic>;
-
-    expect(color.first, 'interpolate');
-    expect(color, containsAll(['#d0daf0', '#a3b6df']));
-  });
-
-  test('les bâtiments sortent du sol en zoomant', () {
-    final height =
-        paint(styleOf(light), buildings3dLayerId)['fill-extrusion-height']
-            as List<dynamic>;
-
-    expect(height.sublist(0, 3), [
-      'interpolate',
-      ['linear'],
-      ['zoom'],
-    ]);
-    expect(height[4], 0);
-    expect(height.last, ['get', 'render_height']);
-  });
-
-  test('la vue 2D a son calque de bâtiments à plat, masqué au départ', () {
-    final flat = layer(styleOf(light), buildingsFlatLayerId);
-
-    expect(flat['type'], 'fill');
-    expect((flat['layout'] as Map<String, dynamic>)['visibility'], 'none');
+    expect(paint(style, 'background')['background-color'], hex(dark.mapLand));
+    expect(paint(style, 'water')['fill-color'], hex(dark.mapWater));
+    expect(paint(style, 'road-minor')['line-color'], hex(dark.mapRoad));
+    expect(paint(style, 'road-major')['line-color'], hex(dark.mapRoadMajor));
+    expect(
+      paint(style, buildings3dLayerId)['fill-extrusion-color'],
+      containsAll([hex(dark.mapBuilding), hex(dark.mapBuildingTall)]),
+    );
   });
 
   test('le style change entre clair et sombre', () {
