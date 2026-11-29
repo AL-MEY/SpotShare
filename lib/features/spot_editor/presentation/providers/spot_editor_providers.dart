@@ -1,0 +1,164 @@
+import 'dart:async';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spotshare/features/spot/domain/entities/geo_position.dart';
+import 'package:spotshare/features/spot/domain/entities/spot.dart';
+import 'package:spotshare/features/spot/domain/entities/spot_category.dart';
+import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
+import 'package:spotshare/features/spot_editor/data/datasources/geocoding_remote_data_source.dart';
+import 'package:spotshare/features/spot_editor/data/datasources/spot_editor_remote_data_source.dart';
+import 'package:spotshare/features/spot_editor/data/repositories/firebase_geocoding_repository.dart';
+import 'package:spotshare/features/spot_editor/data/repositories/firebase_spot_editor_repository.dart';
+import 'package:spotshare/features/spot_editor/domain/entities/draft_media.dart';
+import 'package:spotshare/features/spot_editor/domain/entities/spot_draft.dart';
+import 'package:spotshare/features/spot_editor/domain/entities/spot_draft_rules.dart';
+import 'package:spotshare/features/spot_editor/domain/repositories/geocoding_repository.dart';
+import 'package:spotshare/features/spot_editor/domain/repositories/spot_editor_repository.dart';
+import 'package:spotshare/features/spot_editor/domain/usecases/create_spot.dart';
+import 'package:spotshare/features/spot_editor/domain/usecases/delete_spot.dart';
+import 'package:spotshare/features/spot_editor/domain/usecases/reverse_geocode.dart';
+import 'package:spotshare/features/spot_editor/domain/usecases/search_address.dart';
+import 'package:spotshare/features/spot_editor/domain/usecases/update_spot.dart';
+
+// Même région que les Cloud Functions (REGION dans functions/src/index.ts).
+const _functionsRegion = 'us-central1';
+
+final spotEditorRepositoryProvider = Provider<SpotEditorRepository>(
+  (ref) => FirebaseSpotEditorRepository(
+    SpotEditorRemoteDataSource(
+      FirebaseFirestore.instance,
+      FirebaseStorage.instance,
+    ),
+  ),
+);
+
+final geocodingRepositoryProvider = Provider<GeocodingRepository>(
+  (ref) => FirebaseGeocodingRepository(
+    GeocodingRemoteDataSource(
+      FirebaseFunctions.instanceFor(region: _functionsRegion),
+    ),
+  ),
+);
+
+final createSpotProvider = Provider(
+  (ref) => CreateSpot(ref.watch(spotEditorRepositoryProvider)),
+);
+
+final updateSpotProvider = Provider(
+  (ref) => UpdateSpot(ref.watch(spotEditorRepositoryProvider)),
+);
+
+final deleteSpotProvider = Provider(
+  (ref) => DeleteSpot(ref.watch(spotEditorRepositoryProvider)),
+);
+
+final searchAddressProvider = Provider(
+  (ref) => SearchAddress(ref.watch(geocodingRepositoryProvider)),
+);
+
+final reverseGeocodeProvider = Provider(
+  (ref) => ReverseGeocode(ref.watch(geocodingRepositoryProvider)),
+);
+
+// Spot à modifier, lu une seule fois : un compteur qui change ne doit pas réinitialiser le formulaire.
+final editedSpotProvider = FutureProvider.autoDispose.family<Spot, String>(
+  (ref, spotId) => ref.watch(spotRepositoryProvider).watchSpot(spotId).first,
+  retry: (_, _) => null,
+);
+
+// Brouillon du formulaire ; l'argument est l'id du spot modifié, null pour une création.
+final spotDraftProvider = NotifierProvider.autoDispose
+    .family<SpotDraftNotifier, SpotDraft, String?>(SpotDraftNotifier.new);
+
+// Ce qui ne se saisit pas au clavier ; titre, description et adresse vivent dans les champs de texte.
+class SpotDraftNotifier extends Notifier<SpotDraft> {
+  SpotDraftNotifier(this.spotId);
+
+  final String? spotId;
+
+  @override
+  SpotDraft build() {
+    final id = spotId;
+    if (id == null) return const SpotDraft();
+    final spot = ref.watch(editedSpotProvider(id)).value;
+    return spot == null ? const SpotDraft() : SpotDraft.fromSpot(spot);
+  }
+
+  void setCategory(SpotCategory category) =>
+      state = state.copyWith(category: category);
+
+  // Les photos au-delà de la limite sont ignorées.
+  void addPhotos(Iterable<String> paths) {
+    final room = Spot.maxMedia - state.media.length;
+    if (room <= 0) return;
+    final added = [for (final path in paths.take(room)) LocalPhoto(path)];
+    state = state.copyWith(media: [...state.media, ...added]);
+  }
+
+  void removeMedia(DraftMedia media) => state = state.copyWith(
+    media: [
+      for (final m in state.media)
+        if (m != media) m,
+    ],
+  );
+
+  // Après annotation : la photo dessinée prend la place de l'originale.
+  void replaceMedia(DraftMedia old, String newPath) => state = state.copyWith(
+    media: [for (final m in state.media) m == old ? LocalPhoto(newPath) : m],
+  );
+
+  void setLocation(GeoPosition location) =>
+      state = state.copyWith(location: location);
+
+  // Faux si le tag est invalide, déjà présent, ou si la limite est atteinte.
+  bool addTag(String raw) {
+    final tags = SpotDraftRules.cleanTags([...state.tags, raw]);
+    if (tags.length == state.tags.length || tags.length > Spot.maxTags) {
+      return false;
+    }
+    state = state.copyWith(tags: tags);
+    return true;
+  }
+
+  void removeTag(String tag) => state = state.copyWith(
+    tags: [
+      for (final t in state.tags)
+        if (t != tag) t,
+    ],
+  );
+}
+
+// Les erreurs des sections sans champ de texte (photos, catégorie, lieu) n'apparaissent qu'après un premier essai d'envoi.
+final draftIssuesVisibleProvider = NotifierProvider.autoDispose
+    .family<DraftIssuesVisible, bool, String?>(DraftIssuesVisible.new);
+
+class DraftIssuesVisible extends Notifier<bool> {
+  DraftIssuesVisible(this.spotId);
+
+  final String? spotId;
+
+  @override
+  bool build() => false;
+
+  void show() => state = true;
+}
+
+final spotEditorControllerProvider =
+    AsyncNotifierProvider.autoDispose<SpotEditorController, String?>(
+      SpotEditorController.new,
+    );
+
+// Comme SubmitController, mais garde l'id du spot enregistré pour ouvrir sa fiche.
+class SpotEditorController extends AsyncNotifier<String?> {
+  @override
+  FutureOr<String?> build() => null;
+
+  Future<void> save(Future<String> Function() action) async {
+    state = const AsyncLoading();
+    final result = await AsyncValue.guard<String?>(action);
+    if (ref.mounted) state = result;
+  }
+}

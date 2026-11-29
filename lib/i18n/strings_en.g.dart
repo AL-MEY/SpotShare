@@ -51,6 +51,7 @@ class TranslationsEn extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$errors$en errors = _Translations$errors$en._(_root);
 	@override late final _Translations$map$en map = _Translations$map$en._(_root);
 	@override late final _Translations$spot$en spot = _Translations$spot$en._(_root);
+	@override late final _Translations$spotEditor$en spotEditor = _Translations$spotEditor$en._(_root);
 }
 
 // Path: app
@@ -257,6 +258,27 @@ class _Translations$spot$en extends Translations$spot$fr {
 	@override late final _Translations$spot$media$en media = _Translations$spot$media$en._(_root);
 }
 
+// Path: spotEditor
+class _Translations$spotEditor$en extends Translations$spotEditor$fr {
+	_Translations$spotEditor$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get createTitle => 'New spot';
+	@override String get editTitle => 'Edit spot';
+	@override String get publish => 'Publish';
+	@override String get save => 'Save';
+	@override late final _Translations$spotEditor$sections$en sections = _Translations$spotEditor$sections$en._(_root);
+	@override String get title => 'Title';
+	@override String get titleHint => 'The name of the place';
+	@override String get description => 'Description';
+	@override String get descriptionHint => 'What makes this place special (optional)';
+	@override late final _Translations$spotEditor$issues$en issues = _Translations$spotEditor$issues$en._(_root);
+	@override late final _Translations$spotEditor$tags$en tags = _Translations$spotEditor$tags$en._(_root);
+	@override late final _Translations$spotEditor$discard$en discard = _Translations$spotEditor$discard$en._(_root);
+}
+
 // Path: errors.network
 class _Translations$errors$network$en extends Translations$errors$network$fr {
 	_Translations$errors$network$en._(TranslationsEn root) : this._root = root, super.internal(root);
@@ -458,6 +480,65 @@ class _Translations$spot$media$en extends Translations$spot$media$fr {
 	@override String get close => 'Close';
 }
 
+// Path: spotEditor.sections
+class _Translations$spotEditor$sections$en extends Translations$spotEditor$sections$fr {
+	_Translations$spotEditor$sections$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get photos => 'Photos';
+	@override String get info => 'Info';
+	@override String get category => 'Category';
+	@override String get location => 'Location';
+	@override String get tags => 'Tags';
+}
+
+// Path: spotEditor.issues
+class _Translations$spotEditor$issues$en extends Translations$spotEditor$issues$fr {
+	_Translations$spotEditor$issues$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String titleTooShort({required Object min}) => 'At least ${min} characters.';
+	@override String titleTooLong({required Object max}) => '${max} characters maximum.';
+	@override String descriptionTooLong({required Object max}) => '${max} characters maximum.';
+	@override String get categoryMissing => 'Pick a category.';
+	@override String get addressMissing => 'Enter the address of the place.';
+	@override String addressTooLong({required Object max}) => '${max} characters maximum.';
+	@override String get locationMissing => 'Place the spot with your position or an address search.';
+	@override String get mediaMissing => 'Add at least one photo.';
+	@override String tooManyMedia({required Object max}) => '${max} photos maximum.';
+	@override String tooManyTags({required Object max}) => '${max} tags maximum.';
+}
+
+// Path: spotEditor.tags
+class _Translations$spotEditor$tags$en extends Translations$spotEditor$tags$fr {
+	_Translations$spotEditor$tags$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get hint => 'Add a tag';
+	@override String get add => 'Add the tag';
+	@override String remove({required Object tag}) => 'Remove the tag ${tag}';
+	@override String counter({required Object count, required Object max}) => '${count} of ${max}';
+}
+
+// Path: spotEditor.discard
+class _Translations$spotEditor$discard$en extends Translations$spotEditor$discard$fr {
+	_Translations$spotEditor$discard$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Leave without saving?';
+	@override String get message => 'Your changes will be lost.';
+	@override String get confirm => 'Leave';
+	@override String get cancel => 'Stay';
+}
+
 /// The flat map containing all translations for locale <en>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -594,6 +675,37 @@ extension on TranslationsEn {
 			'spot.media.unmute' => 'Unmute',
 			'spot.media.videoError' => 'This video can’t be played.',
 			'spot.media.close' => 'Close',
+			'spotEditor.createTitle' => 'New spot',
+			'spotEditor.editTitle' => 'Edit spot',
+			'spotEditor.publish' => 'Publish',
+			'spotEditor.save' => 'Save',
+			'spotEditor.sections.photos' => 'Photos',
+			'spotEditor.sections.info' => 'Info',
+			'spotEditor.sections.category' => 'Category',
+			'spotEditor.sections.location' => 'Location',
+			'spotEditor.sections.tags' => 'Tags',
+			'spotEditor.title' => 'Title',
+			'spotEditor.titleHint' => 'The name of the place',
+			'spotEditor.description' => 'Description',
+			'spotEditor.descriptionHint' => 'What makes this place special (optional)',
+			'spotEditor.issues.titleTooShort' => ({required Object min}) => 'At least ${min} characters.',
+			'spotEditor.issues.titleTooLong' => ({required Object max}) => '${max} characters maximum.',
+			'spotEditor.issues.descriptionTooLong' => ({required Object max}) => '${max} characters maximum.',
+			'spotEditor.issues.categoryMissing' => 'Pick a category.',
+			'spotEditor.issues.addressMissing' => 'Enter the address of the place.',
+			'spotEditor.issues.addressTooLong' => ({required Object max}) => '${max} characters maximum.',
+			'spotEditor.issues.locationMissing' => 'Place the spot with your position or an address search.',
+			'spotEditor.issues.mediaMissing' => 'Add at least one photo.',
+			'spotEditor.issues.tooManyMedia' => ({required Object max}) => '${max} photos maximum.',
+			'spotEditor.issues.tooManyTags' => ({required Object max}) => '${max} tags maximum.',
+			'spotEditor.tags.hint' => 'Add a tag',
+			'spotEditor.tags.add' => 'Add the tag',
+			'spotEditor.tags.remove' => ({required Object tag}) => 'Remove the tag ${tag}',
+			'spotEditor.tags.counter' => ({required Object count, required Object max}) => '${count} of ${max}',
+			'spotEditor.discard.title' => 'Leave without saving?',
+			'spotEditor.discard.message' => 'Your changes will be lost.',
+			'spotEditor.discard.confirm' => 'Leave',
+			'spotEditor.discard.cancel' => 'Stay',
 			_ => null,
 		};
 	}
