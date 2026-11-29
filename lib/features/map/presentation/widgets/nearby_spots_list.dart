@@ -21,6 +21,9 @@ class NearbySpotsList extends ConsumerWidget {
     // Distances depuis la position réelle ; sans elle, pas de distance affichée.
     final position = ref.watch(userPositionProvider).value;
     final selectedId = ref.watch(selectedSpotIdProvider);
+    final hasHiddenSpots = ref.watch(
+      nearbySpotsProvider.select((s) => s.value?.isNotEmpty ?? false),
+    );
     return ref
         .watch(visibleSpotsProvider)
         .when(
@@ -45,8 +48,7 @@ class NearbySpotsList extends ConsumerWidget {
           },
           data: (spots) {
             if (spots.isEmpty) {
-              final filtered = ref.watch(nearbySpotsProvider).value?.isNotEmpty;
-              if (filtered != true) return const SliverToBoxAdapter();
+              if (!hasHiddenSpots) return const SliverToBoxAdapter();
               return SliverToBoxAdapter(
                 child: MapMessage(
                   icon: Icons.search_off,
