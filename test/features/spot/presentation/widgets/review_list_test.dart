@@ -6,6 +6,7 @@ import 'package:spotshare/core/theme/app_theme_impl.dart';
 import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_review.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
+import 'package:spotshare/features/spot/presentation/widgets/reply_thread.dart';
 import 'package:spotshare/features/spot/presentation/widgets/review_list.dart';
 import 'package:spotshare/features/spot/presentation/widgets/review_tile.dart';
 import 'package:spotshare/features/spot/presentation/widgets/reviews_title.dart';
@@ -142,7 +143,7 @@ void main() {
     await tester.tap(find.text('Voir la réponse'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(Placeholder), findsOneWidget);
+    expect(find.byType(ReplyThread), findsOneWidget);
     expect(find.text('Masquer les réponses'), findsOneWidget);
   });
 
@@ -176,7 +177,7 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('Super endroit'), findsNothing);
-    expect(find.byType(Placeholder), findsNothing);
+    expect(find.byType(ReplyThread), findsNothing);
   });
 
   testWidgets('liste vide sans avis de ma part affiche le texte vide', (

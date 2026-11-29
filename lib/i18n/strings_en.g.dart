@@ -453,6 +453,12 @@ class _Translations$spot$reviews$en extends Translations$spot$reviews$fr {
 		other: 'Show ${n} replies',
 	);
 	@override String get hideReplies => 'Hide replies';
+	@override String get replyHint => 'Your reply';
+	@override String get send => 'Send';
+	@override String get replyEmpty => 'Write something before sending.';
+	@override String get showMoreReplies => 'Show more replies';
+	@override String get deleteReplyTitle => 'Delete this reply?';
+	@override String get deleteReplyMessage => 'This can’t be undone.';
 }
 
 // Path: spot.media
@@ -607,6 +613,12 @@ extension on TranslationsEn {
 			'spot.reviews.reply' => 'Reply',
 			'spot.reviews.showReplies' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Show reply', other: 'Show ${n} replies', ), 
 			'spot.reviews.hideReplies' => 'Hide replies',
+			'spot.reviews.replyHint' => 'Your reply',
+			'spot.reviews.send' => 'Send',
+			'spot.reviews.replyEmpty' => 'Write something before sending.',
+			'spot.reviews.showMoreReplies' => 'Show more replies',
+			'spot.reviews.deleteReplyTitle' => 'Delete this reply?',
+			'spot.reviews.deleteReplyMessage' => 'This can’t be undone.',
 			'spot.media.position' => ({required Object current, required Object total}) => '${current} of ${total}',
 			'spot.media.play' => 'Play video',
 			'spot.media.pause' => 'Pause',

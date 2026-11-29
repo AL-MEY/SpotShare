@@ -712,6 +712,24 @@ class Translations$spot$reviews$fr {
 
 	/// fr: 'Masquer les réponses'
 	String get hideReplies => 'Masquer les réponses';
+
+	/// fr: 'Ta réponse'
+	String get replyHint => 'Ta réponse';
+
+	/// fr: 'Envoyer'
+	String get send => 'Envoyer';
+
+	/// fr: 'Écris quelque chose avant d’envoyer.'
+	String get replyEmpty => 'Écris quelque chose avant d’envoyer.';
+
+	/// fr: 'Voir plus de réponses'
+	String get showMoreReplies => 'Voir plus de réponses';
+
+	/// fr: 'Supprimer la réponse ?'
+	String get deleteReplyTitle => 'Supprimer la réponse ?';
+
+	/// fr: 'Cette action est définitive.'
+	String get deleteReplyMessage => 'Cette action est définitive.';
 }
 
 // Path: spot.media
@@ -880,6 +898,12 @@ extension on Translations {
 			'spot.reviews.reply' => 'Répondre',
 			'spot.reviews.showReplies' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Voir la réponse', other: 'Voir les ${n} réponses', ), 
 			'spot.reviews.hideReplies' => 'Masquer les réponses',
+			'spot.reviews.replyHint' => 'Ta réponse',
+			'spot.reviews.send' => 'Envoyer',
+			'spot.reviews.replyEmpty' => 'Écris quelque chose avant d’envoyer.',
+			'spot.reviews.showMoreReplies' => 'Voir plus de réponses',
+			'spot.reviews.deleteReplyTitle' => 'Supprimer la réponse ?',
+			'spot.reviews.deleteReplyMessage' => 'Cette action est définitive.',
 			'spot.media.position' => ({required Object current, required Object total}) => '${current} sur ${total}',
 			'spot.media.play' => 'Lire la vidéo',
 			'spot.media.pause' => 'Mettre en pause',

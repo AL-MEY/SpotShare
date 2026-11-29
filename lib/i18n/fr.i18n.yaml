@@ -175,6 +175,12 @@ spot:
       one: Voir la réponse
       other: Voir les ${n} réponses
     hideReplies: Masquer les réponses
+    replyHint: Ta réponse
+    send: Envoyer
+    replyEmpty: Écris quelque chose avant d’envoyer.
+    showMoreReplies: Voir plus de réponses
+    deleteReplyTitle: Supprimer la réponse ?
+    deleteReplyMessage: Cette action est définitive.
   media:
     position: ${current} sur ${total}
     play: Lire la vidéo

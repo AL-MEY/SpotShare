@@ -175,6 +175,12 @@ spot:
       one: Show reply
       other: Show ${n} replies
     hideReplies: Hide replies
+    replyHint: Your reply
+    send: Send
+    replyEmpty: Write something before sending.
+    showMoreReplies: Show more replies
+    deleteReplyTitle: Delete this reply?
+    deleteReplyMessage: This can’t be undone.
   media:
     position: ${current} of ${total}
     play: Play video

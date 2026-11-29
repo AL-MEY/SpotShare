@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
+import 'package:spotshare/features/spot/presentation/widgets/reply_thread.dart';
 import 'package:spotshare/features/spot/presentation/widgets/review_body.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
@@ -44,11 +45,10 @@ class _ReviewTileState extends ConsumerState<ReviewTile> {
               children: [
                 if (review.hasText && signedIn)
                   TextButton(
-                    // Le formulaire de réponse arrive avec le fil (tâche 10).
                     onPressed: () => setState(() => _expanded = true),
                     child: Text(t.spot.reviews.reply),
                   ),
-                if (replyCount > 0)
+                if (replyCount > 0 || _expanded)
                   TextButton(
                     onPressed: () => setState(() => _expanded = !_expanded),
                     child: Text(
@@ -60,7 +60,11 @@ class _ReviewTileState extends ConsumerState<ReviewTile> {
               ],
             ),
           ),
-          if (_expanded) const Placeholder(),
+          if (_expanded)
+            ReplyThread(
+              reviewKey: (spotId: widget.spotId, reviewId: widget.reviewId),
+              canReply: review.hasText && signedIn,
+            ),
         ],
       ),
     );
