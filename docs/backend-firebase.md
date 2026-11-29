@@ -101,7 +101,7 @@ npm run build
 npm run test:rules
 ```
 
-Prérequis : `firebase-tools` installé et un JDK 21 ou plus **dans le `PATH`** (pas seulement `JAVA_HOME`), par exemple :
+Prérequis en local (la CI les installe elle-même) : `firebase-tools` installé et un JDK 21 ou plus **dans le `PATH`** (pas seulement `JAVA_HOME`), par exemple :
 
 ```bash
 export PATH="$(/usr/libexec/java_home -v 21)/bin:$PATH"
@@ -109,7 +109,7 @@ export PATH="$(/usr/libexec/java_home -v 21)/bin:$PATH"
 
 Le script `test:rules` appelle `"$npm_node_execpath"` car le binaire autonome de `firebase` injecte son propre `node` dans la commande lancée : il faut donc passer par `npm run test:rules`, pas copier la commande à la main.
 
-Limites des chaînes dans les règles : `size()` compte des unités UTF-16 (comme `String.length` de Dart, utilisé par les champs d'avis et de réponse : cohérent) et `trim()` ne retire que les espaces ASCII ; l'app trime avec Dart avant d'envoyer. `npm test` ne lance que les tests unitaires des Functions (le job CI `functions` fait `npm ci`, `npm run build`, `npm test`) ; les tests de règles, qui démarrent l'émulateur, restent en local.
+Limites des chaînes dans les règles : `size()` compte des unités UTF-16 (comme `String.length` de Dart, utilisé par les champs d'avis et de réponse : cohérent) et `trim()` ne retire que les espaces ASCII ; l'app trime avec Dart avant d'envoyer. `npm test` ne lance que les tests unitaires des Functions (le job CI `functions` fait `npm ci`, `npm run build`, `npm test`) ; les tests de règles, qui démarrent l'émulateur, tournent dans un job CI séparé, `rules` (Node 22, Java 21 Temurin, `npm ci`, `firebase-tools` installé globalement, `npm run build`, `npm run test:rules`).
 
 ## Cloud Functions
 
