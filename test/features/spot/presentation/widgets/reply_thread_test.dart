@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/core/network/connectivity_provider.dart';
 import 'package:spotshare/core/theme/app_theme_impl.dart';
 import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
@@ -238,5 +239,51 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(ReplyComposer), findsNothing);
+  });
+
+  testWidgets('un fil en chargement affiche un indicateur', (tester) async {
+    await pumpList(tester, initial: [buildReview(replyCount: 1)]);
+    reviews.repliesPending = true;
+
+    await tester.tap(find.text('Voir la réponse'));
+    await tester.pump();
+
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(ReplyTile), findsNothing);
+  });
+
+  testWidgets('un fil en erreur affiche le message d’erreur', (tester) async {
+    await pumpList(tester, initial: [buildReview(replyCount: 1)]);
+    reviews.failure = const NetworkFailure();
+
+    await openThread(tester, 'Voir la réponse');
+
+    expect(
+      find.text('Connexion impossible. Vérifie ton réseau.'),
+      findsOneWidget,
+    );
+    expect(find.byType(ReplyTile), findsNothing);
+  });
+
+  testWidgets('les réponses restent affichées pendant un Voir plus', (
+    tester,
+  ) async {
+    await pumpList(tester, initial: [buildReview(replyCount: 25)]);
+    reviews.emitReplies('other', [
+      for (var i = 0; i < 25; i++) buildReply(id: 'r$i', text: 'Réponse $i'),
+    ]);
+    await openThread(tester, 'Voir les 25 réponses');
+    reviews.repliesPending = true;
+
+    await tester.scrollUntilVisible(
+      find.text('Voir plus de réponses'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Voir plus de réponses'));
+    await tester.pump();
+
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.text('Réponse 0', skipOffstage: false), findsOneWidget);
   });
 }

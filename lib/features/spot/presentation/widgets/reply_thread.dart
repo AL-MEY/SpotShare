@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spotshare/core/error/failure.dart';
+import 'package:spotshare/core/error/failure_message.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
 import 'package:spotshare/features/spot/presentation/widgets/reply_composer.dart';
@@ -20,8 +22,9 @@ class ReplyThread extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = context.appTheme;
     final limit = ref.watch(repliesLimitProvider(reviewKey));
+    final state = ref.watch(repliesProvider(reviewKey));
     // Pendant un rechargement, on garde les réponses déjà affichées.
-    final replies = ref.watch(repliesProvider(reviewKey)).value ?? const [];
+    final replies = state.value;
     return Padding(
       padding: EdgeInsets.only(
         left: theme.spacing.spacingXl + theme.spacing.spacingS,
@@ -29,22 +32,52 @@ class ReplyThread extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (final reply in replies)
-            ReplyTile(
-              key: ValueKey(reply.id),
-              reviewKey: reviewKey,
-              reply: reply,
-            ),
-          if (replies.length >= limit)
-            TextButton(
-              onPressed: ref
-                  .read(repliesLimitProvider(reviewKey).notifier)
-                  .showMore,
-              child: Text(context.t.spot.reviews.showMoreReplies),
-            ),
+          if (replies == null)
+            _RepliesStatus(error: state.error)
+          else ...[
+            for (final reply in replies)
+              ReplyTile(
+                key: ValueKey(reply.id),
+                reviewKey: reviewKey,
+                reply: reply,
+              ),
+            if (replies.length >= limit)
+              TextButton(
+                onPressed: ref
+                    .read(repliesLimitProvider(reviewKey).notifier)
+                    .showMore,
+                child: Text(context.t.spot.reviews.showMoreReplies),
+              ),
+          ],
           if (canReply) ReplyComposer(reviewKey: reviewKey),
         ],
       ),
+    );
+  }
+}
+
+// Fil sans réponses connues : en chargement, ou en erreur.
+class _RepliesStatus extends StatelessWidget {
+  const _RepliesStatus({required this.error});
+
+  final Object? error;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.appTheme;
+    final error = this.error;
+    if (error == null) {
+      return Padding(
+        padding: EdgeInsets.all(theme.spacing.spacingS),
+        child: SizedBox.square(
+          dimension: theme.spacing.spacingL,
+          child: const CircularProgressIndicator(),
+        ),
+      );
+    }
+    return Text(
+      (error is Failure ? error : const UnknownFailure()).message(context.t),
+      style: theme.textStyles.b2,
     );
   }
 }

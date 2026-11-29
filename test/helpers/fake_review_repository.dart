@@ -17,6 +17,8 @@ class FakeReviewRepository implements ReviewRepository {
   Completer<void>? gate;
   // true : watchMyReview n'émet rien, comme un flux encore en chargement.
   bool myReviewPending = false;
+  // true : watchReplies n'émet rien, comme un fil encore en chargement.
+  bool repliesPending = false;
   // true : saveReview émet l'avis avant gate puis l'annule s'il échoue (compensation de latence).
   bool latencyCompensation = false;
   final saved = <({int rating, String text, bool isNew})>[];
@@ -142,7 +144,9 @@ class FakeReviewRepository implements ReviewRepository {
     requestedReplyLimits.add(limit);
     final failure = this.failure;
     if (failure != null) throw failure;
-    yield (_replies[reviewId] ?? const []).take(limit).toList();
+    if (!repliesPending) {
+      yield (_replies[reviewId] ?? const []).take(limit).toList();
+    }
     yield* _repliesController.stream
         .where((e) => e.$1 == reviewId)
         .map((e) => e.$2.take(limit).toList());
