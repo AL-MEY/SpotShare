@@ -258,4 +258,4 @@ spotEditor:
     needsLocation: Address to confirm
     confirm: Confirm the address of ${title}
     confirmTitle: Where is ${title}?
-    confirmHint: 'Address entered: ${address}'
+    confirmHint: Complete the address if needed, then pick the right place.
