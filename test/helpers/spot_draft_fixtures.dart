@@ -1,0 +1,25 @@
+import 'package:spotshare/features/spot/domain/entities/geo_position.dart';
+import 'package:spotshare/features/spot/domain/entities/spot_category.dart';
+import 'package:spotshare/features/spot_editor/domain/entities/draft_media.dart';
+import 'package:spotshare/features/spot_editor/domain/entities/spot_draft.dart';
+
+const paris = GeoPosition(latitude: 48.8566, longitude: 2.3522);
+
+// Brouillon valide par défaut : chaque test ne change que ce qu'il vérifie.
+SpotDraft buildDraft({
+  String title = 'Café du coin',
+  String description = 'Un café tranquille',
+  SpotCategory? category = SpotCategory.cafe,
+  String address = '1 rue de Rivoli, Paris',
+  GeoPosition? location = paris,
+  List<DraftMedia> media = const [LocalPhoto('/tmp/photo1.jpg')],
+  List<String> tags = const ['calme'],
+}) => SpotDraft(
+  title: title,
+  description: description,
+  category: category,
+  address: address,
+  location: location,
+  media: media,
+  tags: tags,
+);
