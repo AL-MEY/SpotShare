@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/core/router/app_router.dart';
+import 'package:spotshare/features/map/presentation/pages/map_page.dart';
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
 import 'package:spotshare/features/spot/presentation/pages/spot_detail_page.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
@@ -99,6 +101,78 @@ void main() {
       expect(editor.created, isEmpty);
       expect(find.byType(SpotEditorPage), findsNothing);
       expect(find.byType(SpotDetailPage), findsOneWidget);
+    });
+  });
+
+  group('supprimer', () {
+    testWidgets('l’auteur supprime son spot après confirmation', (
+      tester,
+    ) async {
+      await pumpDetail(tester, buildSpot(authorId: 'uid'));
+
+      await choose(tester, 'Supprimer');
+      expect(find.text('Supprimer ce spot ?'), findsOneWidget);
+      await tester.tap(find.widgetWithText(TextButton, 'Supprimer'));
+      await tester.pumpAndSettle();
+
+      expect(editor.deleted, [spotId]);
+      expect(find.byType(MapPage), findsOneWidget);
+      expect(find.byType(SpotDetailPage), findsNothing);
+    });
+
+    testWidgets('annuler la confirmation ne supprime rien', (tester) async {
+      await pumpDetail(tester, buildSpot(authorId: 'uid'));
+
+      await choose(tester, 'Supprimer');
+      await tester.tap(find.text('Annuler'));
+      await tester.pumpAndSettle();
+
+      expect(editor.deleted, isEmpty);
+      expect(find.byType(SpotDetailPage), findsOneWidget);
+    });
+
+    testWidgets(
+      'un administrateur supprime le spot d’un autre, sans le modifier',
+      (tester) async {
+        await pumpDetail(tester, buildSpot(), admin: true);
+
+        await tester.tap(_menu);
+        await tester.pumpAndSettle();
+        expect(find.text('Modifier'), findsNothing);
+        await tester.tap(find.text('Supprimer'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(TextButton, 'Supprimer'));
+        await tester.pumpAndSettle();
+
+        expect(editor.deleted, [spotId]);
+      },
+    );
+
+    testWidgets(
+      'affiche l’erreur et reste sur la fiche si la suppression échoue',
+      (tester) async {
+        editor.failure = const PermissionFailure();
+        await pumpDetail(tester, buildSpot(authorId: 'uid'));
+
+        await choose(tester, 'Supprimer');
+        await tester.tap(find.widgetWithText(TextButton, 'Supprimer'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Action non autorisée'), findsOneWidget);
+        expect(find.byType(SpotDetailPage), findsOneWidget);
+      },
+    );
+
+    testWidgets('hors ligne, Supprimer est désactivé', (tester) async {
+      await pumpDetail(tester, buildSpot(authorId: 'uid'), online: false);
+
+      await tester.tap(_menu);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Supprimer'), warnIfMissed: false);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Supprimer ce spot ?'), findsNothing);
+      expect(editor.deleted, isEmpty);
     });
   });
 }

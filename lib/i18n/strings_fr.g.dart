@@ -435,6 +435,7 @@ class Translations$spotEditor$fr {
 	late final Translations$spotEditor$annotation$fr annotation = Translations$spotEditor$annotation$fr.internal(_root);
 	late final Translations$spotEditor$location$fr location = Translations$spotEditor$location$fr.internal(_root);
 	late final Translations$spotEditor$menu$fr menu = Translations$spotEditor$menu$fr.internal(_root);
+	late final Translations$spotEditor$deleteDialog$fr deleteDialog = Translations$spotEditor$deleteDialog$fr.internal(_root);
 }
 
 // Path: errors.network
@@ -972,6 +973,30 @@ class Translations$spotEditor$menu$fr {
 
 	/// fr: 'Modifier'
 	String get edit => 'Modifier';
+
+	/// fr: 'Supprimer'
+	String get delete => 'Supprimer';
+}
+
+// Path: spotEditor.deleteDialog
+class Translations$spotEditor$deleteDialog$fr {
+	Translations$spotEditor$deleteDialog$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Supprimer ce spot ?'
+	String get title => 'Supprimer ce spot ?';
+
+	/// fr: 'Ses avis et ses photos seront supprimés aussi. Cette action est définitive.'
+	String get message => 'Ses avis et ses photos seront supprimés aussi. Cette action est définitive.';
+
+	/// fr: 'Supprimer'
+	String get confirm => 'Supprimer';
+
+	/// fr: 'Annuler'
+	String get cancel => 'Annuler';
 }
 
 /// The flat map containing all translations for locale <fr>.
@@ -1165,6 +1190,11 @@ extension on Translations {
 			'spotEditor.location.notPositioned' => 'Aucune position pour le moment',
 			'spotEditor.menu.tooltip' => 'Actions sur le spot',
 			'spotEditor.menu.edit' => 'Modifier',
+			'spotEditor.menu.delete' => 'Supprimer',
+			'spotEditor.deleteDialog.title' => 'Supprimer ce spot ?',
+			'spotEditor.deleteDialog.message' => 'Ses avis et ses photos seront supprimés aussi. Cette action est définitive.',
+			'spotEditor.deleteDialog.confirm' => 'Supprimer',
+			'spotEditor.deleteDialog.cancel' => 'Annuler',
 			_ => null,
 		};
 	}

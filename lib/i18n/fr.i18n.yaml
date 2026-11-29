@@ -236,3 +236,9 @@ spotEditor:
   menu:
     tooltip: Actions sur le spot
     edit: Modifier
+    delete: Supprimer
+  deleteDialog:
+    title: Supprimer ce spot ?
+    message: Ses avis et ses photos seront supprimés aussi. Cette action est définitive.
+    confirm: Supprimer
+    cancel: Annuler

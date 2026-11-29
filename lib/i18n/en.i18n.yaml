@@ -236,3 +236,9 @@ spotEditor:
   menu:
     tooltip: Spot actions
     edit: Edit
+    delete: Delete
+  deleteDialog:
+    title: Delete this spot?
+    message: Its reviews and photos will be deleted too. This cannot be undone.
+    confirm: Delete
+    cancel: Cancel
