@@ -154,6 +154,7 @@ spot:
     tooLong: ${max} characters max.
     ownSpot: "This is your spot: you can’t review it, but you can reply to reviews."
     none: No reviews yet. Be the first!
+    noneYet: No reviews yet.
     showMore: Show more reviews
     reply: Reply
     showReplies:

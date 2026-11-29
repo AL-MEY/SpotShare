@@ -430,6 +430,7 @@ class _Translations$spot$reviews$en extends Translations$spot$reviews$fr {
 	@override String tooLong({required Object max}) => '${max} characters max.';
 	@override String get ownSpot => 'This is your spot: you can’t review it, but you can reply to reviews.';
 	@override String get none => 'No reviews yet. Be the first!';
+	@override String get noneYet => 'No reviews yet.';
 	@override String get showMore => 'Show more reviews';
 	@override String get reply => 'Reply';
 	@override String showReplies({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
@@ -580,6 +581,7 @@ extension on TranslationsEn {
 			'spot.reviews.tooLong' => ({required Object max}) => '${max} characters max.',
 			'spot.reviews.ownSpot' => 'This is your spot: you can’t review it, but you can reply to reviews.',
 			'spot.reviews.none' => 'No reviews yet. Be the first!',
+			'spot.reviews.noneYet' => 'No reviews yet.',
 			'spot.reviews.showMore' => 'Show more reviews',
 			'spot.reviews.reply' => 'Reply',
 			'spot.reviews.showReplies' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Show reply', other: 'Show ${n} replies', ), 

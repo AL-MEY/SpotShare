@@ -154,6 +154,7 @@ spot:
     tooLong: ${max} caractères maximum.
     ownSpot: "C’est ton spot : tu ne peux pas lui donner d’avis, mais tu peux répondre aux avis."
     none: Aucun avis pour le moment. Donne le premier !
+    noneYet: Aucun avis pour le moment.
     showMore: Voir plus d’avis
     reply: Répondre
     showReplies:

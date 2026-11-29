@@ -28,9 +28,12 @@ void main() {
     bool signedIn = true,
     bool unknownAuthor = false,
     int ratingCount = 0,
+    String spotAuthorId = 'author',
   }) async {
     reviews = FakeReviewRepository(initial)..emitMyReview(mine);
-    final spots = FakeSpotRepository(spot: buildSpot(ratingCount: ratingCount));
+    final spots = FakeSpotRepository(
+      spot: buildSpot(ratingCount: ratingCount, authorId: spotAuthorId),
+    );
     final auth = FakeAuthRepository(signedIn ? FakeAuthRepository.user : null);
     final authors = FakeSpotAuthorRepository(
       unknownAuthor ? null : FakeSpotAuthorRepository.author,
@@ -189,6 +192,15 @@ void main() {
       find.text('Aucun avis pour le moment. Donne le premier !'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('auteur du spot sans avis : texte neutre, sans invitation', (
+    tester,
+  ) async {
+    await pumpList(tester, spotAuthorId: 'uid');
+
+    expect(find.text('Aucun avis pour le moment.'), findsOneWidget);
+    expect(find.textContaining('Donne le premier'), findsNothing);
   });
 
   testWidgets('pas de texte vide quand j’ai déjà un avis', (tester) async {

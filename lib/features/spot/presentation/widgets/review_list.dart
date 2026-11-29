@@ -4,6 +4,7 @@ import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/core/error/failure_message.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/core/widgets/error_bottom_sheet.dart';
+import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
 import 'package:spotshare/features/spot/presentation/widgets/review_tile.dart';
 import 'package:spotshare/i18n/strings.g.dart';
@@ -73,9 +74,7 @@ class _ReviewListState extends ConsumerState<ReviewList> {
         // Pendant un rechargement, la liste affichée est l'ancienne : rien à suivre.
         if (!isReloading) _track(ids, limit);
         if (ids.isEmpty && hasNoReview) {
-          return SliverToBoxAdapter(
-            child: Text(t.spot.reviews.none, style: theme.textStyles.b1),
-          );
+          return SliverToBoxAdapter(child: _NoReviews(spotId: spotId));
         }
         return SliverList.builder(
           itemCount: ids.length + (data.hasMore ? 1 : 0),
@@ -109,6 +108,27 @@ class _ReviewListState extends ConsumerState<ReviewList> {
           },
         );
       },
+    );
+  }
+}
+
+class _NoReviews extends ConsumerWidget {
+  const _NoReviews({required this.spotId});
+
+  final String spotId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.spot.reviews;
+    final userId = ref.watch(currentUserIdProvider);
+    // L'auteur du spot ne peut pas donner le premier avis.
+    final ownSpot = ref.watch(
+      spotContentProvider(spotId)
+          .select((s) => userId != null && s.value?.authorId == userId),
+    );
+    return Text(
+      ownSpot ? t.noneYet : t.none,
+      style: context.appTheme.textStyles.b1,
     );
   }
 }

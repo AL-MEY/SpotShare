@@ -656,6 +656,9 @@ class Translations$spot$reviews$fr {
 	/// fr: 'Aucun avis pour le moment. Donne le premier !'
 	String get none => 'Aucun avis pour le moment. Donne le premier !';
 
+	/// fr: 'Aucun avis pour le moment.'
+	String get noneYet => 'Aucun avis pour le moment.';
+
 	/// fr: 'Voir plus d’avis'
 	String get showMore => 'Voir plus d’avis';
 
@@ -839,6 +842,7 @@ extension on Translations {
 			'spot.reviews.tooLong' => ({required Object max}) => '${max} caractères maximum.',
 			'spot.reviews.ownSpot' => 'C’est ton spot : tu ne peux pas lui donner d’avis, mais tu peux répondre aux avis.',
 			'spot.reviews.none' => 'Aucun avis pour le moment. Donne le premier !',
+			'spot.reviews.noneYet' => 'Aucun avis pour le moment.',
 			'spot.reviews.showMore' => 'Voir plus d’avis',
 			'spot.reviews.reply' => 'Répondre',
 			'spot.reviews.showReplies' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Voir la réponse', other: 'Voir les ${n} réponses', ), 
