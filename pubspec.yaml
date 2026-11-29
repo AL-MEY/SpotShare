@@ -55,6 +55,7 @@ dependencies:
   video_player: ^2.14.1
   maplibre: ^0.4.0
   geolocator: ^14.0.1
+  path_provider: ^2.1.6
 
 dev_dependencies:
   flutter_test:
