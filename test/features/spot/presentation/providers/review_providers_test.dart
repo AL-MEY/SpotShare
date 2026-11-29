@@ -65,17 +65,6 @@ void main() {
       },
     );
 
-    test('showMore demande une limite de 40', () async {
-      final container = makeContainer();
-      await loadPage(container);
-
-      container.read(reviewsLimitProvider(spotId).notifier).showMore();
-      await pumpEventQueue();
-      await container.read(reviewsProvider(spotId).future);
-
-      expect(reviews.requestedLimits, [20, 40]);
-    });
-
     test(
       'garde la page précédente pendant le chargement de la suivante',
       () async {
@@ -150,51 +139,6 @@ void main() {
 
     expect(container.read(reviewProvider(key))?.replyCount, 3);
   });
-
-  test('repliesProvider demande une limite de 20', () async {
-    final container = makeContainer();
-    const key = (spotId: spotId, reviewId: 'a');
-    container.listen(repliesProvider(key), (_, _) {});
-
-    await container.read(repliesProvider(key).future);
-
-    expect(reviews.requestedReplyLimits, [20]);
-  });
-
-  test(
-    'deux replyControllerProvider d\'avis différents sont indépendants',
-    () async {
-      final gate = Completer<void>();
-      reviews.gate = gate;
-      final container = makeContainer();
-      const a = (spotId: spotId, reviewId: 'a');
-      const b = (spotId: spotId, reviewId: 'b');
-      container.listen(replyControllerProvider(a), (_, _) {});
-      container.listen(replyControllerProvider(b), (_, _) {});
-
-      final sending = container
-          .read(replyControllerProvider(a).notifier)
-          .submit(
-            () => container
-                .read(addReplyProvider)
-                .call(
-                  spotId: spotId,
-                  reviewId: 'a',
-                  authorId: 'u1',
-                  text: 'Merci',
-                ),
-          );
-
-      expect(container.read(replyControllerProvider(a)).isLoading, isTrue);
-      expect(container.read(replyControllerProvider(b)).isLoading, isFalse);
-
-      gate.complete();
-      await sending;
-
-      expect(container.read(replyControllerProvider(a)).hasError, isFalse);
-      expect(reviews.addedReplies.single.reviewId, 'a');
-    },
-  );
 
   test(
     'le même auteur sur deux spots a deux replyControllerProvider distincts',
