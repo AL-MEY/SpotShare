@@ -59,14 +59,7 @@ void main() {
       await pumpEventQueue();
       notified = 0;
 
-      spots.emit(
-        buildSpot(
-          averageRating: 4,
-          ratingCount: 3,
-          favoriteCount: 6,
-          geohash: 'u09tunq6q',
-        ),
-      );
+      spots.emit(buildSpot(averageRating: 4, ratingCount: 3, favoriteCount: 6));
       await pumpEventQueue();
 
       expect(notified, 0);

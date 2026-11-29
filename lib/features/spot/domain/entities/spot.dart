@@ -17,7 +17,6 @@ class Spot {
     required this.averageRating,
     required this.ratingCount,
     required this.favoriteCount,
-    this.geohash,
   });
 
   static const titleMinLength = 3;
@@ -41,14 +40,11 @@ class Spot {
   final double averageRating;
   final int ratingCount;
   final int favoriteCount;
-  // Écrit par la Cloud Function ; null tant qu'elle ne l'a pas calculé.
-  final String? geohash;
 
   Spot copyWith({
     double? averageRating,
     int? ratingCount,
     int? favoriteCount,
-    bool clearGeohash = false,
   }) => Spot(
     id: id,
     title: title,
@@ -63,7 +59,6 @@ class Spot {
     averageRating: averageRating ?? this.averageRating,
     ratingCount: ratingCount ?? this.ratingCount,
     favoriteCount: favoriteCount ?? this.favoriteCount,
-    geohash: clearGeohash ? null : geohash,
   );
 
   String? get coverImageUrl => media.isEmpty ? null : media.first.previewUrl;
@@ -83,8 +78,7 @@ class Spot {
       other.createdAt == createdAt &&
       other.averageRating == averageRating &&
       other.ratingCount == ratingCount &&
-      other.favoriteCount == favoriteCount &&
-      other.geohash == geohash;
+      other.favoriteCount == favoriteCount;
 
   @override
   int get hashCode => Object.hash(
@@ -101,7 +95,6 @@ class Spot {
     averageRating,
     ratingCount,
     favoriteCount,
-    geohash,
   );
 }
 

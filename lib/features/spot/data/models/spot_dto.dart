@@ -37,7 +37,6 @@ class SpotDto {
     required this.averageRating,
     required this.ratingCount,
     required this.favoriteCount,
-    this.geohash,
   });
 
   // Lecture tolérante : un champ absent ou mal typé vaut null, le mapper écarte alors le spot.
@@ -78,7 +77,6 @@ class SpotDto {
         final num n => n.toInt(),
         _ => 0,
       },
-      geohash: _string(data['geohash']),
     );
   }
 
@@ -95,7 +93,6 @@ class SpotDto {
   final double averageRating;
   final int ratingCount;
   final int favoriteCount;
-  final String? geohash;
 }
 
 List<Object?> _list(Object? value) => value is List ? value : const [];

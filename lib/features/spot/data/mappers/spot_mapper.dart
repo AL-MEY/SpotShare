@@ -39,7 +39,6 @@ extension SpotDtoMapper on SpotDto {
       averageRating: averageRating,
       ratingCount: ratingCount,
       favoriteCount: favoriteCount,
-      geohash: geohash,
     );
   }
 }

@@ -25,7 +25,6 @@ Spot buildSpot({
   double averageRating = 0,
   int ratingCount = 0,
   int favoriteCount = 0,
-  String? geohash,
 }) => Spot(
   id: id,
   title: title,
@@ -45,7 +44,6 @@ Spot buildSpot({
   averageRating: averageRating,
   ratingCount: ratingCount,
   favoriteCount: favoriteCount,
-  geohash: geohash,
 );
 
 SpotReview buildReview({

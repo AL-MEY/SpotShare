@@ -66,13 +66,9 @@ final spotProvider = StreamProvider.autoDispose.family<Spot, String>(
   retry: (_, _) => null,
 );
 
-// Compteurs et geohash (écrits par le serveur) neutralisés : pas de rebuild quand seuls eux changent.
-Spot withoutServerFields(Spot spot) => spot.copyWith(
-  averageRating: 0,
-  ratingCount: 0,
-  favoriteCount: 0,
-  clearGeohash: true,
-);
+// Note et compteurs (écrits par le serveur) neutralisés : pas de rebuild quand seuls eux changent.
+Spot withoutServerFields(Spot spot) =>
+    spot.copyWith(averageRating: 0, ratingCount: 0, favoriteCount: 0);
 
 final spotContentProvider = Provider.autoDispose
     .family<AsyncValue<Spot>, String>(

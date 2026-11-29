@@ -83,7 +83,6 @@ void main() {
         averageRating: 4,
         ratingCount: 3,
         favoriteCount: 1,
-        geohash: 'u09tvw0',
       );
       unawaited(
         container

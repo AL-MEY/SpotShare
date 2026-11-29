@@ -125,7 +125,7 @@ Code dans `functions/src` (TypeScript, 2nde génération, Node 22). Les compteur
 
 `favoriteCount` est réservé au serveur : le client crée ou supprime seulement son document `favorites/{uid}`, jamais le compteur.
 
-`geohash` est aussi réservé au serveur : calculé par `onSpotWritten` avec `geofire-common` (précision 9), il reste absent (`null` côté app) un court instant après la création. Il est destiné aux requêtes de proximité de la carte.
+`geohash` est aussi réservé au serveur : calculé par `onSpotWritten` avec `geofire-common` (précision 9), il reste absent un court instant après la création. L'app ne le lit pas (absent de l'entité et du DTO) : seule la requête de zone le filtre. Il est destiné aux requêtes de proximité de la carte.
 
 Chaque Function **recompte** via une requête d'agrégation (`count()`, `average('rating')`) au lieu d'incrémenter : un événement rejoué ne compte jamais deux fois. Deux déclenchements concurrents peuvent toutefois écrire dans le désordre : le compteur peut alors rester légèrement périmé jusqu'au prochain événement sur le même spot, qui le recalcule. Si le spot a été supprimé entre-temps (erreur gRPC `NOT_FOUND`, code 5), l'écriture est ignorée.
 

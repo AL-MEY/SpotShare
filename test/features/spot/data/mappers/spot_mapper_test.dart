@@ -27,7 +27,6 @@ SpotDto _dto({
   averageRating: 4.5,
   ratingCount: 2,
   favoriteCount: 4,
-  geohash: 'u09tunq6q',
 );
 
 void main() {
@@ -44,7 +43,6 @@ void main() {
     expect(spot.averageRating, 4.5);
     expect(spot.ratingCount, 2);
     expect(spot.favoriteCount, 4);
-    expect(spot.geohash, 'u09tunq6q');
   });
 
   test('une catégorie inconnue devient other', () {
