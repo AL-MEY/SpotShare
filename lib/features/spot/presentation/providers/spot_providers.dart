@@ -4,23 +4,33 @@ import 'package:spotshare/core/providers/submit_controller.dart';
 import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
 import 'package:spotshare/features/spot/data/datasources/comment_remote_data_source.dart';
 import 'package:spotshare/features/spot/data/datasources/rating_remote_data_source.dart';
+import 'package:spotshare/features/spot/data/datasources/review_remote_data_source.dart';
 import 'package:spotshare/features/spot/data/datasources/spot_author_remote_data_source.dart';
 import 'package:spotshare/features/spot/data/datasources/spot_remote_data_source.dart';
 import 'package:spotshare/features/spot/data/repositories/firebase_comment_repository.dart';
 import 'package:spotshare/features/spot/data/repositories/firebase_rating_repository.dart';
+import 'package:spotshare/features/spot/data/repositories/firebase_review_repository.dart';
 import 'package:spotshare/features/spot/data/repositories/firebase_spot_author_repository.dart';
 import 'package:spotshare/features/spot/data/repositories/firebase_spot_repository.dart';
 import 'package:spotshare/features/spot/domain/entities/rating.dart';
+import 'package:spotshare/features/spot/domain/entities/review_reply.dart';
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_author.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_comment.dart';
+import 'package:spotshare/features/spot/domain/entities/spot_review.dart';
 import 'package:spotshare/features/spot/domain/repositories/comment_repository.dart';
 import 'package:spotshare/features/spot/domain/repositories/rating_repository.dart';
+import 'package:spotshare/features/spot/domain/repositories/review_repository.dart';
 import 'package:spotshare/features/spot/domain/repositories/spot_author_repository.dart';
 import 'package:spotshare/features/spot/domain/repositories/spot_repository.dart';
 import 'package:spotshare/features/spot/domain/usecases/add_comment.dart';
+import 'package:spotshare/features/spot/domain/usecases/add_reply.dart';
 import 'package:spotshare/features/spot/domain/usecases/delete_comment.dart';
+import 'package:spotshare/features/spot/domain/usecases/delete_reply.dart';
+import 'package:spotshare/features/spot/domain/usecases/delete_review.dart';
 import 'package:spotshare/features/spot/domain/usecases/rate_spot.dart';
+import 'package:spotshare/features/spot/domain/usecases/save_review.dart';
+import 'package:spotshare/features/spot/presentation/providers/review_page.dart';
 import 'package:video_player/video_player.dart';
 
 final spotRepositoryProvider = Provider<SpotRepository>(
@@ -37,6 +47,12 @@ final ratingRepositoryProvider = Provider<RatingRepository>(
 final commentRepositoryProvider = Provider<CommentRepository>(
   (ref) => FirebaseCommentRepository(
     CommentRemoteDataSource(FirebaseFirestore.instance),
+  ),
+);
+
+final reviewRepositoryProvider = Provider<ReviewRepository>(
+  (ref) => FirebaseReviewRepository(
+    ReviewRemoteDataSource(FirebaseFirestore.instance),
   ),
 );
 
@@ -62,6 +78,22 @@ final addCommentProvider = Provider(
 
 final deleteCommentProvider = Provider(
   (ref) => DeleteComment(ref.watch(commentRepositoryProvider)),
+);
+
+final saveReviewProvider = Provider(
+  (ref) => SaveReview(ref.watch(reviewRepositoryProvider)),
+);
+
+final deleteReviewProvider = Provider(
+  (ref) => DeleteReview(ref.watch(reviewRepositoryProvider)),
+);
+
+final addReplyProvider = Provider(
+  (ref) => AddReply(ref.watch(reviewRepositoryProvider)),
+);
+
+final deleteReplyProvider = Provider(
+  (ref) => DeleteReply(ref.watch(reviewRepositoryProvider)),
 );
 
 final spotProvider = StreamProvider.autoDispose.family<Spot, String>(
@@ -142,3 +174,123 @@ final deleteCommentControllerProvider =
     AsyncNotifierProvider.autoDispose<SubmitController, void>(
       SubmitController.new,
     );
+
+final myReviewProvider = StreamProvider.autoDispose.family<SpotReview?, String>(
+  (ref, spotId) {
+    final userId = ref.watch(currentUserIdProvider);
+    if (userId == null) return Stream.value(null);
+    return ref
+        .watch(reviewRepositoryProvider)
+        .watchMyReview(spotId: spotId, userId: userId);
+  },
+  retry: (_, _) => null,
+);
+
+final reviewsLimitProvider = NotifierProvider.autoDispose
+    .family<ReviewsLimit, int, String>(ReviewsLimit.new);
+
+class ReviewsLimit extends Notifier<int> {
+  ReviewsLimit(this.spotId);
+
+  static const pageSize = 20;
+
+  final String spotId;
+
+  @override
+  int build() => pageSize;
+
+  void showMore() => state += pageSize;
+}
+
+// Page brute renvoyée par Firestore, mon avis compris.
+final reviewsProvider = StreamProvider.autoDispose
+    .family<List<SpotReview>, String>((ref, spotId) {
+      final limit = ref.watch(reviewsLimitProvider(spotId));
+      return ref
+          .watch(reviewRepositoryProvider)
+          .watchReviews(spotId, limit: limit);
+    }, retry: (_, _) => null);
+
+// hasMore se décide sur la page brute, avant d'en retirer mon avis.
+final reviewPageProvider = Provider.autoDispose
+    .family<AsyncValue<ReviewPage>, String>((ref, spotId) {
+      final userId = ref.watch(currentUserIdProvider);
+      final limit = ref.watch(reviewsLimitProvider(spotId));
+      return ref.watch(
+        reviewsProvider(spotId).select(
+          (reviews) => reviews.whenData(
+            (raw) => ReviewPage(
+              ids: [
+                for (final review in raw)
+                  if (review.authorId != userId) review.authorId,
+              ],
+              hasMore: raw.length >= limit,
+            ),
+          ),
+        ),
+      );
+    });
+
+typedef ReviewKey = ({String spotId, String reviewId});
+
+final reviewProvider = Provider.autoDispose.family<SpotReview?, ReviewKey>(
+  (ref, key) => ref.watch(
+    reviewsProvider(key.spotId).select(
+      (reviews) =>
+          reviews.value?.where((r) => r.authorId == key.reviewId).firstOrNull,
+    ),
+  ),
+);
+
+final repliesLimitProvider = NotifierProvider.autoDispose
+    .family<RepliesLimit, int, ReviewKey>(RepliesLimit.new);
+
+class RepliesLimit extends Notifier<int> {
+  RepliesLimit(this.key);
+
+  static const pageSize = 20;
+
+  final ReviewKey key;
+
+  @override
+  int build() => pageSize;
+
+  void showMore() => state += pageSize;
+}
+
+final repliesProvider = StreamProvider.autoDispose
+    .family<List<ReviewReply>, ReviewKey>((ref, key) {
+      final limit = ref.watch(repliesLimitProvider(key));
+      return ref
+          .watch(reviewRepositoryProvider)
+          .watchReplies(
+            spotId: key.spotId,
+            reviewId: key.reviewId,
+            limit: limit,
+          );
+    }, retry: (_, _) => null);
+
+final saveReviewControllerProvider =
+    AsyncNotifierProvider.autoDispose<SubmitController, void>(
+      SubmitController.new,
+    );
+
+final deleteReviewControllerProvider =
+    AsyncNotifierProvider.autoDispose<SubmitController, void>(
+      SubmitController.new,
+    );
+
+final deleteReplyControllerProvider =
+    AsyncNotifierProvider.autoDispose<SubmitController, void>(
+      SubmitController.new,
+    );
+
+// Un contrôleur par avis : répondre à un avis ne met pas les autres en chargement.
+final replyControllerProvider = AsyncNotifierProvider.autoDispose
+    .family<ReplyController, void, String>(ReplyController.new);
+
+class ReplyController extends SubmitController {
+  ReplyController(this.reviewId);
+
+  final String reviewId;
+}
