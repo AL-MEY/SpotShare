@@ -6,18 +6,17 @@ import 'package:spotshare/features/spot/domain/entities/spot.dart';
 
 // Regroupe les spots qui tombent dans la même case d'une grille en pixels écran.
 class ClusterSpots {
-  const ClusterSpots({this.cellSize = 56});
+  const ClusterSpots();
 
   static const _tileSize = 512.0;
-
-  final double cellSize;
+  static const _cellSize = 56.0;
 
   List<MapMarker> call(List<Spot> spots, {required double zoom}) {
     final worldSize = _tileSize * math.pow(2, zoom);
     final cells = <(int, int), List<Spot>>{};
     for (final spot in spots) {
       final (x, y) = _project(spot.location, worldSize);
-      final cell = ((x / cellSize).floor(), (y / cellSize).floor());
+      final cell = ((x / _cellSize).floor(), (y / _cellSize).floor());
       cells.putIfAbsent(cell, () => []).add(spot);
     }
     return [
