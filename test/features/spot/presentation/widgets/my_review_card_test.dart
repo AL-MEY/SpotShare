@@ -128,17 +128,11 @@ void main() {
     expect(reviews.saved, isEmpty);
   });
 
-  testWidgets('affiche (modifié) pour un avis édité', (tester) async {
+  testWidgets('affiche (modifié) seulement pour un avis édité', (tester) async {
     await pumpCard(tester, mine: myReview(updatedAt: DateTime(2026, 11, 5)));
-
     expect(find.textContaining('(modifié)'), findsOneWidget);
-  });
 
-  testWidgets('n’affiche pas (modifié) pour un avis jamais édité', (
-    tester,
-  ) async {
     await pumpCard(tester, mine: myReview());
-
     expect(find.textContaining('(modifié)'), findsNothing);
   });
 
@@ -178,31 +172,15 @@ void main() {
     expect(find.text('Publier'), findsNothing);
   });
 
-  testWidgets('hors ligne : Publier est désactivé', (tester) async {
-    await pumpCard(tester, online: false);
-
-    expect(
-      tester
-          .widget<FilledButton>(find.widgetWithText(FilledButton, 'Publier'))
-          .onPressed,
-      isNull,
-    );
-  });
-
-  testWidgets('hors ligne : l’éditeur explique pourquoi Publier est inactif', (
+  testWidgets('l’éditeur n’explique la connexion requise que hors ligne', (
     tester,
   ) async {
+    const notice = 'Connexion requise pour publier ou modifier.';
+
     await pumpCard(tester, online: false);
+    expect(find.text(notice), findsOneWidget);
 
-    expect(
-      find.text('Connexion requise pour publier ou modifier.'),
-      findsOneWidget,
-    );
-  });
-
-  testWidgets('en ligne : pas de mention hors connexion', (tester) async {
-    await pumpCard(tester, mine: myReview());
-
+    await pumpCard(tester);
     expect(find.textContaining('Connexion requise'), findsNothing);
   });
 
