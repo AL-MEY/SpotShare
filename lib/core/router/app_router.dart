@@ -15,6 +15,7 @@ import 'package:spotshare/features/profile/presentation/providers/profile_provid
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
 import 'package:spotshare/features/spot/presentation/pages/spot_detail_page.dart';
 import 'package:spotshare/features/spot/presentation/pages/spot_media_viewer_page.dart';
+import 'package:spotshare/features/spot_editor/presentation/pages/photo_annotation_page.dart';
 import 'package:spotshare/features/spot_editor/presentation/pages/spot_editor_page.dart';
 
 abstract final class AppRoutes {
@@ -36,6 +37,14 @@ abstract final class AppRoutes {
 
   static String spotEdit(String spotId) =>
       '${spotDetail(spotId)}/$_editSegment';
+
+  // Annoter la photo n° [index] du brouillon ; [spotId] null pendant une création.
+  static String spotAnnotate(String? spotId, int index) {
+    final editor = spotId == null ? spotCreate : spotEdit(spotId);
+    return '$editor/$_annotateSegment?index=$index';
+  }
+
+  static const _annotateSegment = 'annotate';
   static String spotDetail(String spotId) => '$_spotsPrefix/$spotId';
   static String spotMedia(String spotId, int index) =>
       '${spotDetail(spotId)}/media?index=$index';
@@ -44,6 +53,15 @@ abstract final class AppRoutes {
 
   static const _leaveOnceReady = {...public, profileLoading, profileSetup};
 }
+
+// Route enfant du formulaire (création et édition) : le formulaire reste dessous, son brouillon reste vivant.
+final _annotateRoute = GoRoute(
+  path: AppRoutes._annotateSegment,
+  builder: (context, state) => PhotoAnnotationPage(
+    spotId: state.pathParameters['spotId'],
+    index: int.tryParse(state.uri.queryParameters['index'] ?? '') ?? 0,
+  ),
+);
 
 final routerProvider = Provider<GoRouter>((ref) {
   final sessionChanges = ValueNotifier(0);
@@ -98,11 +116,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.spotCreate,
         builder: (context, state) => const SpotEditorPage(),
+        routes: [_annotateRoute],
       ),
       GoRoute(
         path: '${AppRoutes._spotsPrefix}/:spotId/${AppRoutes._editSegment}',
         builder: (context, state) =>
             SpotEditorPage(spotId: state.pathParameters['spotId']),
+        routes: [_annotateRoute],
       ),
       GoRoute(
         path: '${AppRoutes._spotsPrefix}/:spotId',
