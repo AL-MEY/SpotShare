@@ -17,6 +17,7 @@ import 'package:spotshare/features/spot/presentation/pages/spot_detail_page.dart
 import 'package:spotshare/features/spot/presentation/pages/spot_media_viewer_page.dart';
 import 'package:spotshare/features/spot_editor/presentation/pages/photo_annotation_page.dart';
 import 'package:spotshare/features/spot_editor/presentation/pages/spot_editor_page.dart';
+import 'package:spotshare/features/spot_editor/presentation/widgets/pending_spots_banner.dart';
 import 'package:spotshare/features/spot_editor/presentation/widgets/spot_owner_menu.dart';
 
 abstract final class AppRoutes {
@@ -91,7 +92,9 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(
         path: AppRoutes.home,
-        builder: (context, state) => const MapPage(),
+        // Le bandeau des spots en attente vient de spot_editor : la carte l'affiche sans connaître cette feature.
+        builder: (context, state) =>
+            const MapPage(notice: PendingSpotsBanner()),
       ),
       GoRoute(
         path: AppRoutes.welcome,

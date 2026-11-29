@@ -242,3 +242,16 @@ spotEditor:
     message: Its reviews and photos will be deleted too. This cannot be undone.
     confirm: Delete
     cancel: Cancel
+  offline:
+    saveOffline: Save offline
+    queued: Spot saved. It will be published when the network is back.
+    editUnavailable: A spot cannot be edited offline. Try again with a connection.
+    banner:
+      one: ${n} spot waiting
+      other: ${n} spots waiting
+    sheetTitle: Spots waiting to be published
+    sheetHint: They are kept on this device and sent as soon as the network is back.
+    waiting: Waiting for the network
+    failed: Publication refused
+    retry: Try publishing ${title} again
+    remove: Remove ${title} from the queue

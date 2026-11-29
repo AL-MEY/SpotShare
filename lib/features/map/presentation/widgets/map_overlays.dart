@@ -7,7 +7,10 @@ import 'package:spotshare/features/map/presentation/widgets/map_search_bar.dart'
 import 'package:spotshare/features/map/presentation/widgets/map_tilt_button.dart';
 
 class MapOverlays extends StatelessWidget {
-  const MapOverlays({super.key});
+  const MapOverlays({this.notice, super.key});
+
+  // Affiché à gauche, en face des boutons ronds.
+  final Widget? notice;
 
   @override
   Widget build(BuildContext context) {
@@ -28,16 +31,25 @@ class MapOverlays extends StatelessWidget {
           const MapCategoryChips(),
           Padding(
             padding: EdgeInsets.all(theme.spacing.spacingM),
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: Column(
-                spacing: theme.spacing.spacingXs,
-                children: const [
-                  MapAddSpotButton(),
-                  MapLocateButton(),
-                  MapTiltButton(),
-                ],
-              ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: theme.spacing.spacingXs,
+              children: [
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.topLeft,
+                    child: notice ?? const SizedBox.shrink(),
+                  ),
+                ),
+                Column(
+                  spacing: theme.spacing.spacingXs,
+                  children: const [
+                    MapAddSpotButton(),
+                    MapLocateButton(),
+                    MapTiltButton(),
+                  ],
+                ),
+              ],
             ),
           ),
         ],

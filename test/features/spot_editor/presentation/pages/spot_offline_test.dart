@@ -1,0 +1,214 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:spotshare/core/error/failure.dart';
+import 'package:spotshare/core/widgets/loading_button.dart';
+import 'package:spotshare/features/map/presentation/pages/map_page.dart';
+import 'package:spotshare/features/spot_editor/domain/entities/pending_spot.dart';
+import 'package:spotshare/features/spot_editor/presentation/pages/spot_editor_page.dart';
+import 'package:spotshare/features/spot_editor/presentation/providers/spot_editor_providers.dart';
+import 'package:spotshare/features/spot_editor/presentation/widgets/pending_spots_banner.dart';
+
+import '../../../../helpers/fake_auth_repository.dart';
+import '../../../../helpers/fake_connectivity.dart';
+import '../../../../helpers/fake_geocoding_repository.dart';
+import '../../../../helpers/fake_pending_spot_repository.dart';
+import '../../../../helpers/fake_spot_editor_repository.dart';
+import '../../../../helpers/fake_spot_repository.dart';
+import '../../../../helpers/pump_app.dart';
+import '../../../../helpers/pump_editor.dart';
+import '../../../../helpers/spot_draft_fixtures.dart';
+import '../../../../helpers/spot_fixtures.dart';
+
+void main() {
+  late FakeSpotEditorRepository editor;
+  late FakePendingSpotRepository queue;
+  late FakeConnectivity connectivity;
+  late FakeGeocodingRepository geocoding;
+
+  setUp(() {
+    // Sans réseau, la recherche d'adresse échoue elle aussi.
+    geocoding = FakeGeocodingRepository()..failure = const NetworkFailure();
+    editor = FakeSpotEditorRepository();
+    queue = FakePendingSpotRepository();
+    connectivity = FakeConnectivity(online: false);
+  });
+
+  // Sans réseau : une photo, la position de l'appareil (dont l'adresse reste introuvable), un titre, une catégorie.
+  Future<void> fillOfflineDraft(
+    WidgetTester tester,
+    ProviderContainer container,
+  ) async {
+    container.read(spotDraftProvider(null).notifier).addPhotos(['/tmp/a.jpg']);
+    await tester.pump();
+    await tapVisible(tester, find.text('Utiliser ma position'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Titre'),
+      'Café du coin',
+    );
+    await tapVisible(tester, find.text('Café'));
+    await tester.pump();
+  }
+
+  group('création hors ligne', () {
+    Future<ProviderContainer> pump(WidgetTester tester) => pumpEditor(
+      tester,
+      editor: editor,
+      pending: queue,
+      connectivity: connectivity,
+      geocoding: geocoding,
+    );
+
+    testWidgets('le bouton propose d\'enregistrer hors ligne', (tester) async {
+      await pump(tester);
+
+      expect(find.text('Enregistrer hors ligne'), findsOneWidget);
+      expect(find.text('Publier'), findsNothing);
+    });
+
+    testWidgets(
+      'garde le spot sur l\'appareil, sans adresse, et revient à la carte',
+      (tester) async {
+        final container = await pump(tester);
+        await fillOfflineDraft(tester, container);
+
+        await tapVisible(tester, find.text('Enregistrer hors ligne'));
+        await tester.pumpAndSettle();
+
+        final pending = queue.spots.single;
+        expect(pending.draft.title, 'Café du coin');
+        expect(pending.draft.address, isEmpty);
+        expect(pending.authorId, 'uid');
+        expect(editor.created, isEmpty);
+        expect(find.byType(SpotEditorPage), findsNothing);
+        expect(find.byType(MapPage), findsOneWidget);
+        expect(
+          find.text('Spot enregistré. Il sera publié au retour du réseau.'),
+          findsOneWidget,
+        );
+        expect(find.text('1 spot en attente'), findsOneWidget);
+      },
+    );
+
+    testWidgets('exige toujours une photo et une position', (tester) async {
+      await pump(tester);
+
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Titre'),
+        'Café du coin',
+      );
+      await tapVisible(tester, find.text('Enregistrer hors ligne'));
+      await tester.pump();
+
+      expect(find.text('Ajoute au moins une photo.'), findsOneWidget);
+      expect(find.text('Indique l’adresse du lieu.'), findsNothing);
+      expect(queue.spots, isEmpty);
+    });
+
+    testWidgets(
+      'au retour du réseau, le spot est publié et la pastille disparaît',
+      (tester) async {
+        final container = await pump(tester);
+        await fillOfflineDraft(tester, container);
+        await tapVisible(tester, find.text('Enregistrer hors ligne'));
+        await tester.pumpAndSettle();
+
+        geocoding.failure = null;
+        connectivity.setOnline(true);
+        await tester.pumpAndSettle();
+
+        final published = editor.created.single.draft;
+        expect(published.title, 'Café du coin');
+        expect(published.address, '1 rue de Rivoli, Paris');
+        expect(queue.spots, isEmpty);
+        expect(find.text('1 spot en attente'), findsNothing);
+      },
+    );
+  });
+
+  testWidgets('hors ligne, un spot ne peut pas être modifié', (tester) async {
+    await pumpEditor(
+      tester,
+      spotId: spotId,
+      spots: FakeSpotRepository(spot: buildSpot(authorId: 'uid')),
+      editor: editor,
+      connectivity: connectivity,
+    );
+
+    final button = tester.widget<LoadingButton>(find.byType(LoadingButton));
+    expect(button.onPressed, isNull);
+    expect(
+      find.textContaining('un spot ne peut pas être modifié'),
+      findsOneWidget,
+    );
+  });
+
+  group('pastille des spots en attente', () {
+    Future<void> pumpMap(WidgetTester tester, List<PendingSpot> spots) async {
+      queue = FakePendingSpotRepository(spots);
+      await pumpApp(
+        tester,
+        auth: FakeAuthRepository(FakeAuthRepository.user),
+        editor: editor,
+        pending: queue,
+        connectivity: connectivity,
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('est absente quand rien n\'attend', (tester) async {
+      await pumpMap(tester, const []);
+
+      expect(find.byType(PendingSpotsBanner), findsOneWidget);
+      expect(find.textContaining('en attente'), findsNothing);
+    });
+
+    testWidgets('compte les spots et ouvre leur liste', (tester) async {
+      await pumpMap(tester, [
+        buildPending(),
+        buildPending(
+          spotId: 'p2',
+          draft: buildDraft(title: 'Belvédère'),
+        ),
+      ]);
+
+      await tester.tap(find.text('2 spots en attente'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Spots en attente de publication'), findsOneWidget);
+      expect(find.text('Café du coin'), findsOneWidget);
+      expect(find.text('Belvédère'), findsOneWidget);
+      expect(find.text('En attente du réseau'), findsNWidgets(2));
+    });
+
+    testWidgets('retirer un spot de la liste le sort de la file', (
+      tester,
+    ) async {
+      await pumpMap(tester, [buildPending()]);
+      await tester.tap(find.text('1 spot en attente'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Retirer Café du coin de la file'));
+      await tester.pumpAndSettle();
+
+      expect(queue.spots, isEmpty);
+    });
+
+    testWidgets('un spot refusé est signalé et peut être renvoyé', (
+      tester,
+    ) async {
+      connectivity = FakeConnectivity();
+      await pumpMap(tester, [buildPending(status: PendingSpotStatus.failed)]);
+      await tester.tap(find.text('1 spot en attente'));
+      await tester.pumpAndSettle();
+      expect(find.text('Publication refusée'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Réessayer de publier Café du coin'));
+      await tester.pumpAndSettle();
+
+      expect(editor.created.single.spotId, 'p1');
+      expect(queue.spots, isEmpty);
+    });
+  });
+}

@@ -1,15 +1,25 @@
+import 'dart:async';
+
 import 'package:connectivity_plus/connectivity_plus.dart';
 
 class FakeConnectivity implements Connectivity {
-  FakeConnectivity({bool online = true})
-    : _results = [online ? ConnectivityResult.wifi : ConnectivityResult.none];
+  FakeConnectivity({bool online = true}) : _results = [_resultFor(online)];
 
-  final List<ConnectivityResult> _results;
+  static ConnectivityResult _resultFor(bool online) =>
+      online ? ConnectivityResult.wifi : ConnectivityResult.none;
+
+  List<ConnectivityResult> _results;
+  final _changes = StreamController<List<ConnectivityResult>>.broadcast();
+
+  // Simule la perte ou le retour du réseau pendant un test.
+  void setOnline(bool online) {
+    _results = [_resultFor(online)];
+    _changes.add(_results);
+  }
 
   @override
   Future<List<ConnectivityResult>> checkConnectivity() async => _results;
 
   @override
-  Stream<List<ConnectivityResult>> get onConnectivityChanged =>
-      const Stream.empty();
+  Stream<List<ConnectivityResult>> get onConnectivityChanged => _changes.stream;
 }

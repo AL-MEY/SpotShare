@@ -6,7 +6,10 @@ import 'package:spotshare/features/map/presentation/widgets/nearby_spots_panel.d
 import 'package:spotshare/features/map/presentation/widgets/nearby_spots_sheet.dart';
 
 class MapPage extends StatelessWidget {
-  const MapPage({super.key});
+  const MapPage({this.notice, super.key});
+
+  // Message posé sur la carte par une autre feature (spots en attente de publication), fourni par le routeur.
+  final Widget? notice;
 
   @override
   Widget build(BuildContext context) {
@@ -16,13 +19,16 @@ class MapPage extends StatelessWidget {
         builder: (context, constraints) {
           if (WindowSize.fromWidth(constraints.maxWidth) ==
               WindowSize.expanded) {
-            return const Row(
+            return Row(
               children: [
-                NearbySpotsPanel(),
+                const NearbySpotsPanel(),
                 Expanded(
                   child: Stack(
                     fit: StackFit.expand,
-                    children: [MapCanvas(), MapOverlays()],
+                    children: [
+                      const MapCanvas(),
+                      MapOverlays(notice: notice),
+                    ],
                   ),
                 ),
               ],
@@ -35,7 +41,7 @@ class MapPage extends StatelessWidget {
                 bottomInset:
                     constraints.maxHeight * NearbySpotsSheet.restingSize,
               ),
-              const MapOverlays(),
+              MapOverlays(notice: notice),
               const NearbySpotsSheet(),
             ],
           );

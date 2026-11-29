@@ -7,6 +7,7 @@ import 'package:spotshare/features/auth/presentation/providers/auth_providers.da
 import 'package:spotshare/features/map/presentation/providers/map_providers.dart';
 import 'package:spotshare/features/profile/presentation/providers/profile_providers.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
+import 'package:spotshare/features/spot_editor/presentation/providers/pending_spot_providers.dart';
 import 'package:spotshare/features/spot_editor/presentation/providers/spot_editor_providers.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
@@ -14,6 +15,7 @@ import 'fake_auth_repository.dart';
 import 'fake_connectivity.dart';
 import 'fake_geocoding_repository.dart';
 import 'fake_location_repository.dart';
+import 'fake_pending_spot_repository.dart';
 import 'fake_profile_repository.dart';
 import 'fake_spot_editor_repository.dart';
 import 'fake_spot_map.dart';
@@ -28,6 +30,8 @@ Future<ProviderContainer> pumpApp(
   FakeLocationRepository? location,
   FakeSpotEditorRepository? editor,
   FakeGeocodingRepository? geocoding,
+  FakePendingSpotRepository? pending,
+  FakeConnectivity? connectivity,
   bool online = true,
   List<Override> overrides = const [],
 }) async {
@@ -37,6 +41,8 @@ Future<ProviderContainer> pumpApp(
   addTearDown(profileRepository.dispose);
   final spotRepository = spots ?? FakeSpotRepository();
   addTearDown(spotRepository.dispose);
+  final pendingRepository = pending ?? FakePendingSpotRepository();
+  addTearDown(pendingRepository.dispose);
   await tester.runAsync(() => LocaleSettings.setLocale(locale));
   await tester.pumpWidget(
     ProviderScope(
@@ -51,7 +57,7 @@ Future<ProviderContainer> pumpApp(
           (context, center, bottomInset) => FakeSpotMap(center: center),
         ),
         connectivityProvider.overrideWithValue(
-          FakeConnectivity(online: online),
+          connectivity ?? FakeConnectivity(online: online),
         ),
         spotEditorRepositoryProvider.overrideWithValue(
           editor ?? FakeSpotEditorRepository(),
@@ -59,6 +65,7 @@ Future<ProviderContainer> pumpApp(
         geocodingRepositoryProvider.overrideWithValue(
           geocoding ?? FakeGeocodingRepository(),
         ),
+        pendingSpotRepositoryProvider.overrideWithValue(pendingRepository),
         ...overrides,
       ],
       child: TranslationProvider(child: const SpotShareApp()),
