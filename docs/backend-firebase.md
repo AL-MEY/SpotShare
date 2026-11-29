@@ -87,7 +87,6 @@ Déployer d'abord sur dev et vérifier sur l'app avant prod. Prérequis par proj
   - Modification : propriétaire, mêmes contrôles sur `rating` et `text`, `createdAt` inchangé, `updatedAt == request.time`, `replyCount` inchangé (réservé aux Functions).
   - Suppression : propriétaire.
 - `spots/{spotId}/reviews/{uid}/replies/{replyId}` : lecture pour tout connecté ; création si l'avis existe et a un message non vide, `authorId == request.auth.uid`, clés exactes `authorId`, `text`, `createdAt`, texte de 1 à 500 caractères et non vide après `trim()`, `createdAt == request.time` ; suppression de sa propre réponse seulement ; pas de modification.
-- Les anciennes sous-collections `ratings` et `comments` n'ont plus de règle : elles sont fermées (tout est refusé par défaut) et le seed les purge sur dev.
 - Les règles sont versionnées et testées avec l'émulateur Firestore (voir ci-dessous).
 
 ### Tester les règles
@@ -145,7 +144,7 @@ Utiliser `firebase-tools` installé via npm (`npm install -g firebase-tools`), p
 npm --prefix functions run seed -- --project spotshare-dev-b6185
 ```
 
-Au déploiement des Functions, la CLI demande de confirmer la suppression de `onRatingWritten`, `onCommentCreated` et `onCommentDeleted` (remplacées par les Functions d'avis) : accepter. Le seed passe en dernier : s'il tournait avant, la purge de `ratings` et `comments` déclencherait ces anciennes Functions, qui réécriraient des compteurs à 0 par-dessus ceux du seed.
+Au déploiement des Functions, la CLI demande de confirmer la suppression de `onRatingWritten`, `onCommentCreated` et `onCommentDeleted` (remplacées par les Functions d'avis) : accepter.
 
 Vérification manuelle sur dev : publier un avis depuis l'app, puis dans la Console (Firestore → `spots/{id}`) contrôler que `ratingCount` et `averageRating` sont à jour ; répondre à un avis et contrôler `replyCount` sur l'avis ; supprimer l'avis et contrôler que ses réponses ont disparu et que `ratingCount` a baissé.
 
@@ -162,7 +161,7 @@ Script : `functions/scripts/seed.ts` (données dans `seed_data.ts`, testées par
 | `reviews/{uid}` | de 3 à 23 avis par spot (`seed-spot-1` : 23, pour la pagination), jamais de l'auteur du spot ; un sur trois sans message |
 | `reviews/{uid}/replies/seed-reply-<spot>-<n>` | 1 ou 2 réponses sous les premiers avis avec message, dont une de l'auteur du spot |
 
-Les compteurs `averageRating` et `ratingCount` sont calculés dans le script avec `ratingStatsFrom` (le même calcul que les Functions), `replyCount` est écrit sur chaque avis, `favoriteCount` vaut 0 et `geohash` est calculé avec `geohashFor` (comme la Function). Les ids étant fixes, un second lancement réécrit les mêmes documents. Avant d'écrire, le script purge les anciennes sous-collections `ratings` et `comments` sous **tous** les spots de dev (`recursiveDelete`), puis écrit le reste avec un `BulkWriter` (un `batch` est limité à 500 opérations). Les avis ou réponses d'un lancement précédent qui n'existent plus dans le script ne sont pas supprimés.
+Les compteurs `averageRating` et `ratingCount` sont calculés dans le script avec `ratingStatsFrom` (le même calcul que les Functions), `replyCount` est écrit sur chaque avis, `favoriteCount` vaut 0 et `geohash` est calculé avec `geohashFor` (comme la Function). Les ids étant fixes, un second lancement réécrit les mêmes documents. Le script écrit avec un `BulkWriter` (un `batch` est limité à 500 opérations). Les avis ou réponses d'un lancement précédent qui n'existent plus dans le script ne sont pas supprimés.
 
 Le script ne s'exécute que pour `spotshare-dev-b6185`. Pour le tester sans toucher au projet réel, le lancer dans l'émulateur Firestore (la variable `FIRESTORE_EMULATOR_HOST` est alors prise en compte par `firebase-admin`). Avec le binaire `firebase` autonome, appeler `node` explicitement :
 

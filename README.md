@@ -45,7 +45,7 @@ npm --prefix functions run seed -- --project spotshare-dev-b6185
 ```
 
 - Le script refuse tout autre id de projet (la prod ne peut pas être touchée).
-- Les ids sont fixes (`seed-spot-1..6`, `seed-user-1..24`, `seed-reply-<spot>-<n>`) : relancer le script écrase les mêmes documents, sans doublon. Les anciennes sous-collections `ratings` et `comments` sont purgées sous tous les spots.
+- Les ids sont fixes (`seed-spot-1..6`, `seed-user-1..24`, `seed-reply-<spot>-<n>`) : relancer le script écrase les mêmes documents, sans doublon.
 - À lancer après le déploiement des règles et des Functions (ordre détaillé dans la doc backend).
 - Aucun identifiant n'est versionné : tout passe par les identifiants locaux de `gcloud`.
 

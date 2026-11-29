@@ -65,13 +65,6 @@ async function main() {
   }
   const userIds = users.map((u) => u.id);
 
-  // Purge des anciennes sous-collections ratings et comments de tous les spots.
-  for (const spotDoc of await db.collection('spots').listDocuments()) {
-    for (const legacy of ['ratings', 'comments']) {
-      await db.recursiveDelete(spotDoc.collection(legacy));
-    }
-  }
-
   const writer = db.bulkWriter();
 
   users.forEach((u, i) => {

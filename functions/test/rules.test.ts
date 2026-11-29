@@ -47,8 +47,6 @@ beforeEach(async () => {
   await env.withSecurityRulesDisabled(async (ctx) => {
     const db = ctx.firestore();
     await setDoc(doc(db, 'spots', SPOT), { title: 'Café', authorId: AUTHOR });
-    await setDoc(doc(db, 'spots', SPOT, 'comments', 'legacy'), { text: 'Super' });
-    await setDoc(doc(db, 'spots', SPOT, 'ratings', 'legacy'), { value: 4 });
     await setDoc(doc(db, 'spots', SPOT, 'reviews', ME), {
       rating: 4,
       text: 'Super',
@@ -86,17 +84,6 @@ describe('spots', () => {
     await assertFails(setDoc(doc(db, 'spots', 'new'), { title: 'X' }));
     await assertFails(updateDoc(doc(db, 'spots', SPOT), { title: 'Y' }));
     await assertFails(deleteDoc(doc(db, 'spots', SPOT)));
-  });
-});
-
-describe('collections héritées', () => {
-  it('refuse toute lecture et écriture sur ratings et comments', async () => {
-    const db = asMe();
-    for (const name of ['ratings', 'comments']) {
-      await assertFails(getDoc(doc(db, 'spots', SPOT, name, 'legacy')));
-      await assertFails(setDoc(doc(db, 'spots', SPOT, name, ME), { value: 4 }));
-      await assertFails(addDoc(collection(db, 'spots', SPOT, name), { text: 'Hello' }));
-    }
   });
 });
 
