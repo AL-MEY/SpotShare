@@ -113,17 +113,19 @@ void main() {
 
   group('spot enregistré avec une adresse tapée', () {
     const montmartre = GeoPosition(latitude: 48.8867, longitude: 2.3431);
+    // Le service est certain de celle-ci (un bâtiment précis), pas de l'autre (une simple place).
     const tertre = AddressSuggestion(
-      label: 'Place du Tertre, 75018 Paris',
+      label: '1 Place du Tertre, 75018 Paris',
       position: montmartre,
+      isExact: true,
     );
     const other = AddressSuggestion(
       label: 'Place du Tertre, 31000 Toulouse',
       position: paris,
     );
 
-    test('une seule adresse possible : il est placé puis publié', () async {
-      geocoding.suggestions = [tertre];
+    test('une adresse certaine : il est placé puis publié', () async {
+      geocoding.suggestions = [other, tertre];
 
       final (published, queue) = await sync([buildUnplacedPending()]);
 
@@ -131,23 +133,20 @@ void main() {
       expect(geocoding.queries.single.query, 'place du tertre');
       final draft = editor.created.single.draft;
       expect(draft.location, montmartre);
-      expect(draft.address, 'Place du Tertre, 75018 Paris');
+      expect(draft.address, '1 Place du Tertre, 75018 Paris');
       expect(queue.spots, isEmpty);
     });
 
-    test(
-      'plusieurs adresses possibles : il attend le choix de l\'utilisateur',
-      () async {
-        geocoding.suggestions = [tertre, other];
-        final unplaced = buildUnplacedPending();
+    test('une seule adresse, mais incertaine : il attend le choix de l\'utilisateur', () async {
+      geocoding.suggestions = [other];
+      final unplaced = buildUnplacedPending();
 
-        final (published, queue) = await sync([unplaced]);
+      final (published, queue) = await sync([unplaced]);
 
-        expect(published, 0);
-        expect(editor.created, isEmpty);
-        expect(queue.spots, [unplaced]);
-      },
-    );
+      expect(published, 0);
+      expect(editor.created, isEmpty);
+      expect(queue.spots, [unplaced]);
+    });
 
     test('aucune adresse trouvée : il attend aussi', () async {
       geocoding.suggestions = [];
@@ -159,7 +158,7 @@ void main() {
     });
 
     test('un spot à placer ne bloque pas les suivants', () async {
-      geocoding.suggestions = [tertre, other];
+      geocoding.suggestions = [other];
 
       final (published, queue) = await sync([
         buildUnplacedPending(),

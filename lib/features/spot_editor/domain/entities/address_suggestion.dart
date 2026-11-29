@@ -5,28 +5,23 @@ class AddressSuggestion {
   const AddressSuggestion({
     required this.label,
     required this.position,
-    this.confidence = 0,
+    this.isExact = false,
   });
-
-  // À partir de cette note, le service estime que l'adresse trouvée est bien celle demandée.
-  static const confidentMatch = 0.9;
 
   final String label;
   final GeoPosition position;
-  // Note du service, de 0 à 1 ; 0 quand il ne la donne pas.
-  final double confidence;
+  // Vrai si le service est certain d'avoir trouvé le lieu précis demandé (un bâtiment, pas une rue entière).
+  // Faux dans le doute, y compris quand le service ne se prononce pas.
+  final bool isExact;
 
-  // La seule adresse plausible parmi [suggestions] ; null s'il n'y en a aucune ou s'il faut demander à l'utilisateur.
+  // L'adresse à retenir sans demander à l'utilisateur : seulement si elle est certaine et la seule à l'être.
+  // null dans tous les autres cas : aucune suggestion, simple rue, plusieurs candidats.
   static AddressSuggestion? clearChoice(List<AddressSuggestion> suggestions) {
-    if (suggestions.isEmpty) return null;
-    final first = suggestions.first;
-    if (suggestions.length == 1) return first;
-    final othersAreUnlikely = suggestions
-        .skip(1)
-        .every((other) => other.confidence < confidentMatch);
-    return first.confidence >= confidentMatch && othersAreUnlikely
-        ? first
-        : null;
+    final exact = [
+      for (final suggestion in suggestions)
+        if (suggestion.isExact) suggestion,
+    ];
+    return exact.length == 1 ? exact.single : null;
   }
 
   @override
@@ -34,8 +29,8 @@ class AddressSuggestion {
       other is AddressSuggestion &&
       other.label == label &&
       other.position == position &&
-      other.confidence == confidence;
+      other.isExact == isExact;
 
   @override
-  int get hashCode => Object.hash(label, position, confidence);
+  int get hashCode => Object.hash(label, position, isExact);
 }

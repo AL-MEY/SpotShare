@@ -5,9 +5,12 @@ export const MIN_QUERY_LENGTH = 3;
 export const MAX_QUERY_LENGTH = 200;
 export const MAX_SUGGESTIONS = 5;
 
-// confidence : note du service de 0 à 1 (0 s'il ne la donne pas). L'app s'en sert pour savoir
+// exact : le service est certain d'avoir trouvé le lieu précis demandé. L'app s'en sert pour savoir
 // si une adresse tapée hors ligne peut être placée sans demander confirmation.
-export type Suggestion = { label: string; latitude: number; longitude: number; confidence: number };
+export type Suggestion = { label: string; latitude: number; longitude: number; exact: boolean };
+
+// Types de résultat qui désignent un point précis ; une rue ou une ville entière ne suffit pas à placer un spot.
+const PRECISE_TYPES = ['building', 'amenity'];
 export type SearchQuery = { text: string; lang: string };
 export type ReverseQuery = { latitude: number; longitude: number; lang: string };
 type Fetcher = (url: string) => Promise<{ ok: boolean; status: number; json(): Promise<unknown> }>;
@@ -62,6 +65,18 @@ export function reverseUrl(query: ReverseQuery, apiKey: string): string {
   return `${API}/reverse?${params}`;
 }
 
+// Certain = toute l'adresse reconnue (full_match), confiance maximale, et un lieu précis.
+// Dans le doute (champ absent, valeur inattendue) : faux, l'app demandera confirmation.
+export function isExactMatch(result: Record<string, unknown>): boolean {
+  const rank = isRecord(result.rank) ? result.rank : {};
+  return (
+    rank.confidence === 1 &&
+    rank.match_type === 'full_match' &&
+    typeof result.result_type === 'string' &&
+    PRECISE_TYPES.includes(result.result_type)
+  );
+}
+
 // Ne garde que ce dont l'app a besoin ; un résultat incomplet est ignoré plutôt que de faire échouer l'appel.
 export function suggestionsFrom(body: unknown): Suggestion[] {
   if (!isRecord(body) || !Array.isArray(body.results)) return [];
@@ -71,9 +86,12 @@ export function suggestionsFrom(body: unknown): Suggestion[] {
     const { formatted, lat, lon } = result;
     if (typeof formatted !== 'string' || formatted.length === 0) continue;
     if (!inRange(lat, 90) || !inRange(lon, 180)) continue;
-    const rank = isRecord(result.rank) ? result.rank.confidence : undefined;
-    const confidence = inRange(rank, 1) && rank >= 0 ? rank : 0;
-    suggestions.push({ label: formatted, latitude: lat, longitude: lon, confidence });
+    suggestions.push({
+      label: formatted,
+      latitude: lat,
+      longitude: lon,
+      exact: isExactMatch(result),
+    });
   }
   return suggestions.slice(0, MAX_SUGGESTIONS);
 }

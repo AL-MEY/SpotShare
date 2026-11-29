@@ -6,6 +6,6 @@ extension AddressSuggestionDtoMapper on AddressSuggestionDto {
   AddressSuggestion toEntity() => AddressSuggestion(
     label: label,
     position: GeoPosition(latitude: latitude, longitude: longitude),
-    confidence: confidence,
+    isExact: isExact,
   );
 }

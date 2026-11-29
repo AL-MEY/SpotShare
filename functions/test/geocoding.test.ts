@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   fetchSuggestions,
+  isExactMatch,
   parseReverse,
   parseSearch,
   reverseUrl,
@@ -68,7 +69,7 @@ test('suggestionsFrom ne garde que le libellé et la position', () => {
   const body = { results: [{ ...rivoli, country: 'France', rank: { confidence: 1 } }] };
 
   assert.deepEqual(suggestionsFrom(body), [
-    { label: rivoli.formatted, latitude: 48.8553, longitude: 2.3601, confidence: 1 },
+    { label: rivoli.formatted, latitude: 48.8553, longitude: 2.3601, exact: false },
   ]);
 });
 
@@ -103,13 +104,34 @@ test('fetchSuggestions échoue sans révéler l\'URL, qui contient la clé', asy
   );
 });
 
-test('suggestionsFrom met la confiance à 0 quand elle est absente ou hors bornes', () => {
-  const body = {
-    results: [rivoli, { ...rivoli, rank: { confidence: 0.4 } }, { ...rivoli, rank: { confidence: 7 } }],
-  };
+const building = { result_type: 'building', rank: { confidence: 1, match_type: 'full_match' } };
+
+test('isExactMatch : un bâtiment reconnu en entier avec une confiance de 1', () => {
+  assert.equal(isExactMatch(building), true);
+  assert.equal(isExactMatch({ ...building, result_type: 'amenity' }), true);
+});
+
+test('isExactMatch refuse une rue ou une ville, même reconnues en entier', () => {
+  assert.equal(isExactMatch({ ...building, result_type: 'street' }), false);
+  assert.equal(isExactMatch({ ...building, result_type: 'city' }), false);
+});
+
+test('isExactMatch refuse une confiance imparfaite ou une adresse reconnue en partie', () => {
+  assert.equal(isExactMatch({ ...building, rank: { confidence: 0.99, match_type: 'full_match' } }), false);
+  assert.equal(isExactMatch({ ...building, rank: { confidence: 1, match_type: 'match_by_street' } }), false);
+});
+
+test('isExactMatch est faux quand le service ne se prononce pas', () => {
+  assert.equal(isExactMatch({}), false);
+  assert.equal(isExactMatch({ result_type: 'building' }), false);
+  assert.equal(isExactMatch({ rank: { confidence: 1, match_type: 'full_match' } }), false);
+});
+
+test('suggestionsFrom marque seulement le résultat certain', () => {
+  const body = { results: [{ ...rivoli, ...building }, { ...rivoli, result_type: 'street' }] };
 
   assert.deepEqual(
-    suggestionsFrom(body).map((s) => s.confidence),
-    [0, 0.4, 0],
+    suggestionsFrom(body).map((s) => s.exact),
+    [true, false],
   );
 });

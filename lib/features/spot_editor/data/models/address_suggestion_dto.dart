@@ -4,7 +4,7 @@ class AddressSuggestionDto {
     required this.label,
     required this.latitude,
     required this.longitude,
-    this.confidence = 0,
+    this.isExact = false,
   });
 
   // Le canal natif renvoie des Map sans type et des nombres parfois entiers.
@@ -13,12 +13,12 @@ class AddressSuggestionDto {
         label: map['label']! as String,
         latitude: (map['latitude']! as num).toDouble(),
         longitude: (map['longitude']! as num).toDouble(),
-        // Absente si la Function déployée est plus ancienne : 0 = « on ne sait pas ».
-        confidence: (map['confidence'] as num?)?.toDouble() ?? 0,
+        // Absent si la Function déployée est plus ancienne : dans le doute, l'adresse n'est pas certaine.
+        isExact: map['exact'] == true,
       );
 
   final String label;
   final double latitude;
   final double longitude;
-  final double confidence;
+  final bool isExact;
 }

@@ -71,16 +71,20 @@ void main() {
     expect(await dataSource.search('rivoli', languageCode: 'fr'), isEmpty);
   });
 
-  test('lit la note de confiance, absente = 0', () async {
-    whenFunctionReturns({
-      'suggestions': [
-        {'label': 'A', 'latitude': 1, 'longitude': 2, 'confidence': 0.95},
-        {'label': 'B', 'latitude': 1, 'longitude': 2},
-      ],
-    });
+  test(
+    'lit si l\'adresse est certaine, faux quand ce n\'est pas dit',
+    () async {
+      whenFunctionReturns({
+        'suggestions': [
+          {'label': 'A', 'latitude': 1, 'longitude': 2, 'exact': true},
+          {'label': 'B', 'latitude': 1, 'longitude': 2, 'exact': false},
+          {'label': 'C', 'latitude': 1, 'longitude': 2},
+        ],
+      });
 
-    final suggestions = await dataSource.search('rivoli', languageCode: 'fr');
+      final suggestions = await dataSource.search('rivoli', languageCode: 'fr');
 
-    expect(suggestions.map((s) => s.confidence), [0.95, 0.0]);
-  });
+      expect(suggestions.map((s) => s.isExact), [true, false, false]);
+    },
+  );
 }
