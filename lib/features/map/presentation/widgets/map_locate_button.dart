@@ -21,7 +21,10 @@ class MapLocateButton extends ConsumerWidget {
         icon: Icon(Icons.my_location, color: theme.colors.foreground),
         onPressed: () {
           final position = ref.read(userPositionProvider).value;
-          if (position == null) return ref.invalidate(userPositionProvider);
+          if (position == null) {
+            ref.invalidate(userPositionProvider);
+            return;
+          }
           ref.read(movedSearchAreaProvider.notifier).reset();
           ref.read(mapCameraProvider)?.moveTo(position, zoom: initialMapZoom);
         },
