@@ -95,4 +95,19 @@ void main() {
 
     expect(container.read(isOnlineProvider).hasError, isTrue);
   });
+
+  test('isOnlineNowProvider est en ligne tant que l’état est inconnu', () {
+    when(() => connectivity.checkConnectivity())
+        .thenAnswer((_) => Completer<List<ConnectivityResult>>().future);
+
+    expect(container.read(isOnlineNowProvider), isTrue);
+  });
+
+  test('isOnlineNowProvider suit l’état connu', () async {
+    givenInitial([ConnectivityResult.none]);
+    container.listen(isOnlineNowProvider, (_, _) {});
+    await container.read(isOnlineProvider.future);
+
+    expect(container.read(isOnlineNowProvider), isFalse);
+  });
 }

@@ -60,7 +60,7 @@ class _ReplyComposerState extends ConsumerState<ReplyComposer> {
     final theme = context.appTheme;
     final provider = replyControllerProvider(widget.reviewKey);
     final userId = ref.watch(currentUserIdProvider);
-    final online = ref.watch(isOnlineProvider).value ?? true;
+    final online = ref.watch(isOnlineNowProvider);
     final sending = ref.watch(provider).isLoading;
     ref.listen(provider, (previous, next) {
       if (next is AsyncData && (previous?.isLoading ?? false)) {

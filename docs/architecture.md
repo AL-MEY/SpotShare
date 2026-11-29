@@ -13,7 +13,7 @@ lib/
 │   ├── format/                # formats selon la langue (nombre à une décimale)
 │   ├── geo/                   # geohash et distance à vol d'oiseau (Dart pur)
 │   ├── layout/                # WindowSize (breakpoints compact / medium / expanded)
-│   ├── network/               # connectivityProvider, isOnlineProvider
+│   ├── network/               # connectivityProvider, isOnlineProvider, isOnlineNowProvider
 │   ├── providers/             # notifiers génériques (SubmitController)
 │   ├── router/                # go_router + routes, tags Hero partagés (hero_tags.dart)
 │   ├── theme/                 # ThemeData clair/sombre + AppTheme (theme_tailor)
@@ -75,7 +75,7 @@ Les `Failure` sont **levées** (`throw`), pas renvoyées dans un `Either`/`Resul
 
 ## Réseau
 
-- `core/network/connectivity_provider.dart` : `connectivityProvider` expose `Connectivity` (surchargeable en test) et `isOnlineProvider` (`StreamProvider<bool>`) émet l'état initial puis chaque changement. En ligne = au moins un résultat différent de `ConnectivityResult.none`.
+- `core/network/connectivity_provider.dart` : `connectivityProvider` expose `Connectivity` (surchargeable en test) et `isOnlineProvider` (`StreamProvider<bool>`) émet l'état initial puis chaque changement. En ligne = au moins un résultat différent de `ConnectivityResult.none`. Les widgets lisent `isOnlineNowProvider` (`bool`) : en ligne tant que l'état n'est pas encore connu.
 
 ## Navigation
 

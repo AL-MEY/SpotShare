@@ -74,7 +74,7 @@ class _DeleteButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final online = ref.watch(isOnlineProvider).value ?? true;
+    final online = ref.watch(isOnlineNowProvider);
     return IconButton(
       icon: const Icon(Icons.delete_outline),
       tooltip: context.t.spot.reviews.delete,

@@ -77,7 +77,7 @@ class _MyReviewCardState extends ConsumerState<MyReviewCard> {
       );
     }
     final review = myReview.value;
-    final online = ref.watch(isOnlineProvider).value ?? true;
+    final online = ref.watch(isOnlineNowProvider);
     if (review == null) return ReviewEditor(spotId: widget.spot.id);
     if (_editing) {
       return ReviewEditor(

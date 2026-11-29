@@ -71,7 +71,7 @@ class _ReviewEditorState extends ConsumerState<ReviewEditor> {
     final t = context.t.spot;
     final theme = context.appTheme;
     final userId = ref.watch(currentUserIdProvider);
-    final online = ref.watch(isOnlineProvider).value ?? true;
+    final online = ref.watch(isOnlineNowProvider);
     final sending = ref.watch(saveReviewControllerProvider).isLoading;
     // Les erreurs sont affichées par MyReviewCard, qui reste monté.
     ref.listen(saveReviewControllerProvider, (previous, next) {

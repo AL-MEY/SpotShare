@@ -38,3 +38,8 @@ final isOnlineProvider = StreamProvider<bool>((ref) {
   });
   return controller.stream;
 });
+
+// En ligne tant que l'état est inconnu : rien n'est bloqué au démarrage.
+final isOnlineNowProvider = Provider<bool>(
+  (ref) => ref.watch(isOnlineProvider).value ?? true,
+);
