@@ -416,7 +416,7 @@ class _Translations$spot$reviews$en extends Translations$spot$reviews$fr {
 	@override String get ownSpot => 'This is your spot: you can’t review it, but you can reply to reviews.';
 	@override String get none => 'No reviews yet. Be the first!';
 	@override String get noneForAuthor => 'No reviews yet.';
-	@override String get offlineAction => 'Connection required to post or edit.';
+	@override String get offlineAction => 'Connection required for this action.';
 	@override String get showMore => 'Show more reviews';
 	@override String get reply => 'Reply';
 	@override String showReplies({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
@@ -566,7 +566,7 @@ extension on TranslationsEn {
 			'spot.reviews.ownSpot' => 'This is your spot: you can’t review it, but you can reply to reviews.',
 			'spot.reviews.none' => 'No reviews yet. Be the first!',
 			'spot.reviews.noneForAuthor' => 'No reviews yet.',
-			'spot.reviews.offlineAction' => 'Connection required to post or edit.',
+			'spot.reviews.offlineAction' => 'Connection required for this action.',
 			'spot.reviews.showMore' => 'Show more reviews',
 			'spot.reviews.reply' => 'Reply',
 			'spot.reviews.showReplies' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Show reply', other: 'Show ${n} replies', ), 

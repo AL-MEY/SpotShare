@@ -150,7 +150,7 @@ spot:
     ownSpot: "C’est ton spot : tu ne peux pas lui donner d’avis, mais tu peux répondre aux avis."
     none: Aucun avis pour le moment. Donne le premier !
     noneForAuthor: Aucun avis pour le moment.
-    offlineAction: Connexion requise pour publier ou modifier.
+    offlineAction: Connexion requise pour cette action.
     showMore: Voir plus d’avis
     reply: Répondre
     showReplies:

@@ -175,7 +175,7 @@ void main() {
   testWidgets('l’éditeur n’explique la connexion requise que hors ligne', (
     tester,
   ) async {
-    const notice = 'Connexion requise pour publier ou modifier.';
+    const notice = 'Connexion requise pour cette action.';
 
     await pumpCard(tester, online: false);
     expect(find.text(notice), findsOneWidget);
@@ -189,10 +189,7 @@ void main() {
   ) async {
     await pumpCard(tester, mine: myReview(), online: false);
 
-    expect(
-      find.text('Connexion requise pour publier ou modifier.'),
-      findsOneWidget,
-    );
+    expect(find.text('Connexion requise pour cette action.'), findsOneWidget);
 
     expect(
       tester

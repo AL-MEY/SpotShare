@@ -640,8 +640,8 @@ class Translations$spot$reviews$fr {
 	/// fr: 'Aucun avis pour le moment.'
 	String get noneForAuthor => 'Aucun avis pour le moment.';
 
-	/// fr: 'Connexion requise pour publier ou modifier.'
-	String get offlineAction => 'Connexion requise pour publier ou modifier.';
+	/// fr: 'Connexion requise pour cette action.'
+	String get offlineAction => 'Connexion requise pour cette action.';
 
 	/// fr: 'Voir plus d’avis'
 	String get showMore => 'Voir plus d’avis';
@@ -825,7 +825,7 @@ extension on Translations {
 			'spot.reviews.ownSpot' => 'C’est ton spot : tu ne peux pas lui donner d’avis, mais tu peux répondre aux avis.',
 			'spot.reviews.none' => 'Aucun avis pour le moment. Donne le premier !',
 			'spot.reviews.noneForAuthor' => 'Aucun avis pour le moment.',
-			'spot.reviews.offlineAction' => 'Connexion requise pour publier ou modifier.',
+			'spot.reviews.offlineAction' => 'Connexion requise pour cette action.',
 			'spot.reviews.showMore' => 'Voir plus d’avis',
 			'spot.reviews.reply' => 'Répondre',
 			'spot.reviews.showReplies' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Voir la réponse', other: 'Voir les ${n} réponses', ), 

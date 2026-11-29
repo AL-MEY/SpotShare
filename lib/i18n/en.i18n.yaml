@@ -150,7 +150,7 @@ spot:
     ownSpot: "This is your spot: you can’t review it, but you can reply to reviews."
     none: No reviews yet. Be the first!
     noneForAuthor: No reviews yet.
-    offlineAction: Connection required to post or edit.
+    offlineAction: Connection required for this action.
     showMore: Show more reviews
     reply: Reply
     showReplies:
