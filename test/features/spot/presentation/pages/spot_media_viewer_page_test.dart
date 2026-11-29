@@ -124,6 +124,16 @@ void main() {
     expect(find.byTooltip('Fermer'), findsOneWidget);
   });
 
+  testWidgets('un spot sans média affiche l’erreur au lieu du spinner', (
+    tester,
+  ) async {
+    await pumpViewer(tester, 0, media: const []);
+
+    expect(find.text('Introuvable'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byTooltip('Fermer'), findsOneWidget);
+  });
+
   testWidgets('fermer revient à la fiche même sans historique', (tester) async {
     await pumpViewer(tester, 0);
 

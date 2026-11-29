@@ -36,30 +36,9 @@ class SpotMediaViewerPage extends ConsumerWidget {
           switch (state) {
             AsyncData(:final value) when value.media.isNotEmpty =>
               SpotMediaPager(spot: value, initialIndex: initialIndex),
-            AsyncError(:final error) => Center(
-              child: Padding(
-                padding: EdgeInsets.all(theme.spacing.spacingL),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: theme.spacing.spacingS,
-                  children: [
-                    Text(
-                      _failure(error).title(t),
-                      style: theme.textStyles.h3.copyWith(
-                        color: colors.onInverse,
-                      ),
-                    ),
-                    Text(
-                      _failure(error).message(t),
-                      textAlign: TextAlign.center,
-                      style: theme.textStyles.b2.copyWith(
-                        color: colors.onInverse,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+            AsyncError(:final error) => _FailureMessage(_failure(error)),
+            // Lien direct vers un spot sans média : rien à afficher.
+            AsyncData() => const _FailureMessage(NotFoundFailure()),
             _ => Center(
               child: CircularProgressIndicator(color: colors.onInverse),
             ),
@@ -75,6 +54,39 @@ class SpotMediaViewerPage extends ConsumerWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _FailureMessage extends StatelessWidget {
+  const _FailureMessage(this.failure);
+
+  final Failure failure;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.appTheme;
+    final colors = theme.colors;
+    final t = context.t;
+    return Center(
+      child: Padding(
+        padding: EdgeInsets.all(theme.spacing.spacingL),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: theme.spacing.spacingS,
+          children: [
+            Text(
+              failure.title(t),
+              style: theme.textStyles.h3.copyWith(color: colors.onInverse),
+            ),
+            Text(
+              failure.message(t),
+              textAlign: TextAlign.center,
+              style: theme.textStyles.b2.copyWith(color: colors.onInverse),
+            ),
+          ],
+        ),
       ),
     );
   }
