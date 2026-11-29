@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { Firestore } from 'firebase-admin/firestore';
-import { deleteRepliesBefore, recomputeReplyCount } from '../src/replies.js';
+import { Timestamp, type Firestore } from 'firebase-admin/firestore';
+import { deleteRepliesBefore, eventTimestamp, recomputeReplyCount } from '../src/replies.js';
 
-test('deleteRepliesBefore filtre sur createdAt <= deletedAt et supprime chaque réponse', async () => {
+const dbForDelete = (deleteError?: unknown) => {
   const wheres: unknown[][] = [];
   const paths: string[] = [];
   const deleted: unknown[] = [];
@@ -20,13 +20,21 @@ test('deleteRepliesBefore filtre sur createdAt <= deletedAt et supprime chaque r
       };
     },
     bulkWriter: () => ({
-      delete: (ref: unknown) => deleted.push(ref),
+      delete: async (ref: unknown) => {
+        deleted.push(ref);
+        if (deleteError && ref === refs[1]) throw deleteError;
+      },
       close: async () => {
         closed = true;
       },
     }),
   } as unknown as Firestore;
-  const deletedAt = new Date('2026-11-29T10:00:00.000Z');
+  return { db, refs, wheres, paths, deleted, isClosed: () => closed };
+};
+
+test('deleteRepliesBefore filtre sur createdAt <= deletedAt et supprime chaque réponse', async () => {
+  const { db, refs, wheres, paths, deleted, isClosed } = dbForDelete();
+  const deletedAt = new Timestamp(1795946400, 123456789);
 
   const count = await deleteRepliesBefore(db, 's1', 'u1', deletedAt);
 
@@ -34,7 +42,30 @@ test('deleteRepliesBefore filtre sur createdAt <= deletedAt et supprime chaque r
   assert.deepEqual(paths, ['spots/s1/reviews/u1/replies']);
   assert.deepEqual(wheres, [['createdAt', '<=', deletedAt]]);
   assert.deepEqual(deleted, refs);
-  assert.equal(closed, true);
+  assert.equal(isClosed(), true);
+});
+
+test('deleteRepliesBefore échoue si une suppression échoue', async () => {
+  const error = new Error('refusé');
+  const { db } = dbForDelete(error);
+
+  await assert.rejects(deleteRepliesBefore(db, 's1', 'u1', Timestamp.now()), error);
+});
+
+test('eventTimestamp garde les nanosecondes de l’heure de l’événement', () => {
+  const timestamp = eventTimestamp('2026-11-29T10:00:00.123456789Z');
+
+  assert.equal(timestamp.seconds, Date.parse('2026-11-29T10:00:00Z') / 1000);
+  assert.equal(timestamp.nanoseconds, 123456789);
+});
+
+test('eventTimestamp complète une fraction courte et accepte son absence', () => {
+  assert.equal(eventTimestamp('2026-11-29T10:00:00.5Z').nanoseconds, 500000000);
+  assert.equal(eventTimestamp('2026-11-29T10:00:00Z').nanoseconds, 0);
+});
+
+test('eventTimestamp refuse une heure invalide', () => {
+  assert.throws(() => eventTimestamp('pas une date'));
 });
 
 const dbForCount = (updateError?: unknown) => {

@@ -1,20 +1,31 @@
-import type { Firestore } from 'firebase-admin/firestore';
+import { Timestamp, type Firestore } from 'firebase-admin/firestore';
 import { updateIfExists } from './aggregates.js';
+
+// event.time (RFC 3339) va jusqu'à la nanoseconde : new Date() le tronquerait à la milliseconde.
+export function eventTimestamp(time: string): Timestamp {
+  const match = /^(.+?)(?:\.(\d{1,9}))?(Z|[+-]\d{2}:\d{2})$/.exec(time);
+  if (!match) throw new Error(`Heure d'événement invalide : ${time}`);
+  const [, base, fraction = '', zone] = match;
+  const millis = Date.parse(`${base}${zone}`);
+  if (Number.isNaN(millis)) throw new Error(`Heure d'événement invalide : ${time}`);
+  return new Timestamp(millis / 1000, Number(fraction.padEnd(9, '0')));
+}
 
 // Le filtre protège les réponses d'un nouvel avis recréé juste après la suppression.
 export async function deleteRepliesBefore(
   db: Firestore,
   spotId: string,
   reviewId: string,
-  deletedAt: Date,
+  deletedAt: Timestamp,
 ): Promise<number> {
   const snapshot = await db
     .collection(`spots/${spotId}/reviews/${reviewId}/replies`)
     .where('createdAt', '<=', deletedAt)
     .get();
   const writer = db.bulkWriter();
-  for (const doc of snapshot.docs) writer.delete(doc.ref);
-  await writer.close();
+  // Promesses gardées : une suppression refusée fait échouer la Function au lieu d'être ignorée.
+  const deletions = snapshot.docs.map((doc) => writer.delete(doc.ref));
+  await Promise.all([...deletions, writer.close()]);
   return snapshot.docs.length;
 }
 
