@@ -1,3 +1,4 @@
+import 'package:spotshare/core/collection/list_equals.dart';
 import 'package:spotshare/features/spot/domain/entities/geo_position.dart';
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
 
@@ -35,9 +36,7 @@ final class ClusterMarker extends MapMarker {
   bool operator ==(Object other) =>
       other is ClusterMarker &&
       other.position == position &&
-      other.spots.length == spots.length &&
-      Iterable<int>.generate(spots.length)
-          .every((i) => other.spots[i] == spots[i]);
+      listEquals(other.spots, spots);
 
   @override
   int get hashCode => Object.hash(position, Object.hashAll(spots));

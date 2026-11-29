@@ -9,6 +9,7 @@ lib/
 ├── main.dart                  # bootstrap : Firebase.initializeApp, ProviderScope, runApp
 ├── app.dart                   # MaterialApp.router, thèmes, localisation
 ├── core/                      # transverse, sans logique métier de feature
+│   ├── collection/            # listEquals pour l'égalité des entités (Dart pur)
 │   ├── error/                 # Failure, exceptions typées
 │   ├── format/                # formats selon la langue (nombre à une décimale)
 │   ├── geo/                   # geohash et distance à vol d'oiseau (Dart pur)

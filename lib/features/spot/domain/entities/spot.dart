@@ -1,3 +1,4 @@
+import 'package:spotshare/core/collection/list_equals.dart';
 import 'package:spotshare/features/spot/domain/entities/geo_position.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_category.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_media.dart';
@@ -64,8 +65,8 @@ class Spot {
       other.category == category &&
       other.address == address &&
       other.location == location &&
-      _listEquals(other.media, media) &&
-      _listEquals(other.tags, tags) &&
+      listEquals(other.media, media) &&
+      listEquals(other.tags, tags) &&
       other.authorId == authorId &&
       other.createdAt == createdAt &&
       other.averageRating == averageRating &&
@@ -88,12 +89,4 @@ class Spot {
     ratingCount,
     favoriteCount,
   );
-}
-
-bool _listEquals<T>(List<T> a, List<T> b) {
-  if (a.length != b.length) return false;
-  for (var i = 0; i < a.length; i++) {
-    if (a[i] != b[i]) return false;
-  }
-  return true;
 }
