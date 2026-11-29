@@ -23,7 +23,6 @@ const _serverFields = [
   'geohash',
   'averageRating',
   'ratingCount',
-  'commentCount',
   'favoriteCount',
 ];
 
