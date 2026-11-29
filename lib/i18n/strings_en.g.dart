@@ -642,7 +642,7 @@ class _Translations$spotEditor$offline$en extends Translations$spotEditor$offlin
 	@override String get needsLocation => 'Address to confirm';
 	@override String confirm({required Object title}) => 'Confirm the address of ${title}';
 	@override String confirmTitle({required Object title}) => 'Where is ${title}?';
-	@override String confirmHint({required Object address}) => 'Address entered: ${address}';
+	@override String get confirmHint => 'Complete the address if needed, then pick the right place.';
 }
 
 /// The flat map containing all translations for locale <en>.
@@ -854,7 +854,7 @@ extension on TranslationsEn {
 			'spotEditor.offline.needsLocation' => 'Address to confirm',
 			'spotEditor.offline.confirm' => ({required Object title}) => 'Confirm the address of ${title}',
 			'spotEditor.offline.confirmTitle' => ({required Object title}) => 'Where is ${title}?',
-			'spotEditor.offline.confirmHint' => ({required Object address}) => 'Address entered: ${address}',
+			'spotEditor.offline.confirmHint' => 'Complete the address if needed, then pick the right place.',
 			_ => null,
 		};
 	}

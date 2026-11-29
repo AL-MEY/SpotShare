@@ -1050,8 +1050,8 @@ class Translations$spotEditor$offline$fr {
 	/// fr: 'Où se trouve ${title} ?'
 	String confirmTitle({required Object title}) => 'Où se trouve ${title} ?';
 
-	/// fr: 'Adresse saisie : ${address}'
-	String confirmHint({required Object address}) => 'Adresse saisie : ${address}';
+	/// fr: 'Complète l’adresse si besoin, puis choisis le bon lieu.'
+	String get confirmHint => 'Complète l’adresse si besoin, puis choisis le bon lieu.';
 }
 
 /// The flat map containing all translations for locale <fr>.
@@ -1263,7 +1263,7 @@ extension on Translations {
 			'spotEditor.offline.needsLocation' => 'Adresse à confirmer',
 			'spotEditor.offline.confirm' => ({required Object title}) => 'Confirmer l’adresse de ${title}',
 			'spotEditor.offline.confirmTitle' => ({required Object title}) => 'Où se trouve ${title} ?',
-			'spotEditor.offline.confirmHint' => ({required Object address}) => 'Adresse saisie : ${address}',
+			'spotEditor.offline.confirmHint' => 'Complète l’adresse si besoin, puis choisis le bon lieu.',
 			_ => null,
 		};
 	}

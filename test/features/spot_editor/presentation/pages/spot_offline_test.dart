@@ -10,6 +10,7 @@ import 'package:spotshare/features/spot_editor/domain/entities/pending_spot.dart
 import 'package:spotshare/features/spot_editor/presentation/pages/spot_editor_page.dart';
 import 'package:spotshare/features/spot_editor/presentation/providers/location_providers.dart';
 import 'package:spotshare/features/spot_editor/presentation/providers/spot_editor_providers.dart';
+import 'package:spotshare/features/spot_editor/presentation/widgets/confirm_address_sheet.dart';
 import 'package:spotshare/features/spot_editor/presentation/widgets/pending_spots_banner.dart';
 
 import '../../../../helpers/fake_auth_repository.dart';
@@ -319,5 +320,37 @@ void main() {
         expect(queue.spots, isEmpty);
       },
     );
+
+    testWidgets('l\'adresse peut être retapée avant de choisir', (
+      tester,
+    ) async {
+      await saveWithTypedAddress(tester);
+      await networkReturns(tester, [toulouse]);
+      await tester.tap(find.text('1 spot en attente'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Confirmer l’adresse de Belvédère'));
+      await tester.pumpAndSettle();
+      final field = find.descendant(
+        of: find.byType(ConfirmAddressSheet),
+        matching: find.byType(TextField),
+      );
+      expect(
+        tester.widget<TextField>(field).controller!.text,
+        'place du tertre',
+      );
+
+      geocoding.suggestions = [tertre];
+      await tester.enterText(field, '1 place du tertre paris');
+      await tester.pump();
+      await tester.pump(addressSearchDelay);
+      await tester.pump();
+      expect(geocoding.queries.last.query, '1 place du tertre paris');
+      await tester.tap(find.text('1 Place du Tertre, 75018 Paris'));
+      await tester.pumpAndSettle();
+
+      final published = editor.created.single.draft;
+      expect(published.location, montmartre);
+      expect(published.address, '1 Place du Tertre, 75018 Paris');
+    });
   });
 }
