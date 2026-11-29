@@ -40,9 +40,7 @@ export async function recomputeRatingStats(db: Firestore, spotId: string): Promi
 }
 
 // Un seul objet pour que la paire collection/champ reste cohérente.
-export type CountTarget =
-  | { collection: 'comments'; field: 'commentCount' }
-  | { collection: 'favorites'; field: 'favoriteCount' };
+export type CountTarget = { collection: 'favorites'; field: 'favoriteCount' };
 
 export async function recomputeCount(
   db: Firestore,

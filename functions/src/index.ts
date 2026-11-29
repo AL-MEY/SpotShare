@@ -18,7 +18,6 @@ initializeApp();
 
 const db = getFirestore();
 
-const comments = { collection: 'comments', field: 'commentCount' } as const;
 const favorites = { collection: 'favorites', field: 'favoriteCount' } as const;
 
 export const onReviewWritten = onDocumentWritten('spots/{spotId}/reviews/{uid}', (event) => {
@@ -38,14 +37,6 @@ export const onReplyCreated = onDocumentCreated(repliesPath, (event) =>
 
 export const onReplyDeleted = onDocumentDeleted(repliesPath, (event) =>
   recomputeReplyCount(db, event.params.spotId, event.params.reviewId),
-);
-
-export const onCommentCreated = onDocumentCreated('spots/{spotId}/comments/{commentId}', (event) =>
-  recomputeCount(db, event.params.spotId, comments),
-);
-
-export const onCommentDeleted = onDocumentDeleted('spots/{spotId}/comments/{commentId}', (event) =>
-  recomputeCount(db, event.params.spotId, comments),
 );
 
 export const onFavoriteCreated = onDocumentCreated('spots/{spotId}/favorites/{uid}', (event) =>
