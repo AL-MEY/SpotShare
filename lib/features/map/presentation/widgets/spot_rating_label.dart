@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+import 'package:spotshare/core/format/one_decimal.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
 import 'package:spotshare/i18n/strings.g.dart';
@@ -14,10 +14,7 @@ class SpotRatingLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     if (spot.ratingCount == 0) return const SizedBox.shrink();
     final theme = context.appTheme;
-    final average = NumberFormat.decimalPatternDigits(
-      locale: context.t.$meta.locale.languageCode,
-      decimalDigits: 1,
-    ).format(spot.averageRating);
+    final average = formatOneDecimal(context.t, spot.averageRating);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [

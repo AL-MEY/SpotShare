@@ -10,6 +10,7 @@ lib/
 ├── app.dart                   # MaterialApp.router, thèmes, localisation
 ├── core/                      # transverse, sans logique métier de feature
 │   ├── error/                 # Failure, exceptions typées
+│   ├── format/                # formats selon la langue (nombre à une décimale)
 │   ├── geo/                   # geohash et distance à vol d'oiseau (Dart pur)
 │   ├── layout/                # WindowSize (breakpoints compact / medium / expanded)
 │   ├── network/               # connectivityProvider, isOnlineProvider

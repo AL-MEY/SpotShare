@@ -37,12 +37,7 @@ class AuthorHeader extends ConsumerWidget {
     final authorState = ref.watch(spotAuthorProvider(authorId));
     final author = authorState.value;
     final name = authorNameOf(author);
-    final relative = formatRelativeTime(
-      date,
-      DateTime.now(),
-      t,
-      TranslationProvider.of(context).locale.languageCode,
-    );
+    final relative = formatRelativeTime(date, DateTime.now(), t);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: theme.spacing.spacingS,
