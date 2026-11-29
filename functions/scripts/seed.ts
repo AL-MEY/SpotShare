@@ -6,7 +6,7 @@ import { ratingStatsFrom } from '../src/aggregates.js';
 import { geohashFor } from '../src/geohash.js';
 import {
   BASE_DATE,
-  commentPool,
+  buildSeedReviews,
   HOUR_MS,
   SEED_ASSETS_DIR,
   type SeedMedia,
@@ -63,11 +63,19 @@ async function main() {
   for (const asset of assets) {
     thumbnails.set(asset, await uploadThumbnail(bucketName, asset));
   }
-  const batch = db.batch();
   const userIds = users.map((u) => u.id);
 
+  // Purge des anciennes sous-collections ratings et comments de tous les spots.
+  for (const spotDoc of await db.collection('spots').listDocuments()) {
+    for (const legacy of ['ratings', 'comments']) {
+      await db.recursiveDelete(spotDoc.collection(legacy));
+    }
+  }
+
+  const writer = db.bulkWriter();
+
   users.forEach((u, i) => {
-    batch.set(db.doc(`users/${u.id}`), {
+    void writer.set(db.doc(`users/${u.id}`), {
       displayName: u.displayName,
       bio: u.bio,
       avatarUrl: null,
@@ -77,28 +85,32 @@ async function main() {
 
   spots.forEach((spot, s) => {
     const spotTime = BASE_DATE + s * 24 * HOUR_MS;
+    const { reviews, replies } = buildSeedReviews(spot, s, userIds);
 
-    // Chaque utilisateur sauf l'auteur note le spot (valeur 3 à 5, déterministe).
-    const raters = userIds.filter((id) => id !== spot.authorId);
-    const values = raters.map((_, r) => 3 + ((s + r) % 3));
-    raters.forEach((uid, r) => {
-      batch.set(db.doc(`spots/${spot.id}/ratings/${uid}`), {
-        value: values[r],
-        updatedAt: Timestamp.fromMillis(spotTime + (r + 1) * HOUR_MS),
+    reviews.forEach((review, r) => {
+      const createdAt = Timestamp.fromMillis(spotTime + (r + 1) * HOUR_MS);
+      const replyCount = replies.filter((x) => x.reviewUid === review.uid).length;
+      void writer.set(db.doc(`spots/${spot.id}/reviews/${review.uid}`), {
+        rating: review.rating,
+        text: review.text,
+        createdAt,
+        updatedAt: createdAt,
+        replyCount,
       });
     });
 
-    for (let n = 1; n <= spot.commentCount; n++) {
-      batch.set(db.doc(`spots/${spot.id}/comments/seed-comment-${s + 1}-${n}`), {
-        authorId: userIds[(s + n) % userIds.length],
-        text: commentPool[(s + n) % commentPool.length],
-        createdAt: Timestamp.fromMillis(spotTime + (n + 2) * HOUR_MS),
+    replies.forEach((reply, n) => {
+      void writer.set(db.doc(`spots/${spot.id}/reviews/${reply.reviewUid}/replies/${reply.id}`), {
+        authorId: reply.authorId,
+        text: reply.text,
+        createdAt: Timestamp.fromMillis(spotTime + (reviews.length + n + 2) * HOUR_MS),
       });
-    }
+    });
 
     // Mêmes compteurs que ceux écrits par les Cloud Functions.
+    const values = reviews.map((r) => r.rating);
     const average = values.length === 0 ? null : values.reduce((sum, v) => sum + v, 0) / values.length;
-    batch.set(db.doc(`spots/${spot.id}`), {
+    void writer.set(db.doc(`spots/${spot.id}`), {
       title: spot.title,
       description: spot.description,
       category: spot.category,
@@ -109,13 +121,12 @@ async function main() {
       authorId: spot.authorId,
       createdAt: Timestamp.fromMillis(spotTime),
       ...ratingStatsFrom(values.length, average),
-      commentCount: spot.commentCount,
       favoriteCount: 0,
       geohash: geohashFor(spot.lat, spot.lng),
     });
   });
 
-  await batch.commit();
+  await writer.close();
   console.log(`Seed terminé sur ${projectId} : ${spots.length} spots, ${users.length} profils.`);
 }
 

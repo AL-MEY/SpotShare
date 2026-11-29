@@ -17,7 +17,7 @@ export type SeedSpot = {
   authorId: string;
   tags: string[];
   media: SeedMedia[];
-  commentCount: number;
+  reviewers: number;
 };
 
 // Clips libres : MDN en CC0, Big Buck Bunny en CC-BY (Blender Foundation) ; durées mesurées avec ffprobe.
@@ -34,11 +34,32 @@ const video = (url: string, durationMs: number, thumbnailAsset: string): SeedMed
   thumbnailAsset,
 });
 
-export const users = [
+const baseUsers = [
   { id: 'seed-user-1', displayName: 'Camille Durand', bio: 'Chasseuse de cafés et de coins calmes à Paris.' },
   { id: 'seed-user-2', displayName: 'Yanis Benali', bio: 'Photographe amateur, toujours en quête du meilleur point de vue.' },
   { id: 'seed-user-3', displayName: 'Léa Martin', bio: 'Street art, balades et bonnes tables.' },
 ];
+
+const firstNames = ['Hugo', 'Inès', 'Louis', 'Chloé', 'Nathan', 'Manon', 'Jules', 'Sarah', 'Adam', 'Emma', 'Théo', 'Jade', 'Lucas', 'Zoé', 'Noah', 'Lina', 'Ethan', 'Alice', 'Maël', 'Clara', 'Tom'];
+const lastNames = ['Bernard', 'Petit', 'Robert', 'Richard', 'Moreau', 'Simon', 'Laurent', 'Lefebvre', 'Michel', 'Garcia', 'David', 'Bertrand', 'Roux', 'Vincent', 'Fournier', 'Morel', 'Girard', 'André', 'Mercier', 'Dupont', 'Lambert'];
+const bios = [
+  'Curieux de tout, toujours prêt pour une nouvelle adresse.',
+  'J’explore Paris à vélo, un spot à la fois.',
+  'Amateur de bons plans et de lumière dorée.',
+  'Je partage mes coups de cœur du quartier.',
+  'Café allongé, carnet de notes et balades.',
+  'Toujours à la recherche d’un coin tranquille.',
+  'Photo, street art et brunchs du dimanche.',
+];
+
+// Profils générés seed-user-4 à seed-user-24, déterministes.
+const generatedUsers = firstNames.map((first, i) => ({
+  id: `seed-user-${i + 4}`,
+  displayName: `${first} ${lastNames[(i * 5 + 3) % lastNames.length]}`,
+  bio: bios[i % bios.length],
+}));
+
+export const users = [...baseUsers, ...generatedUsers];
 
 export const seedSpots: SeedSpot[] = [
   {
@@ -52,7 +73,7 @@ export const seedSpots: SeedSpot[] = [
     authorId: 'seed-user-1',
     tags: ['terrasse', 'historique', 'café'],
     media: [photo(1060), photo(1080)],
-    commentCount: 25,
+    reviewers: 23,
   },
   {
     id: 'seed-spot-2',
@@ -65,7 +86,7 @@ export const seedSpots: SeedSpot[] = [
     authorId: 'seed-user-2',
     tags: ['panorama', 'coucher de soleil'],
     media: [video(`${MDN}/flower.mp4`, 5055, 'flower.jpg'), photo(1043)],
-    commentCount: 8,
+    reviewers: 6,
   },
   {
     id: 'seed-spot-3',
@@ -78,7 +99,7 @@ export const seedSpots: SeedSpot[] = [
     authorId: 'seed-user-3',
     tags: ['fresques', 'belleville', 'gratuit'],
     media: [photo(1035), photo(1039), video(`${MDN}/friday.mp4`, 6166, 'friday.jpg')],
-    commentCount: 12,
+    reviewers: 8,
   },
   {
     id: 'seed-spot-4',
@@ -91,7 +112,7 @@ export const seedSpots: SeedSpot[] = [
     authorId: 'seed-user-2',
     tags: ['bistrot', 'provençal', 'dessert'],
     media: [photo(1062)],
-    commentCount: 5,
+    reviewers: 5,
   },
   {
     id: 'seed-spot-5',
@@ -104,7 +125,7 @@ export const seedSpots: SeedSpot[] = [
     authorId: 'seed-user-3',
     tags: ['pique-nique', 'nature', 'lac'],
     media: [video(BBB, 10000, 'big-buck-bunny.jpg'), photo(1018)],
-    commentCount: 15,
+    reviewers: 8,
   },
   {
     id: 'seed-spot-6',
@@ -117,11 +138,11 @@ export const seedSpots: SeedSpot[] = [
     authorId: 'seed-user-1',
     tags: ['seine', 'balade'],
     media: [photo(1067), photo(1070)],
-    commentCount: 3,
+    reviewers: 3,
   },
 ];
 
-export const commentPool = [
+export const reviewTextPool = [
   'Super endroit, je recommande vivement !',
   'Un peu cher mais ça vaut le détour.',
   'Très agréable en fin de journée.',
@@ -135,6 +156,45 @@ export const commentPool = [
   'Un incontournable du quartier.',
   'Venez tôt si vous voulez avoir de la place.',
 ];
+
+export const replyTextPool = [
+  'Merci pour ton retour !',
+  'Content que ça t’ait plu.',
+  'Bien vu, je note pour la prochaine fois.',
+  'Pareil pour moi, j’y retourne bientôt.',
+  'Merci, ça fait plaisir à lire.',
+  'Bonne idée, à tester en semaine alors.',
+];
+
+export type SeedReview = { uid: string; rating: number; text: string };
+export type SeedReply = { id: string; reviewUid: string; authorId: string; text: string };
+
+export function buildSeedReviews(
+  spot: SeedSpot,
+  spotIndex: number,
+  userIds: string[],
+): { reviews: SeedReview[]; replies: SeedReply[] } {
+  const reviewerIds = userIds.filter((id) => id !== spot.authorId).slice(0, spot.reviewers);
+  const reviews = reviewerIds.map((uid, r) => ({
+    uid,
+    rating: 3 + ((spotIndex + r) % 3),
+    // Un avis sur trois sans message.
+    text: r % 3 === 2 ? '' : reviewTextPool[(spotIndex + r) % reviewTextPool.length],
+  }));
+
+  // Réponses sous les 2 premiers avis avec message : l'auteur du spot, puis un autre utilisateur.
+  const withText = reviews.filter((r) => r.text !== '').slice(0, 2);
+  const otherId = userIds.find((id) => id !== spot.authorId && !withText.some((r) => r.uid === id))!;
+  const repliers = [spot.authorId, otherId];
+  const count = spotIndex % 2 === 0 ? 2 : 1;
+  const replies = withText.slice(0, count).map((review, n) => ({
+    id: `seed-reply-${spotIndex + 1}-${n + 1}`,
+    reviewUid: review.uid,
+    authorId: repliers[n],
+    text: replyTextPool[(spotIndex + n) % replyTextPool.length],
+  }));
+  return { reviews, replies };
+}
 
 export const BASE_DATE = Date.UTC(2026, 9, 1, 10, 0, 0);
 export const HOUR_MS = 3_600_000;
