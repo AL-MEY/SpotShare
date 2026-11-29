@@ -2,19 +2,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:spotshare/core/error/failure.dart';
+import 'package:spotshare/core/network/connectivity_provider.dart';
 import 'package:spotshare/core/router/app_router.dart';
 import 'package:spotshare/core/widgets/error_bottom_sheet.dart';
-import 'package:spotshare/core/widgets/loading_button.dart';
 import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
 import 'package:spotshare/features/spot_editor/domain/entities/spot_draft.dart';
 import 'package:spotshare/features/spot_editor/domain/entities/spot_draft_rules.dart';
+import 'package:spotshare/features/spot_editor/presentation/providers/pending_spot_providers.dart';
 import 'package:spotshare/features/spot_editor/presentation/providers/spot_editor_providers.dart';
 import 'package:spotshare/features/spot_editor/presentation/widgets/discard_draft_dialog.dart';
 import 'package:spotshare/features/spot_editor/presentation/widgets/editor_section.dart';
 import 'package:spotshare/features/spot_editor/presentation/widgets/spot_category_selector.dart';
 import 'package:spotshare/features/spot_editor/presentation/widgets/spot_description_field.dart';
 import 'package:spotshare/features/spot_editor/presentation/widgets/spot_editor_layout.dart';
+import 'package:spotshare/features/spot_editor/presentation/widgets/spot_editor_submit.dart';
 import 'package:spotshare/features/spot_editor/presentation/widgets/spot_location_section.dart';
 import 'package:spotshare/features/spot_editor/presentation/widgets/spot_media_section.dart';
 import 'package:spotshare/features/spot_editor/presentation/widgets/spot_tags_field.dart';
@@ -61,14 +63,25 @@ class _SpotEditorFormState extends ConsumerState<SpotEditorForm> {
       );
 
   void _submit() {
+    final isOnline = ref.read(isOnlineProvider).value ?? true;
+    // Création hors ligne : le spot est gardé sur l'appareil, et son adresse peut attendre le réseau.
+    final isQueued = widget.spot == null && !isOnline;
     final fieldsAreValid = _formKey.currentState!.validate();
     final draft = _currentDraft();
-    if (!fieldsAreValid || SpotDraftRules.all(draft).isNotEmpty) {
+    final issues = SpotDraftRules.all(draft, allowMissingAddress: isQueued);
+    if (!fieldsAreValid || issues.isNotEmpty) {
       ref.read(draftIssuesVisibleProvider(_spotId).notifier).show();
       return;
     }
     final userId = ref.read(currentUserIdProvider);
     if (userId == null) return;
+    if (isQueued) {
+      final queueSpot = ref.read(queueSpotProvider);
+      ref.read(queueSpotControllerProvider.notifier).submit(() async {
+        await queueSpot(draft, authorId: userId);
+      });
+      return;
+    }
     final spotId = _spotId;
     final createSpot = ref.read(createSpotProvider);
     final updateSpot = ref.read(updateSpotProvider);
@@ -86,6 +99,13 @@ class _SpotEditorFormState extends ConsumerState<SpotEditorForm> {
     } else {
       context.pop();
     }
+  }
+
+  void _onQueued() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(context.t.spotEditor.offline.queued)),
+    );
+    context.pop();
   }
 
   Future<void> _onPop(bool didPop) async {
@@ -108,7 +128,13 @@ class _SpotEditorFormState extends ConsumerState<SpotEditorForm> {
         default:
       }
     });
-    final isLoading = ref.watch(spotEditorControllerProvider).isLoading;
+    ref.listen(queueSpotControllerProvider, (previous, next) {
+      if (next case AsyncError(:final Failure error)) {
+        showErrorBottomSheet(context, error, onRetry: _submit);
+      } else if (previous?.isLoading == true && next is AsyncData) {
+        _onQueued();
+      }
+    });
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) => _onPop(didPop),
@@ -138,11 +164,7 @@ class _SpotEditorFormState extends ConsumerState<SpotEditorForm> {
                 ),
                 SpotCategorySelector(spotId: _spotId),
                 SpotTagsField(spotId: _spotId),
-                LoadingButton(
-                  label: isEditing ? t.save : t.publish,
-                  isLoading: isLoading,
-                  onPressed: _submit,
-                ),
+                SpotEditorSubmit(isEditing: isEditing, onSubmit: _submit),
               ],
             ),
           ),

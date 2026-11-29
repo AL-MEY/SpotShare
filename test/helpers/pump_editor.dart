@@ -7,8 +7,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spotshare/core/router/app_router.dart';
 
 import 'fake_auth_repository.dart';
+import 'fake_connectivity.dart';
 import 'fake_geocoding_repository.dart';
 import 'fake_location_repository.dart';
+import 'fake_pending_spot_repository.dart';
 import 'fake_spot_editor_repository.dart';
 import 'fake_spot_repository.dart';
 import 'pump_app.dart';
@@ -22,6 +24,8 @@ Future<ProviderContainer> pumpEditor(
   FakeSpotEditorRepository? editor,
   FakeGeocodingRepository? geocoding,
   FakeLocationRepository? location,
+  FakePendingSpotRepository? pending,
+  FakeConnectivity? connectivity,
   bool online = true,
   List<Override> overrides = const [],
 }) async {
@@ -32,6 +36,8 @@ Future<ProviderContainer> pumpEditor(
     editor: editor,
     geocoding: geocoding,
     location: location,
+    pending: pending,
+    connectivity: connectivity,
     online: online,
     overrides: overrides,
   );

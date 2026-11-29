@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/router/app_router.dart';
 import 'package:spotshare/core/theme/app_theme_impl.dart';
+import 'package:spotshare/features/spot_editor/presentation/providers/pending_spot_providers.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
 class SpotShareApp extends ConsumerWidget {
@@ -10,6 +11,8 @@ class SpotShareApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Garde la synchronisation en vie tant que l'app tourne : les spots créés hors ligne partent au retour du réseau.
+    ref.listen(pendingSpotsSyncProvider, (_, _) {});
     return MaterialApp.router(
       routerConfig: ref.watch(routerProvider),
       onGenerateTitle: (context) => context.t.app.title,

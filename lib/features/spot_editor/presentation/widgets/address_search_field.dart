@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spotshare/core/network/connectivity_provider.dart';
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
 import 'package:spotshare/features/spot_editor/domain/entities/spot_draft_rules.dart';
 import 'package:spotshare/features/spot_editor/presentation/providers/location_providers.dart';
@@ -20,6 +21,9 @@ class AddressSearchField extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t;
+    // Création hors ligne : l'adresse est facultative, elle sera cherchée à la publication.
+    final isOnline = ref.watch(isOnlineProvider).value ?? true;
+    final allowEmpty = spotId == null && !isOnline;
     return TextFormField(
       controller: controller,
       decoration: InputDecoration(
@@ -31,7 +35,10 @@ class AddressSearchField extends ConsumerWidget {
       textInputAction: TextInputAction.search,
       keyboardType: TextInputType.streetAddress,
       onChanged: ref.read(addressQueryProvider(spotId).notifier).set,
-      validator: (value) => SpotDraftRules.address(value ?? '')?.message(t),
+      validator: (value) => SpotDraftRules.address(
+        value ?? '',
+        allowEmpty: allowEmpty,
+      )?.message(t),
     );
   }
 }

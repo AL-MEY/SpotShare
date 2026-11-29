@@ -242,3 +242,16 @@ spotEditor:
     message: Ses avis et ses photos seront supprimés aussi. Cette action est définitive.
     confirm: Supprimer
     cancel: Annuler
+  offline:
+    saveOffline: Enregistrer hors ligne
+    queued: Spot enregistré. Il sera publié au retour du réseau.
+    editUnavailable: Hors ligne, un spot ne peut pas être modifié. Réessaie avec du réseau.
+    banner:
+      one: ${n} spot en attente
+      other: ${n} spots en attente
+    sheetTitle: Spots en attente de publication
+    sheetHint: Ils sont gardés sur cet appareil et partent dès que le réseau revient.
+    waiting: En attente du réseau
+    failed: Publication refusée
+    retry: Réessayer de publier ${title}
+    remove: Retirer ${title} de la file

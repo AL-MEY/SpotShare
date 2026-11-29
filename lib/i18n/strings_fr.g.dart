@@ -436,6 +436,7 @@ class Translations$spotEditor$fr {
 	late final Translations$spotEditor$location$fr location = Translations$spotEditor$location$fr.internal(_root);
 	late final Translations$spotEditor$menu$fr menu = Translations$spotEditor$menu$fr.internal(_root);
 	late final Translations$spotEditor$deleteDialog$fr deleteDialog = Translations$spotEditor$deleteDialog$fr.internal(_root);
+	late final Translations$spotEditor$offline$fr offline = Translations$spotEditor$offline$fr.internal(_root);
 }
 
 // Path: errors.network
@@ -999,6 +1000,48 @@ class Translations$spotEditor$deleteDialog$fr {
 	String get cancel => 'Annuler';
 }
 
+// Path: spotEditor.offline
+class Translations$spotEditor$offline$fr {
+	Translations$spotEditor$offline$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Enregistrer hors ligne'
+	String get saveOffline => 'Enregistrer hors ligne';
+
+	/// fr: 'Spot enregistré. Il sera publié au retour du réseau.'
+	String get queued => 'Spot enregistré. Il sera publié au retour du réseau.';
+
+	/// fr: 'Hors ligne, un spot ne peut pas être modifié. Réessaie avec du réseau.'
+	String get editUnavailable => 'Hors ligne, un spot ne peut pas être modifié. Réessaie avec du réseau.';
+
+	/// fr: '(one) {${n} spot en attente} (other) {${n} spots en attente}'
+	String banner({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} spot en attente',
+		other: '${n} spots en attente',
+	);
+
+	/// fr: 'Spots en attente de publication'
+	String get sheetTitle => 'Spots en attente de publication';
+
+	/// fr: 'Ils sont gardés sur cet appareil et partent dès que le réseau revient.'
+	String get sheetHint => 'Ils sont gardés sur cet appareil et partent dès que le réseau revient.';
+
+	/// fr: 'En attente du réseau'
+	String get waiting => 'En attente du réseau';
+
+	/// fr: 'Publication refusée'
+	String get failed => 'Publication refusée';
+
+	/// fr: 'Réessayer de publier ${title}'
+	String retry({required Object title}) => 'Réessayer de publier ${title}';
+
+	/// fr: 'Retirer ${title} de la file'
+	String remove({required Object title}) => 'Retirer ${title} de la file';
+}
+
 /// The flat map containing all translations for locale <fr>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -1195,6 +1238,16 @@ extension on Translations {
 			'spotEditor.deleteDialog.message' => 'Ses avis et ses photos seront supprimés aussi. Cette action est définitive.',
 			'spotEditor.deleteDialog.confirm' => 'Supprimer',
 			'spotEditor.deleteDialog.cancel' => 'Annuler',
+			'spotEditor.offline.saveOffline' => 'Enregistrer hors ligne',
+			'spotEditor.offline.queued' => 'Spot enregistré. Il sera publié au retour du réseau.',
+			'spotEditor.offline.editUnavailable' => 'Hors ligne, un spot ne peut pas être modifié. Réessaie avec du réseau.',
+			'spotEditor.offline.banner' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} spot en attente', other: '${n} spots en attente', ), 
+			'spotEditor.offline.sheetTitle' => 'Spots en attente de publication',
+			'spotEditor.offline.sheetHint' => 'Ils sont gardés sur cet appareil et partent dès que le réseau revient.',
+			'spotEditor.offline.waiting' => 'En attente du réseau',
+			'spotEditor.offline.failed' => 'Publication refusée',
+			'spotEditor.offline.retry' => ({required Object title}) => 'Réessayer de publier ${title}',
+			'spotEditor.offline.remove' => ({required Object title}) => 'Retirer ${title} de la file',
 			_ => null,
 		};
 	}

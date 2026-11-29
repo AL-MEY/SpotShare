@@ -283,6 +283,7 @@ class _Translations$spotEditor$en extends Translations$spotEditor$fr {
 	@override late final _Translations$spotEditor$location$en location = _Translations$spotEditor$location$en._(_root);
 	@override late final _Translations$spotEditor$menu$en menu = _Translations$spotEditor$menu$en._(_root);
 	@override late final _Translations$spotEditor$deleteDialog$en deleteDialog = _Translations$spotEditor$deleteDialog$en._(_root);
+	@override late final _Translations$spotEditor$offline$en offline = _Translations$spotEditor$offline$en._(_root);
 }
 
 // Path: errors.network
@@ -618,6 +619,28 @@ class _Translations$spotEditor$deleteDialog$en extends Translations$spotEditor$d
 	@override String get cancel => 'Cancel';
 }
 
+// Path: spotEditor.offline
+class _Translations$spotEditor$offline$en extends Translations$spotEditor$offline$fr {
+	_Translations$spotEditor$offline$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get saveOffline => 'Save offline';
+	@override String get queued => 'Spot saved. It will be published when the network is back.';
+	@override String get editUnavailable => 'A spot cannot be edited offline. Try again with a connection.';
+	@override String banner({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} spot waiting',
+		other: '${n} spots waiting',
+	);
+	@override String get sheetTitle => 'Spots waiting to be published';
+	@override String get sheetHint => 'They are kept on this device and sent as soon as the network is back.';
+	@override String get waiting => 'Waiting for the network';
+	@override String get failed => 'Publication refused';
+	@override String retry({required Object title}) => 'Try publishing ${title} again';
+	@override String remove({required Object title}) => 'Remove ${title} from the queue';
+}
+
 /// The flat map containing all translations for locale <en>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -814,6 +837,16 @@ extension on TranslationsEn {
 			'spotEditor.deleteDialog.message' => 'Its reviews and photos will be deleted too. This cannot be undone.',
 			'spotEditor.deleteDialog.confirm' => 'Delete',
 			'spotEditor.deleteDialog.cancel' => 'Cancel',
+			'spotEditor.offline.saveOffline' => 'Save offline',
+			'spotEditor.offline.queued' => 'Spot saved. It will be published when the network is back.',
+			'spotEditor.offline.editUnavailable' => 'A spot cannot be edited offline. Try again with a connection.',
+			'spotEditor.offline.banner' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} spot waiting', other: '${n} spots waiting', ), 
+			'spotEditor.offline.sheetTitle' => 'Spots waiting to be published',
+			'spotEditor.offline.sheetHint' => 'They are kept on this device and sent as soon as the network is back.',
+			'spotEditor.offline.waiting' => 'Waiting for the network',
+			'spotEditor.offline.failed' => 'Publication refused',
+			'spotEditor.offline.retry' => ({required Object title}) => 'Try publishing ${title} again',
+			'spotEditor.offline.remove' => ({required Object title}) => 'Remove ${title} from the queue',
 			_ => null,
 		};
 	}
