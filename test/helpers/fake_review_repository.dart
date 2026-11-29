@@ -26,7 +26,6 @@ class FakeReviewRepository implements ReviewRepository {
   final addedReplies = <({String reviewId, String text})>[];
   final deletedReplies = <String>[];
   final requestedLimits = <int>[];
-  final requestedReplyLimits = <int>[];
   final _reviewsController = StreamController<List<SpotReview>>.broadcast();
   final _myReviewController = StreamController<SpotReview?>.broadcast();
   final _repliesController =
@@ -141,7 +140,6 @@ class FakeReviewRepository implements ReviewRepository {
     required String reviewId,
     required int limit,
   }) async* {
-    requestedReplyLimits.add(limit);
     final failure = this.failure;
     if (failure != null) throw failure;
     if (!repliesPending) {
