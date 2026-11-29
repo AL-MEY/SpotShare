@@ -1,9 +1,10 @@
-export type Media = {
-  type: 'photo' | 'video';
-  url: string;
-  thumbnailUrl?: string;
-  durationMs?: number;
-};
+// Vignette vidéo = vraie image extraite du clip (scripts/seed_assets), envoyée sur Storage par le seed.
+export type SeedMedia =
+  | { type: 'photo'; url: string }
+  | { type: 'video'; url: string; durationMs: number; thumbnailAsset: string };
+
+// Dossier des vignettes, relatif à functions/ (cwd de npm run seed et npm test).
+export const SEED_ASSETS_DIR = 'scripts/seed_assets';
 
 export type SeedSpot = {
   id: string;
@@ -15,22 +16,22 @@ export type SeedSpot = {
   lng: number;
   authorId: string;
   tags: string[];
-  media: Media[];
+  media: SeedMedia[];
   commentCount: number;
 };
 
 // Clips libres : MDN en CC0, Big Buck Bunny en CC-BY (Blender Foundation) ; durées mesurées avec ffprobe.
 const MDN = 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos';
 const BBB = 'https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/360/Big_Buck_Bunny_360_10s_1MB.mp4';
-const photo = (id: number): Media => ({
+const photo = (id: number): SeedMedia => ({
   type: 'photo',
   url: `https://picsum.photos/id/${id}/1600/1200`,
 });
-const video = (url: string, durationMs: number, thumb: number): Media => ({
+const video = (url: string, durationMs: number, thumbnailAsset: string): SeedMedia => ({
   type: 'video',
   url,
-  thumbnailUrl: `https://picsum.photos/id/${thumb}/800/600`,
   durationMs,
+  thumbnailAsset,
 });
 
 export const users = [
@@ -63,7 +64,7 @@ export const seedSpots: SeedSpot[] = [
     lng: 2.3431,
     authorId: 'seed-user-2',
     tags: ['panorama', 'coucher de soleil'],
-    media: [video(`${MDN}/flower.mp4`, 5055, 1018), photo(1043)],
+    media: [video(`${MDN}/flower.mp4`, 5055, 'flower.jpg'), photo(1043)],
     commentCount: 8,
   },
   {
@@ -76,7 +77,7 @@ export const seedSpots: SeedSpot[] = [
     lng: 2.3809,
     authorId: 'seed-user-3',
     tags: ['fresques', 'belleville', 'gratuit'],
-    media: [photo(1035), photo(1039), video(`${MDN}/friday.mp4`, 6166, 1025)],
+    media: [photo(1035), photo(1039), video(`${MDN}/friday.mp4`, 6166, 'friday.jpg')],
     commentCount: 12,
   },
   {
@@ -102,7 +103,7 @@ export const seedSpots: SeedSpot[] = [
     lng: 2.3828,
     authorId: 'seed-user-3',
     tags: ['pique-nique', 'nature', 'lac'],
-    media: [video(BBB, 10000, 1015), photo(1018)],
+    media: [video(BBB, 10000, 'big-buck-bunny.jpg'), photo(1018)],
     commentCount: 15,
   },
   {

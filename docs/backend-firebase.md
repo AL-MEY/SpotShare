@@ -148,7 +148,7 @@ Script : `functions/scripts/seed.ts` (données dans `seed_data.ts`, testées par
 | Données | Contenu |
 |---|---|
 | `users/seed-user-{1..3}` | profils sans avatar |
-| `spots/seed-spot-{1..6}` | une catégorie chacun, adresses réelles à Paris ; `seed-spot-1` et `seed-spot-6` appartiennent à `seed-user-1` ; 3 spots avec une vidéo (clips libres de droits de 5 à 10 s, dont Big Buck Bunny en CC-BY (Blender Foundation), vignette picsum) |
+| `spots/seed-spot-{1..6}` | une catégorie chacun, adresses réelles à Paris ; `seed-spot-1` et `seed-spot-6` appartiennent à `seed-user-1` ; 3 spots avec une vidéo (clips libres de droits de 5 à 10 s, dont Big Buck Bunny en CC-BY (Blender Foundation) ; vignette = image extraite du clip, versionnée dans `functions/scripts/seed_assets/` et envoyée par le seed dans Storage sous `seed/thumbnails/`) |
 | `ratings/{uid}` | chaque utilisateur note les spots dont il n'est pas l'auteur |
 | `comments/seed-comment-<spot>-<n>` | de 3 à 25 par spot (`seed-spot-1` : 25) |
 

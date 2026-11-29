@@ -1,11 +1,15 @@
+import { randomUUID } from 'node:crypto';
 import { initializeApp } from 'firebase-admin/app';
 import { GeoPoint, getFirestore, Timestamp } from 'firebase-admin/firestore';
+import { getStorage } from 'firebase-admin/storage';
 import { ratingStatsFrom } from '../src/aggregates.js';
 import { geohashFor } from '../src/geohash.js';
 import {
   BASE_DATE,
   commentPool,
   HOUR_MS,
+  SEED_ASSETS_DIR,
+  type SeedMedia,
   seedSpots as spots,
   users,
 } from './seed_data.js';
@@ -15,6 +19,27 @@ const DEV_PROJECT_ID = 'spotshare-dev-b6185';
 function parseProject(argv: string[]): string | undefined {
   const i = argv.indexOf('--project');
   return i >= 0 ? argv[i + 1] : undefined;
+}
+
+// Envoie la vignette sur Storage et renvoie son URL de téléchargement (jeton = accès sans règles).
+async function uploadThumbnail(bucketName: string, asset: string): Promise<string> {
+  const destination = `seed/thumbnails/${asset}`;
+  const token = randomUUID();
+  await getStorage()
+    .bucket(bucketName)
+    .upload(`${SEED_ASSETS_DIR}/${asset}`, {
+      destination,
+      metadata: {
+        contentType: 'image/jpeg',
+        metadata: { firebaseStorageDownloadTokens: token },
+      },
+    });
+  return `https://firebasestorage.googleapis.com/v0/b/${bucketName}/o/${encodeURIComponent(destination)}?alt=media&token=${token}`;
+}
+
+function storedMedia(m: SeedMedia, thumbnails: Map<string, string>) {
+  if (m.type === 'photo') return m;
+  return { type: m.type, url: m.url, thumbnailUrl: thumbnails.get(m.thumbnailAsset)!, durationMs: m.durationMs };
 }
 
 async function main() {
@@ -30,6 +55,14 @@ async function main() {
 
   initializeApp({ projectId });
   const db = getFirestore();
+  const bucketName = `${projectId}.firebasestorage.app`;
+  const assets = [
+    ...new Set(spots.flatMap((s) => s.media.flatMap((m) => (m.type === 'video' ? [m.thumbnailAsset] : [])))),
+  ];
+  const thumbnails = new Map<string, string>();
+  for (const asset of assets) {
+    thumbnails.set(asset, await uploadThumbnail(bucketName, asset));
+  }
   const batch = db.batch();
   const userIds = users.map((u) => u.id);
 
@@ -71,7 +104,7 @@ async function main() {
       category: spot.category,
       address: spot.address,
       location: new GeoPoint(spot.lat, spot.lng),
-      media: spot.media,
+      media: spot.media.map((m) => storedMedia(m, thumbnails)),
       tags: spot.tags,
       authorId: spot.authorId,
       createdAt: Timestamp.fromMillis(spotTime),
