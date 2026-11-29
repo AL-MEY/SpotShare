@@ -9,45 +9,16 @@ import 'package:spotshare/features/spot/presentation/providers/spot_providers.da
 import 'package:spotshare/features/spot/presentation/widgets/review_tile.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
-class ReviewList extends ConsumerStatefulWidget {
+class ReviewList extends ConsumerWidget {
   const ReviewList({super.key, required this.spotId});
 
   final String spotId;
 
   @override
-  ConsumerState<ReviewList> createState() => _ReviewListState();
-}
-
-class _ReviewListState extends ConsumerState<ReviewList> {
-  // null tant que la première page n'est pas arrivée.
-  Set<String>? _seen;
-  final _appearing = <String>{};
-  int _limit = 0;
-
-  // Seuls les ids absents de l'émission précédente, à limite égale, s'animent.
-  void _track(List<String> ids, int limit) {
-    final seen = _seen;
-    if (seen == null || limit != _limit) {
-      _appearing.clear();
-      _seen = ids.toSet();
-      _limit = limit;
-      return;
-    }
-    for (final id in ids) {
-      if (seen.add(id)) _appearing.add(id);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final spotId = widget.spotId;
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = context.appTheme;
     final t = context.t;
     final page = ref.watch(reviewPageProvider(spotId));
-    final limit = ref.watch(reviewsLimitProvider(spotId));
-    final isReloading = ref.watch(
-      reviewsProvider(spotId).select((r) => r.isLoading),
-    );
     // Vrai seulement quand mon avis est résolu et absent.
     final hasNoReview = ref.watch(
       myReviewProvider(spotId).select((r) => r.hasValue && r.value == null),
@@ -71,8 +42,6 @@ class _ReviewListState extends ConsumerState<ReviewList> {
       ),
       data: (data) {
         final ids = data.ids;
-        // Pendant un rechargement, la liste affichée est l'ancienne : rien à suivre.
-        if (!isReloading) _track(ids, limit);
         if (ids.isEmpty && hasNoReview) {
           return SliverToBoxAdapter(child: _NoReviews(spotId: spotId));
         }
@@ -96,13 +65,7 @@ class _ReviewListState extends ConsumerState<ReviewList> {
               );
             }
             final id = ids[i];
-            // Même type de widget à chaque build : la tuile garde son fil déplié.
-            return _Appearing(
-              key: ValueKey(id),
-              animate: _appearing.contains(id),
-              onEnd: () => _appearing.remove(id),
-              child: ReviewTile(spotId: spotId, reviewId: id),
-            );
+            return ReviewTile(key: ValueKey(id), spotId: spotId, reviewId: id);
           },
         );
       },
@@ -127,35 +90,6 @@ class _NoReviews extends ConsumerWidget {
     return Text(
       ownSpot ? t.noneYet : t.none,
       style: context.appTheme.textStyles.b1,
-    );
-  }
-}
-
-class _Appearing extends StatelessWidget {
-  const _Appearing({
-    super.key,
-    required this.animate,
-    required this.onEnd,
-    required this.child,
-  });
-
-  final bool animate;
-  final VoidCallback onEnd;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return TweenAnimationBuilder<double>(
-      onEnd: onEnd,
-      // Seul le premier begin compte : passer animate à false ne relance rien.
-      tween: Tween(begin: animate ? 0 : 1, end: 1),
-      duration: const Duration(milliseconds: 250),
-      builder: (_, value, child) => Align(
-        alignment: Alignment.topCenter,
-        heightFactor: value,
-        child: Opacity(opacity: value, child: child),
-      ),
-      child: child,
     );
   }
 }
