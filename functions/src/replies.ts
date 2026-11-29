@@ -17,7 +17,7 @@ export async function deleteRepliesBefore(
   spotId: string,
   reviewId: string,
   deletedAt: Timestamp,
-): Promise<number> {
+): Promise<void> {
   const snapshot = await db
     .collection(`spots/${spotId}/reviews/${reviewId}/replies`)
     .where('createdAt', '<=', deletedAt)
@@ -26,7 +26,6 @@ export async function deleteRepliesBefore(
   // Promesses gardées : une suppression refusée fait échouer la Function au lieu d'être ignorée.
   const deletions = snapshot.docs.map((doc) => writer.delete(doc.ref));
   await Promise.all([...deletions, writer.close()]);
-  return snapshot.docs.length;
 }
 
 export async function recomputeReplyCount(

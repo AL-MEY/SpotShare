@@ -36,9 +36,8 @@ test('deleteRepliesBefore filtre sur createdAt <= deletedAt et supprime chaque r
   const { db, refs, wheres, paths, deleted, isClosed } = dbForDelete();
   const deletedAt = new Timestamp(1795946400, 123456789);
 
-  const count = await deleteRepliesBefore(db, 's1', 'u1', deletedAt);
+  await deleteRepliesBefore(db, 's1', 'u1', deletedAt);
 
-  assert.equal(count, 2);
   assert.deepEqual(paths, ['spots/s1/reviews/u1/replies']);
   assert.deepEqual(wheres, [['createdAt', '<=', deletedAt]]);
   assert.deepEqual(deleted, refs);

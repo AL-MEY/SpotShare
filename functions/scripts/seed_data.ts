@@ -6,7 +6,7 @@ export type SeedMedia =
 // Dossier des vignettes, relatif à functions/ (cwd de npm run seed et npm test).
 export const SEED_ASSETS_DIR = 'scripts/seed_assets';
 
-export type SeedSpot = {
+type SeedSpot = {
   id: string;
   title: string;
   description: string;
@@ -142,7 +142,7 @@ export const seedSpots: SeedSpot[] = [
   },
 ];
 
-export const reviewTextPool = [
+const reviewTextPool = [
   'Super endroit, je recommande vivement !',
   'Un peu cher mais ça vaut le détour.',
   'Très agréable en fin de journée.',
@@ -157,7 +157,7 @@ export const reviewTextPool = [
   'Venez tôt si vous voulez avoir de la place.',
 ];
 
-export const replyTextPool = [
+const replyTextPool = [
   'Merci pour ton retour !',
   'Content que ça t’ait plu.',
   'Bien vu, je note pour la prochaine fois.',
@@ -166,8 +166,8 @@ export const replyTextPool = [
   'Bonne idée, à tester en semaine alors.',
 ];
 
-export type SeedReview = { uid: string; rating: number; text: string };
-export type SeedReply = { id: string; reviewUid: string; authorId: string; text: string };
+type SeedReview = { uid: string; rating: number; text: string };
+type SeedReply = { id: string; reviewUid: string; authorId: string; text: string };
 
 export function buildSeedReviews(
   spot: SeedSpot,

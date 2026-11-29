@@ -11,7 +11,7 @@ import { geohashFor, locationChanged } from './geohash.js';
 import { deleteRepliesBefore, eventTimestamp, recomputeReplyCount } from './replies.js';
 
 // Doit correspondre à la localisation de la base Firestore (nam5 → us-central1).
-export const REGION = 'us-central1';
+const REGION = 'us-central1';
 
 setGlobalOptions({ region: REGION });
 initializeApp();
