@@ -76,6 +76,32 @@ void main() {
       expect(reviews.requestedLimits, [20, 40]);
     });
 
+    test(
+      'garde la page précédente pendant le chargement de la suivante',
+      () async {
+        reviews.emit([
+          for (var i = 0; i < 25; i++) buildReview(authorId: 'a$i'),
+        ]);
+        final container = makeContainer();
+        await loadPage(container);
+
+        container.read(reviewsLimitProvider(spotId).notifier).showMore();
+        final reloading = container.read(reviewPageProvider(spotId));
+
+        expect(container.read(reviewsProvider(spotId)).isLoading, isTrue);
+        expect(reloading.hasValue, isTrue);
+        expect(reloading.value?.ids, hasLength(20));
+
+        await container.read(reviewsProvider(spotId).future);
+        await pumpEventQueue();
+
+        expect(
+          container.read(reviewPageProvider(spotId)).value?.ids,
+          hasLength(25),
+        );
+      },
+    );
+
     test('ne notifie pas quand seul le replyCount d\'un avis change', () async {
       reviews.emit([buildReview(authorId: 'a'), buildReview(authorId: 'b')]);
       final container = makeContainer();

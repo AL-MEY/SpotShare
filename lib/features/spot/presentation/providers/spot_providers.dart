@@ -216,16 +216,22 @@ final reviewPageProvider = Provider.autoDispose
     .family<AsyncValue<ReviewPage>, String>((ref, spotId) {
       final userId = ref.watch(currentUserIdProvider);
       final limit = ref.watch(reviewsLimitProvider(spotId));
+      // whenData perdrait la page pendant un « Voir plus » : on la garde, isLoading se lit sur reviewsProvider.
       return ref.watch(
         reviewsProvider(spotId).select(
-          (reviews) => reviews.whenData(
-            (raw) => ReviewPage(
-              ids: [
-                for (final review in raw)
-                  if (review.authorId != userId) review.authorId,
-              ],
-              hasMore: raw.length >= limit,
+          (reviews) => reviews.when(
+            skipLoadingOnReload: true,
+            data: (raw) => AsyncData(
+              ReviewPage(
+                ids: [
+                  for (final review in raw)
+                    if (review.authorId != userId) review.authorId,
+                ],
+                hasMore: raw.length >= limit,
+              ),
             ),
+            error: AsyncError.new,
+            loading: AsyncLoading.new,
           ),
         ),
       );
