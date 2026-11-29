@@ -322,6 +322,37 @@ describe('reviews', () => {
     await assertFails(updateDoc(reviewRef(asMe(), ME), edit(4, 'Super', { replyCount: 9 })));
   });
 
+  it('refuse un createdAt ou un updatedAt falsifié à la création', async () => {
+    await assertFails(
+      setDoc(reviewRef(asNewbie(), NEWBIE), { ...review(5), createdAt: new Date(0) }),
+    );
+    await assertFails(
+      setDoc(reviewRef(asNewbie(), NEWBIE), { ...review(5), updatedAt: new Date(0) }),
+    );
+  });
+
+  it('refuse un updatedAt falsifié à la modification', async () => {
+    await assertFails(
+      updateDoc(reviewRef(asMe(), ME), { ...edit(2, 'Bof'), updatedAt: new Date(0) }),
+    );
+  });
+
+  it('refuse une note ou un message invalide à la modification', async () => {
+    await assertFails(updateDoc(reviewRef(asMe(), ME), edit(6, 'x')));
+    await assertFails(updateDoc(reviewRef(asMe(), ME), edit(3.5, 'x')));
+    await assertFails(updateDoc(reviewRef(asMe(), ME), edit(4, 'a'.repeat(501))));
+  });
+
+  it('refuse une clé en trop à la modification', async () => {
+    await assertFails(updateDoc(reviewRef(asMe(), ME), edit(4, 'Super', { extra: 1 })));
+  });
+
+  it('autorise la lecture à un connecté et la refuse à un visiteur', async () => {
+    await assertSucceeds(getDoc(reviewRef(asMe(), ME)));
+    const db = env.unauthenticatedContext().firestore();
+    await assertFails(getDoc(reviewRef(db, ME)));
+  });
+
   it('refuse de modifier l\'avis d\'un autre', async () => {
     await assertFails(updateDoc(reviewRef(asMe(), OTHER), edit(1, 'Nul')));
   });
@@ -372,6 +403,19 @@ describe('replies', () => {
 
   it('refuse un authorId qui est celui d\'un autre', async () => {
     await assertFails(addDoc(replies(asOther()), reply('Hello', ME)));
+  });
+
+  it('refuse une clé en trop ou un createdAt falsifié', async () => {
+    await assertFails(addDoc(replies(asOther()), { ...reply('Hi'), extra: 1 }));
+    await assertFails(
+      addDoc(replies(asOther()), { ...reply('Hi'), createdAt: new Date(0) }),
+    );
+  });
+
+  it('autorise la lecture à un connecté et la refuse à un visiteur', async () => {
+    await assertSucceeds(getDoc(replyRef(asMe(), 'r1')));
+    const db = env.unauthenticatedContext().firestore();
+    await assertFails(getDoc(replyRef(db, 'r1')));
   });
 
   it('refuse toute modification', async () => {
