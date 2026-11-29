@@ -51,16 +51,11 @@ class _ReviewListState extends ConsumerState<ReviewList> {
     final hasNoReview = ref.watch(
       myReviewProvider(spotId).select((r) => r.hasValue && r.value == null),
     );
-    // Une seule écoute par contrôleur : sinon chaque tuile ouvrirait sa bottom sheet.
-    for (final provider in [
-      deleteReviewControllerProvider,
-      deleteReplyControllerProvider,
-    ]) {
-      ref.listen(provider, (_, next) {
-        final error = next.error;
-        if (error is Failure) showErrorBottomSheet(context, error);
-      });
-    }
+    // Une seule écoute ici ; MyReviewCard gère la suppression de mon avis.
+    ref.listen(deleteReplyControllerProvider, (_, next) {
+      final error = next.error;
+      if (error is Failure) showErrorBottomSheet(context, error);
+    });
 
     return page.when(
       skipLoadingOnReload: true,
@@ -106,21 +101,36 @@ class _ReviewListState extends ConsumerState<ReviewList> {
             if (!_appearing.contains(id)) {
               return KeyedSubtree(key: ValueKey(id), child: tile);
             }
-            return TweenAnimationBuilder<double>(
+            return _Appearing(
               key: ValueKey(id),
               onEnd: () => _appearing.remove(id),
-              tween: Tween(begin: 0, end: 1),
-              duration: const Duration(milliseconds: 250),
-              builder: (_, value, child) => Align(
-                alignment: Alignment.topCenter,
-                heightFactor: value,
-                child: Opacity(opacity: value, child: child),
-              ),
               child: tile,
             );
           },
         );
       },
+    );
+  }
+}
+
+class _Appearing extends StatelessWidget {
+  const _Appearing({super.key, required this.onEnd, required this.child});
+
+  final VoidCallback onEnd;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      onEnd: onEnd,
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 250),
+      builder: (_, value, child) => Align(
+        alignment: Alignment.topCenter,
+        heightFactor: value,
+        child: Opacity(opacity: value, child: child),
+      ),
+      child: child,
     );
   }
 }
