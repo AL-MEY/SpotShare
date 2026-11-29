@@ -43,3 +43,6 @@ final class UnknownFailure extends Failure {
 
   final Object? cause;
 }
+
+Failure asFailure(Object error) =>
+    error is Failure ? error : const UnknownFailure();

@@ -76,7 +76,7 @@ class _RepliesStatus extends StatelessWidget {
       );
     }
     return Text(
-      (error is Failure ? error : const UnknownFailure()).message(context.t),
+      asFailure(error).message(context.t),
       style: theme.textStyles.b2,
     );
   }

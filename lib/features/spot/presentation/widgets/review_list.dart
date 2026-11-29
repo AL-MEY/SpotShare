@@ -35,10 +35,7 @@ class ReviewList extends ConsumerWidget {
         child: Center(child: CircularProgressIndicator()),
       ),
       error: (error, _) => SliverToBoxAdapter(
-        child: Text(
-          (error is Failure ? error : const UnknownFailure()).message(t),
-          style: theme.textStyles.b2,
-        ),
+        child: Text(asFailure(error).message(t), style: theme.textStyles.b2),
       ),
       data: (data) {
         final ids = data.ids;

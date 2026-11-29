@@ -16,7 +16,7 @@ class LocationNotice extends ConsumerWidget {
     if (error == null) return const SizedBox.shrink();
     final t = context.t;
     final theme = context.appTheme;
-    final failure = error is Failure ? error : const UnknownFailure();
+    final failure = asFailure(error);
     return Padding(
       padding: EdgeInsets.only(bottom: theme.spacing.spacingS),
       child: DecoratedBox(

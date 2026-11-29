@@ -32,7 +32,7 @@ class NearbySpotsList extends ConsumerWidget {
             ),
           ),
           error: (error, _) {
-            final failure = error is Failure ? error : const UnknownFailure();
+            final failure = asFailure(error);
             return SliverToBoxAdapter(
               child: MapMessage(
                 icon: Icons.error_outline,

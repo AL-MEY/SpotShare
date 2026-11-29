@@ -19,9 +19,6 @@ class SpotMediaViewerPage extends ConsumerWidget {
   final String spotId;
   final int initialIndex;
 
-  Failure _failure(Object error) =>
-      error is Failure ? error : const UnknownFailure();
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = context.appTheme;
@@ -36,7 +33,7 @@ class SpotMediaViewerPage extends ConsumerWidget {
           switch (state) {
             AsyncData(:final value) when value.media.isNotEmpty =>
               SpotMediaPager(spot: value, initialIndex: initialIndex),
-            AsyncError(:final error) => _FailureMessage(_failure(error)),
+            AsyncError(:final error) => _FailureMessage(asFailure(error)),
             // Lien direct vers un spot sans média : rien à afficher.
             AsyncData() => const _FailureMessage(NotFoundFailure()),
             _ => Center(

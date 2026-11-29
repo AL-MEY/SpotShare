@@ -36,7 +36,7 @@ class SpotDetailPage extends ConsumerWidget {
         duration: kThemeAnimationDuration,
         child: switch (state) {
           AsyncError(:final error) => SpotLoadError(
-            failure: error is Failure ? error : const UnknownFailure(),
+            failure: asFailure(error),
             onRetry: () => ref.invalidate(spotProvider(spotId)),
           ),
           _ when spot != null => SpotDetailLayout(spot: spot),

@@ -66,7 +66,7 @@ class _MyReviewCardState extends ConsumerState<MyReviewCard> {
       final error = myReview.error;
       if (error == null) return const SizedBox.shrink();
       return Text(
-        (error is Failure ? error : const UnknownFailure()).message(context.t),
+        asFailure(error).message(context.t),
         style: theme.textStyles.b2,
       );
     }
