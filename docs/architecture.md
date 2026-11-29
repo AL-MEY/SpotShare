@@ -158,7 +158,7 @@ presentation/
                                                description, tags, avis), spot_gallery,
                                                spot_media_pager, zoomable_photo, spot_video_player,
                                                my_review_card, review_editor, review_list,
-                                               review_tile, reply_thread, reply_tile…
+                                               review_tile, author_header, reply_thread, reply_tile…
 ```
 
 - Lecture directe sur Firestore, avec son cache natif hors-ligne : pas de base locale pour l'instant (approche A du design `docs/superpowers/specs/2026-11-23-spot-detail-design.md`, §4). Toutes les lectures sont exposées en `Stream` (les écritures sont des `Future`).
