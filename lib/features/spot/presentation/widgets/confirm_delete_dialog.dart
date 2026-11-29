@@ -2,13 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
-Future<bool> showDeleteReviewDialog(BuildContext context) async {
+Future<bool> showConfirmDeleteDialog(
+  BuildContext context, {
+  required String title,
+  required String message,
+}) async {
   final t = context.t.spot.reviews;
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (dialogContext) => AlertDialog(
-      title: Text(t.deleteTitle),
-      content: Text(t.deleteMessage),
+      title: Text(title),
+      content: Text(message),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(dialogContext).pop(false),

@@ -11,7 +11,7 @@ import 'package:spotshare/features/auth/presentation/providers/auth_providers.da
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_review.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
-import 'package:spotshare/features/spot/presentation/widgets/delete_review_dialog.dart';
+import 'package:spotshare/features/spot/presentation/widgets/confirm_delete_dialog.dart';
 import 'package:spotshare/features/spot/presentation/widgets/review_body.dart';
 import 'package:spotshare/features/spot/presentation/widgets/review_editor.dart';
 import 'package:spotshare/features/spot/presentation/widgets/review_replies.dart';
@@ -30,7 +30,13 @@ class _MyReviewCardState extends ConsumerState<MyReviewCard> {
   bool _editing = false;
 
   Future<void> _delete(String userId) async {
-    if (!await showDeleteReviewDialog(context) || !mounted) return;
+    final t = context.t.spot.reviews;
+    final confirmed = await showConfirmDeleteDialog(
+      context,
+      title: t.deleteTitle,
+      message: t.deleteMessage,
+    );
+    if (!confirmed || !mounted) return;
     unawaited(
       ref
           .read(deleteReviewControllerProvider.notifier)

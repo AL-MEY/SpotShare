@@ -8,7 +8,7 @@ import 'package:spotshare/features/auth/presentation/providers/auth_providers.da
 import 'package:spotshare/features/spot/domain/entities/review_reply.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
 import 'package:spotshare/features/spot/presentation/widgets/author_header.dart';
-import 'package:spotshare/features/spot/presentation/widgets/delete_reply_dialog.dart';
+import 'package:spotshare/features/spot/presentation/widgets/confirm_delete_dialog.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
 class ReplyTile extends ConsumerWidget {
@@ -52,7 +52,13 @@ class _DeleteButton extends ConsumerWidget {
   final ReviewReply reply;
 
   Future<void> _delete(BuildContext context, WidgetRef ref) async {
-    if (!await showDeleteReplyDialog(context) || !context.mounted) return;
+    final t = context.t.spot.reviews;
+    final confirmed = await showConfirmDeleteDialog(
+      context,
+      title: t.deleteReplyTitle,
+      message: t.deleteReplyMessage,
+    );
+    if (!confirmed || !context.mounted) return;
     unawaited(
       ref
           .read(deleteReplyControllerProvider.notifier)
