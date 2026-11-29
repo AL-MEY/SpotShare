@@ -208,3 +208,10 @@ spotEditor:
     message: Tes modifications seront perdues.
     confirm: Quitter
     cancel: Rester
+  photos:
+    add: Ajouter une photo
+    remove: Retirer la photo ${n}
+    annotate: Annoter la photo ${n}
+    counter: ${count} sur ${max}
+    video: Vidéo
+    unreadable: Aperçu indisponible
