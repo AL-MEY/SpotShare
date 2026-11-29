@@ -44,6 +44,51 @@ service cloud.firestore {
           && get(/databases/$(database)/documents/spots/$(spotId)).data.authorId != request.auth.uid;
       }
 
+      match /reviews/{reviewId} {
+        allow read: if request.auth != null;
+        // Un avis par personne (id = uid) ; l'auteur du spot ne peut pas se noter
+        allow create: if isOwner(reviewId)
+          && exists(/databases/$(database)/documents/spots/$(spotId))
+          && get(/databases/$(database)/documents/spots/$(spotId)).data.authorId != request.auth.uid
+          && request.resource.data.keys().hasOnly(['rating', 'text', 'createdAt', 'updatedAt'])
+          && request.resource.data.keys().hasAll(['rating', 'text', 'createdAt', 'updatedAt'])
+          && isValidReviewContent(request.resource.data)
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.updatedAt == request.time;
+        // replyCount est écrit par les Cloud Functions : le client ne peut pas le changer
+        allow update: if isOwner(reviewId)
+          && request.resource.data.keys().hasOnly(['rating', 'text', 'createdAt', 'updatedAt', 'replyCount'])
+          && request.resource.data.keys().hasAll(['rating', 'text', 'createdAt', 'updatedAt'])
+          && isValidReviewContent(request.resource.data)
+          && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.get('replyCount', null) == resource.data.get('replyCount', null);
+        allow delete: if isOwner(reviewId);
+
+        function isValidReviewContent(data) {
+          return data.rating is int
+            && data.rating >= 1
+            && data.rating <= 5
+            && data.text is string
+            && data.text.size() <= 500;
+        }
+
+        match /replies/{replyId} {
+          allow read: if request.auth != null;
+          // Seul un avis avec message peut recevoir des réponses ; pas de modification
+          allow create: if exists(/databases/$(database)/documents/spots/$(spotId)/reviews/$(reviewId))
+            && get(/databases/$(database)/documents/spots/$(spotId)/reviews/$(reviewId)).data.text.trim().size() > 0
+            && isOwner(request.resource.data.authorId)
+            && request.resource.data.keys().hasOnly(['authorId', 'text', 'createdAt'])
+            && request.resource.data.keys().hasAll(['authorId', 'text', 'createdAt'])
+            && request.resource.data.text is string
+            && request.resource.data.text.trim().size() >= 1
+            && request.resource.data.text.size() <= 500
+            && request.resource.data.createdAt == request.time;
+          allow delete: if isOwner(resource.data.authorId);
+        }
+      }
+
       match /comments/{commentId} {
         allow read: if request.auth != null;
         allow create: if exists(/databases/$(database)/documents/spots/$(spotId))

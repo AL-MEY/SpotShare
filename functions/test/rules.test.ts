@@ -61,6 +61,23 @@ beforeEach(async () => {
       value: 4,
       updatedAt: new Date(),
     });
+    await setDoc(doc(db, 'spots', SPOT, 'reviews', ME), {
+      rating: 4,
+      text: 'Super',
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+    await setDoc(doc(db, 'spots', SPOT, 'reviews', OTHER), {
+      rating: 3,
+      text: '',
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+    await setDoc(doc(db, 'spots', SPOT, 'reviews', ME, 'replies', 'r1'), {
+      authorId: OTHER,
+      text: 'Merci',
+      createdAt: new Date(),
+    });
   });
 });
 
@@ -213,6 +230,160 @@ describe('comments', () => {
     await assertSucceeds(getDoc(doc(asMe(), 'spots', SPOT, 'comments', 'mine')));
     const db = env.unauthenticatedContext().firestore();
     await assertFails(getDoc(doc(db, 'spots', SPOT, 'comments', 'mine')));
+  });
+});
+
+describe('reviews', () => {
+  const asNewbie = () => env.authenticatedContext(NEWBIE).firestore();
+  const reviewRef = (db: ReturnType<typeof asMe>, uid: string) =>
+    doc(db, 'spots', SPOT, 'reviews', uid);
+  const review = (rating: number, text = '', extra: object = {}) => ({
+    rating,
+    text,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+    ...extra,
+  });
+  const edit = (rating: number, text: string, extra: object = {}) => ({
+    rating,
+    text,
+    updatedAt: serverTimestamp(),
+    ...extra,
+  });
+
+  it('autorise un premier avis 5★ sans message', async () => {
+    await assertSucceeds(setDoc(reviewRef(asNewbie(), NEWBIE), review(5)));
+  });
+
+  it('autorise un avis 4★ avec un message de 500 caractères', async () => {
+    await assertSucceeds(
+      setDoc(reviewRef(asNewbie(), NEWBIE), review(4, 'a'.repeat(500))),
+    );
+  });
+
+  it('refuse un message de 501 caractères', async () => {
+    await assertFails(
+      setDoc(reviewRef(asNewbie(), NEWBIE), review(4, 'a'.repeat(501))),
+    );
+  });
+
+  it('refuse une note de 0, de 6 ou non entière', async () => {
+    for (const v of [0, 6, 3.5]) {
+      await assertFails(setDoc(reviewRef(asNewbie(), NEWBIE), review(v)));
+    }
+  });
+
+  it('refuse un avis sous l\'uid d\'un autre', async () => {
+    await assertFails(setDoc(reviewRef(asNewbie(), 'someone'), review(5)));
+  });
+
+  it('refuse à l\'auteur du spot un avis sur son propre spot', async () => {
+    const db = env.authenticatedContext(AUTHOR).firestore();
+    await assertFails(setDoc(reviewRef(db, AUTHOR), review(5)));
+  });
+
+  it('refuse un avis sur un spot inexistant', async () => {
+    const ref = doc(asNewbie(), 'spots', 'ghost', 'reviews', NEWBIE);
+    await assertFails(setDoc(ref, review(5)));
+  });
+
+  it('refuse une clé en trop ou un replyCount à la création', async () => {
+    await assertFails(
+      setDoc(reviewRef(asNewbie(), NEWBIE), review(5, '', { extra: 1 })),
+    );
+    await assertFails(
+      setDoc(reviewRef(asNewbie(), NEWBIE), review(5, '', { replyCount: 0 })),
+    );
+  });
+
+  it('autorise à modifier sa note et son message, y compris le vider', async () => {
+    await assertSucceeds(updateDoc(reviewRef(asMe(), ME), edit(2, 'Bof')));
+    await assertSucceeds(updateDoc(reviewRef(asMe(), ME), edit(2, '')));
+  });
+
+  it('autorise à modifier son avis quand replyCount existe déjà', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await updateDoc(reviewRef(ctx.firestore(), ME), { replyCount: 2 });
+    });
+    await assertSucceeds(updateDoc(reviewRef(asMe(), ME), edit(1, 'Nul')));
+  });
+
+  it('refuse de modifier createdAt', async () => {
+    await assertFails(
+      updateDoc(reviewRef(asMe(), ME), edit(4, 'Super', { createdAt: serverTimestamp() })),
+    );
+  });
+
+  it('refuse de modifier replyCount', async () => {
+    await assertFails(updateDoc(reviewRef(asMe(), ME), edit(4, 'Super', { replyCount: 5 })));
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await updateDoc(reviewRef(ctx.firestore(), ME), { replyCount: 2 });
+    });
+    await assertFails(updateDoc(reviewRef(asMe(), ME), edit(4, 'Super', { replyCount: 9 })));
+  });
+
+  it('refuse de modifier l\'avis d\'un autre', async () => {
+    await assertFails(updateDoc(reviewRef(asMe(), OTHER), edit(1, 'Nul')));
+  });
+
+  it('autorise à supprimer son avis', async () => {
+    await assertSucceeds(deleteDoc(reviewRef(asMe(), ME)));
+  });
+
+  it('refuse de supprimer l\'avis d\'un autre', async () => {
+    await assertFails(deleteDoc(reviewRef(asMe(), OTHER)));
+  });
+});
+
+describe('replies', () => {
+  const replies = (db: ReturnType<typeof asMe>, reviewId = ME, spotId = SPOT) =>
+    collection(db, 'spots', spotId, 'reviews', reviewId, 'replies');
+  const reply = (text: string, authorId = OTHER) => ({
+    authorId,
+    text,
+    createdAt: serverTimestamp(),
+  });
+  const asOther = () => env.authenticatedContext(OTHER).firestore();
+  const replyRef = (db: ReturnType<typeof asMe>, id: string) =>
+    doc(db, 'spots', SPOT, 'reviews', ME, 'replies', id);
+
+  it('autorise une réponse valide sous un avis avec message', async () => {
+    await assertSucceeds(addDoc(replies(asOther()), reply('Merci')));
+  });
+
+  it('autorise la réponse de l\'auteur du spot', async () => {
+    const db = env.authenticatedContext(AUTHOR).firestore();
+    await assertSucceeds(addDoc(replies(db), reply('Content !', AUTHOR)));
+  });
+
+  it('refuse une réponse sous un avis sans message', async () => {
+    await assertFails(addDoc(replies(asMe(), OTHER), reply('Hello', ME)));
+  });
+
+  it('refuse une réponse sous un avis inexistant', async () => {
+    await assertFails(addDoc(replies(asOther(), 'ghost'), reply('Hello')));
+  });
+
+  it('refuse un texte vide, fait d\'espaces ou de 501 caractères', async () => {
+    for (const t of ['', '   \n ', 'a'.repeat(501)]) {
+      await assertFails(addDoc(replies(asOther()), reply(t)));
+    }
+  });
+
+  it('refuse un authorId qui est celui d\'un autre', async () => {
+    await assertFails(addDoc(replies(asOther()), reply('Hello', ME)));
+  });
+
+  it('refuse toute modification', async () => {
+    await assertFails(updateDoc(replyRef(asOther(), 'r1'), { text: 'Edit' }));
+  });
+
+  it('autorise à supprimer sa réponse', async () => {
+    await assertSucceeds(deleteDoc(replyRef(asOther(), 'r1')));
+  });
+
+  it('refuse de supprimer la réponse d\'un autre', async () => {
+    await assertFails(deleteDoc(replyRef(asMe(), 'r1')));
   });
 });
 
