@@ -6,7 +6,7 @@ import {
   onDocumentDeleted,
   onDocumentWritten,
 } from 'firebase-functions/v2/firestore';
-import { ratingChanged, recomputeCount, recomputeRatingStats, updateIfExists } from './aggregates.js';
+import { ratingChanged, recomputeFavoriteCount, recomputeRatingStats, updateIfExists } from './aggregates.js';
 import { geohashFor, locationChanged } from './geohash.js';
 import { deleteRepliesBefore, eventTimestamp, recomputeReplyCount } from './replies.js';
 
@@ -17,8 +17,6 @@ setGlobalOptions({ region: REGION });
 initializeApp();
 
 const db = getFirestore();
-
-const favorites = { collection: 'favorites', field: 'favoriteCount' } as const;
 
 export const onReviewWritten = onDocumentWritten('spots/{spotId}/reviews/{uid}', (event) => {
   if (!ratingChanged(event.data?.before.data(), event.data?.after.data())) return;
@@ -40,11 +38,11 @@ export const onReplyDeleted = onDocumentDeleted(repliesPath, (event) =>
 );
 
 export const onFavoriteCreated = onDocumentCreated('spots/{spotId}/favorites/{uid}', (event) =>
-  recomputeCount(db, event.params.spotId, favorites),
+  recomputeFavoriteCount(db, event.params.spotId),
 );
 
 export const onFavoriteDeleted = onDocumentDeleted('spots/{spotId}/favorites/{uid}', (event) =>
-  recomputeCount(db, event.params.spotId, favorites),
+  recomputeFavoriteCount(db, event.params.spotId),
 );
 
 // Ne réécrit rien si la position est inchangée : sans cette garde, l'écriture du geohash relancerait la function.

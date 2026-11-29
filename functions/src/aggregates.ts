@@ -39,17 +39,7 @@ export async function recomputeRatingStats(db: Firestore, spotId: string): Promi
   await updateIfExists(db, `spots/${spotId}`, ratingStatsFrom(count, average));
 }
 
-// Un seul objet pour que la paire collection/champ reste cohérente.
-export type CountTarget = { collection: 'favorites'; field: 'favoriteCount' };
-
-export async function recomputeCount(
-  db: Firestore,
-  spotId: string,
-  target: CountTarget,
-): Promise<void> {
-  const snapshot = await db
-    .collection(`spots/${spotId}/${target.collection}`)
-    .count()
-    .get();
-  await updateIfExists(db, `spots/${spotId}`, { [target.field]: snapshot.data().count });
+export async function recomputeFavoriteCount(db: Firestore, spotId: string): Promise<void> {
+  const snapshot = await db.collection(`spots/${spotId}/favorites`).count().get();
+  await updateIfExists(db, `spots/${spotId}`, { favoriteCount: snapshot.data().count });
 }

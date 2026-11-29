@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Firestore } from 'firebase-admin/firestore';
-import { ratingChanged, ratingStatsFrom, recomputeCount, updateIfExists } from '../src/aggregates.js';
+import { ratingChanged, ratingStatsFrom, recomputeFavoriteCount, updateIfExists } from '../src/aggregates.js';
 
 test('ratingStatsFrom sans note donne 0 et 0', () => {
   assert.deepEqual(ratingStatsFrom(0, null), { ratingCount: 0, averageRating: 0 });
@@ -11,7 +11,7 @@ test('ratingStatsFrom arrondit 4.3333 à 4.33', () => {
   assert.deepEqual(ratingStatsFrom(3, 4.3333), { ratingCount: 3, averageRating: 4.33 });
 });
 
-test('recomputeCount écrit le compte de la sous-collection dans le bon champ', async () => {
+test('recomputeFavoriteCount écrit le nombre de favoris dans favoriteCount', async () => {
   const calls: { path: string; data: unknown }[] = [];
   const db = {
     collection: (path: string) => ({
@@ -24,7 +24,7 @@ test('recomputeCount écrit le compte de la sous-collection dans le bon champ', 
     }),
   } as unknown as Firestore;
 
-  await recomputeCount(db, 's1', { collection: 'favorites', field: 'favoriteCount' });
+  await recomputeFavoriteCount(db, 's1');
 
   assert.deepEqual(calls, [
     { path: 'spots/s1', data: { favoriteCount: 3 } },
