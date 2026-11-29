@@ -6,27 +6,33 @@ import 'package:spotshare/features/spot/domain/entities/geo_position.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_category.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_media.dart';
 
-SpotDto _dto({String category = 'cafe', List<SpotMediaDto> media = const []}) =>
-    SpotDto(
-      id: 's1',
-      title: 'Café du coin',
-      description: 'Un café tranquille',
-      category: category,
-      address: '1 rue de Rivoli',
-      location: const GeoPoint(48.8566, 2.3522),
-      media: media,
-      tags: const ['calme'],
-      authorId: 'author',
-      createdAt: DateTime(2026, 11),
-      averageRating: 4.5,
-      ratingCount: 2,
-      favoriteCount: 4,
-      geohash: 'u09tunq6q',
-    );
+SpotDto _dto({
+  String? title = 'Café du coin',
+  String? category = 'cafe',
+  String? address = '1 rue de Rivoli',
+  GeoPoint? location = const GeoPoint(48.8566, 2.3522),
+  String? authorId = 'author',
+  List<SpotMediaDto> media = const [],
+}) => SpotDto(
+  id: 's1',
+  title: title,
+  description: 'Un café tranquille',
+  category: category,
+  address: address,
+  location: location,
+  media: media,
+  tags: const ['calme'],
+  authorId: authorId,
+  createdAt: DateTime(2026, 11),
+  averageRating: 4.5,
+  ratingCount: 2,
+  favoriteCount: 4,
+  geohash: 'u09tunq6q',
+);
 
 void main() {
   test('convertit tous les champs en entité', () {
-    final spot = _dto().toEntity();
+    final spot = _dto().toEntity()!;
 
     expect(spot.id, 's1');
     expect(spot.category, SpotCategory.cafe);
@@ -42,7 +48,7 @@ void main() {
   });
 
   test('une catégorie inconnue devient other', () {
-    expect(_dto(category: 'inconnue').toEntity().category, SpotCategory.other);
+    expect(_dto(category: 'inconnue').toEntity()!.category, SpotCategory.other);
   });
 
   test('convertit photo et vidéo dans l’ordre', () {
@@ -57,7 +63,7 @@ void main() {
         ),
         SpotMediaDto(type: 'photo', url: 'p2'),
       ],
-    ).toEntity();
+    ).toEntity()!;
 
     expect(spot.media, const [
       SpotPhoto(url: 'p1'),
@@ -72,7 +78,7 @@ void main() {
         SpotMediaDto(type: 'audio', url: 'a1'),
         SpotMediaDto(type: 'photo', url: 'p1'),
       ],
-    ).toEntity();
+    ).toEntity()!;
 
     expect(spot.media, const [SpotPhoto(url: 'p1')]);
   });
@@ -84,7 +90,7 @@ void main() {
         SpotMediaDto(type: 'video', url: 'v2', thumbnailUrl: 't2'),
         SpotMediaDto(type: 'photo', url: 'p1'),
       ],
-    ).toEntity();
+    ).toEntity()!;
 
     expect(spot.media, const [SpotPhoto(url: 'p1')]);
   });
@@ -95,7 +101,7 @@ void main() {
         SpotMediaDto(type: 'audio', url: 'a1'),
         SpotMediaDto(type: 'video', url: 'v1'),
       ],
-    ).toEntity();
+    ).toEntity()!;
 
     expect(spot.media, isEmpty);
   });
@@ -106,7 +112,7 @@ void main() {
         SpotMediaDto(url: 'x'),
         SpotMediaDto(type: 'photo', url: 'p1'),
       ],
-    ).toEntity();
+    ).toEntity()!;
 
     expect(spot.media, const [SpotPhoto(url: 'p1')]);
   });
@@ -118,8 +124,16 @@ void main() {
         SpotMediaDto(type: 'video', thumbnailUrl: 't', durationMs: 1000),
         SpotMediaDto(type: 'photo', url: 'p1'),
       ],
-    ).toEntity();
+    ).toEntity()!;
 
     expect(spot.media, const [SpotPhoto(url: 'p1')]);
+  });
+
+  test('renvoie null quand un champ requis manque', () {
+    expect(_dto(title: null).toEntity(), isNull);
+    expect(_dto(category: null).toEntity(), isNull);
+    expect(_dto(address: null).toEntity(), isNull);
+    expect(_dto(location: null).toEntity(), isNull);
+    expect(_dto(authorId: null).toEntity(), isNull);
   });
 }

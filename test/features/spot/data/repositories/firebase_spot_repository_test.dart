@@ -10,6 +10,24 @@ import 'package:spotshare/features/spot/domain/entities/spot_category.dart';
 
 class _MockRemote extends Mock implements SpotRemoteDataSource {}
 
+final _epoch = DateTime(2026);
+
+final _malformed = SpotDto(
+  id: 'bad',
+  title: null,
+  description: null,
+  category: null,
+  address: null,
+  location: null,
+  media: [],
+  tags: [],
+  authorId: null,
+  createdAt: _epoch,
+  averageRating: 0,
+  ratingCount: 0,
+  favoriteCount: 0,
+);
+
 final _dto = SpotDto(
   id: 's1',
   title: 'Café du coin',
@@ -52,6 +70,13 @@ void main() {
     expect(repository.watchSpot('s1'), emitsError(isA<NotFoundFailure>()));
   });
 
+  test('traite un spot mal formé comme introuvable', () {
+    when(() => remote.watchSpot('bad'))
+        .thenAnswer((_) => Stream.value((dto: _malformed, isFromCache: false)));
+
+    expect(repository.watchSpot('bad'), emitsError(isA<NotFoundFailure>()));
+  });
+
   test('lève NetworkFailure quand le spot est absent du cache', () {
     when(() => remote.watchSpot('s1'))
         .thenAnswer((_) => Stream.value((dto: null, isFromCache: true)));
@@ -82,6 +107,15 @@ void main() {
     final spots = await repository.watchRecentSpots(limit: 5).first;
 
     expect(spots.single.id, 's1');
+  });
+
+  test('écarte un spot mal formé des spots récents', () async {
+    when(() => remote.watchRecentSpots(5))
+        .thenAnswer((_) => Stream.value([_malformed, _dto]));
+
+    final spots = await repository.watchRecentSpots(limit: 5).first;
+
+    expect(spots.map((s) => s.id), ['s1']);
   });
 
   group('watchNearbySpots', () {
@@ -131,6 +165,16 @@ void main() {
         expect(spots.map((s) => s.id), ['proche', 'loin']);
       },
     );
+
+    test('écarte un spot mal formé sans casser le flux', () async {
+      when(() => remote.watchSpotsByGeohash(any())).thenAnswer(
+        (_) => Stream.value([_malformed, dtoAt('proche', 48.8575, 2.3522)]),
+      );
+
+      final spots = await repository.watchNearbySpots(paris).first;
+
+      expect(spots.map((s) => s.id), ['proche']);
+    });
 
     test('convertit une erreur Firestore en Failure', () {
       when(() => remote.watchSpotsByGeohash(any())).thenAnswer(

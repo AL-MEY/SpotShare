@@ -40,43 +40,62 @@ class SpotDto {
     this.geohash,
   });
 
+  // Lecture tolérante : un champ absent ou mal typé vaut null, le mapper écarte alors le spot.
   factory SpotDto.fromFirestore(
     DocumentSnapshot<Map<String, dynamic>> snapshot,
   ) {
     final data = snapshot.data()!;
     return SpotDto(
       id: snapshot.id,
-      title: data['title'] as String,
-      description: data['description'] as String,
-      category: data['category'] as String,
-      address: data['address'] as String,
-      location: data['location'] as GeoPoint,
+      title: _string(data['title']),
+      description: _string(data['description']),
+      category: _string(data['category']),
+      address: _string(data['address']),
+      location: switch (data['location']) {
+        final GeoPoint point => point,
+        _ => null,
+      },
       media: [
-        for (final m in data['media'] as List<dynamic>? ?? const [])
-          SpotMediaDto.fromMap(Map<String, dynamic>.from(m as Map)),
+        for (final m in _list(data['media']))
+          if (m is Map) SpotMediaDto.fromMap(Map<String, dynamic>.from(m)),
       ],
-      tags: List<String>.from(data['tags'] as List<dynamic>? ?? const []),
-      authorId: data['authorId'] as String,
-      createdAt: (data['createdAt'] as Timestamp).toDate(),
-      averageRating: (data['averageRating'] as num?)?.toDouble() ?? 0,
-      ratingCount: (data['ratingCount'] as num?)?.toInt() ?? 0,
-      favoriteCount: (data['favoriteCount'] as num?)?.toInt() ?? 0,
-      geohash: data['geohash'] as String?,
+      tags: _list(data['tags']).whereType<String>().toList(),
+      authorId: _string(data['authorId']),
+      // createdAt est null tant que l'écriture locale est en attente.
+      createdAt: switch (data['createdAt']) {
+        final Timestamp t => t.toDate(),
+        _ => DateTime.now(),
+      },
+      averageRating: switch (data['averageRating']) {
+        final num n => n.toDouble(),
+        _ => 0,
+      },
+      ratingCount: switch (data['ratingCount']) {
+        final num n => n.toInt(),
+        _ => 0,
+      },
+      favoriteCount: switch (data['favoriteCount']) {
+        final num n => n.toInt(),
+        _ => 0,
+      },
+      geohash: _string(data['geohash']),
     );
   }
 
   final String id;
-  final String title;
-  final String description;
-  final String category;
-  final String address;
-  final GeoPoint location;
+  final String? title;
+  final String? description;
+  final String? category;
+  final String? address;
+  final GeoPoint? location;
   final List<SpotMediaDto> media;
   final List<String> tags;
-  final String authorId;
+  final String? authorId;
   final DateTime createdAt;
   final double averageRating;
   final int ratingCount;
   final int favoriteCount;
   final String? geohash;
 }
+
+List<Object?> _list(Object? value) => value is List ? value : const [];

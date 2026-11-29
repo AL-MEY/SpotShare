@@ -115,4 +115,47 @@ void main() {
       expect(dto.media.single.durationMs, isNull);
     },
   );
+
+  test('un champ requis absent ou mal typé vaut null sans planter', () async {
+    final dto = SpotDto.fromFirestore(
+      await _snapshot(
+        {...base, 'title': 42, 'category': null, 'location': 'Paris'}
+          ..remove('address'),
+      ),
+    );
+
+    expect(dto.title, isNull);
+    expect(dto.category, isNull);
+    expect(dto.address, isNull);
+    expect(dto.location, isNull);
+  });
+
+  test('un createdAt absent retombe sur maintenant', () async {
+    final before = DateTime.now();
+    final dto = SpotDto.fromFirestore(
+      await _snapshot({...base}..remove('createdAt')),
+    );
+
+    expect(dto.createdAt.isBefore(before), isFalse);
+  });
+
+  test(
+    'des tags ou compteurs mal typés ne font pas planter la lecture',
+    () async {
+      final dto = SpotDto.fromFirestore(
+        await _snapshot({
+          ...base,
+          'tags': ['calme', 3],
+          'media': ['x', 4],
+          'ratingCount': 'trois',
+          'averageRating': 'bon',
+        }),
+      );
+
+      expect(dto.tags, ['calme']);
+      expect(dto.media, isEmpty);
+      expect(dto.ratingCount, 0);
+      expect(dto.averageRating, 0);
+    },
+  );
 }

@@ -17,8 +17,10 @@ class FirebaseSpotRepository implements SpotRepository {
   Stream<Spot> watchSpot(String spotId) => _remote
       .watchSpot(spotId)
       .map((doc) {
-        final dto = doc.dto;
-        if (dto != null) return dto.toEntity();
+        final spot = doc.dto?.toEntity();
+        if (spot != null) return spot;
+        // Un document mal formé est traité comme introuvable.
+        if (doc.dto != null) throw const NotFoundFailure();
         // Absent du cache : on ne sait pas encore s'il existe, donc réseau.
         throw doc.isFromCache
             ? const NetworkFailure()
@@ -29,7 +31,7 @@ class FirebaseSpotRepository implements SpotRepository {
   @override
   Stream<List<Spot>> watchRecentSpots({int limit = 20}) => _remote
       .watchRecentSpots(limit)
-      .map((dtos) => dtos.map((d) => d.toEntity()).toList())
+      .map((dtos) => dtos.map((d) => d.toEntity()).nonNulls.toList())
       .handleError((Object e) => throw failureFrom(e));
 
   @override
@@ -56,6 +58,7 @@ class FirebaseSpotRepository implements SpotRepository {
           (dtos) =>
               dtos
                   .map((d) => d.toEntity())
+                  .nonNulls
                   .where((spot) => distanceTo(spot) <= radiusInMeters)
                   .toList()
                 ..sort((a, b) => distanceTo(a).compareTo(distanceTo(b))),

@@ -5,28 +5,43 @@ import 'package:spotshare/features/spot/domain/entities/spot_category.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_media.dart';
 
 extension SpotDtoMapper on SpotDto {
-  Spot toEntity() => Spot(
-    id: id,
-    title: title,
-    description: description,
-    category: SpotCategory.values.firstWhere(
-      (c) => c.name == category,
-      orElse: () => SpotCategory.other,
-    ),
-    address: address,
-    location: GeoPosition(
-      latitude: location.latitude,
-      longitude: location.longitude,
-    ),
-    media: [for (final m in media) ?_mediaToEntity(m)],
-    tags: tags,
-    authorId: authorId,
-    createdAt: createdAt,
-    averageRating: averageRating,
-    ratingCount: ratingCount,
-    favoriteCount: favoriteCount,
-    geohash: geohash,
-  );
+  // Null si un champ requis manque : spot mal formé écarté plutôt que de casser le flux.
+  Spot? toEntity() {
+    final title = this.title;
+    final category = this.category;
+    final address = this.address;
+    final location = this.location;
+    final authorId = this.authorId;
+    if (title == null ||
+        category == null ||
+        address == null ||
+        location == null ||
+        authorId == null) {
+      return null;
+    }
+    return Spot(
+      id: id,
+      title: title,
+      description: description ?? '',
+      category: SpotCategory.values.firstWhere(
+        (c) => c.name == category,
+        orElse: () => SpotCategory.other,
+      ),
+      address: address,
+      location: GeoPosition(
+        latitude: location.latitude,
+        longitude: location.longitude,
+      ),
+      media: [for (final m in media) ?_mediaToEntity(m)],
+      tags: tags,
+      authorId: authorId,
+      createdAt: createdAt,
+      averageRating: averageRating,
+      ratingCount: ratingCount,
+      favoriteCount: favoriteCount,
+      geohash: geohash,
+    );
+  }
 }
 
 // Un média mal formé est ignoré plutôt que de casser tout le spot.
