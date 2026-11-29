@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Firestore } from 'firebase-admin/firestore';
-import { ratingChanged, ratingStatsFrom, recomputeFavoriteCount, updateIfExists } from '../src/aggregates.js';
+import {
+  ratingChanged,
+  ratingStatsFrom,
+  readSpotStats,
+  recomputeFavoriteCount,
+  updateIfExists,
+} from '../src/aggregates.js';
 
 test('ratingStatsFrom sans note donne 0 et 0', () => {
   assert.deepEqual(ratingStatsFrom(0, null), { ratingCount: 0, averageRating: 0 });
@@ -29,6 +35,24 @@ test('recomputeFavoriteCount écrit le nombre de favoris dans favoriteCount', as
   assert.deepEqual(calls, [
     { path: 'spots/s1', data: { favoriteCount: 3 } },
   ]);
+});
+
+test('readSpotStats recompte les avis et les favoris, sans rien écrire', async () => {
+  const paths: string[] = [];
+  const db = {
+    collection: (path: string) => {
+      paths.push(path);
+      return {
+        aggregate: () => ({ get: async () => ({ data: () => ({ count: 2, average: 4.5 }) }) }),
+        count: () => ({ get: async () => ({ data: () => ({ count: 3 }) }) }),
+      };
+    },
+  } as unknown as Firestore;
+
+  const stats = await readSpotStats(db, 's1');
+
+  assert.deepEqual(stats, { ratingCount: 2, averageRating: 4.5, favoriteCount: 3 });
+  assert.deepEqual(paths.sort(), ['spots/s1/favorites', 'spots/s1/reviews']);
 });
 
 test('ratingChanged vaut faux quand seule la note identique est réécrite', () => {

@@ -247,7 +247,7 @@ Marge mesurée ensuite : les contrôles des médias peuvent être doublés sans 
 **Règles Storage** : `spots/{uid}/{spotId}/{fichier}` : lecture pour tout connecté ; création **et remplacement** si `request.auth.uid == uid` (le remplacement sert quand un envoi hors ligne est rejoué, §4.9), nom conforme, image `jpeg` / `png` / `webp` / `heic`, moins de 10 Mo. Pas de suppression par le client : c'est la Function de suppression qui nettoie.
 
 **Cloud Functions**
-- `onSpotWritten` : à la création, écrit aussi les compteurs à 0 (en plus du `geohash`). La garde existante contre la boucle d'écriture est conservée.
+- `onSpotWritten` : à la création, pose aussi les compteurs (en plus du `geohash`). Ils sont **recomptés** plutôt qu'écrits à `0` en dur : l'ordre des déclencheurs n'est pas garanti, et un `0` tardif écraserait une note déjà comptée. La garde contre la boucle d'écriture est conservée (rien à écrire = on s'arrête).
 - `onSpotDeleted` : supprime les sous-collections du spot et ses fichiers Storage (§4.8).
 - `searchAddress` et `reverseGeocode` (*callable*, `us-central1`) : refusent un appel non connecté, valident l'entrée (longueur du texte, bornes des coordonnées), appellent le service avec le secret `GEOCODING_API_KEY`, ne renvoient que `{ label, latitude, longitude }`. Le découpage suit `aggregates.ts` / `geohash.ts` : une fonction **pure** qui transforme la réponse du service (testée avec `node --test`), et un déclencheur fin dans `index.ts`.
 
@@ -437,7 +437,7 @@ Du bas (le métier) vers le haut (l'écran) : chaque étape se teste seule, et c
 | 2 | Correctif `createdAt` absent dans `SpotDto` | `fix(spot): read a spot whose server timestamp is still pending` |
 | 3 | Data : DTO d'écriture, datasource Firestore + Storage, repository (créer, modifier, supprimer) | `feat(spot-editor): upload photos and write spots to firestore` |
 | 4 | Règles Firestore et Storage (créer, modifier, supprimer, `isAdmin`) + tests à l'émulateur | `feat(spot-editor): let authors write their spots and admins delete them` |
-| 5 | `onSpotWritten` initialise les compteurs ; `onSpotDeleted` fait la cascade | `feat(functions): initialize spot counters on creation`, `feat(functions): clean up reviews and photos of a deleted spot` |
+| 5 | `onSpotWritten` initialise les compteurs ; `onSpotDeleted` fait la cascade | `feat(functions): initialize spot counters and clean up deleted spots` |
 | 6 | Script `set-admin` + `isAdmin` côté app (feature `auth`) | `feat(auth): read the admin claim of the signed-in user` |
 | 7 | Functions de géocodage + secret | `feat(functions): proxy address search behind a secret key` |
 | 8 | Géocodage côté app (datasource, repository) | `feat(spot-editor): search addresses through cloud functions` |
