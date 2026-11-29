@@ -118,6 +118,16 @@ void main() {
       expect(SpotDraftRules.normalizeTag(tooLong), isNull);
     });
 
+    test('normalizeTag refuse une virgule, interdite par les règles', () {
+      expect(SpotDraftRules.normalizeTag('calme,vue'), isNull);
+    });
+
+    test('cleanTags coupe un texte aux virgules', () {
+      final tags = SpotDraftRules.cleanTags(['Calme, #Vue,', 'terrasse']);
+
+      expect(tags, ['calme', 'vue', 'terrasse']);
+    });
+
     test('cleanTags retire les doublons en gardant l\'ordre', () {
       final tags = SpotDraftRules.cleanTags(['Calme', '#calme', '', 'Vue']);
 

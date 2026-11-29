@@ -44,7 +44,8 @@ Le document de profil est public pour tout utilisateur connecté (auteur d'un sp
 
 | Emplacement | Contenu | Écrit par |
 |---|---|---|
-| Firestore `spots/{spotId}` | `title` (3–80), `description` (0–2000, texte brut), `category` (`cafe`, `viewpoint`, `streetArt`, `restaurant`, `park`, `other`), `address` (1–200), `location` (geopoint), `media` (1–10 éléments `type`, `url`, `thumbnailUrl?`, `durationMs?`), `tags` (0–10), `authorId`, `createdAt` | formulaire de création (§2.4), pas encore écrit |
+| Firestore `spots/{spotId}` | `title` (3–80), `description` (0–2000, texte brut), `category` (`cafe`, `viewpoint`, `streetArt`, `restaurant`, `park`, `other`), `address` (1–200), `location` (geopoint), `media` (1–10 éléments `type`, `url`, `thumbnailUrl?`, `durationMs?`), `tags` (0–10, chacun de 1 à 24 caractères, sans virgule ni doublon), `authorId`, `createdAt` et `updatedAt` (horodatage serveur) | l'auteur du spot (feature `spot_editor`) ; suppression : l'auteur ou un administrateur |
+| Storage `spots/{uid}/{spotId}/photo_<n>.<ext>` | photo d'un spot (`photo_<horodatage>_<n>.<ext>` pour une photo ajoutée à l'édition) : `jpg`, `jpeg`, `png`, `webp` ou `heic`, type MIME correspondant, < 10 Mo | l'auteur du spot (`uid`) |
 | idem, champs serveur | `geohash`, `averageRating`, `ratingCount` (= nombre d'avis), `favoriteCount` | Cloud Functions uniquement |
 | Firestore `spots/{spotId}/reviews/{uid}` | `rating` (entier 1–5), `text` (0–500, vide = avis sans message), `createdAt` (première publication, jamais modifié ensuite), `updatedAt` (dernière modification) ; `replyCount` en plus, absent tant qu'aucune réponse | l'utilisateur `uid` (`replyCount` : Cloud Functions uniquement) |
 | Firestore `spots/{spotId}/reviews/{uid}/replies/{replyId}` | `authorId`, `text` (1–500, non vide après trim), `createdAt` (horodatage serveur) | l'auteur de la réponse |
@@ -52,11 +53,12 @@ Le document de profil est public pour tout utilisateur connecté (auteur d'un sp
 
 L'id d'un avis ou d'un favori est l'uid : un seul avis par personne par construction. Les réponses sont à un seul niveau et n'existent que sous un avis avec message. `ratingCount` est le nombre d'avis, car chaque avis porte une note. Nom et avatar des auteurs sont lus dans `users/{uid}`, jamais recopiés.
 
-#### Contrat pour le formulaire de création (§2.4)
+#### Ce que le client écrit dans un spot
 
-- À la création d'un spot, les compteurs `averageRating`, `ratingCount` et `favoriteCount` valent `0`.
-- `geohash` est absent : la Cloud Function `onSpotWritten` le calcule à partir de `location`.
-- Un client n'écrit jamais `geohash` ni les compteurs, et ne peut pas les modifier : `spots` est aujourd'hui fermé en écriture, les règles de création devront garder cette interdiction.
+- Le client n'écrit que le contenu (`title`, `description`, `category`, `address`, `location`, `media`, `tags`), `authorId`, `createdAt` (création seulement) et `updatedAt`.
+- Il n'écrit jamais `geohash` ni les compteurs : les règles refusent ces clés à la création et tout changement à l'édition. `geohash` est calculé par la Cloud Function `onSpotWritten` à partir de `location` ; un compteur absent est lu comme `0` par l'app (`SpotDto.fromFirestore`).
+- L'id du spot est généré par le client avant l'envoi : les photos partent d'abord dans Storage sous `spots/{uid}/{spotId}/`, puis le document est écrit avec leurs URL. Si l'écriture échoue, les fichiers restent orphelins (même limite que pour l'avatar).
+- Une photo retirée d'un spot à l'édition reste dans Storage (le client n'a pas le droit de supprimer) : le dossier est nettoyé à la suppression du spot.
 
 Firestore garde un cache local (activé par défaut sur mobile) : le profil s'affiche hors-ligne s'il a déjà été chargé.
 
@@ -80,18 +82,24 @@ Déployer d'abord sur dev et vérifier sur l'app avant prod. Prérequis par proj
 
 
 - Tout est refusé par défaut, puis ouvert explicitement collection par collection.
-- `spots/{spotId}` : lecture pour tout utilisateur connecté, **aucune écriture client** (la création relèvera du formulaire §2.4).
+- `spots/{spotId}` : lecture pour tout utilisateur connecté.
+  - **Création** : `authorId == request.auth.uid`, id du spot fait de lettres, chiffres, `_` ou `-` (64 au plus), clés limitées au contenu + `authorId`, `createdAt`, `updatedAt` (donc ni `geohash` ni compteur), `createdAt` et `updatedAt` égaux à `request.time`, contenu valide (bornes du tableau « Modèle de données »).
+  - **Édition** : par l'auteur seulement (un administrateur ne réécrit pas le spot d'un autre) ; `diff().affectedKeys()` n'autorise un changement que sur le contenu et `updatedAt`, ce qui protège `authorId`, `createdAt`, `geohash` et les compteurs ; `updatedAt == request.time` ; contenu valide.
+  - **Médias** : à la création, chaque média est une photo `{type, url}` dont l'URL de téléchargement pointe dans `spots/{authorId}/{spotId}/` (une URL externe est refusée). À l'édition, un média déjà présent dans le document peut être conservé tel quel (y compris une vidéo du seed) ; tout nouveau média suit la règle de la création.
+  - **Suppression** : l'auteur, ou un administrateur (*custom claim* `admin: true` dans le jeton, que seul un script serveur peut poser). Le client ne supprime que le document.
+  - Les règles n'ont pas de boucle : les médias sont vérifiés position par position, les tags d'un seul coup (collés par des virgules puis redécoupés). Une requête est limitée à **1000 expressions** : le cas le plus coûteux (10 nouvelles photos, 10 tags) est testé. Marge mesurée à l'émulateur : les contrôles des médias peuvent être doublés sans atteindre le plafond, pas triplés. Tout ajout dans `isValidSpot` doit repasser ce test.
+- Storage `spots/{uid}/{spotId}/{fichier}` : lecture pour tout connecté ; création et remplacement si `request.auth.uid == uid`, nom `photo_<n>` ou `photo_<horodatage>_<n>` avec une extension d'image, type MIME image, moins de 10 Mo ; pas de suppression par le client.
 - `spots/{spotId}/favorites/{uid}` : fermé (lecture et écriture refusées) tant que ses règles ne sont pas écrites.
 - `spots/{spotId}/reviews/{uid}` : lecture pour tout connecté.
   - Création : `uid == request.auth.uid`, le spot existe et l'utilisateur n'en est pas l'auteur (lecture du spot par `get()`), clés exactes `rating`, `text`, `createdAt`, `updatedAt`, `rating` entier de 1 à 5, `text` de 500 caractères au plus (vide accepté), `createdAt == updatedAt == request.time`.
   - Modification : propriétaire, mêmes contrôles sur `rating` et `text`, `createdAt` inchangé, `updatedAt == request.time`, `replyCount` inchangé (réservé aux Functions).
   - Suppression : propriétaire.
 - `spots/{spotId}/reviews/{uid}/replies/{replyId}` : lecture pour tout connecté ; création si l'avis existe et a un message non vide, `authorId == request.auth.uid`, clés exactes `authorId`, `text`, `createdAt`, texte de 1 à 500 caractères et non vide après `trim()`, `createdAt == request.time` ; suppression de sa propre réponse seulement ; pas de modification.
-- Les règles sont versionnées et testées avec l'émulateur Firestore (voir ci-dessous).
+- Les règles sont versionnées et testées avec les émulateurs Firestore et Storage (voir ci-dessous).
 
 ### Tester les règles
 
-`functions/test/rules.test.ts` (`@firebase/rules-unit-testing`, `node --test`) vérifie chaque règle ci-dessus, cas autorisés et refusés. Aucun projet réel n'est touché : l'émulateur tourne sous l'id `demo-spotshare`.
+`functions/test/rules.test.ts` (`@firebase/rules-unit-testing`, `node --test`) vérifie chaque règle Firestore ci-dessus et les règles Storage des photos de spots, cas autorisés et refusés (celles des avatars ne sont pas encore testées). Aucun projet réel n'est touché : les émulateurs Firestore et Storage (ports dans `firebase.json`) tournent sous l'id `demo-spotshare`.
 
 ```bash
 cd functions
@@ -112,7 +120,7 @@ Limites des chaînes dans les règles : `size()` compte des unités UTF-16 (comm
 
 ## Cloud Functions
 
-Code dans `functions/src` (TypeScript, 2nde génération, Node 22). Les compteurs d'un spot sont **dénormalisés** : seules les Functions les écrivent (les règles n'accordent au client aucune écriture sur ces champs du spot).
+Code dans `functions/src` (TypeScript, 2nde génération, Node 22). Les compteurs d'un spot sont **dénormalisés** : seules les Functions les écrivent (les règles n'accordent au client aucune écriture sur ces champs du spot : ni à la création, ni à l'édition).
 
 | Function | Déclencheur | Effet |
 |---|---|---|
