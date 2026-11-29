@@ -6,7 +6,7 @@ import {
   onDocumentDeleted,
   onDocumentWritten,
 } from 'firebase-functions/v2/firestore';
-import { recomputeCount, recomputeRatingStats, updateSpot } from './aggregates.js';
+import { ratingChanged, recomputeCount, recomputeRatingStats, updateIfExists } from './aggregates.js';
 import { geohashFor, locationChanged } from './geohash.js';
 
 // Doit correspondre à la localisation de la base Firestore (nam5 → us-central1).
@@ -20,9 +20,10 @@ const db = getFirestore();
 const comments = { collection: 'comments', field: 'commentCount' } as const;
 const favorites = { collection: 'favorites', field: 'favoriteCount' } as const;
 
-export const onRatingWritten = onDocumentWritten('spots/{spotId}/ratings/{uid}', (event) =>
-  recomputeRatingStats(db, event.params.spotId),
-);
+export const onReviewWritten = onDocumentWritten('spots/{spotId}/reviews/{uid}', (event) => {
+  if (!ratingChanged(event.data?.before.data(), event.data?.after.data())) return;
+  return recomputeRatingStats(db, event.params.spotId);
+});
 
 export const onCommentCreated = onDocumentCreated('spots/{spotId}/comments/{commentId}', (event) =>
   recomputeCount(db, event.params.spotId, comments),
@@ -45,7 +46,7 @@ export const onSpotWritten = onDocumentWritten('spots/{spotId}', (event) => {
   const before = event.data?.before.data()?.location;
   const after = event.data?.after.data()?.location;
   if (!locationChanged(before, after)) return;
-  return updateSpot(db, event.params.spotId, {
+  return updateIfExists(db, `spots/${event.params.spotId}`, {
     geohash: geohashFor(after.latitude, after.longitude),
   });
 });
