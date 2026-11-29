@@ -43,15 +43,19 @@ class _MyReviewCardState extends ConsumerState<MyReviewCard> {
     );
   }
 
+  void _showError(AsyncValue<void>? _, AsyncValue<void> next) {
+    final error = next.error;
+    if (error is Failure) showErrorBottomSheet(context, error);
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = context.t.spot;
     final theme = context.appTheme;
     final userId = ref.watch(currentUserIdProvider);
-    ref.listen(deleteReviewControllerProvider, (_, next) {
-      final error = next.error;
-      if (error is Failure) showErrorBottomSheet(context, error);
-    });
+    // Écouté ici : l'éditeur peut disparaître avant la fin de l'écriture.
+    ref.listen(saveReviewControllerProvider, _showError);
+    ref.listen(deleteReviewControllerProvider, _showError);
     if (userId == null) return const SizedBox.shrink();
     if (widget.spot.authorId == userId) {
       return Text(t.reviews.ownSpot, style: theme.textStyles.b1);

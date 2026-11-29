@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/core/network/connectivity_provider.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
-import 'package:spotshare/core/widgets/error_bottom_sheet.dart';
 import 'package:spotshare/core/widgets/loading_button.dart';
 import 'package:spotshare/core/widgets/rating_stars.dart';
 import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
@@ -66,12 +64,11 @@ class _ReviewEditorState extends ConsumerState<ReviewEditor> {
     final userId = ref.watch(currentUserIdProvider);
     final online = ref.watch(isOnlineProvider).value ?? true;
     final sending = ref.watch(saveReviewControllerProvider).isLoading;
+    // Les erreurs sont affichées par MyReviewCard, qui reste monté.
     ref.listen(saveReviewControllerProvider, (previous, next) {
       if (next is AsyncData && (previous?.isLoading ?? false)) {
         widget.onDone?.call();
       }
-      final error = next.error;
-      if (error is Failure) showErrorBottomSheet(context, error);
     });
     if (userId == null) return const SizedBox.shrink();
 

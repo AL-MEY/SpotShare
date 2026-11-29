@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -5,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/core/network/connectivity_provider.dart';
 import 'package:spotshare/core/theme/app_theme_impl.dart';
+import 'package:spotshare/core/widgets/error_bottom_sheet.dart';
 import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_review.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
@@ -251,5 +254,48 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(reviews.addedReplies, [(reviewId: 'uid', text: 'Merci')]);
+  });
+
+  Future<void> tapStar(WidgetTester tester, int n) async {
+    await tester.tap(
+      find.byTooltip(n == 1 ? 'Donner 1 étoile' : 'Donner $n étoiles'),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('une publication refusée après l’affichage de l’avis montre '
+      'une seule erreur', (tester) async {
+    await pumpCard(tester);
+    final gate = Completer<void>();
+    reviews
+      ..latencyCompensation = true
+      ..gate = gate
+      ..failure = const PermissionFailure();
+
+    await tapStar(tester, 4);
+    await tester.tap(find.widgetWithText(FilledButton, 'Publier'));
+    await tester.pumpAndSettle();
+    // Compensation de latence : l'avis s'affiche et l'éditeur disparaît.
+    expect(find.text('Ton avis'), findsOneWidget);
+
+    gate.complete();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ErrorBottomSheet), findsOneWidget);
+    expect(find.text('Publier'), findsOneWidget);
+  });
+
+  testWidgets('une suppression refusée montre une seule erreur', (
+    tester,
+  ) async {
+    await pumpCard(tester, mine: myReview());
+    reviews.failure = const PermissionFailure();
+
+    await tester.tap(find.text('Supprimer'));
+    await tester.pumpAndSettle();
+    await tester.tap(inDialog('Supprimer'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ErrorBottomSheet), findsOneWidget);
   });
 }

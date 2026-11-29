@@ -17,6 +17,8 @@ class FakeReviewRepository implements ReviewRepository {
   Completer<void>? gate;
   // true : watchMyReview n'émet rien, comme un flux encore en chargement.
   bool myReviewPending = false;
+  // true : saveReview émet l'avis avant gate puis l'annule s'il échoue (compensation de latence).
+  bool latencyCompensation = false;
   final saved = <({int rating, String text, bool isNew})>[];
   final deletedReviews = <String>[];
   final addedReplies = <({String reviewId, String text})>[];
@@ -87,7 +89,38 @@ class FakeReviewRepository implements ReviewRepository {
     required String text,
     required bool isNew,
   }) async {
+    if (latencyCompensation) {
+      return _saveWithLatencyCompensation(userId, rating, text, isNew);
+    }
     await _beforeWrite();
+    saved.add((rating: rating.value, text: text, isNew: isNew));
+  }
+
+  Future<void> _saveWithLatencyCompensation(
+    String userId,
+    Rating rating,
+    String text,
+    bool isNew,
+  ) async {
+    final previous = _myReview;
+    final now = DateTime(2026, 11, 29);
+    emitMyReview(
+      SpotReview(
+        authorId: userId,
+        rating: rating,
+        text: text,
+        createdAt: previous?.createdAt ?? now,
+        updatedAt: now,
+        replyCount: previous?.replyCount ?? 0,
+      ),
+    );
+    await gate?.future;
+    final failure = this.failure;
+    if (failure != null) {
+      // Firestore annule l'écriture refusée : la valeur précédente revient.
+      emitMyReview(previous);
+      throw failure;
+    }
     saved.add((rating: rating.value, text: text, isNew: isNew));
   }
 
