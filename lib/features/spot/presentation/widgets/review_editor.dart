@@ -120,7 +120,8 @@ class _ReviewEditorState extends ConsumerState<ReviewEditor> {
               ),
             ],
           ),
-          if (!online) Text(t.offline, style: theme.textStyles.b2),
+          if (!online)
+            Text(t.reviews.offlineAction, style: theme.textStyles.b2),
         ],
       ),
     );

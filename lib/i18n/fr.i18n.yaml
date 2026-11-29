@@ -123,7 +123,6 @@ spot:
   rateTooltip:
     one: Donner ${n} étoile
     other: Donner ${n} étoiles
-  offline: Hors connexion, certaines données peuvent être anciennes.
   relativeTime:
     justNow: À l’instant
     minutesAgo:
@@ -150,7 +149,8 @@ spot:
     tooLong: ${max} caractères maximum.
     ownSpot: "C’est ton spot : tu ne peux pas lui donner d’avis, mais tu peux répondre aux avis."
     none: Aucun avis pour le moment. Donne le premier !
-    noneYet: Aucun avis pour le moment.
+    noneForAuthor: Aucun avis pour le moment.
+    offlineAction: Connexion requise pour publier ou modifier.
     showMore: Voir plus d’avis
     reply: Répondre
     showReplies:

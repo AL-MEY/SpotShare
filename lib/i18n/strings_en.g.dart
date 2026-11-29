@@ -242,7 +242,6 @@ class _Translations$spot$en extends Translations$spot$fr {
 		one: 'Give ${n} star',
 		other: 'Give ${n} stars',
 	);
-	@override String get offline => 'Offline, some data may be out of date.';
 	@override late final _Translations$spot$relativeTime$en relativeTime = _Translations$spot$relativeTime$en._(_root);
 	@override late final _Translations$spot$reviews$en reviews = _Translations$spot$reviews$en._(_root);
 	@override late final _Translations$spot$media$en media = _Translations$spot$media$en._(_root);
@@ -416,7 +415,8 @@ class _Translations$spot$reviews$en extends Translations$spot$reviews$fr {
 	@override String tooLong({required Object max}) => '${max} characters max.';
 	@override String get ownSpot => 'This is your spot: you can’t review it, but you can reply to reviews.';
 	@override String get none => 'No reviews yet. Be the first!';
-	@override String get noneYet => 'No reviews yet.';
+	@override String get noneForAuthor => 'No reviews yet.';
+	@override String get offlineAction => 'Connection required to post or edit.';
 	@override String get showMore => 'Show more reviews';
 	@override String get reply => 'Reply';
 	@override String showReplies({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
@@ -547,7 +547,6 @@ extension on TranslationsEn {
 			'spot.readMore' => 'Read more',
 			'spot.readLess' => 'Show less',
 			'spot.rateTooltip' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Give ${n} star', other: 'Give ${n} stars', ), 
-			'spot.offline' => 'Offline, some data may be out of date.',
 			'spot.relativeTime.justNow' => 'Just now',
 			'spot.relativeTime.minutesAgo' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} minute ago', other: '${n} minutes ago', ), 
 			'spot.relativeTime.hoursAgo' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} hour ago', other: '${n} hours ago', ), 
@@ -566,7 +565,8 @@ extension on TranslationsEn {
 			'spot.reviews.tooLong' => ({required Object max}) => '${max} characters max.',
 			'spot.reviews.ownSpot' => 'This is your spot: you can’t review it, but you can reply to reviews.',
 			'spot.reviews.none' => 'No reviews yet. Be the first!',
-			'spot.reviews.noneYet' => 'No reviews yet.',
+			'spot.reviews.noneForAuthor' => 'No reviews yet.',
+			'spot.reviews.offlineAction' => 'Connection required to post or edit.',
 			'spot.reviews.showMore' => 'Show more reviews',
 			'spot.reviews.reply' => 'Reply',
 			'spot.reviews.showReplies' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Show reply', other: 'Show ${n} replies', ), 

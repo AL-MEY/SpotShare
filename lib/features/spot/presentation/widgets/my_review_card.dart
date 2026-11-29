@@ -128,7 +128,7 @@ class _ReviewView extends StatelessWidget {
             TextButton(onPressed: onDelete, child: Text(t.reviews.delete)),
           ],
         ),
-        if (!online) Text(t.offline, style: theme.textStyles.b2),
+        if (!online) Text(t.reviews.offlineAction, style: theme.textStyles.b2),
         ReviewReplies(reviewKey: reviewKey, review: review),
       ],
     );

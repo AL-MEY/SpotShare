@@ -195,7 +195,7 @@ void main() {
     await pumpCard(tester, online: false);
 
     expect(
-      find.text('Hors connexion, certaines données peuvent être anciennes.'),
+      find.text('Connexion requise pour publier ou modifier.'),
       findsOneWidget,
     );
   });
@@ -203,7 +203,7 @@ void main() {
   testWidgets('en ligne : pas de mention hors connexion', (tester) async {
     await pumpCard(tester, mine: myReview());
 
-    expect(find.textContaining('Hors connexion'), findsNothing);
+    expect(find.textContaining('Connexion requise'), findsNothing);
   });
 
   testWidgets('hors ligne : Modifier et Supprimer sont désactivés', (
@@ -212,7 +212,7 @@ void main() {
     await pumpCard(tester, mine: myReview(), online: false);
 
     expect(
-      find.text('Hors connexion, certaines données peuvent être anciennes.'),
+      find.text('Connexion requise pour publier ou modifier.'),
       findsOneWidget,
     );
 

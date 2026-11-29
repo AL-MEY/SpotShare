@@ -86,7 +86,7 @@ class _ReplyComposerState extends ConsumerState<ReplyComposer> {
             maxLines: 4,
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(
-              hintText: online ? t.reviews.replyHint : t.offline,
+              hintText: online ? t.reviews.replyHint : t.reviews.offlineAction,
             ),
             validator: _validate,
           ),

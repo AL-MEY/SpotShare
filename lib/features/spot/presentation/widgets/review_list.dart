@@ -85,7 +85,7 @@ class _NoReviews extends ConsumerWidget {
           .select((s) => userId != null && s.value?.authorId == userId),
     );
     return Text(
-      ownSpot ? t.noneYet : t.none,
+      ownSpot ? t.noneForAuthor : t.none,
       style: context.appTheme.textStyles.b1,
     );
   }

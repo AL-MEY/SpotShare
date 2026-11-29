@@ -375,9 +375,6 @@ class Translations$spot$fr {
 		other: 'Donner ${n} étoiles',
 	);
 
-	/// fr: 'Hors connexion, certaines données peuvent être anciennes.'
-	String get offline => 'Hors connexion, certaines données peuvent être anciennes.';
-
 	late final Translations$spot$relativeTime$fr relativeTime = Translations$spot$relativeTime$fr.internal(_root);
 	late final Translations$spot$reviews$fr reviews = Translations$spot$reviews$fr.internal(_root);
 	late final Translations$spot$media$fr media = Translations$spot$media$fr.internal(_root);
@@ -641,7 +638,10 @@ class Translations$spot$reviews$fr {
 	String get none => 'Aucun avis pour le moment. Donne le premier !';
 
 	/// fr: 'Aucun avis pour le moment.'
-	String get noneYet => 'Aucun avis pour le moment.';
+	String get noneForAuthor => 'Aucun avis pour le moment.';
+
+	/// fr: 'Connexion requise pour publier ou modifier.'
+	String get offlineAction => 'Connexion requise pour publier ou modifier.';
 
 	/// fr: 'Voir plus d’avis'
 	String get showMore => 'Voir plus d’avis';
@@ -806,7 +806,6 @@ extension on Translations {
 			'spot.readMore' => 'Lire la suite',
 			'spot.readLess' => 'Réduire',
 			'spot.rateTooltip' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Donner ${n} étoile', other: 'Donner ${n} étoiles', ), 
-			'spot.offline' => 'Hors connexion, certaines données peuvent être anciennes.',
 			'spot.relativeTime.justNow' => 'À l’instant',
 			'spot.relativeTime.minutesAgo' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Il y a ${n} minute', other: 'Il y a ${n} minutes', ), 
 			'spot.relativeTime.hoursAgo' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Il y a ${n} heure', other: 'Il y a ${n} heures', ), 
@@ -825,7 +824,8 @@ extension on Translations {
 			'spot.reviews.tooLong' => ({required Object max}) => '${max} caractères maximum.',
 			'spot.reviews.ownSpot' => 'C’est ton spot : tu ne peux pas lui donner d’avis, mais tu peux répondre aux avis.',
 			'spot.reviews.none' => 'Aucun avis pour le moment. Donne le premier !',
-			'spot.reviews.noneYet' => 'Aucun avis pour le moment.',
+			'spot.reviews.noneForAuthor' => 'Aucun avis pour le moment.',
+			'spot.reviews.offlineAction' => 'Connexion requise pour publier ou modifier.',
 			'spot.reviews.showMore' => 'Voir plus d’avis',
 			'spot.reviews.reply' => 'Répondre',
 			'spot.reviews.showReplies' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Voir la réponse', other: 'Voir les ${n} réponses', ), 

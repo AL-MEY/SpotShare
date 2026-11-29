@@ -123,7 +123,6 @@ spot:
   rateTooltip:
     one: Give ${n} star
     other: Give ${n} stars
-  offline: Offline, some data may be out of date.
   relativeTime:
     justNow: Just now
     minutesAgo:
@@ -150,7 +149,8 @@ spot:
     tooLong: ${max} characters max.
     ownSpot: "This is your spot: you can’t review it, but you can reply to reviews."
     none: No reviews yet. Be the first!
-    noneYet: No reviews yet.
+    noneForAuthor: No reviews yet.
+    offlineAction: Connection required to post or edit.
     showMore: Show more reviews
     reply: Reply
     showReplies:
