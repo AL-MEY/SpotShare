@@ -233,3 +233,6 @@ spotEditor:
     searchUnavailable: Search unavailable, type the address by hand.
     positioned: Position saved (${latitude}, ${longitude})
     notPositioned: No position yet
+  menu:
+    tooltip: Spot actions
+    edit: Edit

@@ -1,0 +1,104 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:spotshare/core/router/app_router.dart';
+import 'package:spotshare/features/spot/domain/entities/spot.dart';
+import 'package:spotshare/features/spot/presentation/pages/spot_detail_page.dart';
+import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
+import 'package:spotshare/features/spot_editor/presentation/pages/spot_editor_page.dart';
+
+import '../../../../helpers/fake_auth_repository.dart';
+import '../../../../helpers/fake_review_repository.dart';
+import '../../../../helpers/fake_spot_author_repository.dart';
+import '../../../../helpers/fake_spot_editor_repository.dart';
+import '../../../../helpers/fake_spot_repository.dart';
+import '../../../../helpers/pump_app.dart';
+import '../../../../helpers/pump_editor.dart';
+import '../../../../helpers/spot_fixtures.dart';
+
+final _menu = find.byTooltip('Actions sur le spot');
+
+void main() {
+  late FakeSpotEditorRepository editor;
+
+  setUp(() => editor = FakeSpotEditorRepository());
+
+  // Ouvre la fiche de [spot] par-dessus la carte, pour l'utilisateur « uid ».
+  Future<ProviderContainer> pumpDetail(
+    WidgetTester tester,
+    Spot spot, {
+    bool admin = false,
+    bool online = true,
+  }) async {
+    final authors = FakeSpotAuthorRepository();
+    addTearDown(authors.dispose);
+    final container = await pumpApp(
+      tester,
+      auth: FakeAuthRepository(FakeAuthRepository.user)..admin = admin,
+      spots: FakeSpotRepository(spot: spot),
+      editor: editor,
+      online: online,
+      overrides: [
+        reviewRepositoryProvider.overrideWithValue(FakeReviewRepository()),
+        spotAuthorRepositoryProvider.overrideWithValue(authors),
+      ],
+    );
+    await tester.pumpAndSettle();
+    unawaited(
+      container.read(routerProvider).push(AppRoutes.spotDetail(spot.id)),
+    );
+    await tester.pumpAndSettle();
+    return container;
+  }
+
+  Future<void> choose(WidgetTester tester, String action) async {
+    await tester.tap(_menu);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(action));
+    await tester.pumpAndSettle();
+  }
+
+  group('modifier', () {
+    testWidgets('un autre utilisateur ne voit pas le menu', (tester) async {
+      await pumpDetail(tester, buildSpot());
+
+      expect(find.byType(SpotDetailPage), findsOneWidget);
+      expect(_menu, findsNothing);
+    });
+
+    testWidgets('l\'auteur ouvre le formulaire pré-rempli', (tester) async {
+      await pumpDetail(tester, buildSpot(authorId: 'uid'));
+
+      await choose(tester, 'Modifier');
+
+      expect(find.byType(SpotEditorPage), findsOneWidget);
+      expect(find.text('Modifier le spot'), findsOneWidget);
+      expect(find.text('Café du coin'), findsOneWidget);
+    });
+
+    testWidgets('enregistre les changements puis revient à la fiche', (
+      tester,
+    ) async {
+      await pumpDetail(tester, buildSpot(authorId: 'uid'));
+      await choose(tester, 'Modifier');
+
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Titre'),
+        'Café du port',
+      );
+      await tapVisible(tester, find.text('Enregistrer'));
+      await tester.pumpAndSettle();
+
+      final saved = editor.updated.single;
+      expect(saved.spotId, spotId);
+      expect(saved.authorId, 'uid');
+      expect(saved.draft.title, 'Café du port');
+      expect(saved.draft.media, hasLength(2));
+      expect(editor.created, isEmpty);
+      expect(find.byType(SpotEditorPage), findsNothing);
+      expect(find.byType(SpotDetailPage), findsOneWidget);
+    });
+  });
+}

@@ -17,6 +17,7 @@ import 'package:spotshare/features/spot/presentation/pages/spot_detail_page.dart
 import 'package:spotshare/features/spot/presentation/pages/spot_media_viewer_page.dart';
 import 'package:spotshare/features/spot_editor/presentation/pages/photo_annotation_page.dart';
 import 'package:spotshare/features/spot_editor/presentation/pages/spot_editor_page.dart';
+import 'package:spotshare/features/spot_editor/presentation/widgets/spot_owner_menu.dart';
 
 abstract final class AppRoutes {
   static const home = '/';
@@ -133,6 +134,8 @@ final routerProvider = Provider<GoRouter>((ref) {
             final Spot spot => spot,
             _ => null,
           },
+          // Modifier / supprimer : apportés par spot_editor, que la fiche ne connaît pas.
+          actionsBuilder: (context, spot) => SpotOwnerMenu(spot: spot),
         ),
         routes: [
           GoRoute(

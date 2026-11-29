@@ -434,6 +434,7 @@ class Translations$spotEditor$fr {
 	late final Translations$spotEditor$photos$fr photos = Translations$spotEditor$photos$fr.internal(_root);
 	late final Translations$spotEditor$annotation$fr annotation = Translations$spotEditor$annotation$fr.internal(_root);
 	late final Translations$spotEditor$location$fr location = Translations$spotEditor$location$fr.internal(_root);
+	late final Translations$spotEditor$menu$fr menu = Translations$spotEditor$menu$fr.internal(_root);
 }
 
 // Path: errors.network
@@ -958,6 +959,21 @@ class Translations$spotEditor$location$fr {
 	String get notPositioned => 'Aucune position pour le moment';
 }
 
+// Path: spotEditor.menu
+class Translations$spotEditor$menu$fr {
+	Translations$spotEditor$menu$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Actions sur le spot'
+	String get tooltip => 'Actions sur le spot';
+
+	/// fr: 'Modifier'
+	String get edit => 'Modifier';
+}
+
 /// The flat map containing all translations for locale <fr>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -1147,6 +1163,8 @@ extension on Translations {
 			'spotEditor.location.searchUnavailable' => 'Recherche indisponible, saisis l’adresse à la main.',
 			'spotEditor.location.positioned' => ({required Object latitude, required Object longitude}) => 'Position enregistrée (${latitude}, ${longitude})',
 			'spotEditor.location.notPositioned' => 'Aucune position pour le moment',
+			'spotEditor.menu.tooltip' => 'Actions sur le spot',
+			'spotEditor.menu.edit' => 'Modifier',
 			_ => null,
 		};
 	}

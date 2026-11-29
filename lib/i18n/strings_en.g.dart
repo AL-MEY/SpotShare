@@ -281,6 +281,7 @@ class _Translations$spotEditor$en extends Translations$spotEditor$fr {
 	@override late final _Translations$spotEditor$photos$en photos = _Translations$spotEditor$photos$en._(_root);
 	@override late final _Translations$spotEditor$annotation$en annotation = _Translations$spotEditor$annotation$en._(_root);
 	@override late final _Translations$spotEditor$location$en location = _Translations$spotEditor$location$en._(_root);
+	@override late final _Translations$spotEditor$menu$en menu = _Translations$spotEditor$menu$en._(_root);
 }
 
 // Path: errors.network
@@ -591,6 +592,17 @@ class _Translations$spotEditor$location$en extends Translations$spotEditor$locat
 	@override String get notPositioned => 'No position yet';
 }
 
+// Path: spotEditor.menu
+class _Translations$spotEditor$menu$en extends Translations$spotEditor$menu$fr {
+	_Translations$spotEditor$menu$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get tooltip => 'Spot actions';
+	@override String get edit => 'Edit';
+}
+
 /// The flat map containing all translations for locale <en>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -780,6 +792,8 @@ extension on TranslationsEn {
 			'spotEditor.location.searchUnavailable' => 'Search unavailable, type the address by hand.',
 			'spotEditor.location.positioned' => ({required Object latitude, required Object longitude}) => 'Position saved (${latitude}, ${longitude})',
 			'spotEditor.location.notPositioned' => 'No position yet',
+			'spotEditor.menu.tooltip' => 'Spot actions',
+			'spotEditor.menu.edit' => 'Edit',
 			_ => null,
 		};
 	}

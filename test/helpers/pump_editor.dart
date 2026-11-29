@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -47,7 +48,10 @@ Future<ProviderContainer> pumpEditor(
 }
 
 // Le formulaire défile : fait venir le widget à l'écran avant de le toucher.
+// Le champ en cours de saisie est quitté d'abord : sinon il ramène le défilement vers son curseur.
 Future<void> tapVisible(WidgetTester tester, Finder finder) async {
+  FocusManager.instance.primaryFocus?.unfocus();
+  await tester.pump();
   await tester.ensureVisible(finder);
   await tester.pumpAndSettle();
   await tester.tap(finder);

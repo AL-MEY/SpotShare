@@ -8,11 +8,21 @@ import 'package:spotshare/features/spot/presentation/widgets/spot_detail_layout.
 import 'package:spotshare/features/spot/presentation/widgets/spot_detail_skeleton.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_load_error.dart';
 
+// Fabrique les actions affichées en haut de la fiche (modifier, supprimer…) pour un spot donné.
+typedef SpotActionsBuilder = Widget Function(BuildContext context, Spot spot);
+
 class SpotDetailPage extends ConsumerWidget {
-  const SpotDetailPage({super.key, required this.spotId, this.initialSpot});
+  const SpotDetailPage({
+    super.key,
+    required this.spotId,
+    this.initialSpot,
+    this.actionsBuilder,
+  });
 
   final String spotId;
   final Spot? initialSpot;
+  // Fourni par le routeur : la fiche affiche ces actions sans connaître la feature qui les apporte.
+  final SpotActionsBuilder? actionsBuilder;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -23,7 +33,10 @@ class SpotDetailPage extends ConsumerWidget {
         failure: asFailure(error),
         onRetry: () => ref.invalidate(spotProvider(spotId)),
       ),
-      AsyncData(:final value) => SpotDetailLayout(spot: value),
+      AsyncData(:final value) => SpotDetailLayout(
+        spot: value,
+        actions: actionsBuilder?.call(context, value),
+      ),
       // Le spot de la liste s'affiche dès la 1re frame : la transition Hero a sa cible.
       _ when initial != null => SpotDetailLayout(
         spot: withoutServerFields(initial),
