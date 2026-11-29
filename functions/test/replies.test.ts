@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Firestore } from 'firebase-admin/firestore';
-import { deleteRepliesBefore } from '../src/replies.js';
+import { deleteRepliesBefore, recomputeReplyCount } from '../src/replies.js';
 
 test('deleteRepliesBefore filtre sur createdAt <= deletedAt et supprime chaque réponse', async () => {
   const wheres: unknown[][] = [];
@@ -35,4 +35,32 @@ test('deleteRepliesBefore filtre sur createdAt <= deletedAt et supprime chaque r
   assert.deepEqual(wheres, [['createdAt', '<=', deletedAt]]);
   assert.deepEqual(deleted, refs);
   assert.equal(closed, true);
+});
+
+const dbForCount = (updateError?: unknown) => {
+  const calls: { path: string; data: unknown }[] = [];
+  const db = {
+    collection: () => ({ count: () => ({ get: async () => ({ data: () => ({ count: 3 }) }) }) }),
+    doc: (path: string) => ({
+      update: async (data: unknown) => {
+        if (updateError) throw updateError;
+        calls.push({ path, data });
+      },
+    }),
+  } as unknown as Firestore;
+  return { db, calls };
+};
+
+test('recomputeReplyCount écrit replyCount sur le bon avis', async () => {
+  const { db, calls } = dbForCount();
+
+  await recomputeReplyCount(db, 's1', 'u1');
+
+  assert.deepEqual(calls, [{ path: 'spots/s1/reviews/u1', data: { replyCount: 3 } }]);
+});
+
+test('recomputeReplyCount ignore un avis disparu (NOT_FOUND)', async () => {
+  const { db } = dbForCount(Object.assign(new Error('nf'), { code: 5 }));
+
+  await recomputeReplyCount(db, 's1', 'u1');
 });
