@@ -56,7 +56,7 @@ L'id d'un avis ou d'un favori est l'uid : un seul avis par personne par construc
 #### Ce que le client écrit dans un spot
 
 - Le client n'écrit que le contenu (`title`, `description`, `category`, `address`, `location`, `media`, `tags`), `authorId`, `createdAt` (création seulement) et `updatedAt`.
-- Il n'écrit jamais `geohash` ni les compteurs : les règles refusent ces clés à la création et tout changement à l'édition. `geohash` est calculé par la Cloud Function `onSpotWritten` à partir de `location` ; un compteur absent est lu comme `0` par l'app (`SpotDto.fromFirestore`).
+- Il n'écrit jamais `geohash` ni les compteurs : les règles refusent ces clés à la création et tout changement à l'édition. À la création, la Cloud Function `onSpotWritten` pose `geohash` (à partir de `location`) et les compteurs ; pendant le court instant qui précède, l'app lit un compteur absent comme `0` (`SpotDto.fromFirestore`).
 - L'id du spot est généré par le client avant l'envoi : les photos partent d'abord dans Storage sous `spots/{uid}/{spotId}/`, puis le document est écrit avec leurs URL. Si l'écriture échoue, les fichiers restent orphelins (même limite que pour l'avatar).
 - Une photo retirée d'un spot à l'édition reste dans Storage (le client n'a pas le droit de supprimer) : le dossier est nettoyé à la suppression du spot.
 
@@ -128,11 +128,16 @@ Code dans `functions/src` (TypeScript, 2nde génération, Node 22). Les compteur
 | `onReviewDeleted` | suppression de `spots/{spotId}/reviews/{uid}` | supprime les réponses de l'avis créées avant la suppression, pour ne laisser aucune réponse orpheline (un avis republié aussitôt garde ses nouvelles réponses) |
 | `onReplyCreated` / `onReplyDeleted` | création / suppression de `spots/{spotId}/reviews/{uid}/replies/{replyId}` | recalcule `replyCount` sur l'avis (`NOT_FOUND` ignoré si l'avis a été supprimé entre-temps) |
 | `onFavoriteCreated` / `onFavoriteDeleted` | création / suppression de `spots/{spotId}/favorites/{uid}` | recalcule `favoriteCount` |
-| `onSpotWritten` | écriture de `spots/{spotId}` | calcule `geohash` (précision 9) à partir de `location`, à la création ou quand `location` change ; rien si le spot est supprimé ou la position inchangée (évite la boucle d'écriture) |
+| `onSpotWritten` | écriture de `spots/{spotId}` | calcule `geohash` (précision 9) à partir de `location`, à la création ou quand `location` change ; à la création, pose aussi les compteurs (`ratingCount`, `averageRating`, `commentCount`, `favoriteCount`) en les recomptant ; rien si le spot est supprimé ou si rien n'est à écrire (évite la boucle d'écriture) |
+| `onSpotDeleted` | suppression de `spots/{spotId}` | supprime les sous-collections du spot (`recursiveDelete` : notes, commentaires, favoris) puis ses photos dans Storage (`spots/{authorId}/{spotId}/`) |
 
 `favoriteCount` est réservé au serveur : le client crée ou supprime seulement son document `favorites/{uid}`, jamais le compteur.
 
 `geohash` est aussi réservé au serveur : calculé par `onSpotWritten` avec `geofire-common` (précision 9), il reste absent un court instant après la création. L'app ne le lit pas (absent de l'entité et du DTO) : seule la requête de zone le filtre. Il est destiné aux requêtes de proximité de la carte.
+
+**Compteurs à la création** : `onSpotWritten` les recompte (`readSpotStats`) au lieu d'écrire `0` en dur. Les déclencheurs n'arrivent pas dans un ordre garanti : si une note était comptée avant que cette Function ne s'exécute, un `0` en dur l'écraserait. La liste des compteurs n'existe ainsi qu'à un endroit, côté serveur.
+
+**Suppression en cascade** : le client supprime seulement le document `spots/{id}` (auteur ou administrateur, voir les règles). `onSpotDeleted` fait le reste côté serveur, parce que les règles interdisent au client de supprimer les avis des autres et qu'une app fermée en cours de route laisserait des orphelins. La suppression des sous-collections déclenche les Functions de recomptage, qui ignorent le spot disparu (`NOT_FOUND`). Le dossier Storage est repéré par `authorId`, lu dans le document supprimé : sans auteur (spot du seed), rien n'est effacé dans Storage. Logique testée sans Firebase dans `functions/test/spot_fields.test.ts` et `spot_cleanup.test.ts`.
 
 Chaque Function **recompte** via une requête d'agrégation (`count()`, `average('rating')`) au lieu d'incrémenter : un événement rejoué ne compte jamais deux fois. Deux déclenchements concurrents peuvent toutefois écrire dans le désordre : le compteur peut alors rester légèrement périmé jusqu'au prochain événement sur le même spot, qui le recalcule. Si le spot a été supprimé entre-temps (erreur gRPC `NOT_FOUND`, code 5), l'écriture est ignorée.
 
