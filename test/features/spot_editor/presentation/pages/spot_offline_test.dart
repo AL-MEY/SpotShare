@@ -219,9 +219,11 @@ void main() {
 
   group('adresse tapée hors ligne', () {
     const montmartre = GeoPosition(latitude: 48.8867, longitude: 2.3431);
+    // Le service est certain de celle-ci (un bâtiment précis), pas de l'autre.
     const tertre = AddressSuggestion(
-      label: 'Place du Tertre, 75018 Paris',
+      label: '1 Place du Tertre, 75018 Paris',
       position: montmartre,
+      isExact: true,
     );
     const toulouse = AddressSuggestion(
       label: 'Place du Tertre, 31000 Toulouse',
@@ -281,40 +283,41 @@ void main() {
       expect(find.text('1 spot en attente'), findsOneWidget);
     });
 
-    testWidgets('une seule adresse possible : publié sans rien demander', (
+    testWidgets('une adresse certaine : publié sans rien demander', (
       tester,
     ) async {
       await saveWithTypedAddress(tester);
 
-      await networkReturns(tester, [tertre]);
+      await networkReturns(tester, [toulouse, tertre]);
 
       final published = editor.created.single.draft;
       expect(published.location, montmartre);
-      expect(published.address, 'Place du Tertre, 75018 Paris');
+      expect(published.address, '1 Place du Tertre, 75018 Paris');
       expect(queue.spots, isEmpty);
     });
 
-    testWidgets('plusieurs adresses possibles : publié après confirmation', (
-      tester,
-    ) async {
-      await saveWithTypedAddress(tester);
-      await networkReturns(tester, [tertre, toulouse]);
-      expect(editor.created, isEmpty);
+    testWidgets(
+      'une seule adresse, mais incertaine : publié après confirmation',
+      (tester) async {
+        await saveWithTypedAddress(tester);
+        await networkReturns(tester, [toulouse]);
+        expect(editor.created, isEmpty);
 
-      await tester.tap(find.text('1 spot en attente'));
-      await tester.pumpAndSettle();
-      expect(find.text('Adresse à confirmer'), findsOneWidget);
-      await tester.tap(find.byTooltip('Confirmer l’adresse de Belvédère'));
-      await tester.pumpAndSettle();
-      await tester.pump(addressSearchDelay);
-      await tester.pump();
-      await tester.tap(find.text('Place du Tertre, 31000 Toulouse'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('1 spot en attente'));
+        await tester.pumpAndSettle();
+        expect(find.text('Adresse à confirmer'), findsOneWidget);
+        await tester.tap(find.byTooltip('Confirmer l’adresse de Belvédère'));
+        await tester.pumpAndSettle();
+        await tester.pump(addressSearchDelay);
+        await tester.pump();
+        await tester.tap(find.text('Place du Tertre, 31000 Toulouse'));
+        await tester.pumpAndSettle();
 
-      final published = editor.created.single.draft;
-      expect(published.location, paris);
-      expect(published.address, 'Place du Tertre, 31000 Toulouse');
-      expect(queue.spots, isEmpty);
-    });
+        final published = editor.created.single.draft;
+        expect(published.location, paris);
+        expect(published.address, 'Place du Tertre, 31000 Toulouse');
+        expect(queue.spots, isEmpty);
+      },
+    );
   });
 }

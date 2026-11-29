@@ -3,8 +3,8 @@ import 'package:spotshare/features/spot_editor/domain/entities/address_suggestio
 
 import '../../../../helpers/spot_draft_fixtures.dart';
 
-AddressSuggestion _suggestion(String label, [double confidence = 0]) =>
-    AddressSuggestion(label: label, position: paris, confidence: confidence);
+AddressSuggestion _suggestion(String label, {bool isExact = false}) =>
+    AddressSuggestion(label: label, position: paris, isExact: isExact);
 
 void main() {
   group('clearChoice', () {
@@ -12,45 +12,36 @@ void main() {
       expect(AddressSuggestion.clearChoice(const []), isNull);
     });
 
-    test('une seule suggestion est retenue, même sans note de confiance', () {
-      final only = _suggestion('Place du Tertre, Paris');
+    test('une seule suggestion, mais incertaine : il faut demander', () {
+      final street = _suggestion('Rue de Rivoli, Paris');
 
-      expect(AddressSuggestion.clearChoice([only]), only);
+      expect(AddressSuggestion.clearChoice([street]), isNull);
     });
 
-    test('plusieurs suggestions sans note : il faut demander', () {
-      final suggestions = [
-        _suggestion('Rue de la Paix, Paris'),
-        _suggestion('Rue de la Paix, Lyon'),
-      ];
-
-      expect(AddressSuggestion.clearChoice(suggestions), isNull);
-    });
-
-    test('la première est retenue si elle seule est jugée exacte', () {
-      final exact = _suggestion('1 Rue de Rivoli, Paris', 1);
+    test('une adresse certaine parmi des incertaines est retenue', () {
+      final exact = _suggestion('1 Rue de Rivoli, 75004 Paris', isExact: true);
 
       final choice = AddressSuggestion.clearChoice([
+        _suggestion('Rue de Rivoli, Paris'),
         exact,
-        _suggestion('Rue de Rivoli, Paris', 0.6),
       ]);
 
       expect(choice, exact);
     });
 
-    test('deux suggestions jugées exactes : il faut demander', () {
+    test('deux adresses certaines : il faut demander', () {
       final suggestions = [
-        _suggestion('Rue de la Paix, Paris', 0.95),
-        _suggestion('Rue de la Paix, Lyon', 0.95),
+        _suggestion('1 Rue de la Paix, Paris', isExact: true),
+        _suggestion('1 Rue de la Paix, Lyon', isExact: true),
       ];
 
       expect(AddressSuggestion.clearChoice(suggestions), isNull);
     });
 
-    test('une première suggestion peu sûre ne suffit pas', () {
+    test('plusieurs suggestions incertaines : il faut demander', () {
       final suggestions = [
-        _suggestion('Rue de la Paix, Paris', 0.5),
-        _suggestion('Rue de la Paix, Lyon', 0.2),
+        _suggestion('Rue de la Paix, Paris'),
+        _suggestion('Rue de la Paix, Lyon'),
       ];
 
       expect(AddressSuggestion.clearChoice(suggestions), isNull);
