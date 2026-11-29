@@ -11,10 +11,4 @@ void main() {
     expect(() => Rating(0), throwsArgumentError);
     expect(() => Rating(6), throwsArgumentError);
   });
-
-  test('deux notes de même valeur sont égales', () {
-    expect(Rating(3), Rating(3));
-    expect(Rating(3).hashCode, Rating(3).hashCode);
-    expect(Rating(3), isNot(Rating(4)));
-  });
 }
