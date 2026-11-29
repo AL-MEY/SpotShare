@@ -1,0 +1,102 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spotshare/core/error/failure.dart';
+import 'package:spotshare/core/network/connectivity_provider.dart';
+import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/core/widgets/error_bottom_sheet.dart';
+import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
+import 'package:spotshare/features/spot/domain/entities/spot.dart';
+import 'package:spotshare/features/spot/domain/entities/spot_review.dart';
+import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
+import 'package:spotshare/features/spot/presentation/widgets/delete_review_dialog.dart';
+import 'package:spotshare/features/spot/presentation/widgets/review_body.dart';
+import 'package:spotshare/features/spot/presentation/widgets/review_editor.dart';
+import 'package:spotshare/i18n/strings.g.dart';
+
+class MyReviewCard extends ConsumerStatefulWidget {
+  const MyReviewCard({super.key, required this.spot});
+
+  final Spot spot;
+
+  @override
+  ConsumerState<MyReviewCard> createState() => _MyReviewCardState();
+}
+
+class _MyReviewCardState extends ConsumerState<MyReviewCard> {
+  bool _editing = false;
+
+  Future<void> _delete(String userId) async {
+    if (!await showDeleteReviewDialog(context) || !mounted) return;
+    unawaited(
+      ref
+          .read(deleteReviewControllerProvider.notifier)
+          .submit(
+            () => ref.read(deleteReviewProvider)(
+              spotId: widget.spot.id,
+              userId: userId,
+            ),
+          ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.spot;
+    final theme = context.appTheme;
+    final userId = ref.watch(currentUserIdProvider);
+    ref.listen(deleteReviewControllerProvider, (_, next) {
+      final error = next.error;
+      if (error is Failure) showErrorBottomSheet(context, error);
+    });
+    if (userId == null) return const SizedBox.shrink();
+    if (widget.spot.authorId == userId) {
+      return Text(t.reviews.ownSpot, style: theme.textStyles.b1);
+    }
+    final review = ref.watch(myReviewProvider(widget.spot.id)).value;
+    final online = ref.watch(isOnlineProvider).value ?? true;
+    if (review == null) return ReviewEditor(spotId: widget.spot.id);
+    if (_editing) {
+      return ReviewEditor(
+        spotId: widget.spot.id,
+        initial: review,
+        onDone: () => setState(() => _editing = false),
+      );
+    }
+    return _ReviewView(
+      review: review,
+      onEdit: online ? () => setState(() => _editing = true) : null,
+      onDelete: online ? () => _delete(userId) : null,
+    );
+  }
+}
+
+class _ReviewView extends StatelessWidget {
+  const _ReviewView({required this.review, this.onEdit, this.onDelete});
+
+  final SpotReview review;
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.spot.reviews;
+    final theme = context.appTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: theme.spacing.spacingS,
+      children: [
+        Text(t.yourReview, style: theme.textStyles.b1),
+        ReviewBody(review: review),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            TextButton(onPressed: onEdit, child: Text(t.edit)),
+            TextButton(onPressed: onDelete, child: Text(t.delete)),
+          ],
+        ),
+      ],
+    );
+  }
+}

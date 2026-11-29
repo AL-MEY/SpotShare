@@ -152,6 +152,22 @@ spot:
     daysAgo:
       one: Il y a ${n} jour
       other: Il y a ${n} jours
+  reviews:
+    title:
+      one: Avis (${n})
+      other: Avis (${n})
+    yourReview: Ton avis
+    messageHint: Ajoute un message (facultatif)
+    publish: Publier
+    update: Mettre à jour
+    edit: Modifier
+    cancel: Annuler
+    delete: Supprimer
+    deleteTitle: Supprimer ton avis ?
+    deleteMessage: Les réponses à ton avis seront aussi supprimées.
+    edited: (modifié)
+    tooLong: ${max} caractères maximum.
+    ownSpot: "C’est ton spot : tu ne peux pas lui donner d’avis, mais tu peux répondre aux avis."
   media:
     position: ${current} sur ${total}
     play: Lire la vidéo

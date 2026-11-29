@@ -152,6 +152,22 @@ spot:
     daysAgo:
       one: ${n} day ago
       other: ${n} days ago
+  reviews:
+    title:
+      one: Reviews (${n})
+      other: Reviews (${n})
+    yourReview: Your review
+    messageHint: Add a message (optional)
+    publish: Post
+    update: Update
+    edit: Edit
+    cancel: Cancel
+    delete: Delete
+    deleteTitle: Delete your review?
+    deleteMessage: Replies to your review will be deleted too.
+    edited: (edited)
+    tooLong: ${max} characters max.
+    ownSpot: "This is your spot: you can’t review it, but you can reply to reviews."
   media:
     position: ${current} of ${total}
     play: Play video

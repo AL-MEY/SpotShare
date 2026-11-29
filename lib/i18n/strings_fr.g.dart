@@ -398,6 +398,7 @@ class Translations$spot$fr {
 	String get offline => 'Hors connexion, certaines données peuvent être anciennes.';
 
 	late final Translations$spot$comments$fr comments = Translations$spot$comments$fr.internal(_root);
+	late final Translations$spot$reviews$fr reviews = Translations$spot$reviews$fr.internal(_root);
 	late final Translations$spot$media$fr media = Translations$spot$media$fr.internal(_root);
 }
 
@@ -644,6 +645,57 @@ class Translations$spot$comments$fr {
 	);
 }
 
+// Path: spot.reviews
+class Translations$spot$reviews$fr {
+	Translations$spot$reviews$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: '(one) {Avis (${n})} (other) {Avis (${n})}'
+	String title({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'Avis (${n})',
+		other: 'Avis (${n})',
+	);
+
+	/// fr: 'Ton avis'
+	String get yourReview => 'Ton avis';
+
+	/// fr: 'Ajoute un message (facultatif)'
+	String get messageHint => 'Ajoute un message (facultatif)';
+
+	/// fr: 'Publier'
+	String get publish => 'Publier';
+
+	/// fr: 'Mettre à jour'
+	String get update => 'Mettre à jour';
+
+	/// fr: 'Modifier'
+	String get edit => 'Modifier';
+
+	/// fr: 'Annuler'
+	String get cancel => 'Annuler';
+
+	/// fr: 'Supprimer'
+	String get delete => 'Supprimer';
+
+	/// fr: 'Supprimer ton avis ?'
+	String get deleteTitle => 'Supprimer ton avis ?';
+
+	/// fr: 'Les réponses à ton avis seront aussi supprimées.'
+	String get deleteMessage => 'Les réponses à ton avis seront aussi supprimées.';
+
+	/// fr: '(modifié)'
+	String get edited => '(modifié)';
+
+	/// fr: '${max} caractères maximum.'
+	String tooLong({required Object max}) => '${max} caractères maximum.';
+
+	/// fr: 'C’est ton spot : tu ne peux pas lui donner d’avis, mais tu peux répondre aux avis.'
+	String get ownSpot => 'C’est ton spot : tu ne peux pas lui donner d’avis, mais tu peux répondre aux avis.';
+}
+
 // Path: spot.media
 class Translations$spot$media$fr {
 	Translations$spot$media$fr.internal(this._root);
@@ -792,6 +844,19 @@ extension on Translations {
 			'spot.comments.minutesAgo' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Il y a ${n} minute', other: 'Il y a ${n} minutes', ), 
 			'spot.comments.hoursAgo' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Il y a ${n} heure', other: 'Il y a ${n} heures', ), 
 			'spot.comments.daysAgo' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Il y a ${n} jour', other: 'Il y a ${n} jours', ), 
+			'spot.reviews.title' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Avis (${n})', other: 'Avis (${n})', ), 
+			'spot.reviews.yourReview' => 'Ton avis',
+			'spot.reviews.messageHint' => 'Ajoute un message (facultatif)',
+			'spot.reviews.publish' => 'Publier',
+			'spot.reviews.update' => 'Mettre à jour',
+			'spot.reviews.edit' => 'Modifier',
+			'spot.reviews.cancel' => 'Annuler',
+			'spot.reviews.delete' => 'Supprimer',
+			'spot.reviews.deleteTitle' => 'Supprimer ton avis ?',
+			'spot.reviews.deleteMessage' => 'Les réponses à ton avis seront aussi supprimées.',
+			'spot.reviews.edited' => '(modifié)',
+			'spot.reviews.tooLong' => ({required Object max}) => '${max} caractères maximum.',
+			'spot.reviews.ownSpot' => 'C’est ton spot : tu ne peux pas lui donner d’avis, mais tu peux répondre aux avis.',
 			'spot.media.position' => ({required Object current, required Object total}) => '${current} sur ${total}',
 			'spot.media.play' => 'Lire la vidéo',
 			'spot.media.pause' => 'Mettre en pause',

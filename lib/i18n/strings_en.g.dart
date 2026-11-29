@@ -257,6 +257,7 @@ class _Translations$spot$en extends Translations$spot$fr {
 	@override String get ownSpot => 'You can’t rate your own spot.';
 	@override String get offline => 'Offline, some data may be out of date.';
 	@override late final _Translations$spot$comments$en comments = _Translations$spot$comments$en._(_root);
+	@override late final _Translations$spot$reviews$en reviews = _Translations$spot$reviews$en._(_root);
 	@override late final _Translations$spot$media$en media = _Translations$spot$media$en._(_root);
 }
 
@@ -421,6 +422,31 @@ class _Translations$spot$comments$en extends Translations$spot$comments$fr {
 	);
 }
 
+// Path: spot.reviews
+class _Translations$spot$reviews$en extends Translations$spot$reviews$fr {
+	_Translations$spot$reviews$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String title({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Reviews (${n})',
+		other: 'Reviews (${n})',
+	);
+	@override String get yourReview => 'Your review';
+	@override String get messageHint => 'Add a message (optional)';
+	@override String get publish => 'Post';
+	@override String get update => 'Update';
+	@override String get edit => 'Edit';
+	@override String get cancel => 'Cancel';
+	@override String get delete => 'Delete';
+	@override String get deleteTitle => 'Delete your review?';
+	@override String get deleteMessage => 'Replies to your review will be deleted too.';
+	@override String get edited => '(edited)';
+	@override String tooLong({required Object max}) => '${max} characters max.';
+	@override String get ownSpot => 'This is your spot: you can’t review it, but you can reply to reviews.';
+}
+
 // Path: spot.media
 class _Translations$spot$media$en extends Translations$spot$media$fr {
 	_Translations$spot$media$en._(TranslationsEn root) : this._root = root, super.internal(root);
@@ -555,6 +581,19 @@ extension on TranslationsEn {
 			'spot.comments.minutesAgo' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} minute ago', other: '${n} minutes ago', ), 
 			'spot.comments.hoursAgo' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} hour ago', other: '${n} hours ago', ), 
 			'spot.comments.daysAgo' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} day ago', other: '${n} days ago', ), 
+			'spot.reviews.title' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Reviews (${n})', other: 'Reviews (${n})', ), 
+			'spot.reviews.yourReview' => 'Your review',
+			'spot.reviews.messageHint' => 'Add a message (optional)',
+			'spot.reviews.publish' => 'Post',
+			'spot.reviews.update' => 'Update',
+			'spot.reviews.edit' => 'Edit',
+			'spot.reviews.cancel' => 'Cancel',
+			'spot.reviews.delete' => 'Delete',
+			'spot.reviews.deleteTitle' => 'Delete your review?',
+			'spot.reviews.deleteMessage' => 'Replies to your review will be deleted too.',
+			'spot.reviews.edited' => '(edited)',
+			'spot.reviews.tooLong' => ({required Object max}) => '${max} characters max.',
+			'spot.reviews.ownSpot' => 'This is your spot: you can’t review it, but you can reply to reviews.',
 			'spot.media.position' => ({required Object current, required Object total}) => '${current} of ${total}',
 			'spot.media.play' => 'Play video',
 			'spot.media.pause' => 'Pause',
