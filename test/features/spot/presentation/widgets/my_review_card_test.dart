@@ -9,6 +9,8 @@ import 'package:spotshare/features/auth/presentation/providers/auth_providers.da
 import 'package:spotshare/features/spot/domain/entities/spot_review.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
 import 'package:spotshare/features/spot/presentation/widgets/my_review_card.dart';
+import 'package:spotshare/features/spot/presentation/widgets/reply_composer.dart';
+import 'package:spotshare/features/spot/presentation/widgets/reply_tile.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
 import '../../../../helpers/fake_auth_repository.dart';
@@ -65,8 +67,17 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  SpotReview myReview({String text = 'Top', DateTime? updatedAt}) =>
-      buildReview(authorId: 'uid', rating: 3, text: text, updatedAt: updatedAt);
+  SpotReview myReview({
+    String text = 'Top',
+    DateTime? updatedAt,
+    int replyCount = 0,
+  }) => buildReview(
+    authorId: 'uid',
+    rating: 3,
+    text: text,
+    updatedAt: updatedAt,
+    replyCount: replyCount,
+  );
 
   Finder inDialog(String label) => find.descendant(
     of: find.byType(AlertDialog),
@@ -206,5 +217,39 @@ void main() {
     expect(find.text('Publier'), findsNothing);
     expect(find.byType(TextField), findsNothing);
     expect(find.byType(Text), findsOneWidget);
+  });
+
+  testWidgets('mon avis avec 2 réponses affiche son fil une fois déplié', (
+    tester,
+  ) async {
+    await pumpCard(tester, mine: myReview(replyCount: 2));
+    reviews.emitReplies('uid', [
+      buildReply(id: '1', text: 'Première'),
+      buildReply(id: '2', text: 'Seconde'),
+    ]);
+
+    await tester.tap(find.text('Voir les 2 réponses'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ReplyTile), findsNWidgets(2));
+    expect(find.text('Seconde'), findsOneWidget);
+  });
+
+  testWidgets('je peux répondre sous mon propre avis', (tester) async {
+    await pumpCard(tester, mine: myReview());
+
+    await tester.tap(find.text('Répondre'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(ReplyComposer),
+        matching: find.byType(TextField),
+      ),
+      'Merci',
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Envoyer'));
+    await tester.pumpAndSettle();
+
+    expect(reviews.addedReplies, [(reviewId: 'uid', text: 'Merci')]);
   });
 }

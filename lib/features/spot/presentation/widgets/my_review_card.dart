@@ -14,6 +14,7 @@ import 'package:spotshare/features/spot/presentation/providers/spot_providers.da
 import 'package:spotshare/features/spot/presentation/widgets/delete_review_dialog.dart';
 import 'package:spotshare/features/spot/presentation/widgets/review_body.dart';
 import 'package:spotshare/features/spot/presentation/widgets/review_editor.dart';
+import 'package:spotshare/features/spot/presentation/widgets/review_replies.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
 class MyReviewCard extends ConsumerStatefulWidget {
@@ -76,6 +77,7 @@ class _MyReviewCardState extends ConsumerState<MyReviewCard> {
       );
     }
     return _ReviewView(
+      reviewKey: (spotId: widget.spot.id, reviewId: userId),
       review: review,
       onEdit: online ? () => setState(() => _editing = true) : null,
       onDelete: online ? () => _delete(userId) : null,
@@ -84,8 +86,14 @@ class _MyReviewCardState extends ConsumerState<MyReviewCard> {
 }
 
 class _ReviewView extends StatelessWidget {
-  const _ReviewView({required this.review, this.onEdit, this.onDelete});
+  const _ReviewView({
+    required this.reviewKey,
+    required this.review,
+    this.onEdit,
+    this.onDelete,
+  });
 
+  final ReviewKey reviewKey;
   final SpotReview review;
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
@@ -107,6 +115,7 @@ class _ReviewView extends StatelessWidget {
             TextButton(onPressed: onDelete, child: Text(t.delete)),
           ],
         ),
+        ReviewReplies(reviewKey: reviewKey, review: review),
       ],
     );
   }
