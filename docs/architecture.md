@@ -93,14 +93,15 @@ Les `Failure` sont **levées** (`throw`), pas renvoyées dans un `Either`/`Resul
   - connecté sans profil : `profileSetup` (`ProfileSetupPage`) ;
   - connecté avec profil : renvoyé vers `home` s'il est sur une route publique ou d'attente du profil.
 - `home` (`/`) affiche `MapPage`, la carte des spots autour de soi (voir « Carte »).
+- Formulaire de spot : `AppRoutes.spotCreate`, `AppRoutes.spotEdit(spotId)` et `AppRoutes.spotAnnotate(spotId, index)` (voir « Création, édition et suppression de spot »). Ces routes sont déclarées avant `/spots/:spotId`.
 
 ## Authentification
 
 Feature `auth`, branchée sur Firebase Authentication (fournisseurs et configuration : [backend-firebase.md](backend-firebase.md#authentification)).
 
-- `AuthRepository` (domaine) : `currentUser`, `watchUser()`, `signIn`, `signInWithGoogle`, `signUp`, `signOut`, `sendPasswordResetEmail`. Entité `AppUser` (`id`, `email`).
+- `AuthRepository` (domaine) : `currentUser`, `watchUser()`, `isAdmin()` (rôle lu dans le jeton de connexion, voir [backend-firebase.md](backend-firebase.md#rôle-administrateur)), `signIn`, `signInWithGoogle`, `signUp`, `signOut`, `sendPasswordResetEmail`. Entité `AppUser` (`id`, `email`).
 - `FirebaseAuthRepository` (data) appelle `FirebaseAuth` directement, sans datasource intermédiaire : il n'y a ni cache local ni seconde source à orchestrer. Il convertit les codes d'erreur d'auth en `Failure` avant de retomber sur `failureFrom`.
-- `presentation/providers/auth_providers.dart` : `authRepositoryProvider`, `authStateProvider` (`StreamProvider<AppUser?>`), `currentUserIdProvider` (ne notifie que si l'utilisateur change : base des providers qui dépendent de l'utilisateur connecté), un `SubmitController` par écran (`loginControllerProvider`, `signUpControllerProvider`, `passwordResetControllerProvider`, pour que l'erreur d'une page ne soit pas affichée par celle qu'elle recouvre) et un provider par use case (`signInProvider`, `signUpProvider`, `signOutProvider`, `sendPasswordResetEmailProvider`, `signInWithGoogleProvider`).
+- `presentation/providers/auth_providers.dart` : `authRepositoryProvider`, `authStateProvider` (`StreamProvider<AppUser?>`), `isAdminProvider` (`FutureProvider<bool>`, relu à chaque changement d'utilisateur), `currentUserIdProvider` (ne notifie que si l'utilisateur change : base des providers qui dépendent de l'utilisateur connecté), un `SubmitController` par écran (`loginControllerProvider`, `signUpControllerProvider`, `passwordResetControllerProvider`, pour que l'erreur d'une page ne soit pas affichée par celle qu'elle recouvre) et un provider par use case (`signInProvider`, `signUpProvider`, `signOutProvider`, `sendPasswordResetEmailProvider`, `signInWithGoogleProvider`).
 - La session est persistée par le SDK Firebase : au démarrage, `currentUser` est disponible de façon synchrone, d'où l'absence d'écran de chargement.
 - `core/providers/submit_controller.dart` : `SubmitController`, `AsyncNotifier` qui porte l'état initial / loading / data / error d'un formulaire. `submit(action)` exécute le use case passé par la page. Chaque écran déclare son propre provider `AsyncNotifierProvider.autoDispose<SubmitController, void>`.
 - Parcours visiteur : `WelcomePage` → « Commencer » → onboarding (`/onboarding`, feature `onboarding`) → `SignUpPage` en dernière étape (`/onboarding/sign-up`, route enfant de l'onboarding : le retour ramène à l'étape précédente). « J'ai déjà un compte » → `LoginPage` → `ForgotPasswordPage` (snackbar de confirmation puis retour). La création de compte ne s'atteint que par l'onboarding, la connexion n'a pas de lien vers l'inscription.
@@ -198,6 +199,90 @@ Fichier unique `presentation/providers/spot_providers.dart`, écrit à la main (
 
 **Lisibles par les autres features** (le feed par exemple) : uniquement les providers d'infrastructure `spotRepositoryProvider`, `reviewRepositoryProvider`, `spotAuthorRepositoryProvider`, `saveReviewProvider`, `deleteReviewProvider`, `addReplyProvider`, `deleteReplyProvider`. Les providers d'état d'écran et les contrôleurs (`spotProvider`, `myReviewProvider`, `reviewsLimitProvider`, `reviewsProvider`, `reviewPageProvider`, `reviewProvider`, `repliesLimitProvider`, `repliesProvider`, `spotAuthorProvider`, les `*ControllerProvider`) appartiennent aux écrans de `spot`.
 
+## Création, édition et suppression de spot
+
+Feature `spot_editor`, séparée de `spot` : `spot` **lit** un spot publié (flux temps réel, compteurs), `spot_editor` **écrit** (brouillon, validation, envoi de fichiers). Aucun écran de lecture ne dépend du formulaire, et inversement. Conception détaillée et alternatives écartées : `docs/superpowers/specs/2026-11-29-spot-editor-design.md`.
+
+```
+domain/  entities/spot_draft.dart              SpotDraft : ce que l'utilisateur saisit (tout peut manquer)
+         entities/draft_media.dart             DraftMedia scellé : LocalPhoto(chemin) | ExistingMedia(média en ligne)
+         entities/spot_draft_rules.dart        SpotDraftRules : la validation, seule source de vérité côté app
+         entities/spot_draft_issue.dart        SpotDraftIssue : code d'un problème (traduit par la présentation)
+         entities/spot_permissions.dart        SpotPermissions.canEdit / canDelete (auteur, administrateur)
+         entities/pending_spot.dart            PendingSpot : spot créé hors ligne, en attente de publication
+         entities/address_suggestion.dart      AddressSuggestion : libellé + position
+         repositories/                         spot_editor_repository (créer, modifier, supprimer, spotExists),
+                                               geocoding_repository (adresse <-> position),
+                                               pending_spot_repository (la file d'attente de l'appareil)
+         usecases/                             create_spot, update_spot, delete_spot, search_address,
+                                               reverse_geocode, queue_spot, sync_pending_spots
+data/    models/                               spot_write_dto (la Map envoyée à Firestore), address_suggestion_dto,
+                                               pending_spot_dto (le JSON de la file)
+         mappers/                              spot_draft_mapper, address_suggestion_mapper, pending_spot_mapper
+         datasources/                          spot_editor_remote (Firestore + Storage), geocoding_remote (Cloud Functions),
+                                               pending_spot_local (fichier JSON + photos sur l'appareil)
+         repositories/                         firebase_spot_editor, firebase_geocoding, local_pending_spot
+presentation/
+         providers/spot_editor_providers.dart  infrastructure, brouillon, envoi, suppression
+         providers/location_providers.dart     recherche d'adresse (délai), bouton « Ma position »
+         providers/annotation_providers.dart   traits, couleur, photo décodée, enregistrement
+         providers/pending_spot_providers.dart file d'attente et synchronisation
+         annotation_stroke.dart, annotation_renderer.dart   un trait, et la seule fonction qui sait le dessiner
+         spot_draft_issue_text.dart            SpotDraftIssue -> texte localisé
+         pages/spot_editor_page.dart           SpotEditorPage : création (spotId null) ou édition
+         pages/photo_annotation_page.dart      PhotoAnnotationPage : dessiner sur une photo du brouillon
+         widgets/                              un widget par fichier : spot_editor_form, spot_editor_layout,
+                                               editor_section, spot_title_field, spot_description_field,
+                                               spot_category_selector, spot_tags_field, spot_media_section,
+                                               draft_media_tile, add_media_tile, spot_location_section,
+                                               address_search_field, address_suggestions, location_status,
+                                               spot_editor_submit, annotation_canvas, annotation_painter,
+                                               annotation_toolbar, spot_owner_menu, delete_spot_dialog,
+                                               pending_spots_banner, pending_spots_sheet, pending_spot_tile…
+```
+
+### Brouillon et validation
+
+- Le formulaire manipule un `SpotDraft`, pas un `Spot` : un `Spot` est toujours complet (`category` et `location` obligatoires), un brouillon ne l'est jamais au début. Deux types rendent l'état « incomplet » représentable sans champs nullables partout.
+- `DraftMedia` est une classe scellée : un `switch` qui oublie un cas ne compile pas (`DraftMediaImage`, `spot_draft_mapper`).
+- `SpotDraftRules` renvoie un **code** (`SpotDraftIssue`), jamais un texte : le domaine ne connaît pas les traductions. Les champs de texte, le bouton d'envoi et les use cases appellent les mêmes fonctions ; les mêmes bornes sont répétées dans `firestore.rules`, parce que le serveur ne fait jamais confiance au client.
+- Un brouillon invalide qui arrive jusqu'à un use case est une erreur de programmation (`ArgumentError`), pas une `Failure` : l'écran aurait dû l'empêcher.
+
+### Où vit l'état du formulaire
+
+- **Texte** (titre, description, adresse) : `TextEditingController` dans `SpotEditorForm`, validé par le `Form` (`AutovalidateMode.onUserInteraction`) : l'erreur apparaît pendant la saisie, sans notifier Riverpod à chaque lettre.
+- **Le reste** (catégorie, médias, position, tags) : `spotDraftProvider(spotId)`, un `Notifier` en `autoDispose.family`. L'argument est l'id du spot modifié, `null` pour une création : quitter le formulaire vide le brouillon, sans code de nettoyage. Chaque section n'écoute que son champ avec `.select`.
+- `draftIssuesVisibleProvider(spotId)` : les erreurs des sections sans champ de texte (photos, catégorie, lieu) n'apparaissent qu'après un premier essai d'envoi.
+- `spotEditorControllerProvider` (`AsyncNotifier<String?>`) porte initial / loading / data / error de l'envoi ; sa valeur est l'id du spot enregistré, pour ouvrir sa fiche.
+- En édition, `editedSpotProvider(spotId)` lit le spot **une seule fois** (`watchSpot(id).first`, via `spotRepositoryProvider`) : un compteur qui change pendant la saisie ne réinitialise pas le formulaire.
+
+### Écrans et navigation
+
+- Routes : `AppRoutes.spotCreate` (`/spots/new`), `AppRoutes.spotEdit(id)` (`/spots/:spotId/edit`), et la route enfant `annotate` (`AppRoutes.spotAnnotate(spotId, index)`). **Piège** : `/spots/new` et `/spots/:spotId/edit` sont déclarées **avant** `/spots/:spotId`, sinon go_router prendrait `new` pour l'id d'un spot.
+- Entrées : le bouton « + » de la carte (`MapAddSpotButton`, qui ne connaît que la route) et le menu de la fiche.
+- `SpotEditorPage` : une seule page pour deux modes. En édition : indicateur pendant le chargement, `SpotEditorUnavailable` si le spot est introuvable ou n'est pas celui de l'utilisateur.
+- `SpotEditorLayout` : une colonne qui défile sur téléphone ; en largeur `expanded`, photos et lieu à gauche, champs à droite.
+- Après une création, la fiche **remplace** le formulaire (`pushReplacement`) ; après une édition, retour à la fiche déjà dessous. Quitter avec des modifications demande confirmation (`PopScope` + `DiscardDraftDialog`).
+- **Inversion de dépendance entre features** : la fiche (`spot`) et la carte (`map`) affichent des widgets de `spot_editor` sans l'importer. `SpotDetailPage` reçoit un `actionsBuilder` et `MapPage` un `notice` ; c'est le routeur (`core`) qui y branche `SpotOwnerMenu` et `PendingSpotsBanner`.
+
+### Photos et annotation
+
+- `SpotDraftNotifier.pickPhotos` ouvre l'appareil photo ou la galerie (`imagePickerProvider`), photos réduites à 1600 px à la source. Les nouvelles photos restent des chemins locaux (`LocalPhoto`) jusqu'à l'envoi.
+- Annotation : `AnnotationCanvas` capte le doigt (`GestureDetector`) et `AnnotationPainter` (`CustomPainter`) redessine. Les points d'un trait sont stockés **en proportion de l'image** (0 à 1) : le même trait se redessine à l'écran et, à sa taille d'origine, dans le fichier final. `paintStrokes` (`annotation_renderer.dart`) est la seule fonction qui trace : écran et export ne peuvent pas diverger.
+- « Terminer » dessine photo + traits dans un `PictureRecorder`, encode en PNG (seul format que Flutter sait écrire) et remplace la photo dans le brouillon. Seule une photo locale s'annote.
+
+### Lieu
+
+- « Utiliser ma position » : `getCurrentPositionProvider` (feature `map`), puis `ReverseGeocode` pour l'adresse. Si l'adresse ne peut pas être trouvée, la position est gardée et l'adresse reste à saisir.
+- Recherche : `addressSuggestionsProvider((text, languageCode))`, un `FutureProvider.autoDispose.family` qui attend 400 ms avant d'appeler le serveur. Si l'utilisateur tape encore, l'écran n'écoute plus cette recherche : elle est détruite pendant l'attente et n'appelle rien. Sous 3 caractères, `SearchAddress` ne demande rien.
+- La clé du service de géocodage n'est jamais dans l'app : voir [backend-firebase.md](backend-firebase.md#cloud-functions).
+
+### Suppression
+
+- `SpotOwnerMenu` n'apparaît que si `SpotPermissions` l'autorise : « Modifier » pour l'auteur, « Supprimer » pour l'auteur ou un administrateur (`isAdminProvider`). Cacher le bouton est du confort : ce sont les règles Firestore qui protègent.
+- Le client supprime seulement le document ; la Cloud Function `onSpotDeleted` nettoie sous-collections et photos. Désactivée hors ligne.
+- Limite connue : dès la suppression locale, la fiche affiche « Introuvable » un court instant avant le retour à la carte ; si le serveur refuse ensuite (droits retirés entre-temps), le spot réapparaît sans message.
+
 ## Carte
 
 Feature `map` : l'accueil. Une carte inclinée avec les bâtiments en relief, les spots proches en marqueurs et en liste.
@@ -218,7 +303,8 @@ presentation/
          pages/map_page.dart                   MapPage : panneau en bas (téléphone) ou colonne à gauche (écran large)
          widgets/                              un widget par fichier : spot_map (MapLibre), spot_markers_layer,
                                                spot_pin, cluster_pin, user_location_dot/halo, map_search_bar,
-                                               map_category_chips, map_locate_button, map_tilt_button, nearby_spots_sheet,
+                                               map_category_chips, map_add_spot_button, map_locate_button,
+                                               map_tilt_button, nearby_spots_sheet,
                                                nearby_spots_panel, nearby_spots_list, nearby_spot_tile…
 ```
 
@@ -243,14 +329,20 @@ Rebuilds : `SpotMap` ne dépend que du thème. Seul `SpotMarkersLayer` se recons
 
 ## Offline et persistance locale
 
-> La feature `spot` s'appuie pour l'instant sur le cache natif de Firestore (voir la section Spot).
-
 Exigence : consultation hors-ligne des spots déjà chargés, navigation continue sans réseau, capture photo offline avec synchronisation différée.
 
-Stratégie attendue, implémentée dans les repositories :
+1. **Lecture** : la feature `spot` s'appuie sur le cache natif de Firestore (voir la section Spot). Une base locale comme source de vérité (stale-while-revalidate) reste à trancher par l'équipe (Drift, Isar, Hive…) et à documenter dans le README.
+2. **Images** : `CachedNetworkImage` pour le cache disque des images distantes.
+3. **Création hors-ligne** : implémentée par la file d'attente ci-dessous. L'édition et la suppression exigent le réseau (bouton désactivé).
 
-1. **Lecture** : la source de vérité exposée à l'UI est la base locale. Le remote rafraîchit le local en arrière-plan (stale-while-revalidate).
-2. **Écriture hors-ligne** : la création ou modification est enregistrée localement avec un statut `pendingSync` (photo stockée sur le disque de l'appareil), puis rejouée automatiquement au retour du réseau.
-3. **Images** : `CachedNetworkImage` pour le cache disque des images distantes.
+### File d'attente des spots créés hors ligne
 
-Le choix du moteur local (Drift, Isar, Hive…) reste à trancher par l'équipe et à documenter dans le README. La persistance offline native de Firestore aide, mais ne suffit pas pour les photos en attente d'upload.
+Le cache de Firestore sait mettre un document en attente, pas un fichier : une photo ne peut pas partir dans Storage sans réseau. D'où une file gérée par l'app (*outbox*).
+
+- **Mise en attente** : hors ligne, le bouton du formulaire devient « Enregistrer hors ligne ». `QueueSpot` valide le brouillon (l'adresse peut manquer : sans réseau on ne peut pas la chercher), fixe l'id du futur spot et l'ajoute à la file.
+- **Stockage** (`PendingSpotLocalDataSource`) : un fichier `pending_spots/queue.json` dans le dossier « documents » de l'app (`path_provider`), et une copie des photos dans `pending_spots/<spotId>/`. Les photos choisies vivent dans le cache de l'app, que le système peut vider : la copie les met à l'abri. Le fichier est écrit à côté puis renommé, pour ne jamais rester coupé en deux.
+- **Publication** (`SyncPendingSpots`) : du plus ancien au plus récent. Si l'adresse manquait, elle est cherchée à partir de la position. Pas de réseau (`NetworkFailure`) : on s'arrête, tout reste en attente. Autre refus : le spot passe en échec et les suivants continuent.
+- **Rejouer sans doublon** : l'id est fixé à la mise en attente et les photos portent des noms stables (`photo_<n>`), donc un envoi rejoué réécrit les mêmes fichiers et le même document. Si le spot existe déjà (`spotExists`, essai coupé juste avant le retrait de la file), il sort simplement de la file.
+- **Déclenchement** : `pendingSpotsSyncProvider`, gardé en vie par `SpotShareApp` (`ref.listen`), relance la publication au démarrage, à chaque retour du réseau (`isOnlineProvider`) et à chaque changement d'utilisateur. Un seul passage à la fois.
+- **Écran** : `PendingSpotsBanner` (pastille sur la carte) compte les spots en attente de l'utilisateur connecté et ouvre `PendingSpotsSheet`, où l'on peut retirer un spot ou renvoyer un spot refusé.
+- **Limite** : la publication n'a lieu que lorsque l'app est ouverte (pas de tâche de fond).
