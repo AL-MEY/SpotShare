@@ -19,6 +19,18 @@ class FirebaseAuthRepository implements AuthRepository {
   Stream<AppUser?> watchUser() => _auth.authStateChanges().map(_toAppUser);
 
   @override
+  Future<bool> isAdmin() async {
+    final user = _auth.currentUser;
+    if (user == null) return false;
+    try {
+      final token = await user.getIdTokenResult();
+      return token.claims?['admin'] == true;
+    } catch (e) {
+      throw _authFailure(e);
+    }
+  }
+
+  @override
   Future<void> signIn({required String email, required String password}) =>
       _guard(
         () =>

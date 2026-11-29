@@ -12,6 +12,7 @@ class FakeAuthRepository implements AuthRepository {
   AppUser? _user;
   Failure? failure;
   String? resetEmail;
+  bool admin = false;
   final _controller = StreamController<AppUser?>.broadcast();
 
   void _throwIfFailing() {
@@ -31,6 +32,9 @@ class FakeAuthRepository implements AuthRepository {
 
   @override
   Stream<AppUser?> watchUser() => _controller.stream;
+
+  @override
+  Future<bool> isAdmin() async => _user != null && admin;
 
   @override
   Future<void> signIn({required String email, required String password}) async {

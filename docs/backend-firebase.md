@@ -25,6 +25,22 @@ L'annulation par l'utilisateur n'est pas une erreur : `signInWithGoogle` se term
 
 Architecture côté app : [architecture.md](architecture.md#authentification).
 
+### Rôle administrateur
+
+Un administrateur peut supprimer n'importe quel spot (modération). Le rôle est un *custom claim* `admin: true` inscrit dans le jeton de connexion Firebase Auth : le jeton est signé par Firebase, personne ne peut se le donner depuis l'app.
+
+- **Le poser ou le retirer** (un membre de l'équipe, identifiants `gcloud auth application-default login` comme pour le seed) :
+
+  ```bash
+  npm --prefix functions run set-admin -- --project spotshare-dev-b6185 --uid <uid>
+  npm --prefix functions run set-admin -- --project spotshare-dev-b6185 --uid <uid> --revoke
+  ```
+
+  L'uid se lit dans la Console (Authentication → Utilisateurs). Le script (`functions/scripts/set-admin.ts`) n'accepte que les deux projets connus et conserve les autres claims de l'utilisateur.
+- **Les règles** le lisent sans lecture Firestore : `isAdmin()` dans `firestore.rules` (`request.auth.token.admin == true`).
+- **L'app** le lit avec `AuthRepository.isAdmin()` (`getIdTokenResult().claims`), exposé par `isAdminProvider`. Il ne sert qu'à afficher un bouton : seule la règle protège vraiment.
+- **Délai** : un jeton déjà émis garde ses anciens claims jusqu'à son renouvellement (une heure au plus) ou la reconnexion.
+
 ## Configuration
 
 - Un projet Firebase par flavor (`spotshare-dev-b6185` pour dev, `spotshare-b7f94` pour prod). La config de chaque flavor se génère avec `scripts/flutterfire-config.sh <flavor>`, jamais à la main : voir [flavors.md](flavors.md).
