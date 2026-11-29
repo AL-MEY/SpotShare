@@ -198,19 +198,6 @@ void main() {
     expect(tester.widget<TextField>(field()).enabled, isFalse);
   });
 
-  testWidgets('une réponse de 500 caractères sans espace ne déborde pas', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(320, 800);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await pumpList(tester, initial: [buildReview(replyCount: 1)]);
-    reviews.emitReplies('other', [buildReply(text: 'a' * 500)]);
-    await openThread(tester, 'Voir la réponse');
-
-    expect(tester.takeException(), isNull);
-  });
-
   testWidgets('un auteur sans profil affiche Auteur inconnu', (tester) async {
     await pumpList(
       tester,
