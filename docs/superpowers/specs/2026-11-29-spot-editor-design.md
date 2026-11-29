@@ -449,10 +449,10 @@ Du bas (le métier) vers le haut (l'écran) : chaque étape se teste seule, et c
 | 14 | Publication + bouton « + » sur la carte | `feat(map): open the spot form from the map` |
 | 15 | Mode édition + « Modifier » sur la fiche | `feat(spot-editor): edit your own spots` |
 | 16 | « Supprimer » sur la fiche (auteur ou admin) | `feat(spot-editor): delete a spot as its author or an admin` |
-| 17 | Hors ligne, domaine : `PendingSpot`, file d'attente, `QueueSpot`, `SyncPendingSpots` | `feat(spot-editor): add the offline outbox domain` |
-| 18 | Hors ligne, data : stockage local de la file et des photos (`path_provider`) | `feat(spot-editor): persist pending spots on the device` |
-| 19 | Hors ligne, écran : mise en attente, bandeau, liste, synchronisation au retour du réseau | `feat(spot-editor): queue spots offline and publish them when back online` |
-| 20 | Docs (ci-dessous) | `docs(spot-editor): document spot creation, editing and deletion` |
+| 17 | Hors ligne, domaine : `PendingSpot`, file d'attente, `QueueSpot`, `SyncPendingSpots` | `feat(spot-editor): queue spots created offline` |
+| 18 | Hors ligne, data : stockage local de la file et des photos (`path_provider`) | `feat(spot-editor): keep pending spots on the device` |
+| 19 | Hors ligne, écran : mise en attente, bandeau, liste, synchronisation au retour du réseau | `feat(spot-editor): publish offline spots when the network is back` |
+| 20 | Docs (ci-dessous) | `docs(spot-editor): document spot creation, editing and offline queue` |
 | 21 | Déploiement sur **dev** (règles puis Functions), secret de géocodage, premier admin, essai sur appareil | aucun commit ; lancé par un membre de l'équipe |
 
 Les étapes 4, 5 et 7 touchent `firestore.rules` et `functions/src/index.ts`, que la refonte des avis modifie aussi : les conflits seront réglés au moment de fusionner (décision du 2026-11-29).
@@ -476,9 +476,32 @@ Les étapes 4, 5 et 7 touchent `firestore.rules` et `functions/src/index.ts`, qu
 
 **Encore ouvertes** (un choix est proposé, le travail avance dessus sauf avis contraire)
 1. **Rôle admin par *custom claim*** (§4.8) plutôt qu'une collection `admins`.
-2. **File d'attente dans `shared_preferences` + `path_provider`** (§4.9), en attendant le choix d'équipe de la base locale du §2.6.
+2. **File d'attente dans un fichier JSON du dossier « documents »** (`path_provider`, §4.9), en attendant le choix d'équipe de la base locale du §2.6. Le plan prévoyait `shared_preferences` pour la liste et `path_provider` pour les photos : un seul fichier à côté des photos suffit, et tout se nettoie en supprimant un dossier.
 
 **À faire par l'équipe, pas par le code**
 - Créer le compte Geoapify et poser la clé : `firebase functions:secrets:set GEOCODING_API_KEY --project spotshare-dev-b6185`.
 - Désigner le premier admin avec le script `set-admin` une fois écrit.
 - Déployer règles et Functions sur dev.
+
+## 11. Écarts entre le plan et le code (mis à jour à la fin de la réalisation)
+
+Ce qui a changé en construisant, et pourquoi. Le reste du document décrit le plan d'origine.
+
+| Sujet | Plan | Réalisé | Pourquoi |
+|---|---|---|---|
+| Tags dans les règles | vérifiés un par un | vérifiés d'un seul coup (collés par des virgules puis redécoupés) | la limite de 1000 expressions par requête, découverte à l'émulateur (§4.7). Conséquence : pas de virgule dans un tag |
+| Médias à l'édition | chaque média doit être une photo du dossier de l'auteur | un média déjà en ligne peut être conservé tel quel | sinon un spot contenant une vidéo ne pourrait plus être modifié |
+| Compteurs à la création | `onSpotWritten` écrit `0` | `onSpotWritten` les recompte | l'ordre des déclencheurs n'est pas garanti : un `0` tardif écraserait une note déjà comptée |
+| Étape 5 | deux commits | un seul | les deux Functions partagent `index.ts` et la même doc |
+| Menu « Modifier / Supprimer » | un bouton écrit dans la fiche (`spot`) | `SpotOwnerMenu` dans `spot_editor`, branché par le routeur (`actionsBuilder`) | `spot` n'importe pas `spot_editor` : pas de dépendance circulaire entre les deux features. Même principe pour la pastille de la carte (`notice`) |
+| Erreurs des sections sans champ de texte | non précisé | `draftIssuesVisibleProvider` : visibles après un premier essai d'envoi | ne pas afficher « Ajoute une photo » avant que l'utilisateur ait eu le temps d'en ajouter une |
+| Providers | un fichier `spot_editor_providers.dart` | quatre fichiers (formulaire, lieu, annotation, file d'attente) | un fichier par sujet reste lisible ; les imports entre features passent toujours par `spot_editor_providers.dart` et `pending_spot_providers.dart` |
+| Annotation | `annotationProvider` (`Notifier<List<Stroke>>`) | `annotationStrokesProvider` + `annotationColorProvider` | la barre d'outils n'écoute que la couleur et « y a-t-il des traits ? », pas chaque point du trait |
+| Repository de géocodage | `functions_geocoding_repository.dart` | `firebase_geocoding_repository.dart` | même préfixe que les autres repositories du projet |
+| Stockage de la file | `shared_preferences` + `path_provider` | un fichier JSON dans le dossier « documents » (`path_provider` seul) | voir §10 |
+| Rejouer une création | « vérifier que le document existe » | `SpotEditorRepository.spotExists` | sans lui, un envoi rejoué serait une *modification* aux yeux des règles, et serait refusé |
+
+**Vérifié** : `fvm flutter analyze` sans remarque, `fvm flutter test` (482 tests), tests unitaires des Functions (36) et tests de règles à l'émulateur (60).
+
+**Pas encore vérifié sur un vrai appareil ni sur le projet Firebase dev** : l'appareil photo et la galerie, le tracé au doigt, la position GPS, l'appel réel à Geoapify, les déclencheurs `onSpotWritten` / `onSpotDeleted`, et la reprise de la file après un vrai redémarrage. C'est l'objet de l'étape 21.
+
