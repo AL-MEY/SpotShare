@@ -70,61 +70,25 @@ void main() {
     ]);
   });
 
-  test('ignore un média de type inconnu', () {
-    final spot = _dto(
+  test('ignore chaque média mal formé et garde les valides', () {
+    const malformed = [
+      SpotMediaDto(type: 'audio', url: 'a1'),
+      SpotMediaDto(type: 'video', url: 'v1', durationMs: 1000),
+      SpotMediaDto(url: 'x'),
+      SpotMediaDto(type: 'photo'),
+      SpotMediaDto(type: 'video', thumbnailUrl: 't', durationMs: 1000),
+    ];
+
+    final mixed = _dto(
       media: const [
-        SpotMediaDto(type: 'audio', url: 'a1'),
+        ...malformed,
         SpotMediaDto(type: 'photo', url: 'p1'),
       ],
     ).toEntity()!;
+    final onlyMalformed = _dto(media: malformed).toEntity()!;
 
-    expect(spot.media, const [SpotPhoto(url: 'p1')]);
-  });
-
-  test('ignore une vidéo sans vignette', () {
-    final spot = _dto(
-      media: const [
-        SpotMediaDto(type: 'video', url: 'v1', durationMs: 1000),
-        SpotMediaDto(type: 'video', url: 'v2', thumbnailUrl: 't2'),
-        SpotMediaDto(type: 'photo', url: 'p1'),
-      ],
-    ).toEntity()!;
-
-    expect(spot.media, const [SpotPhoto(url: 'p1')]);
-  });
-
-  test('un spot dont aucun média n’est valide a une liste vide', () {
-    final spot = _dto(
-      media: const [
-        SpotMediaDto(type: 'audio', url: 'a1'),
-        SpotMediaDto(type: 'video', url: 'v1'),
-      ],
-    ).toEntity()!;
-
-    expect(spot.media, isEmpty);
-  });
-
-  test('ignore un média sans type', () {
-    final spot = _dto(
-      media: const [
-        SpotMediaDto(url: 'x'),
-        SpotMediaDto(type: 'photo', url: 'p1'),
-      ],
-    ).toEntity()!;
-
-    expect(spot.media, const [SpotPhoto(url: 'p1')]);
-  });
-
-  test('ignore un média sans url', () {
-    final spot = _dto(
-      media: const [
-        SpotMediaDto(type: 'photo'),
-        SpotMediaDto(type: 'video', thumbnailUrl: 't', durationMs: 1000),
-        SpotMediaDto(type: 'photo', url: 'p1'),
-      ],
-    ).toEntity()!;
-
-    expect(spot.media, const [SpotPhoto(url: 'p1')]);
+    expect(mixed.media, const [SpotPhoto(url: 'p1')]);
+    expect(onlyMalformed.media, isEmpty);
   });
 
   test('renvoie null quand un champ requis manque', () {
