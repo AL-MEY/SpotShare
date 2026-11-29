@@ -16,14 +16,27 @@ class FakeSpotEditorRepository implements SpotEditorRepository {
   final updated = <SavedSpot>[];
   final deleted = <String>[];
 
-  Future<void> _beforeWrite() async {
-    final failure = this.failure;
+  // Échecs réservés à certains spots (par id), pour tester une file dont un seul élément est refusé.
+  final failingSpots = <String, Failure>{};
+
+  Future<void> _beforeWrite([String? spotId]) async {
+    final failure = this.failure ?? failingSpots[spotId];
     if (failure != null) throw failure;
     await gate?.future;
   }
 
+  // Ids considérés comme déjà publiés.
+  final existing = <String>{};
+
   @override
   String newSpotId() => nextId;
+
+  @override
+  Future<bool> spotExists(String spotId) async {
+    final failure = this.failure;
+    if (failure != null) throw failure;
+    return existing.contains(spotId);
+  }
 
   @override
   Future<void> createSpot(
@@ -31,7 +44,7 @@ class FakeSpotEditorRepository implements SpotEditorRepository {
     SpotDraft draft, {
     required String authorId,
   }) async {
-    await _beforeWrite();
+    await _beforeWrite(spotId);
     created.add((spotId: spotId, draft: draft, authorId: authorId));
   }
 

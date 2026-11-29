@@ -68,6 +68,13 @@ void main() {
     },
   );
 
+  test('spotExists dit si le document est déjà publié', () async {
+    await dataSource.createSpot('s1', _dto, authorId: 'uid');
+
+    expect(await dataSource.spotExists('s1'), isTrue);
+    expect(await dataSource.spotExists('ghost'), isFalse);
+  });
+
   test('createSpot écrit le document sous l\'id demandé', () async {
     await dataSource.createSpot('s1', _dto, authorId: 'uid');
 
