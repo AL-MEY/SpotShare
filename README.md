@@ -81,6 +81,6 @@ Cloud Functions (`functions/package.json`) :
 | `geofire-common` | Calcul du geohash d'un spot (précision 9), base des futures requêtes de proximité de la carte |
 | dev : `typescript` | Compilation du code des Functions (`npm run build`) |
 | dev : `tsx` | Exécution directe du script TypeScript de seed (`npm run seed`) |
-| dev : `@firebase/rules-unit-testing`, `firebase` | Tests des règles Firestore contre l'émulateur (`npm run test:rules`) |
+| dev : `@firebase/rules-unit-testing`, `firebase` | Tests des règles Firestore et Storage contre les émulateurs (`npm run test:rules`) |
 
 Choix écartés : `riverpod_generator` (incompatible avec `theme_tailor` 3.x, providers écrits à la main) ; moteur de base locale (Drift, Isar…) encore à trancher.

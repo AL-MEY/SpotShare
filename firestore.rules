@@ -27,9 +27,80 @@ service cloud.firestore {
       }
     }
 
-    // Spots : lecture seule côté client ; geohash et compteurs sont écrits par les Cloud Functions
+    // Le claim admin est posé par functions/scripts/set-admin.ts : personne ne peut se le donner
+    function isAdmin() {
+      return request.auth != null && request.auth.token.get('admin', false) == true;
+    }
+
+    // Spots : l'auteur écrit le contenu ; geohash et compteurs restent réservés aux Cloud Functions
     match /spots/{spotId} {
       allow read: if request.auth != null;
+      allow create: if isOwner(request.resource.data.authorId)
+        && spotId.matches('[A-Za-z0-9_-]{1,64}')
+        && request.resource.data.keys().hasOnly(spotContentKeys().concat(['authorId', 'createdAt', 'updatedAt']))
+        && request.resource.data.createdAt == request.time
+        && isValidSpot(request.resource.data, []);
+      // affectedKeys : seuls ces champs ont le droit d'avoir changé (protège authorId, createdAt, geohash, compteurs)
+      allow update: if isOwner(resource.data.authorId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(spotContentKeys().concat(['updatedAt']))
+        && isValidSpot(request.resource.data, resource.data.media);
+      // Sous-collections et fichiers sont nettoyés par la Function onSpotDeleted
+      allow delete: if isOwner(resource.data.authorId) || isAdmin();
+
+      function spotContentKeys() {
+        return ['title', 'description', 'category', 'address', 'location', 'media', 'tags'];
+      }
+
+      // published : médias déjà en ligne, qu'une édition peut conserver tels quels ([] à la création)
+      function isValidSpot(data, published) {
+        let media = data.media;
+        let count = media.size();
+        // Une nouvelle photo doit venir du dossier Storage de l'auteur pour ce spot : une URL externe est refusée
+        let ownPhotoUrl = 'https://firebasestorage[.]googleapis[.]com/v0/b/[^/]+/o/spots%2F' + data.authorId + '%2F' + spotId + '%2Fphoto_[0-9]+(_[0-9]+)?[.](jpg|jpeg|png|webp|heic)[?].*';
+        return data.title is string
+          && data.title.trim().size() >= 3
+          && data.title.size() <= 80
+          && data.description is string
+          && data.description.size() <= 2000
+          && data.category in ['cafe', 'viewpoint', 'streetArt', 'restaurant', 'park', 'other']
+          && data.address is string
+          && data.address.trim().size() >= 1
+          && data.address.size() <= 200
+          && data.location is latlng
+          && data.updatedAt == request.time
+          && areValidTags(data.tags)
+          && media is list
+          && count >= 1
+          && count <= 10
+          // Pas de boucle dans les règles : on vérifie chaque position qui existe.
+          // Une requête est limitée à 1000 expressions : garder ces contrôles courts (cas le plus coûteux testé dans rules.test.ts).
+          && isValidMedia(media[0], published, ownPhotoUrl)
+          && (count < 2 || isValidMedia(media[1], published, ownPhotoUrl))
+          && (count < 3 || isValidMedia(media[2], published, ownPhotoUrl))
+          && (count < 4 || isValidMedia(media[3], published, ownPhotoUrl))
+          && (count < 5 || isValidMedia(media[4], published, ownPhotoUrl))
+          && (count < 6 || isValidMedia(media[5], published, ownPhotoUrl))
+          && (count < 7 || isValidMedia(media[6], published, ownPhotoUrl))
+          && (count < 8 || isValidMedia(media[7], published, ownPhotoUrl))
+          && (count < 9 || isValidMedia(media[8], published, ownPhotoUrl))
+          && (count < 10 || isValidMedia(media[9], published, ownPhotoUrl));
+      }
+
+      function isValidMedia(item, published, ownPhotoUrl) {
+        return item in published
+          || (item.keys().hasOnly(['type', 'url']) && item.type == 'photo' && item.url.matches(ownPhotoUrl));
+      }
+
+      // Les tags sont collés avec des virgules pour être vérifiés d'un coup : chaque morceau fait 1 à 24 caractères.
+      // Redécoupés, ils doivent redonner la même liste : chaque tag est donc un texte sans virgule.
+      function areValidTags(tags) {
+        let joined = tags.join(',');
+        return tags is list
+          && tags.size() <= 10
+          && tags.toSet().size() == tags.size()
+          && (tags.size() == 0
+            || (joined.matches('[^,]{1,24}(,[^,]{1,24})*') && joined.split(',') == tags));
+      }
 
       match /reviews/{reviewId} {
         allow read: if request.auth != null;

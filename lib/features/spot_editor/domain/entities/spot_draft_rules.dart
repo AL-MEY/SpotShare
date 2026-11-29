@@ -60,16 +60,20 @@ abstract final class SpotDraftRules {
     ?tags(draft.tags),
   };
 
-  // « #Café » devient « café » ; null si le tag est vide ou trop long.
+  // « #Café » devient « café » ; null si le tag est vide, trop long ou contient une virgule (refusée par firestore.rules).
   static String? normalizeTag(String raw) {
     final tag = raw.trim().toLowerCase().replaceFirst(_leadingHashes, '');
     if (tag.isEmpty || tag.length > Spot.tagMaxLength) return null;
+    if (tag.contains(',')) return null;
     return tag;
   }
 
-  // Tags normalisés, sans doublon, dans l'ordre de saisie.
+  // Tags normalisés, sans doublon, dans l'ordre de saisie ; une virgule sépare deux tags.
   static List<String> cleanTags(Iterable<String> tags) {
-    final unique = {for (final tag in tags) ?normalizeTag(tag)};
+    final unique = {
+      for (final raw in tags)
+        for (final part in raw.split(',')) ?normalizeTag(part),
+    };
     return unique.toList();
   }
 

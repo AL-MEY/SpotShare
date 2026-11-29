@@ -234,7 +234,15 @@ match /spots/{spotId} {
 
 `affectedKeys().hasOnly([...])` est la garde importante de l'édition : « seuls ces champs ont le droit d'avoir changé ». Elle protège d'un coup `authorId`, `createdAt`, `geohash` et tous les compteurs, présents ou futurs.
 
-Les règles ne savent pas faire de boucle : pour valider chaque élément de `media` (10 au plus) et de `tags`, on appelle une petite fonction index par index (`i >= list.size() || estValide(list[i])`). C'est verbeux mais lisible, et testé à l'émulateur.
+Les règles ne savent pas faire de boucle : pour valider chaque élément de `media` (10 au plus), on appelle une petite fonction position par position (`count < 3 || isValidMedia(media[2], …)`). C'est verbeux mais lisible, et testé à l'émulateur.
+
+**Ce que l'émulateur a appris** (étape 4) : une requête est limitée à **1000 expressions évaluées**. La première version, qui vérifiait aussi les tags un par un, dépassait ce plafond avec 10 photos et 10 tags. D'où deux ajustements :
+- les tags sont vérifiés **d'un seul coup** : collés avec des virgules, comparés à un motif (`[^,]{1,24}` répété), puis redécoupés pour vérifier qu'on retombe sur la même liste. Conséquence : un tag ne contient pas de virgule, et `SpotDraftRules.cleanTags` coupe aux virgules ;
+- les valeurs réutilisées (`media`, sa taille, le motif d'URL) sont calculées une fois avec `let`.
+
+Marge mesurée ensuite : les contrôles des médias peuvent être doublés sans atteindre le plafond (pas triplés), et un test garde le cas le plus coûteux sous surveillance.
+
+**Médias à l'édition** : un média déjà présent dans le document (`item in resource.data.media`) peut être conservé tel quel ; seul un **nouveau** média doit être une photo du dossier de l'auteur. Sans cette exception, un spot contenant une vidéo (celles du seed) ne pourrait plus être modifié.
 
 **Règles Storage** : `spots/{uid}/{spotId}/{fichier}` : lecture pour tout connecté ; création **et remplacement** si `request.auth.uid == uid` (le remplacement sert quand un envoi hors ligne est rejoué, §4.9), nom conforme, image `jpeg` / `png` / `webp` / `heic`, moins de 10 Mo. Pas de suppression par le client : c'est la Function de suppression qui nettoie.
 
@@ -412,7 +420,7 @@ SpotEditorPage ──(Publier)──► spotEditorController ──► CreateSpo
 - **Data** : `spot_write_dto` n'écrit ni compteur ni `geohash` ; datasource avec `fake_cloud_firestore` (création, mise à jour partielle) et un mock `mocktail` de Storage ; le repository envoie les photos **avant** le document, n'envoie pas deux fois une photo déjà en ligne, et convertit une exception en `Failure`.
 - **Providers** : `SpotDraftNotifier` (ajout plafonné à 10 photos, remplacement après annotation, tag en double ignoré) ; contrôleur d'envoi `loading → data` et `loading → error` ; `annotationProvider` (annuler, effacer).
 - **Widgets** : erreur de titre visible pendant la frappe ; « Publier » sans photo signale la section Photos ; double tap sur « Publier » = une seule écriture ; mode édition pré-rempli ; « Modifier » absent pour un non-auteur ; « Publier » désactivé hors ligne ; un trait sur le canevas puis « Annuler » ; un écran en largeur tablette.
-- **Règles** (émulateur, `npm run test:rules`) : création valide acceptée ; refusée avec l'`authorId` d'un autre, un compteur, un `geohash`, un titre de 2 ou 81 caractères, 0 ou 11 médias, une URL hors de son dossier Storage, une catégorie inconnue ; édition refusée pour un non-auteur ou si `authorId` / `createdAt` / un compteur change ; Storage : dossier d'un autre refusé, fichier trop lourd refusé.
+- **Règles** (émulateurs Firestore et Storage, `npm run test:rules`) : création valide acceptée, y compris aux bornes (10 photos, 10 tags) ; refusée avec l'`authorId` d'un autre, un compteur, un `geohash`, un titre de 2 ou 81 caractères, 0 ou 11 médias, une URL hors de son dossier Storage, une catégorie inconnue, un tag vide, trop long, en double ou avec virgule ; édition refusée pour un non-auteur (même admin) ou si `authorId` / `createdAt` / un compteur change ; Storage : dossier d'un autre refusé, nom ou type non conforme refusé, fichier trop lourd refusé.
 - **Functions** : transformation de la réponse du service de géocodage ; `onSpotWritten` pose les compteurs à la création et ne réécrit rien si rien n'a changé.
 - **Suppression** : `SpotPermissions` (auteur, admin, autre, visiteur) ; « Supprimer » visible pour l'auteur et pour un admin, absent pour un autre ; confirmation puis retour à la carte ; règles : suppression acceptée pour l'auteur et pour un jeton `admin: true`, refusée pour un autre, et un utilisateur ne peut pas s'écrire un rôle.
 - **Hors ligne** : `QueueSpot` accepte une adresse vide et fixe l'id ; `SyncPendingSpots` publie dans l'ordre, s'arrête sur `NetworkFailure`, marque « échec » sur une autre erreur, retire sans réécrire un spot déjà publié, complète une adresse vide ; la file survit à une relecture depuis le stockage (aller-retour JSON) ; widget : hors ligne le bouton met en attente, le bandeau compte les spots, le retour du réseau vide la file.
