@@ -172,7 +172,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
   }
 
-  testWidgets('à 1024 px de large, la galerie et les infos sont côte à côte', (
+  testWidgets('à 1024 px : galerie à gauche, en-tête et avis à droite', (
     tester,
   ) async {
     setSurface(tester, const Size(1024, 768));
@@ -181,10 +181,14 @@ void main() {
     await tester.pumpAndSettle();
 
     final gallery = tester.getTopLeft(find.byType(SpotGallery));
-    final header = tester.getTopLeft(find.byType(SpotHeader));
-    expect(gallery.dx, lessThan(header.dx));
+    final galleryRight = tester.getTopRight(find.byType(SpotGallery)).dx;
     final galleryBottom = tester.getBottomLeft(find.byType(SpotGallery)).dy;
+    final header = tester.getTopLeft(find.byType(SpotHeader));
+    final reviews = tester.getTopLeft(find.textContaining('Avis ('));
+    expect(gallery.dx, lessThan(header.dx));
     expect(header.dy, lessThan(galleryBottom));
+    expect(reviews.dx, greaterThanOrEqualTo(galleryRight));
+    expect(reviews.dy, lessThan(galleryBottom));
   });
 
   testWidgets('la fiche affiche Avis (N) et l’éditeur de ton avis', (
@@ -212,42 +216,18 @@ void main() {
     expect(find.text('Ta note'), findsNothing);
   });
 
-  testWidgets('à 1024 px, la section avis est dans la colonne de droite', (
-    tester,
-  ) async {
-    setSurface(tester, const Size(1024, 768));
-    final container = await pumpSpotApp(tester);
-    container.read(routerProvider).go(AppRoutes.spotDetail(spotId));
-    await tester.pumpAndSettle();
+  for (final size in const [Size(390, 844), Size(700, 900)]) {
+    testWidgets('à ${size.width.toInt()} px : galerie au-dessus des infos', (
+      tester,
+    ) async {
+      setSurface(tester, size);
+      final container = await pumpSpotApp(tester);
+      container.read(routerProvider).go(AppRoutes.spotDetail(spotId));
+      await tester.pumpAndSettle();
 
-    final title = tester.getTopLeft(find.textContaining('Avis ('));
-    final galleryRight = tester.getTopRight(find.byType(SpotGallery)).dx;
-    final galleryBottom = tester.getBottomLeft(find.byType(SpotGallery)).dy;
-    expect(title.dx, greaterThanOrEqualTo(galleryRight));
-    expect(title.dy, lessThan(galleryBottom));
-  });
-
-  testWidgets('à 390 px de large, la galerie est au-dessus des infos', (
-    tester,
-  ) async {
-    setSurface(tester, const Size(390, 844));
-    final container = await pumpSpotApp(tester);
-    container.read(routerProvider).go(AppRoutes.spotDetail(spotId));
-    await tester.pumpAndSettle();
-
-    final gallery = tester.getTopLeft(find.byType(SpotGallery));
-    final header = tester.getTopLeft(find.byType(SpotHeader));
-    expect(gallery.dy, lessThan(header.dy));
-  });
-
-  testWidgets('à 700 px de large, la fiche reste empilée', (tester) async {
-    setSurface(tester, const Size(700, 900));
-    final container = await pumpSpotApp(tester);
-    container.read(routerProvider).go(AppRoutes.spotDetail(spotId));
-    await tester.pumpAndSettle();
-
-    final gallery = tester.getTopLeft(find.byType(SpotGallery));
-    final header = tester.getTopLeft(find.byType(SpotHeader));
-    expect(gallery.dy, lessThan(header.dy));
-  });
+      final gallery = tester.getTopLeft(find.byType(SpotGallery));
+      final header = tester.getTopLeft(find.byType(SpotHeader));
+      expect(gallery.dy, lessThan(header.dy));
+    });
+  }
 }
