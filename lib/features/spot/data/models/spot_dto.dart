@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-// Valeur non textuelle traitée comme absente, le mapper ignorera le média.
+// Valeur non textuelle traitée comme absente.
 String? _string(Object? value) => value is String ? value : null;
 
 class SpotMediaDto {

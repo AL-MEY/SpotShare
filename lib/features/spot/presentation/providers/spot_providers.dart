@@ -96,7 +96,7 @@ final myReviewProvider = StreamProvider.autoDispose.family<SpotReview?, String>(
   retry: (_, _) => null,
 );
 
-// Taille de page courante d'une liste paginée (avis ou réponses).
+// Nombre d'éléments demandés, augmenté de pageSize à chaque showMore().
 class PageLimit extends Notifier<int> {
   static const pageSize = 20;
 
