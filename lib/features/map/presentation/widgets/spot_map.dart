@@ -8,7 +8,6 @@ import 'package:spotshare/features/map/presentation/providers/map_providers.dart
 import 'package:spotshare/features/map/presentation/widgets/spot_markers_layer.dart';
 import 'package:spotshare/features/spot/domain/entities/geo_position.dart';
 
-// Carte MapLibre inclinée ; le style vient du thème, les marqueurs sont des widgets.
 class SpotMap extends ConsumerWidget {
   const SpotMap({super.key, required this.center, this.bottomInset = 0});
 

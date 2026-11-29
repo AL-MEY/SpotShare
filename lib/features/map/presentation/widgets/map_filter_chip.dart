@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 
-// Pastille de filtre flottante : pleine quand elle est sélectionnée.
 class MapFilterChip extends StatelessWidget {
   const MapFilterChip({
     super.key,

@@ -7,7 +7,6 @@ import 'package:spotshare/features/map/presentation/widgets/pin_painter.dart';
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
-// Marqueur d'un spot : le toucher le sélectionne et recentre la carte dessus.
 class SpotPin extends ConsumerWidget {
   const SpotPin({super.key, required this.spot, required this.selected});
 

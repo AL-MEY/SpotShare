@@ -5,7 +5,6 @@ import 'package:spotshare/features/map/presentation/widgets/map_overlays.dart';
 import 'package:spotshare/features/map/presentation/widgets/nearby_spots_panel.dart';
 import 'package:spotshare/features/map/presentation/widgets/nearby_spots_sheet.dart';
 
-// Accueil : la carte des spots autour de soi. Panneau en bas sur téléphone, colonne à gauche sur écran large.
 class MapPage extends StatelessWidget {
   const MapPage({super.key});
 

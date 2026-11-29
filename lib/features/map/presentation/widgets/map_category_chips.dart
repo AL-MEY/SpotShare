@@ -7,7 +7,6 @@ import 'package:spotshare/features/map/presentation/widgets/map_filter_chip.dart
 import 'package:spotshare/features/spot/domain/entities/spot_category.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
-// « Tous » puis une pastille par catégorie, en défilement horizontal.
 class MapCategoryChips extends ConsumerWidget {
   const MapCategoryChips({super.key});
 

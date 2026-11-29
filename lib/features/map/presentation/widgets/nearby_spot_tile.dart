@@ -10,7 +10,6 @@ import 'package:spotshare/features/map/presentation/widgets/spot_rating_label.da
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
-// Ligne d'un spot proche ; ouvre la fiche avec la transition Hero de la vignette.
 class NearbySpotTile extends StatelessWidget {
   const NearbySpotTile({
     super.key,

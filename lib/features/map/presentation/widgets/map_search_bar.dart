@@ -5,7 +5,6 @@ import 'package:spotshare/features/map/presentation/providers/map_providers.dart
 import 'package:spotshare/features/map/presentation/widgets/map_profile_button.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
-// Recherche flottante : filtre les spots proches à chaque frappe.
 class MapSearchBar extends ConsumerWidget {
   const MapSearchBar({super.key});
 

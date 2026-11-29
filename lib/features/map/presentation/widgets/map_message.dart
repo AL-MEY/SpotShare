@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 
-// Message centré du panneau (vide, erreur), avec une action facultative.
 class MapMessage extends StatelessWidget {
   const MapMessage({
     super.key,

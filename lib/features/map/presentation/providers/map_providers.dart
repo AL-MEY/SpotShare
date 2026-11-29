@@ -42,7 +42,6 @@ final userPositionProvider = FutureProvider.autoDispose<GeoPosition>(
   retry: (_, _) => null,
 );
 
-// Centre initial de la carte : la position, sinon le centre de repli.
 final mapCenterProvider = FutureProvider.autoDispose<GeoPosition>((ref) async {
   try {
     return await ref.watch(userPositionProvider.future);
@@ -124,7 +123,6 @@ class MapSearchQuery extends Notifier<String> {
   void update(String query) => state = query;
 }
 
-// Spots de la zone après filtre par catégorie et par texte.
 final visibleSpotsProvider = Provider.autoDispose<AsyncValue<List<Spot>>>((
   ref,
 ) {
@@ -186,7 +184,6 @@ final mapTiltedProvider = NotifierProvider.autoDispose<MapTilted, bool>(
   MapTilted.new,
 );
 
-// Vue en relief (3D) ou à plat (2D) ; en relief à l'ouverture.
 class MapTilted extends Notifier<bool> {
   @override
   bool build() => true;

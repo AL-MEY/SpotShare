@@ -5,7 +5,6 @@ import 'package:spotshare/features/map/presentation/widgets/map_locate_button.da
 import 'package:spotshare/features/map/presentation/widgets/map_search_bar.dart';
 import 'package:spotshare/features/map/presentation/widgets/map_tilt_button.dart';
 
-// Commandes flottantes au-dessus de la carte : recherche, filtres, recentrage, bascule 2D / 3D.
 class MapOverlays extends StatelessWidget {
   const MapOverlays({super.key});
 

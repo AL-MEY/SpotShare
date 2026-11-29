@@ -6,7 +6,7 @@ import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/features/map/presentation/providers/map_providers.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
-// Bandeau affiché quand la position est refusée ou introuvable : la carte reste utilisable sur le centre de repli.
+// Position refusée ou introuvable : la carte reste utilisable sur Paris.
 class LocationNotice extends ConsumerWidget {
   const LocationNotice({super.key});
 

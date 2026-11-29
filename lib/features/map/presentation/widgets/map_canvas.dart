@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/features/map/presentation/providers/map_providers.dart';
 
-// La carte une fois son centre connu ; un fond uni en attendant.
 class MapCanvas extends ConsumerWidget {
   const MapCanvas({super.key, this.bottomInset = 0});
 

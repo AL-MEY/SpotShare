@@ -5,7 +5,6 @@ import 'package:spotshare/features/map/presentation/providers/map_providers.dart
 import 'package:spotshare/features/map/presentation/widgets/location_notice.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
-// Titre du panneau : nombre de spots affichés, autour de soi ou dans la zone où la carte a été déplacée.
 class NearbySpotsHeader extends ConsumerWidget {
   const NearbySpotsHeader({super.key});
 

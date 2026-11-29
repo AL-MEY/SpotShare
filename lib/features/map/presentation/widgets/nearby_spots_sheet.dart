@@ -5,7 +5,6 @@ import 'package:spotshare/features/map/presentation/widgets/nearby_spots_list.da
 import 'package:spotshare/features/map/presentation/widgets/sheet_grabber.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
-// Panneau du bas, à tirer : replié il laisse voir la carte, déplié il montre toute la liste.
 class NearbySpotsSheet extends StatefulWidget {
   const NearbySpotsSheet({super.key});
 

@@ -5,7 +5,6 @@ import 'package:spotshare/features/auth/presentation/providers/auth_providers.da
 import 'package:spotshare/features/profile/presentation/providers/profile_providers.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
-// Initiale du profil ; ouvre un menu avec la déconnexion.
 class MapProfileButton extends ConsumerWidget {
   const MapProfileButton({super.key});
 

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 
-// Position de l'utilisateur : point plein, toujours face à l'écran.
 class UserLocationDot extends StatelessWidget {
   const UserLocationDot({super.key});
 

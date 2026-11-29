@@ -10,7 +10,6 @@ import 'package:spotshare/features/map/presentation/widgets/nearby_spot_tile.dar
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
-// Sliver des spots proches : chargement, erreur, vide ou liste (spot sélectionné en tête).
 class NearbySpotsList extends ConsumerWidget {
   const NearbySpotsList({super.key});
 

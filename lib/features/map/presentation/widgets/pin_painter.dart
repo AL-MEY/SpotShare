@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-// Épingle en goutte : pointe en bas au centre, ombre portée au sol.
 class PinPainter extends CustomPainter {
   const PinPainter({
     required this.fill,

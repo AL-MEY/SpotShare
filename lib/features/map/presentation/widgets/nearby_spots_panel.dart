@@ -3,7 +3,6 @@ import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/features/map/presentation/widgets/nearby_spots_header.dart';
 import 'package:spotshare/features/map/presentation/widgets/nearby_spots_list.dart';
 
-// Liste des spots proches en colonne fixe, pour les écrans larges.
 class NearbySpotsPanel extends StatelessWidget {
   const NearbySpotsPanel({super.key});
 

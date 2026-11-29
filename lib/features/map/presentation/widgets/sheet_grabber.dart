@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 
-// Poignée du panneau : se tire, et se touche pour déplier ou replier la liste.
 class SheetGrabber extends StatelessWidget {
   const SheetGrabber({super.key, required this.label, required this.onTap});
 

@@ -1,6 +1,5 @@
 import 'package:spotshare/features/spot/domain/entities/geo_position.dart';
 
-// Disque dans lequel on cherche des spots.
 class SearchArea {
   const SearchArea({required this.center, required this.radiusInMeters});
 
