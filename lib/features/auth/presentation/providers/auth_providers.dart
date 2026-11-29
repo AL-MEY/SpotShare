@@ -24,6 +24,12 @@ final currentUserIdProvider = Provider<String?>((ref) {
   return ref.watch(authRepositoryProvider).currentUser?.id;
 });
 
+// Relu à chaque changement d'utilisateur ; sert à montrer un bouton, les règles Firestore restent la vraie protection.
+final isAdminProvider = FutureProvider<bool>((ref) {
+  ref.watch(authStateProvider);
+  return ref.watch(authRepositoryProvider).isAdmin();
+});
+
 final signInProvider = Provider(
   (ref) => SignIn(ref.watch(authRepositoryProvider)),
 );

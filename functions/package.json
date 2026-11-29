@@ -9,7 +9,8 @@
     "build": "tsc",
     "test": "node --test \"lib/test/!(rules).test.js\"",
     "test:rules": "firebase emulators:exec --only firestore,storage --project demo-spotshare '\"$npm_node_execpath\" --test lib/test/rules.test.js'",
-    "seed": "tsx scripts/seed.ts"
+    "seed": "tsx scripts/seed.ts",
+    "set-admin": "tsx scripts/set-admin.ts"
   },
   "dependencies": {
     "firebase-admin": "^14.5.1",

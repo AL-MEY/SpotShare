@@ -5,6 +5,9 @@ abstract interface class AuthRepository {
 
   Stream<AppUser?> watchUser();
 
+  // Rôle posé côté serveur dans le jeton de connexion ; faux pour un visiteur.
+  Future<bool> isAdmin();
+
   Future<void> signIn({required String email, required String password});
 
   Future<void> signInWithGoogle();

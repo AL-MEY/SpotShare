@@ -18,6 +18,8 @@ class _MockUser extends Mock implements User {}
 
 class _MockUserCredential extends Mock implements UserCredential {}
 
+class _MockIdTokenResult extends Mock implements IdTokenResult {}
+
 void main() {
   late _MockFirebaseAuth auth;
   late _MockGoogleSignIn google;
@@ -163,5 +165,48 @@ void main() {
       repository.signUp(email: 'a@b.c', password: 'pw'),
       throwsA(isA<EmailAlreadyUsedFailure>()),
     );
+  });
+
+  group('isAdmin', () {
+    void whenClaimsAre(Map<String, dynamic>? claims) {
+      final user = _MockUser();
+      final token = _MockIdTokenResult();
+      when(() => token.claims).thenReturn(claims);
+      when(user.getIdTokenResult).thenAnswer((_) async => token);
+      when(() => auth.currentUser).thenReturn(user);
+    }
+
+    test('est vrai quand le jeton porte admin: true', () async {
+      whenClaimsAre({'admin': true});
+
+      expect(await repository.isAdmin(), isTrue);
+    });
+
+    test('est faux sans le claim, ou s’il ne vaut pas true', () async {
+      for (final claims in [
+        null,
+        <String, dynamic>{},
+        {'admin': 'true'},
+      ]) {
+        whenClaimsAre(claims);
+
+        expect(await repository.isAdmin(), isFalse);
+      }
+    });
+
+    test('est faux pour un visiteur', () async {
+      when(() => auth.currentUser).thenReturn(null);
+
+      expect(await repository.isAdmin(), isFalse);
+    });
+
+    test('convertit une erreur de jeton en Failure', () {
+      final user = _MockUser();
+      when(user.getIdTokenResult)
+          .thenThrow(FirebaseAuthException(code: 'network-request-failed'));
+      when(() => auth.currentUser).thenReturn(user);
+
+      expect(repository.isAdmin(), throwsA(isA<NetworkFailure>()));
+    });
   });
 }
