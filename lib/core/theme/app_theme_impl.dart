@@ -10,11 +10,14 @@ abstract final class _Palette {
   static const neutral500 = Color(0xFFA3ADC2);
   static const neutral600 = Color(0xFF6B7690);
   static const neutral700 = Color(0xFF566079);
-  static const neutral800 = Color(0xFF2B3A5E);
-  static const neutral900 = Color(0xFF1F2D4F);
   static const neutral1000 = Color(0xFF172340);
   static const neutral1100 = Color(0xFF14213D);
   static const neutral1200 = Color(0xFF0E1526);
+  static const graphite100 = Color(0xFFE6E8EB);
+  static const graphite200 = Color(0xFF30353D);
+  static const graphite300 = Color(0xFF262A30);
+  static const graphite400 = Color(0xFF1A1D21);
+  static const graphite500 = Color(0xFF101214);
   static const neutralAlpha30 = Color.fromRGBO(14, 21, 38, 0.3);
   static const neutralAlpha40 = Color.fromRGBO(14, 21, 38, 0.4);
   static const neutralAlpha60 = Color.fromRGBO(14, 21, 38, 0.6);
@@ -65,22 +68,23 @@ const _lightColors = AppColorsTheme(
   mapBuildingTall: _Palette.slate200,
 );
 
+// Interface en gris neutre, carte en bleu : la nuit n'est pas un camaïeu de bleus.
 const _darkColors = AppColorsTheme(
-  background: _Palette.neutral1200,
-  surface: _Palette.neutral1000,
-  surfaceMuted: _Palette.neutral900,
+  background: _Palette.graphite500,
+  surface: _Palette.graphite400,
+  surfaceMuted: _Palette.graphite300,
   foreground: _Palette.neutral200,
   foregroundMuted: _Palette.neutral500,
   border: _Palette.neutral600,
-  borderSubtle: _Palette.neutral800,
+  borderSubtle: _Palette.graphite200,
   action: _Palette.neutral200,
-  onAction: _Palette.neutral1200,
+  onAction: _Palette.graphite500,
   accent: _Palette.brand100,
   onAccent: _Palette.brand300,
   error: _Palette.error100,
   focus: _Palette.neutral200,
-  inverse: _Palette.neutral300,
-  onInverse: _Palette.neutral1000,
+  inverse: _Palette.graphite100,
+  onInverse: _Palette.graphite400,
   scrim: _Palette.neutralAlpha60,
   onMedia: _Palette.neutral100,
   mediaButton: _Palette.neutralAlpha30,
@@ -212,7 +216,7 @@ const _darkShadows = AppShadowsTheme(
   ],
   focusRing: [
     BoxShadow(color: _Palette.neutral200, spreadRadius: 4),
-    BoxShadow(color: _Palette.neutral1200, spreadRadius: 2),
+    BoxShadow(color: _Palette.graphite500, spreadRadius: 2),
   ],
 );
 
