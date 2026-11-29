@@ -17,7 +17,6 @@ Spot buildSpot({List<SpotMedia>? media, List<String>? tags}) => Spot(
   createdAt: DateTime(2026, 11, 23),
   averageRating: 4.5,
   ratingCount: 2,
-  commentCount: 1,
   favoriteCount: 2,
 );
 
@@ -54,7 +53,6 @@ void main() {
   test('copyWith remplace favoriteCount et garde le reste', () {
     final spot = buildSpot().copyWith(favoriteCount: 9);
     expect(spot.favoriteCount, 9);
-    expect(spot.commentCount, 1);
     expect(spot, isNot(buildSpot()));
   });
 }

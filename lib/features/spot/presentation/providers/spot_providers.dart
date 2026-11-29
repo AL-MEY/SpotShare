@@ -70,7 +70,6 @@ final spotProvider = StreamProvider.autoDispose.family<Spot, String>(
 Spot withoutServerFields(Spot spot) => spot.copyWith(
   averageRating: 0,
   ratingCount: 0,
-  commentCount: 0,
   favoriteCount: 0,
   clearGeohash: true,
 );

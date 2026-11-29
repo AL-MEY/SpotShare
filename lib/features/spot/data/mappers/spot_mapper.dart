@@ -24,7 +24,6 @@ extension SpotDtoMapper on SpotDto {
     createdAt: createdAt,
     averageRating: averageRating,
     ratingCount: ratingCount,
-    commentCount: commentCount,
     favoriteCount: favoriteCount,
     geohash: geohash,
   );

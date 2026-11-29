@@ -36,7 +36,6 @@ class SpotDto {
     required this.createdAt,
     required this.averageRating,
     required this.ratingCount,
-    required this.commentCount,
     required this.favoriteCount,
     this.geohash,
   });
@@ -61,7 +60,6 @@ class SpotDto {
       createdAt: (data['createdAt'] as Timestamp).toDate(),
       averageRating: (data['averageRating'] as num?)?.toDouble() ?? 0,
       ratingCount: (data['ratingCount'] as num?)?.toInt() ?? 0,
-      commentCount: (data['commentCount'] as num?)?.toInt() ?? 0,
       favoriteCount: (data['favoriteCount'] as num?)?.toInt() ?? 0,
       geohash: data['geohash'] as String?,
     );
@@ -79,7 +77,6 @@ class SpotDto {
   final DateTime createdAt;
   final double averageRating;
   final int ratingCount;
-  final int commentCount;
   final int favoriteCount;
   final String? geohash;
 }

@@ -82,7 +82,6 @@ void main() {
       final withCounters = buildSpot(
         averageRating: 4,
         ratingCount: 3,
-        commentCount: 2,
         favoriteCount: 1,
         geohash: 'u09tvw0',
       );

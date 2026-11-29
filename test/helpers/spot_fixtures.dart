@@ -24,7 +24,6 @@ Spot buildSpot({
   DateTime? createdAt,
   double averageRating = 0,
   int ratingCount = 0,
-  int commentCount = 0,
   int favoriteCount = 0,
   String? geohash,
 }) => Spot(
@@ -45,7 +44,6 @@ Spot buildSpot({
   createdAt: createdAt ?? DateTime(2026, 11),
   averageRating: averageRating,
   ratingCount: ratingCount,
-  commentCount: commentCount,
   favoriteCount: favoriteCount,
   geohash: geohash,
 );

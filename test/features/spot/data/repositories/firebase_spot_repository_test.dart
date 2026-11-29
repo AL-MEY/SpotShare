@@ -23,7 +23,6 @@ final _dto = SpotDto(
   createdAt: DateTime(2026, 11),
   averageRating: 0,
   ratingCount: 0,
-  commentCount: 0,
   favoriteCount: 0,
 );
 
@@ -101,7 +100,6 @@ void main() {
       createdAt: DateTime(2026, 11),
       averageRating: 0,
       ratingCount: 0,
-      commentCount: 0,
       favoriteCount: 0,
     );
 

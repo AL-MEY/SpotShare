@@ -198,7 +198,7 @@ void main() {
     final title = tester.widget<Text>(find.text('Café du coin'));
     expect(find.text('4,0 (2 avis)'), findsOneWidget);
 
-    spots.emit(buildSpot(averageRating: 3, ratingCount: 3, commentCount: 9));
+    spots.emit(buildSpot(averageRating: 3, ratingCount: 3));
     await tester.pumpAndSettle();
 
     expect(find.text('3,0 (3 avis)'), findsOneWidget);
@@ -241,11 +241,11 @@ void main() {
       await tester.pumpAndSettle();
       builds = 0;
 
-      spots.emit(buildSpot(averageRating: 4, ratingCount: 2, commentCount: 9));
+      spots.emit(buildSpot(averageRating: 4, ratingCount: 2));
       await tester.pumpAndSettle();
       expect(builds, 0);
 
-      spots.emit(buildSpot(averageRating: 3, ratingCount: 3, commentCount: 9));
+      spots.emit(buildSpot(averageRating: 3, ratingCount: 3));
       await tester.pumpAndSettle();
       expect(builds, 1);
       expect(find.text('3,0 (3 avis)'), findsOneWidget);

@@ -16,7 +16,6 @@ class Spot {
     required this.createdAt,
     required this.averageRating,
     required this.ratingCount,
-    required this.commentCount,
     required this.favoriteCount,
     this.geohash,
   });
@@ -41,7 +40,6 @@ class Spot {
   final DateTime createdAt;
   final double averageRating;
   final int ratingCount;
-  final int commentCount;
   final int favoriteCount;
   // Écrit par la Cloud Function ; null tant qu'elle ne l'a pas calculé.
   final String? geohash;
@@ -49,7 +47,6 @@ class Spot {
   Spot copyWith({
     double? averageRating,
     int? ratingCount,
-    int? commentCount,
     int? favoriteCount,
     bool clearGeohash = false,
   }) => Spot(
@@ -65,7 +62,6 @@ class Spot {
     createdAt: createdAt,
     averageRating: averageRating ?? this.averageRating,
     ratingCount: ratingCount ?? this.ratingCount,
-    commentCount: commentCount ?? this.commentCount,
     favoriteCount: favoriteCount ?? this.favoriteCount,
     geohash: clearGeohash ? null : geohash,
   );
@@ -87,7 +83,6 @@ class Spot {
       other.createdAt == createdAt &&
       other.averageRating == averageRating &&
       other.ratingCount == ratingCount &&
-      other.commentCount == commentCount &&
       other.favoriteCount == favoriteCount &&
       other.geohash == geohash;
 
@@ -105,7 +100,6 @@ class Spot {
     createdAt,
     averageRating,
     ratingCount,
-    commentCount,
     favoriteCount,
     geohash,
   );

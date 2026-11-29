@@ -20,7 +20,6 @@ SpotDto _dto({String category = 'cafe', List<SpotMediaDto> media = const []}) =>
       createdAt: DateTime(2026, 11),
       averageRating: 4.5,
       ratingCount: 2,
-      commentCount: 1,
       favoriteCount: 4,
       geohash: 'u09tunq6q',
     );
@@ -38,7 +37,6 @@ void main() {
     expect(spot.tags, ['calme']);
     expect(spot.averageRating, 4.5);
     expect(spot.ratingCount, 2);
-    expect(spot.commentCount, 1);
     expect(spot.favoriteCount, 4);
     expect(spot.geohash, 'u09tunq6q');
   });

@@ -63,7 +63,6 @@ void main() {
         buildSpot(
           averageRating: 4,
           ratingCount: 3,
-          commentCount: 5,
           favoriteCount: 6,
           geohash: 'u09tunq6q',
         ),
