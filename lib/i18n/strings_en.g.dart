@@ -278,6 +278,7 @@ class _Translations$spotEditor$en extends Translations$spotEditor$fr {
 	@override late final _Translations$spotEditor$tags$en tags = _Translations$spotEditor$tags$en._(_root);
 	@override late final _Translations$spotEditor$discard$en discard = _Translations$spotEditor$discard$en._(_root);
 	@override late final _Translations$spotEditor$photos$en photos = _Translations$spotEditor$photos$en._(_root);
+	@override late final _Translations$spotEditor$annotation$en annotation = _Translations$spotEditor$annotation$en._(_root);
 }
 
 // Path: errors.network
@@ -555,6 +556,22 @@ class _Translations$spotEditor$photos$en extends Translations$spotEditor$photos$
 	@override String get unreadable => 'Preview unavailable';
 }
 
+// Path: spotEditor.annotation
+class _Translations$spotEditor$annotation$en extends Translations$spotEditor$annotation$fr {
+	_Translations$spotEditor$annotation$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Annotate';
+	@override String get hint => 'Draw on the photo with your finger.';
+	@override String get done => 'Done';
+	@override String get undo => 'Undo the last stroke';
+	@override String get clear => 'Clear all';
+	@override String color({required Object n}) => 'Color ${n}';
+	@override String get canvas => 'Photo to annotate';
+}
+
 /// The flat map containing all translations for locale <en>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -728,6 +745,13 @@ extension on TranslationsEn {
 			'spotEditor.photos.counter' => ({required Object count, required Object max}) => '${count} of ${max}',
 			'spotEditor.photos.video' => 'Video',
 			'spotEditor.photos.unreadable' => 'Preview unavailable',
+			'spotEditor.annotation.title' => 'Annotate',
+			'spotEditor.annotation.hint' => 'Draw on the photo with your finger.',
+			'spotEditor.annotation.done' => 'Done',
+			'spotEditor.annotation.undo' => 'Undo the last stroke',
+			'spotEditor.annotation.clear' => 'Clear all',
+			'spotEditor.annotation.color' => ({required Object n}) => 'Color ${n}',
+			'spotEditor.annotation.canvas' => 'Photo to annotate',
 			_ => null,
 		};
 	}

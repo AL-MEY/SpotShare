@@ -215,3 +215,11 @@ spotEditor:
     counter: ${count} sur ${max}
     video: Vidéo
     unreadable: Aperçu indisponible
+  annotation:
+    title: Annoter
+    hint: Dessine sur la photo avec ton doigt.
+    done: Terminer
+    undo: Annuler le dernier trait
+    clear: Tout effacer
+    color: Couleur ${n}
+    canvas: Photo à annoter

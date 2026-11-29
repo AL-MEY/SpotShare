@@ -6,9 +6,16 @@ import 'package:spotshare/i18n/strings.g.dart';
 
 // Le spot à modifier est introuvable, n'est pas le nôtre, ou n'a pas pu être chargé.
 class SpotEditorUnavailable extends StatelessWidget {
-  const SpotEditorUnavailable({required this.failure, this.onRetry, super.key});
+  const SpotEditorUnavailable({
+    required this.failure,
+    this.title,
+    this.onRetry,
+    super.key,
+  });
 
   final Failure failure;
+  // Titre de la barre ; par défaut celui de l'édition.
+  final String? title;
   final VoidCallback? onRetry;
 
   @override
@@ -17,7 +24,7 @@ class SpotEditorUnavailable extends StatelessWidget {
     final theme = context.appTheme;
     final onRetry = this.onRetry;
     return Scaffold(
-      appBar: AppBar(title: Text(t.spotEditor.editTitle)),
+      appBar: AppBar(title: Text(title ?? t.spotEditor.editTitle)),
       body: SafeArea(
         child: Center(
           child: Padding(

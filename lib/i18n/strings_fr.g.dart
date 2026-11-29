@@ -429,6 +429,7 @@ class Translations$spotEditor$fr {
 	late final Translations$spotEditor$tags$fr tags = Translations$spotEditor$tags$fr.internal(_root);
 	late final Translations$spotEditor$discard$fr discard = Translations$spotEditor$discard$fr.internal(_root);
 	late final Translations$spotEditor$photos$fr photos = Translations$spotEditor$photos$fr.internal(_root);
+	late final Translations$spotEditor$annotation$fr annotation = Translations$spotEditor$annotation$fr.internal(_root);
 }
 
 // Path: errors.network
@@ -890,6 +891,36 @@ class Translations$spotEditor$photos$fr {
 	String get unreadable => 'Aperçu indisponible';
 }
 
+// Path: spotEditor.annotation
+class Translations$spotEditor$annotation$fr {
+	Translations$spotEditor$annotation$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Annoter'
+	String get title => 'Annoter';
+
+	/// fr: 'Dessine sur la photo avec ton doigt.'
+	String get hint => 'Dessine sur la photo avec ton doigt.';
+
+	/// fr: 'Terminer'
+	String get done => 'Terminer';
+
+	/// fr: 'Annuler le dernier trait'
+	String get undo => 'Annuler le dernier trait';
+
+	/// fr: 'Tout effacer'
+	String get clear => 'Tout effacer';
+
+	/// fr: 'Couleur ${n}'
+	String color({required Object n}) => 'Couleur ${n}';
+
+	/// fr: 'Photo à annoter'
+	String get canvas => 'Photo à annoter';
+}
+
 /// The flat map containing all translations for locale <fr>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -1063,6 +1094,13 @@ extension on Translations {
 			'spotEditor.photos.counter' => ({required Object count, required Object max}) => '${count} sur ${max}',
 			'spotEditor.photos.video' => 'Vidéo',
 			'spotEditor.photos.unreadable' => 'Aperçu indisponible',
+			'spotEditor.annotation.title' => 'Annoter',
+			'spotEditor.annotation.hint' => 'Dessine sur la photo avec ton doigt.',
+			'spotEditor.annotation.done' => 'Terminer',
+			'spotEditor.annotation.undo' => 'Annuler le dernier trait',
+			'spotEditor.annotation.clear' => 'Tout effacer',
+			'spotEditor.annotation.color' => ({required Object n}) => 'Couleur ${n}',
+			'spotEditor.annotation.canvas' => 'Photo à annoter',
 			_ => null,
 		};
 	}

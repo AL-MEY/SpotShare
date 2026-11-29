@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:spotshare/core/router/app_router.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/core/widgets/image_source_sheet.dart';
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
+import 'package:spotshare/features/spot_editor/domain/entities/draft_media.dart';
 import 'package:spotshare/features/spot_editor/domain/entities/spot_draft_rules.dart';
 import 'package:spotshare/features/spot_editor/presentation/providers/spot_editor_providers.dart';
 import 'package:spotshare/features/spot_editor/presentation/spot_draft_issue_text.dart';
@@ -54,6 +57,9 @@ class SpotMediaSection extends ConsumerWidget {
               media: item,
               position: index + 1,
               onRemove: () => draft.removeMedia(item),
+              onAnnotate: item is LocalPhoto
+                  ? () => context.push(AppRoutes.spotAnnotate(spotId, index))
+                  : null,
             ),
           if (media.length < Spot.maxMedia)
             AddMediaTile(onTap: () => _pick(context, ref)),
