@@ -9,35 +9,44 @@ import 'package:spotshare/features/spot/presentation/widgets/spot_detail_content
 import 'package:spotshare/features/spot/presentation/widgets/spot_gallery.dart';
 
 class SpotDetailLayout extends StatelessWidget {
-  const SpotDetailLayout({super.key, required this.spot});
+  const SpotDetailLayout({super.key, required this.spot, this.actions});
 
   static const _maxGalleryHeight = 320.0;
   static const _galleryHeightFraction = 0.45;
 
   final Spot spot;
+  // Actions affichées en face du bouton retour, s'il y en a.
+  final Widget? actions;
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final size = WindowSize.fromWidth(constraints.maxWidth);
-        if (size == WindowSize.expanded) return _SideBySide(spot: spot);
+        if (size == WindowSize.expanded) {
+          return _SideBySide(spot: spot, actions: actions);
+        }
         // Hauteur relative à l'écran pour ne pas écraser le contenu en paysage.
         final height = math.min(
           _maxGalleryHeight,
           MediaQuery.sizeOf(context).height * _galleryHeightFraction,
         );
-        return _Stacked(spot: spot, galleryHeight: height);
+        return _Stacked(spot: spot, galleryHeight: height, actions: actions);
       },
     );
   }
 }
 
 class _Stacked extends StatelessWidget {
-  const _Stacked({required this.spot, required this.galleryHeight});
+  const _Stacked({
+    required this.spot,
+    required this.galleryHeight,
+    this.actions,
+  });
 
   final Spot spot;
   final double galleryHeight;
+  final Widget? actions;
 
   @override
   Widget build(BuildContext context) {
@@ -54,6 +63,13 @@ class _Stacked extends StatelessWidget {
               padding: EdgeInsets.all(theme.spacing.spacingXs),
               child: const SpotBackButton(onMedia: true),
             ),
+            actions: [
+              if (actions case final actions?)
+                Padding(
+                  padding: EdgeInsets.all(theme.spacing.spacingXs),
+                  child: actions,
+                ),
+            ],
             flexibleSpace: FlexibleSpaceBar(
               background: SpotGallery(spot: spot, height: galleryHeight),
             ),
@@ -66,9 +82,10 @@ class _Stacked extends StatelessWidget {
 }
 
 class _SideBySide extends StatelessWidget {
-  const _SideBySide({required this.spot});
+  const _SideBySide({required this.spot, this.actions});
 
   final Spot spot;
+  final Widget? actions;
 
   @override
   Widget build(BuildContext context) {
@@ -87,7 +104,10 @@ class _SideBySide extends StatelessWidget {
                 SafeArea(
                   child: Padding(
                     padding: EdgeInsets.all(theme.spacing.spacingXs),
-                    child: const SpotBackButton(onMedia: true),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [const SpotBackButton(onMedia: true), ?actions],
+                    ),
                   ),
                 ),
               ],

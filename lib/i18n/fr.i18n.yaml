@@ -233,3 +233,6 @@ spotEditor:
     searchUnavailable: Recherche indisponible, saisis l’adresse à la main.
     positioned: Position enregistrée (${latitude}, ${longitude})
     notPositioned: Aucune position pour le moment
+  menu:
+    tooltip: Actions sur le spot
+    edit: Modifier
