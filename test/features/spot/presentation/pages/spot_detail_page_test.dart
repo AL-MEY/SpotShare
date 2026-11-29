@@ -16,6 +16,7 @@ import 'package:spotshare/features/spot/presentation/widgets/spot_header.dart';
 import '../../../../helpers/fake_auth_repository.dart';
 import '../../../../helpers/fake_comment_repository.dart';
 import '../../../../helpers/fake_rating_repository.dart';
+import '../../../../helpers/fake_review_repository.dart';
 import '../../../../helpers/fake_spot_author_repository.dart';
 import '../../../../helpers/fake_spot_repository.dart';
 import '../../../../helpers/pump_app.dart';
@@ -37,6 +38,7 @@ void main() {
       overrides: [
         ratingRepositoryProvider.overrideWithValue(FakeRatingRepository()),
         commentRepositoryProvider.overrideWithValue(FakeCommentRepository()),
+        reviewRepositoryProvider.overrideWithValue(FakeReviewRepository()),
         spotAuthorRepositoryProvider.overrideWithValue(
           FakeSpotAuthorRepository(),
         ),
@@ -76,6 +78,7 @@ void main() {
         overrides: [
           ratingRepositoryProvider.overrideWithValue(FakeRatingRepository()),
           commentRepositoryProvider.overrideWithValue(FakeCommentRepository()),
+          reviewRepositoryProvider.overrideWithValue(FakeReviewRepository()),
           spotAuthorRepositoryProvider.overrideWithValue(
             FakeSpotAuthorRepository(),
           ),
@@ -190,6 +193,45 @@ void main() {
     expect(gallery.dx, lessThan(header.dx));
     final galleryBottom = tester.getBottomLeft(find.byType(SpotGallery)).dy;
     expect(header.dy, lessThan(galleryBottom));
+  });
+
+  testWidgets('la fiche affiche Avis (N) et l’éditeur de ton avis', (
+    tester,
+  ) async {
+    spots = FakeSpotRepository(spot: buildSpot(ratingCount: 3));
+    addTearDown(spots.dispose);
+    final container = await pumpApp(
+      tester,
+      auth: FakeAuthRepository(FakeAuthRepository.user),
+      spots: spots,
+      overrides: [
+        ratingRepositoryProvider.overrideWithValue(FakeRatingRepository()),
+        reviewRepositoryProvider.overrideWithValue(FakeReviewRepository()),
+        spotAuthorRepositoryProvider.overrideWithValue(
+          FakeSpotAuthorRepository(),
+        ),
+      ],
+    );
+    await tester.pumpAndSettle();
+    container.read(routerProvider).go(AppRoutes.spotDetail(spotId));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Avis (3)'), findsOneWidget);
+    expect(find.text('Publier'), findsOneWidget);
+    expect(find.text('Ta note'), findsNothing);
+  });
+
+  testWidgets('à 1024 px, la section avis est dans la colonne de droite', (
+    tester,
+  ) async {
+    setSurface(tester, const Size(1024, 768));
+    final container = await pumpSpotApp(tester);
+    container.read(routerProvider).go(AppRoutes.spotDetail(spotId));
+    await tester.pumpAndSettle();
+
+    final gallery = tester.getTopLeft(find.byType(SpotGallery));
+    final title = tester.getTopLeft(find.textContaining('Avis ('));
+    expect(title.dx, greaterThan(gallery.dx));
   });
 
   testWidgets('à 390 px de large, la galerie est au-dessus des infos', (

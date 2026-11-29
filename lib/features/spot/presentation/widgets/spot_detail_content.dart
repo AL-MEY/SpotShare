@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
-import 'package:spotshare/features/spot/presentation/widgets/comment_composer.dart';
-import 'package:spotshare/features/spot/presentation/widgets/comment_list.dart';
-import 'package:spotshare/features/spot/presentation/widgets/comments_title.dart';
-import 'package:spotshare/features/spot/presentation/widgets/my_rating_stars.dart';
+import 'package:spotshare/features/spot/presentation/widgets/my_review_card.dart';
+import 'package:spotshare/features/spot/presentation/widgets/review_list.dart';
+import 'package:spotshare/features/spot/presentation/widgets/reviews_title.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_description.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_header.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_tags.dart';
@@ -32,11 +31,9 @@ class SpotDetailContent extends StatelessWidget {
               ],
               if (spot.tags.isNotEmpty) ...[gap, SpotTags(tags: spot.tags)],
               gap,
-              MyRatingStars(spot: spot),
+              ReviewsTitle(spotId: spot.id),
               gap,
-              CommentsTitle(spotId: spot.id),
-              gap,
-              CommentComposer(spotId: spot.id),
+              MyReviewCard(spot: spot),
               gap,
             ],
           ),
@@ -48,7 +45,7 @@ class SpotDetailContent extends StatelessWidget {
             theme.spacing.spacingM,
             theme.spacing.spacingL,
           ),
-          sliver: CommentList(spotId: spot.id),
+          sliver: ReviewList(spotId: spot.id),
         ),
       ],
     );

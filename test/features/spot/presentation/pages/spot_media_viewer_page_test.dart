@@ -13,6 +13,7 @@ import 'package:spotshare/features/spot/presentation/widgets/zoomable_photo.dart
 import '../../../../helpers/fake_auth_repository.dart';
 import '../../../../helpers/fake_comment_repository.dart';
 import '../../../../helpers/fake_rating_repository.dart';
+import '../../../../helpers/fake_review_repository.dart';
 import '../../../../helpers/fake_spot_author_repository.dart';
 import '../../../../helpers/fake_spot_repository.dart';
 import '../../../../helpers/fake_video_player_controller.dart';
@@ -47,6 +48,7 @@ void main() {
       overrides: [
         ratingRepositoryProvider.overrideWithValue(FakeRatingRepository()),
         commentRepositoryProvider.overrideWithValue(FakeCommentRepository()),
+        reviewRepositoryProvider.overrideWithValue(FakeReviewRepository()),
         spotAuthorRepositoryProvider.overrideWithValue(authors),
       ],
     );
@@ -175,6 +177,7 @@ void main() {
         overrides: [
           ratingRepositoryProvider.overrideWithValue(FakeRatingRepository()),
           commentRepositoryProvider.overrideWithValue(FakeCommentRepository()),
+          reviewRepositoryProvider.overrideWithValue(FakeReviewRepository()),
           spotAuthorRepositoryProvider.overrideWithValue(
             FakeSpotAuthorRepository(),
           ),

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:spotshare/core/router/app_router.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_author.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_comment.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
@@ -10,7 +9,7 @@ import '../../../../helpers/fake_comment_repository.dart';
 import '../../../../helpers/fake_rating_repository.dart';
 import '../../../../helpers/fake_spot_author_repository.dart';
 import '../../../../helpers/fake_spot_repository.dart';
-import '../../../../helpers/pump_app.dart';
+import '../../../../helpers/pump_legacy_comment_sections.dart';
 import '../../../../helpers/spot_fixtures.dart';
 
 void main() {
@@ -34,8 +33,9 @@ void main() {
     addTearDown(authors.dispose);
     addTearDown(ratings.dispose);
     addTearDown(comments.dispose);
-    final container = await pumpApp(
+    await pumpLegacyCommentSections(
       tester,
+      spot: spots.spot!,
       spots: spots,
       auth: FakeAuthRepository(FakeAuthRepository.user),
       overrides: [
@@ -44,9 +44,6 @@ void main() {
         spotAuthorRepositoryProvider.overrideWithValue(authors),
       ],
     );
-    await tester.pumpAndSettle();
-    container.read(routerProvider).go(AppRoutes.spotDetail(spotId));
-    await tester.pumpAndSettle();
   }
 
   Future<void> reveal(WidgetTester tester, Finder finder) async {
