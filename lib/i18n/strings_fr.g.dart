@@ -49,6 +49,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$forgotPassword$fr forgotPassword = Translations$forgotPassword$fr.internal(_root);
 	late final Translations$onboarding$fr onboarding = Translations$onboarding$fr.internal(_root);
 	late final Translations$profile$fr profile = Translations$profile$fr.internal(_root);
+	late final Translations$common$fr common = Translations$common$fr.internal(_root);
 	late final Translations$errors$fr errors = Translations$errors$fr.internal(_root);
 	late final Translations$map$fr map = Translations$map$fr.internal(_root);
 	late final Translations$spot$fr spot = Translations$spot$fr.internal(_root);
@@ -224,14 +225,23 @@ class Translations$profile$fr {
 	/// fr: 'Changer la photo de profil'
 	String get changeAvatar => 'Changer la photo de profil';
 
+	/// fr: 'Se déconnecter'
+	String get signOut => 'Se déconnecter';
+}
+
+// Path: common
+class Translations$common$fr {
+	Translations$common$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
 	/// fr: 'Prendre une photo'
 	String get takePhoto => 'Prendre une photo';
 
 	/// fr: 'Choisir dans la galerie'
 	String get chooseFromGallery => 'Choisir dans la galerie';
-
-	/// fr: 'Se déconnecter'
-	String get signOut => 'Se déconnecter';
 }
 
 // Path: errors
@@ -748,9 +758,9 @@ extension on Translations {
 			'profile.bio' => 'Bio',
 			'profile.bioHint' => 'Quelques mots sur toi (facultatif)',
 			'profile.changeAvatar' => 'Changer la photo de profil',
-			'profile.takePhoto' => 'Prendre une photo',
-			'profile.chooseFromGallery' => 'Choisir dans la galerie',
 			'profile.signOut' => 'Se déconnecter',
+			'common.takePhoto' => 'Prendre une photo',
+			'common.chooseFromGallery' => 'Choisir dans la galerie',
 			'errors.network.title' => 'Pas de connexion',
 			'errors.network.message' => 'Connexion impossible. Vérifie ton réseau.',
 			'errors.unauthenticated.title' => 'Connexion requise',

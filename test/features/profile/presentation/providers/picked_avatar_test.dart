@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:spotshare/core/providers/image_picker_provider.dart';
 import 'package:spotshare/features/profile/presentation/providers/profile_providers.dart';
 
 class _MockImagePicker extends Mock implements ImagePicker {}

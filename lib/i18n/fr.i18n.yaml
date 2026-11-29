@@ -39,9 +39,10 @@ profile:
   bio: Bio
   bioHint: Quelques mots sur toi (facultatif)
   changeAvatar: Changer la photo de profil
+  signOut: Se déconnecter
+common:
   takePhoto: Prendre une photo
   chooseFromGallery: Choisir dans la galerie
-  signOut: Se déconnecter
 errors:
   network:
     title: Pas de connexion

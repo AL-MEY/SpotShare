@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/core/widgets/image_source_sheet.dart';
 import 'package:spotshare/features/profile/presentation/providers/profile_providers.dart';
-import 'package:spotshare/features/profile/presentation/widgets/image_source_sheet.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
 class AvatarPicker extends ConsumerWidget {
