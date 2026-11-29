@@ -79,6 +79,7 @@ void main() {
       await tester.pump();
 
       expect(find.text('Choisis une catégorie.'), findsOneWidget);
+      expect(find.text('Ajoute au moins une photo.'), findsOneWidget);
       expect(editor.created, isEmpty);
     });
 

@@ -428,6 +428,7 @@ class Translations$spotEditor$fr {
 	late final Translations$spotEditor$issues$fr issues = Translations$spotEditor$issues$fr.internal(_root);
 	late final Translations$spotEditor$tags$fr tags = Translations$spotEditor$tags$fr.internal(_root);
 	late final Translations$spotEditor$discard$fr discard = Translations$spotEditor$discard$fr.internal(_root);
+	late final Translations$spotEditor$photos$fr photos = Translations$spotEditor$photos$fr.internal(_root);
 }
 
 // Path: errors.network
@@ -862,6 +863,33 @@ class Translations$spotEditor$discard$fr {
 	String get cancel => 'Rester';
 }
 
+// Path: spotEditor.photos
+class Translations$spotEditor$photos$fr {
+	Translations$spotEditor$photos$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Ajouter une photo'
+	String get add => 'Ajouter une photo';
+
+	/// fr: 'Retirer la photo ${n}'
+	String remove({required Object n}) => 'Retirer la photo ${n}';
+
+	/// fr: 'Annoter la photo ${n}'
+	String annotate({required Object n}) => 'Annoter la photo ${n}';
+
+	/// fr: '${count} sur ${max}'
+	String counter({required Object count, required Object max}) => '${count} sur ${max}';
+
+	/// fr: 'Vidéo'
+	String get video => 'Vidéo';
+
+	/// fr: 'Aperçu indisponible'
+	String get unreadable => 'Aperçu indisponible';
+}
+
 /// The flat map containing all translations for locale <fr>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -1029,6 +1057,12 @@ extension on Translations {
 			'spotEditor.discard.message' => 'Tes modifications seront perdues.',
 			'spotEditor.discard.confirm' => 'Quitter',
 			'spotEditor.discard.cancel' => 'Rester',
+			'spotEditor.photos.add' => 'Ajouter une photo',
+			'spotEditor.photos.remove' => ({required Object n}) => 'Retirer la photo ${n}',
+			'spotEditor.photos.annotate' => ({required Object n}) => 'Annoter la photo ${n}',
+			'spotEditor.photos.counter' => ({required Object count, required Object max}) => '${count} sur ${max}',
+			'spotEditor.photos.video' => 'Vidéo',
+			'spotEditor.photos.unreadable' => 'Aperçu indisponible',
 			_ => null,
 		};
 	}

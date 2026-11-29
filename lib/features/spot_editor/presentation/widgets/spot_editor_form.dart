@@ -15,6 +15,7 @@ import 'package:spotshare/features/spot_editor/presentation/widgets/editor_secti
 import 'package:spotshare/features/spot_editor/presentation/widgets/spot_category_selector.dart';
 import 'package:spotshare/features/spot_editor/presentation/widgets/spot_description_field.dart';
 import 'package:spotshare/features/spot_editor/presentation/widgets/spot_editor_layout.dart';
+import 'package:spotshare/features/spot_editor/presentation/widgets/spot_media_section.dart';
 import 'package:spotshare/features/spot_editor/presentation/widgets/spot_tags_field.dart';
 import 'package:spotshare/features/spot_editor/presentation/widgets/spot_title_field.dart';
 import 'package:spotshare/i18n/strings.g.dart';
@@ -111,7 +112,7 @@ class _SpotEditorFormState extends ConsumerState<SpotEditorForm> {
             key: _formKey,
             autovalidateMode: AutovalidateMode.onUserInteraction,
             child: SpotEditorLayout(
-              primary: const [],
+              primary: [SpotMediaSection(spotId: _spotId)],
               secondary: [
                 EditorSection(
                   title: t.sections.info,

@@ -277,6 +277,7 @@ class _Translations$spotEditor$en extends Translations$spotEditor$fr {
 	@override late final _Translations$spotEditor$issues$en issues = _Translations$spotEditor$issues$en._(_root);
 	@override late final _Translations$spotEditor$tags$en tags = _Translations$spotEditor$tags$en._(_root);
 	@override late final _Translations$spotEditor$discard$en discard = _Translations$spotEditor$discard$en._(_root);
+	@override late final _Translations$spotEditor$photos$en photos = _Translations$spotEditor$photos$en._(_root);
 }
 
 // Path: errors.network
@@ -539,6 +540,21 @@ class _Translations$spotEditor$discard$en extends Translations$spotEditor$discar
 	@override String get cancel => 'Stay';
 }
 
+// Path: spotEditor.photos
+class _Translations$spotEditor$photos$en extends Translations$spotEditor$photos$fr {
+	_Translations$spotEditor$photos$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get add => 'Add a photo';
+	@override String remove({required Object n}) => 'Remove photo ${n}';
+	@override String annotate({required Object n}) => 'Annotate photo ${n}';
+	@override String counter({required Object count, required Object max}) => '${count} of ${max}';
+	@override String get video => 'Video';
+	@override String get unreadable => 'Preview unavailable';
+}
+
 /// The flat map containing all translations for locale <en>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -706,6 +722,12 @@ extension on TranslationsEn {
 			'spotEditor.discard.message' => 'Your changes will be lost.',
 			'spotEditor.discard.confirm' => 'Leave',
 			'spotEditor.discard.cancel' => 'Stay',
+			'spotEditor.photos.add' => 'Add a photo',
+			'spotEditor.photos.remove' => ({required Object n}) => 'Remove photo ${n}',
+			'spotEditor.photos.annotate' => ({required Object n}) => 'Annotate photo ${n}',
+			'spotEditor.photos.counter' => ({required Object count, required Object max}) => '${count} of ${max}',
+			'spotEditor.photos.video' => 'Video',
+			'spotEditor.photos.unreadable' => 'Preview unavailable',
 			_ => null,
 		};
 	}

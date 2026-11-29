@@ -4,6 +4,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:spotshare/core/providers/image_picker_provider.dart';
 import 'package:spotshare/features/spot/domain/entities/geo_position.dart';
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_category.dart';
@@ -77,6 +79,10 @@ final spotDraftProvider = NotifierProvider.autoDispose
 class SpotDraftNotifier extends Notifier<SpotDraft> {
   SpotDraftNotifier(this.spotId);
 
+  // Plus grand côté d'une photo de spot, en pixels.
+  static const maxPhotoSize = 1600.0;
+  static const _photoQuality = 85;
+
   final String? spotId;
 
   @override
@@ -89,6 +95,30 @@ class SpotDraftNotifier extends Notifier<SpotDraft> {
 
   void setCategory(SpotCategory category) =>
       state = state.copyWith(category: category);
+
+  // Ouvre l'appareil photo ou la galerie. Les photos sont réduites à la source : envoi plus léger, sous la limite de Storage.
+  Future<void> pickPhotos(ImageSource source) async {
+    final room = Spot.maxMedia - state.media.length;
+    if (room <= 0) return;
+    final picker = ref.read(imagePickerProvider);
+    // La galerie multiple exige une limite d'au moins 2 : pour une seule place, on choisit une seule image.
+    final files = source == ImageSource.camera || room == 1
+        ? [
+            ?await picker.pickImage(
+              source: source,
+              maxWidth: maxPhotoSize,
+              maxHeight: maxPhotoSize,
+              imageQuality: _photoQuality,
+            ),
+          ]
+        : await picker.pickMultiImage(
+            maxWidth: maxPhotoSize,
+            maxHeight: maxPhotoSize,
+            imageQuality: _photoQuality,
+            limit: room,
+          );
+    if (ref.mounted) addPhotos([for (final file in files) file.path]);
+  }
 
   // Les photos au-delà de la limite sont ignorées.
   void addPhotos(Iterable<String> paths) {
