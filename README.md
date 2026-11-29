@@ -34,6 +34,14 @@ Les règles Firestore et Storage sont versionnées (`firestore.rules`, `storage.
 
 Détails et modèle de données : [docs/backend-firebase.md](docs/backend-firebase.md).
 
+## Secrets
+
+Aucune clé d'API n'est dans le code ni dans git. Le seul secret du projet est côté serveur :
+
+| Secret | Rôle | Où le créer |
+|---|---|---|
+| `GEOCODING_API_KEY` | Clé Geoapify (recherche d'adresse et position → adresse dans le formulaire de spot), lue uniquement par les Cloud Functions `searchAddress` et `reverseGeocode` | `firebase functions:secrets:set GEOCODING_API_KEY --project dev` (puis `prod`), voir [docs/backend-firebase.md](docs/backend-firebase.md#secrets-et-variables-denvironnement) |
+
 ## Données de démo
 
 Un script remplit le projet **dev** (`spotshare-dev-b6185`) avec 24 profils, 6 spots à Paris (les 6 catégories, dont 3 avec vidéo), des avis avec ou sans message et des réponses (un spot compte 23 avis, pour la pagination). `seed-user-1` est l'auteur de deux spots.
@@ -76,7 +84,7 @@ Cloud Functions (`functions/package.json`) :
 
 | Package | Rôle |
 |---|---|
-| `firebase-functions` | Déclencheurs Firestore 2nde génération (recomptage des compteurs, geohash) |
+| `firebase-functions` | Déclencheurs Firestore 2nde génération (compteurs, geohash, nettoyage d'un spot supprimé) et Functions appelables (géocodage, avec la clé en secret) |
 | `firebase-admin` | Accès serveur à Firestore depuis les Functions, hors règles de sécurité |
 | `geofire-common` | Calcul du geohash d'un spot (précision 9), base des futures requêtes de proximité de la carte |
 | dev : `typescript` | Compilation du code des Functions (`npm run build`) |

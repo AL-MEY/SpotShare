@@ -7,6 +7,8 @@ import {
   onDocumentDeleted,
   onDocumentWritten,
 } from 'firebase-functions/v2/firestore';
+import { type CallableRequest, HttpsError, onCall } from 'firebase-functions/v2/https';
+import { defineSecret } from 'firebase-functions/params';
 import {
   ratingChanged,
   readSpotStats,
@@ -14,6 +16,14 @@ import {
   recomputeRatingStats,
   updateIfExists,
 } from './aggregates.js';
+import {
+  fetchSuggestions,
+  parseReverse,
+  parseSearch,
+  reverseUrl,
+  searchUrl,
+  type Suggestion,
+} from './geocoding.js';
 import { deleteRepliesBefore, eventTimestamp, recomputeReplyCount } from './replies.js';
 import { deleteSpotData } from './spot_cleanup.js';
 import { spotServerFields } from './spot_fields.js';
@@ -65,6 +75,33 @@ export const onSpotWritten = onDocumentWritten('spots/{spotId}', async (event) =
   if (Object.keys(fields).length === 0) return;
   await updateIfExists(db, `spots/${spotId}`, fields);
 });
+
+// Clé du service de géocodage : stockée dans Secret Manager, jamais dans l'app ni dans git.
+const geocodingKey = defineSecret('GEOCODING_API_KEY');
+
+// Garde commune aux deux functions : utilisateur connecté, entrée valide, erreur du service sans détail.
+async function geocode<Q>(
+  request: CallableRequest<unknown>,
+  parse: (data: unknown) => Q | null,
+  url: (query: Q, apiKey: string) => string,
+): Promise<{ suggestions: Suggestion[] }> {
+  if (!request.auth) throw new HttpsError('unauthenticated', 'Connexion requise.');
+  const query = parse(request.data);
+  if (!query) throw new HttpsError('invalid-argument', 'Requête de géocodage invalide.');
+  try {
+    return { suggestions: await fetchSuggestions(url(query, geocodingKey.value())) };
+  } catch {
+    throw new HttpsError('unavailable', 'Service de géocodage indisponible.');
+  }
+}
+
+export const searchAddress = onCall({ secrets: [geocodingKey] }, (request) =>
+  geocode(request, parseSearch, searchUrl),
+);
+
+export const reverseGeocode = onCall({ secrets: [geocodingKey] }, (request) =>
+  geocode(request, parseReverse, reverseUrl),
+);
 
 // Le client ne supprime que le document : le serveur nettoie sous-collections et photos.
 export const onSpotDeleted = onDocumentDeleted('spots/{spotId}', (event) =>

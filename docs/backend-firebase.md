@@ -145,6 +145,8 @@ Code dans `functions/src` (TypeScript, 2nde génération, Node 22). Les compteur
 | `onReplyCreated` / `onReplyDeleted` | création / suppression de `spots/{spotId}/reviews/{uid}/replies/{replyId}` | recalcule `replyCount` sur l'avis (`NOT_FOUND` ignoré si l'avis a été supprimé entre-temps) |
 | `onFavoriteCreated` / `onFavoriteDeleted` | création / suppression de `spots/{spotId}/favorites/{uid}` | recalcule `favoriteCount` |
 | `onSpotWritten` | écriture de `spots/{spotId}` | calcule `geohash` (précision 9) à partir de `location`, à la création ou quand `location` change ; à la création, pose aussi les compteurs (`ratingCount`, `averageRating`, `commentCount`, `favoriteCount`) en les recomptant ; rien si le spot est supprimé ou si rien n'est à écrire (évite la boucle d'écriture) |
+| `searchAddress` | appel direct depuis l'app (*callable*) : `{ query, lang }` | relaie la recherche d'adresse à Geoapify et renvoie `{ suggestions: [{ label, latitude, longitude }] }` (5 au plus) |
+| `reverseGeocode` | appel direct depuis l'app (*callable*) : `{ latitude, longitude, lang }` | relaie le géocodage inverse (position → adresse), même format de réponse (1 résultat) |
 | `onSpotDeleted` | suppression de `spots/{spotId}` | supprime les sous-collections du spot (`recursiveDelete` : notes, commentaires, favoris) puis ses photos dans Storage (`spots/{authorId}/{spotId}/`) |
 
 `favoriteCount` est réservé au serveur : le client crée ou supprime seulement son document `favorites/{uid}`, jamais le compteur.
@@ -156,6 +158,8 @@ Code dans `functions/src` (TypeScript, 2nde génération, Node 22). Les compteur
 **Suppression en cascade** : le client supprime seulement le document `spots/{id}` (auteur ou administrateur, voir les règles). `onSpotDeleted` fait le reste côté serveur, parce que les règles interdisent au client de supprimer les avis des autres et qu'une app fermée en cours de route laisserait des orphelins. La suppression des sous-collections déclenche les Functions de recomptage, qui ignorent le spot disparu (`NOT_FOUND`). Le dossier Storage est repéré par `authorId`, lu dans le document supprimé : sans auteur (spot du seed), rien n'est effacé dans Storage. Logique testée sans Firebase dans `functions/test/spot_fields.test.ts` et `spot_cleanup.test.ts`.
 
 Chaque Function **recompte** via une requête d'agrégation (`count()`, `average('rating')`) au lieu d'incrémenter : un événement rejoué ne compte jamais deux fois. Deux déclenchements concurrents peuvent toutefois écrire dans le désordre : le compteur peut alors rester légèrement périmé jusqu'au prochain événement sur le même spot, qui le recalcule. Si le spot a été supprimé entre-temps (erreur gRPC `NOT_FOUND`, code 5), l'écriture est ignorée.
+
+**Géocodage** : le formulaire de spot a besoin de transformer un texte en position (recherche d'adresse) et une position en adresse (bouton « Ma position »). Le service retenu, Geoapify, exige une clé d'API : l'app n'appelle donc jamais Geoapify directement, elle appelle `searchAddress` / `reverseGeocode`, qui ajoutent la clé côté serveur (secret `GEOCODING_API_KEY`, voir « Secrets »). Les deux Functions refusent un appel non connecté (`unauthenticated`), une entrée invalide (`invalid-argument` : texte de 3 à 200 caractères, coordonnées dans les bornes) et renvoient `unavailable` si le service échoue, sans jamais recopier l'URL appelée (elle contient la clé). `lang` vaut `fr` ou `en` (`fr` par défaut). La logique (validation, construction de l'URL, lecture de la réponse) est dans `functions/src/geocoding.ts`, testée sans réseau.
 
 **Région** : `REGION` dans `functions/src/index.ts` (`us-central1`) doit correspondre à la localisation de la base Firestore : `nam5` sur le projet dev, donc `us-central1` (`eur3` aurait donné `europe-west1`). À vérifier dans la Console : Firestore → onglet Base de données. Une région différente fonctionne mais ajoute de la latence et peut échouer au déploiement.
 
@@ -202,7 +206,15 @@ firebase emulators:exec --only firestore --project spotshare-dev-b6185 \
 
 ## Secrets et variables d'environnement
 
-- **Aucune clé d'API dans le code Flutter** ni dans git. La clé cartographique est stockée côté serveur (secret Cloud Functions) et l'app appelle une Function qui relaie la requête.
+- **Aucune clé d'API dans le code Flutter** ni dans git. La clé de géocodage est stockée côté serveur (secret Cloud Functions) et l'app appelle une Function qui relaie la requête.
+- Secret `GEOCODING_API_KEY` : clé Geoapify (compte gratuit sur geoapify.com → un projet → une clé). À créer **une fois par projet Firebase**, avant de déployer les Functions :
+
+  ```bash
+  firebase functions:secrets:set GEOCODING_API_KEY --project dev    # colle la clé quand la commande la demande
+  firebase functions:secrets:set GEOCODING_API_KEY --project prod
+  ```
+
+  La valeur vit dans Google Secret Manager ; seules `searchAddress` et `reverseGeocode` y ont accès (`secrets: [geocodingKey]`). Sans ce secret, le déploiement de ces deux Functions échoue. Après un changement de clé, redéployer les Functions.
 - Valeurs non secrètes mais dépendantes de l'environnement : `--dart-define-from-file=env/dev.json` ; le fichier réel est ignoré par git, un `env/example.json` documente les clés.
 - Les fichiers `.env*` sont ignorés par git et non lisibles par l'agent IA.
 - Toute nouvelle variable doit être documentée dans le README (section variables d'environnement).
