@@ -382,22 +382,16 @@ class Translations$spot$fr {
 	/// fr: 'Réduire'
 	String get readLess => 'Réduire';
 
-	/// fr: 'Ta note'
-	String get yourRating => 'Ta note';
-
 	/// fr: '(one) {Donner ${n} étoile} (other) {Donner ${n} étoiles}'
 	String rateTooltip({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
 		one: 'Donner ${n} étoile',
 		other: 'Donner ${n} étoiles',
 	);
 
-	/// fr: 'Tu ne peux pas noter ton propre spot.'
-	String get ownSpot => 'Tu ne peux pas noter ton propre spot.';
-
 	/// fr: 'Hors connexion, certaines données peuvent être anciennes.'
 	String get offline => 'Hors connexion, certaines données peuvent être anciennes.';
 
-	late final Translations$spot$comments$fr comments = Translations$spot$comments$fr.internal(_root);
+	late final Translations$spot$relativeTime$fr relativeTime = Translations$spot$relativeTime$fr.internal(_root);
 	late final Translations$spot$reviews$fr reviews = Translations$spot$reviews$fr.internal(_root);
 	late final Translations$spot$media$fr media = Translations$spot$media$fr.internal(_root);
 }
@@ -579,49 +573,13 @@ class Translations$spot$category$fr {
 	String get other => 'Autre';
 }
 
-// Path: spot.comments
-class Translations$spot$comments$fr {
-	Translations$spot$comments$fr.internal(this._root);
+// Path: spot.relativeTime
+class Translations$spot$relativeTime$fr {
+	Translations$spot$relativeTime$fr.internal(this._root);
 
 	final Translations _root; // ignore: unused_field
 
 	// Translations
-
-	/// fr: '(one) {${n} commentaire} (other) {${n} commentaires}'
-	String title({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
-		one: '${n} commentaire',
-		other: '${n} commentaires',
-	);
-
-	/// fr: 'Ajoute un commentaire'
-	String get hint => 'Ajoute un commentaire';
-
-	/// fr: 'Envoyer'
-	String get send => 'Envoyer';
-
-	/// fr: '${max} caractères maximum.'
-	String tooLong({required Object max}) => '${max} caractères maximum.';
-
-	/// fr: 'Écris quelque chose avant d’envoyer.'
-	String get empty => 'Écris quelque chose avant d’envoyer.';
-
-	/// fr: 'Aucun commentaire pour le moment. Lance la discussion !'
-	String get none => 'Aucun commentaire pour le moment. Lance la discussion !';
-
-	/// fr: 'Voir plus de commentaires'
-	String get showMore => 'Voir plus de commentaires';
-
-	/// fr: 'Supprimer'
-	String get delete => 'Supprimer';
-
-	/// fr: 'Supprimer le commentaire ?'
-	String get deleteTitle => 'Supprimer le commentaire ?';
-
-	/// fr: 'Cette action est définitive.'
-	String get deleteMessage => 'Cette action est définitive.';
-
-	/// fr: 'Annuler'
-	String get cancel => 'Annuler';
 
 	/// fr: 'À l’instant'
 	String get justNow => 'À l’instant';
@@ -861,25 +819,12 @@ extension on Translations {
 			'spot.addressCopied' => 'Adresse copiée',
 			'spot.readMore' => 'Lire la suite',
 			'spot.readLess' => 'Réduire',
-			'spot.yourRating' => 'Ta note',
 			'spot.rateTooltip' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Donner ${n} étoile', other: 'Donner ${n} étoiles', ), 
-			'spot.ownSpot' => 'Tu ne peux pas noter ton propre spot.',
 			'spot.offline' => 'Hors connexion, certaines données peuvent être anciennes.',
-			'spot.comments.title' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} commentaire', other: '${n} commentaires', ), 
-			'spot.comments.hint' => 'Ajoute un commentaire',
-			'spot.comments.send' => 'Envoyer',
-			'spot.comments.tooLong' => ({required Object max}) => '${max} caractères maximum.',
-			'spot.comments.empty' => 'Écris quelque chose avant d’envoyer.',
-			'spot.comments.none' => 'Aucun commentaire pour le moment. Lance la discussion !',
-			'spot.comments.showMore' => 'Voir plus de commentaires',
-			'spot.comments.delete' => 'Supprimer',
-			'spot.comments.deleteTitle' => 'Supprimer le commentaire ?',
-			'spot.comments.deleteMessage' => 'Cette action est définitive.',
-			'spot.comments.cancel' => 'Annuler',
-			'spot.comments.justNow' => 'À l’instant',
-			'spot.comments.minutesAgo' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Il y a ${n} minute', other: 'Il y a ${n} minutes', ), 
-			'spot.comments.hoursAgo' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Il y a ${n} heure', other: 'Il y a ${n} heures', ), 
-			'spot.comments.daysAgo' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Il y a ${n} jour', other: 'Il y a ${n} jours', ), 
+			'spot.relativeTime.justNow' => 'À l’instant',
+			'spot.relativeTime.minutesAgo' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Il y a ${n} minute', other: 'Il y a ${n} minutes', ), 
+			'spot.relativeTime.hoursAgo' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Il y a ${n} heure', other: 'Il y a ${n} heures', ), 
+			'spot.relativeTime.daysAgo' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Il y a ${n} jour', other: 'Il y a ${n} jours', ), 
 			'spot.reviews.title' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Avis (${n})', other: 'Avis (${n})', ), 
 			'spot.reviews.yourReview' => 'Ton avis',
 			'spot.reviews.messageHint' => 'Ajoute un message (facultatif)',

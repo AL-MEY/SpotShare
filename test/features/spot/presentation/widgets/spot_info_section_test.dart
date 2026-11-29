@@ -14,8 +14,6 @@ import 'package:spotshare/features/spot/presentation/widgets/spot_rating_summary
 import 'package:spotshare/i18n/strings.g.dart';
 
 import '../../../../helpers/fake_auth_repository.dart';
-import '../../../../helpers/fake_comment_repository.dart';
-import '../../../../helpers/fake_rating_repository.dart';
 import '../../../../helpers/fake_review_repository.dart';
 import '../../../../helpers/fake_spot_author_repository.dart';
 import '../../../../helpers/fake_spot_repository.dart';
@@ -40,8 +38,6 @@ void main() {
       auth: FakeAuthRepository(FakeAuthRepository.user),
       spots: spots,
       overrides: [
-        ratingRepositoryProvider.overrideWithValue(FakeRatingRepository()),
-        commentRepositoryProvider.overrideWithValue(FakeCommentRepository()),
         reviewRepositoryProvider.overrideWithValue(FakeReviewRepository()),
         spotAuthorRepositoryProvider.overrideWithValue(authors),
       ],

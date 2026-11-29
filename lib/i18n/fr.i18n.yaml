@@ -122,26 +122,11 @@ spot:
   addressCopied: Adresse copiée
   readMore: Lire la suite
   readLess: Réduire
-  yourRating: Ta note
   rateTooltip:
     one: Donner ${n} étoile
     other: Donner ${n} étoiles
-  ownSpot: Tu ne peux pas noter ton propre spot.
   offline: Hors connexion, certaines données peuvent être anciennes.
-  comments:
-    title:
-      one: ${n} commentaire
-      other: ${n} commentaires
-    hint: Ajoute un commentaire
-    send: Envoyer
-    tooLong: ${max} caractères maximum.
-    empty: Écris quelque chose avant d’envoyer.
-    none: Aucun commentaire pour le moment. Lance la discussion !
-    showMore: Voir plus de commentaires
-    delete: Supprimer
-    deleteTitle: Supprimer le commentaire ?
-    deleteMessage: Cette action est définitive.
-    cancel: Annuler
+  relativeTime:
     justNow: À l’instant
     minutesAgo:
       one: Il y a ${n} minute

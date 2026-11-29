@@ -8,8 +8,6 @@ import 'package:spotshare/features/spot/presentation/providers/spot_providers.da
 import 'package:spotshare/features/spot/presentation/widgets/spot_gallery.dart';
 
 import '../../../../helpers/fake_auth_repository.dart';
-import '../../../../helpers/fake_comment_repository.dart';
-import '../../../../helpers/fake_rating_repository.dart';
 import '../../../../helpers/fake_spot_author_repository.dart';
 import '../../../../helpers/fake_spot_repository.dart';
 import '../../../../helpers/pump_app.dart';
@@ -25,11 +23,7 @@ void main() {
       tester,
       spots: spots,
       auth: FakeAuthRepository(FakeAuthRepository.user),
-      overrides: [
-        ratingRepositoryProvider.overrideWithValue(FakeRatingRepository()),
-        commentRepositoryProvider.overrideWithValue(FakeCommentRepository()),
-        spotAuthorRepositoryProvider.overrideWithValue(authors),
-      ],
+      overrides: [spotAuthorRepositoryProvider.overrideWithValue(authors)],
     );
     await tester.pumpAndSettle();
     container.read(routerProvider).go(AppRoutes.spotDetail(spot.id));

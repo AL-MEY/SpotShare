@@ -7,7 +7,7 @@ String formatRelativeTime(
   Translations t,
   String locale,
 ) {
-  final c = t.spot.comments;
+  final c = t.spot.relativeTime;
   final diff = now.difference(date);
   if (diff.inMinutes < 1) return c.justNow;
   if (diff.inHours < 1) return c.minutesAgo(n: diff.inMinutes);

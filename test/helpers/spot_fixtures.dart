@@ -3,7 +3,6 @@ import 'package:spotshare/features/spot/domain/entities/rating.dart';
 import 'package:spotshare/features/spot/domain/entities/review_reply.dart';
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_category.dart';
-import 'package:spotshare/features/spot/domain/entities/spot_comment.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_media.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_review.dart';
 
@@ -49,18 +48,6 @@ Spot buildSpot({
   commentCount: commentCount,
   favoriteCount: favoriteCount,
   geohash: geohash,
-);
-
-SpotComment buildComment({
-  String id = 'c1',
-  String authorId = 'author',
-  String text = 'Super endroit',
-  DateTime? createdAt,
-}) => SpotComment(
-  id: id,
-  authorId: authorId,
-  text: text,
-  createdAt: createdAt ?? DateTime(2026, 11, 2),
 );
 
 SpotReview buildReview({

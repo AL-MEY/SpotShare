@@ -122,26 +122,11 @@ spot:
   addressCopied: Address copied
   readMore: Read more
   readLess: Show less
-  yourRating: Your rating
   rateTooltip:
     one: Give ${n} star
     other: Give ${n} stars
-  ownSpot: You can’t rate your own spot.
   offline: Offline, some data may be out of date.
-  comments:
-    title:
-      one: ${n} comment
-      other: ${n} comments
-    hint: Add a comment
-    send: Send
-    tooLong: ${max} characters maximum.
-    empty: Write something before sending.
-    none: No comments yet. Start the conversation!
-    showMore: Show more comments
-    delete: Delete
-    deleteTitle: Delete this comment?
-    deleteMessage: This can’t be undone.
-    cancel: Cancel
+  relativeTime:
     justNow: Just now
     minutesAgo:
       one: ${n} minute ago

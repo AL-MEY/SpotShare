@@ -14,8 +14,6 @@ import 'package:spotshare/features/spot/presentation/widgets/spot_gallery.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_header.dart';
 
 import '../../../../helpers/fake_auth_repository.dart';
-import '../../../../helpers/fake_comment_repository.dart';
-import '../../../../helpers/fake_rating_repository.dart';
 import '../../../../helpers/fake_review_repository.dart';
 import '../../../../helpers/fake_spot_author_repository.dart';
 import '../../../../helpers/fake_spot_repository.dart';
@@ -36,8 +34,6 @@ void main() {
       auth: FakeAuthRepository(FakeAuthRepository.user),
       spots: spots,
       overrides: [
-        ratingRepositoryProvider.overrideWithValue(FakeRatingRepository()),
-        commentRepositoryProvider.overrideWithValue(FakeCommentRepository()),
         reviewRepositoryProvider.overrideWithValue(FakeReviewRepository()),
         spotAuthorRepositoryProvider.overrideWithValue(
           FakeSpotAuthorRepository(),
@@ -76,8 +72,6 @@ void main() {
         auth: FakeAuthRepository(FakeAuthRepository.user),
         spots: spots,
         overrides: [
-          ratingRepositoryProvider.overrideWithValue(FakeRatingRepository()),
-          commentRepositoryProvider.overrideWithValue(FakeCommentRepository()),
           reviewRepositoryProvider.overrideWithValue(FakeReviewRepository()),
           spotAuthorRepositoryProvider.overrideWithValue(
             FakeSpotAuthorRepository(),
@@ -205,7 +199,6 @@ void main() {
       auth: FakeAuthRepository(FakeAuthRepository.user),
       spots: spots,
       overrides: [
-        ratingRepositoryProvider.overrideWithValue(FakeRatingRepository()),
         reviewRepositoryProvider.overrideWithValue(FakeReviewRepository()),
         spotAuthorRepositoryProvider.overrideWithValue(
           FakeSpotAuthorRepository(),

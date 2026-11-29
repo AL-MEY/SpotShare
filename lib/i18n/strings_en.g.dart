@@ -249,14 +249,12 @@ class _Translations$spot$en extends Translations$spot$fr {
 	@override String get addressCopied => 'Address copied';
 	@override String get readMore => 'Read more';
 	@override String get readLess => 'Show less';
-	@override String get yourRating => 'Your rating';
 	@override String rateTooltip({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: 'Give ${n} star',
 		other: 'Give ${n} stars',
 	);
-	@override String get ownSpot => 'You can’t rate your own spot.';
 	@override String get offline => 'Offline, some data may be out of date.';
-	@override late final _Translations$spot$comments$en comments = _Translations$spot$comments$en._(_root);
+	@override late final _Translations$spot$relativeTime$en relativeTime = _Translations$spot$relativeTime$en._(_root);
 	@override late final _Translations$spot$reviews$en reviews = _Translations$spot$reviews$en._(_root);
 	@override late final _Translations$spot$media$en media = _Translations$spot$media$en._(_root);
 }
@@ -386,27 +384,13 @@ class _Translations$spot$category$en extends Translations$spot$category$fr {
 	@override String get other => 'Other';
 }
 
-// Path: spot.comments
-class _Translations$spot$comments$en extends Translations$spot$comments$fr {
-	_Translations$spot$comments$en._(TranslationsEn root) : this._root = root, super.internal(root);
+// Path: spot.relativeTime
+class _Translations$spot$relativeTime$en extends Translations$spot$relativeTime$fr {
+	_Translations$spot$relativeTime$en._(TranslationsEn root) : this._root = root, super.internal(root);
 
 	final TranslationsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String title({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${n} comment',
-		other: '${n} comments',
-	);
-	@override String get hint => 'Add a comment';
-	@override String get send => 'Send';
-	@override String tooLong({required Object max}) => '${max} characters maximum.';
-	@override String get empty => 'Write something before sending.';
-	@override String get none => 'No comments yet. Start the conversation!';
-	@override String get showMore => 'Show more comments';
-	@override String get delete => 'Delete';
-	@override String get deleteTitle => 'Delete this comment?';
-	@override String get deleteMessage => 'This can’t be undone.';
-	@override String get cancel => 'Cancel';
 	@override String get justNow => 'Just now';
 	@override String minutesAgo({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '${n} minute ago',
@@ -576,25 +560,12 @@ extension on TranslationsEn {
 			'spot.addressCopied' => 'Address copied',
 			'spot.readMore' => 'Read more',
 			'spot.readLess' => 'Show less',
-			'spot.yourRating' => 'Your rating',
 			'spot.rateTooltip' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Give ${n} star', other: 'Give ${n} stars', ), 
-			'spot.ownSpot' => 'You can’t rate your own spot.',
 			'spot.offline' => 'Offline, some data may be out of date.',
-			'spot.comments.title' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} comment', other: '${n} comments', ), 
-			'spot.comments.hint' => 'Add a comment',
-			'spot.comments.send' => 'Send',
-			'spot.comments.tooLong' => ({required Object max}) => '${max} characters maximum.',
-			'spot.comments.empty' => 'Write something before sending.',
-			'spot.comments.none' => 'No comments yet. Start the conversation!',
-			'spot.comments.showMore' => 'Show more comments',
-			'spot.comments.delete' => 'Delete',
-			'spot.comments.deleteTitle' => 'Delete this comment?',
-			'spot.comments.deleteMessage' => 'This can’t be undone.',
-			'spot.comments.cancel' => 'Cancel',
-			'spot.comments.justNow' => 'Just now',
-			'spot.comments.minutesAgo' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} minute ago', other: '${n} minutes ago', ), 
-			'spot.comments.hoursAgo' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} hour ago', other: '${n} hours ago', ), 
-			'spot.comments.daysAgo' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} day ago', other: '${n} days ago', ), 
+			'spot.relativeTime.justNow' => 'Just now',
+			'spot.relativeTime.minutesAgo' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} minute ago', other: '${n} minutes ago', ), 
+			'spot.relativeTime.hoursAgo' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} hour ago', other: '${n} hours ago', ), 
+			'spot.relativeTime.daysAgo' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} day ago', other: '${n} days ago', ), 
 			'spot.reviews.title' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Reviews (${n})', other: 'Reviews (${n})', ), 
 			'spot.reviews.yourReview' => 'Your review',
 			'spot.reviews.messageHint' => 'Add a message (optional)',
