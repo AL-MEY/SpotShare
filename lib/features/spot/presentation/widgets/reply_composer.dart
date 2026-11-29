@@ -43,7 +43,7 @@ class _ReplyComposerState extends ConsumerState<ReplyComposer> {
     if (!_formKey.currentState!.validate()) return;
     final key = widget.reviewKey;
     ref
-        .read(replyControllerProvider(key.reviewId).notifier)
+        .read(replyControllerProvider(key).notifier)
         .submit(
           () => ref.read(addReplyProvider)(
             spotId: key.spotId,
@@ -58,7 +58,7 @@ class _ReplyComposerState extends ConsumerState<ReplyComposer> {
   Widget build(BuildContext context) {
     final t = context.t.spot;
     final theme = context.appTheme;
-    final provider = replyControllerProvider(widget.reviewKey.reviewId);
+    final provider = replyControllerProvider(widget.reviewKey);
     final userId = ref.watch(currentUserIdProvider);
     final online = ref.watch(isOnlineProvider).value ?? true;
     final sending = ref.watch(provider).isLoading;

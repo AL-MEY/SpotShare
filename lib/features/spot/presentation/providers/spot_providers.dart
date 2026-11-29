@@ -204,12 +204,12 @@ final deleteReplyControllerProvider =
       SubmitController.new,
     );
 
-// Un contrôleur par avis : répondre à un avis ne met pas les autres en chargement.
+// Un contrôleur par avis (spot + auteur) : répondre à un avis ne met pas les autres en chargement.
 final replyControllerProvider = AsyncNotifierProvider.autoDispose
-    .family<ReplyController, void, String>(ReplyController.new);
+    .family<ReplyController, void, ReviewKey>(ReplyController.new);
 
 class ReplyController extends SubmitController {
-  ReplyController(this.reviewId);
+  ReplyController(this.key);
 
-  final String reviewId;
+  final ReviewKey key;
 }

@@ -167,11 +167,13 @@ void main() {
       final gate = Completer<void>();
       reviews.gate = gate;
       final container = makeContainer();
-      container.listen(replyControllerProvider('a'), (_, _) {});
-      container.listen(replyControllerProvider('b'), (_, _) {});
+      const a = (spotId: spotId, reviewId: 'a');
+      const b = (spotId: spotId, reviewId: 'b');
+      container.listen(replyControllerProvider(a), (_, _) {});
+      container.listen(replyControllerProvider(b), (_, _) {});
 
       final sending = container
-          .read(replyControllerProvider('a').notifier)
+          .read(replyControllerProvider(a).notifier)
           .submit(
             () => container
                 .read(addReplyProvider)
@@ -183,14 +185,49 @@ void main() {
                 ),
           );
 
-      expect(container.read(replyControllerProvider('a')).isLoading, isTrue);
-      expect(container.read(replyControllerProvider('b')).isLoading, isFalse);
+      expect(container.read(replyControllerProvider(a)).isLoading, isTrue);
+      expect(container.read(replyControllerProvider(b)).isLoading, isFalse);
 
       gate.complete();
       await sending;
 
-      expect(container.read(replyControllerProvider('a')).hasError, isFalse);
+      expect(container.read(replyControllerProvider(a)).hasError, isFalse);
       expect(reviews.addedReplies.single.reviewId, 'a');
+    },
+  );
+
+  test(
+    'le même auteur sur deux spots a deux replyControllerProvider distincts',
+    () async {
+      final gate = Completer<void>();
+      reviews.gate = gate;
+      final container = makeContainer();
+      const first = (spotId: 's1', reviewId: 'u2');
+      const second = (spotId: 's2', reviewId: 'u2');
+      container.listen(replyControllerProvider(first), (_, _) {});
+      container.listen(replyControllerProvider(second), (_, _) {});
+
+      final sending = container
+          .read(replyControllerProvider(first).notifier)
+          .submit(
+            () => container
+                .read(addReplyProvider)
+                .call(
+                  spotId: 's1',
+                  reviewId: 'u2',
+                  authorId: 'u1',
+                  text: 'Merci',
+                ),
+          );
+
+      expect(container.read(replyControllerProvider(first)).isLoading, isTrue);
+      expect(
+        container.read(replyControllerProvider(second)).isLoading,
+        isFalse,
+      );
+
+      gate.complete();
+      await sending;
     },
   );
 }
