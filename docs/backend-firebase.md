@@ -5,7 +5,7 @@
 | Service | Usage |
 |---|---|
 | Firebase Authentication | email/mot de passe + OAuth, session persistée |
-| Cloud Firestore | spots, commentaires, notes, favoris, profils (temps réel) |
+| Cloud Firestore | spots, avis, réponses, favoris, profils (temps réel) |
 | Cloud Storage | photos des spots et avatars |
 | Cloud Functions | logique serveur critique + proxy des API tierces (cartographie, géocodage) |
 
@@ -38,23 +38,23 @@ Architecture côté app : [architecture.md](architecture.md#authentification).
 | Firestore `users/{uid}` | `displayName` (2–30 car.), `bio` (≤ 160), `avatarUrl` (`null` ou URL de téléchargement d'un avatar de son propre dossier Storage : une URL externe est refusée), `updatedAt` (horodatage serveur) | l'utilisateur lui-même |
 | Storage `users/{uid}/avatar_<timestamp>.<ext>` | avatar : `jpg`, `jpeg`, `png`, `webp` ou `heic`, type MIME correspondant envoyé explicitement, < 5 Mo | l'utilisateur lui-même |
 
-Le document de profil est public pour tout utilisateur connecté (auteur d'un spot, d'un commentaire) : il ne contient donc rien de privé. L'écriture se fait en `merge` pour ne pas écraser de futurs champs gérés côté serveur (compteurs…), qu'il faudra ajouter à la liste `hasOnly` des règles.
+Le document de profil est public pour tout utilisateur connecté (auteur d'un spot, d'un avis ou d'une réponse) : il ne contient donc rien de privé. L'écriture se fait en `merge` pour ne pas écraser de futurs champs gérés côté serveur (compteurs…), qu'il faudra ajouter à la liste `hasOnly` des règles.
 
-### Spots, notes, commentaires, favoris
+### Spots, avis, réponses, favoris
 
 | Emplacement | Contenu | Écrit par |
 |---|---|---|
 | Firestore `spots/{spotId}` | `title` (3–80), `description` (0–2000, texte brut), `category` (`cafe`, `viewpoint`, `streetArt`, `restaurant`, `park`, `other`), `address` (1–200), `location` (geopoint), `media` (1–10 éléments `type`, `url`, `thumbnailUrl?`, `durationMs?`), `tags` (0–10), `authorId`, `createdAt` | formulaire de création (§2.4), pas encore écrit |
-| idem, champs serveur | `geohash`, `averageRating`, `ratingCount`, `commentCount`, `favoriteCount` | Cloud Functions uniquement |
-| Firestore `spots/{spotId}/ratings/{uid}` | `value` (entier 1–5), `updatedAt` (horodatage serveur) | l'utilisateur `uid` |
-| Firestore `spots/{spotId}/comments/{commentId}` | `authorId`, `text` (1–500, non vide après trim), `createdAt` (horodatage serveur) | l'auteur du commentaire |
+| idem, champs serveur | `geohash`, `averageRating`, `ratingCount` (= nombre d'avis), `favoriteCount` | Cloud Functions uniquement |
+| Firestore `spots/{spotId}/reviews/{uid}` | `rating` (entier 1–5), `text` (0–500, vide = avis sans message), `createdAt` (première publication, jamais modifié ensuite), `updatedAt` (dernière modification) ; `replyCount` en plus, absent tant qu'aucune réponse | l'utilisateur `uid` (`replyCount` : Cloud Functions uniquement) |
+| Firestore `spots/{spotId}/reviews/{uid}/replies/{replyId}` | `authorId`, `text` (1–500, non vide après trim), `createdAt` (horodatage serveur) | l'auteur de la réponse |
 | Firestore `spots/{spotId}/favorites/{uid}` | `createdAt` | le propriétaire `uid` (fonctionnalité favoris, règles encore fermées) |
 
-L'id d'une note ou d'un favori est l'uid : une seule note par personne par construction. Nom et avatar des auteurs sont lus dans `users/{uid}`, jamais recopiés.
+L'id d'un avis ou d'un favori est l'uid : un seul avis par personne par construction. Les réponses sont à un seul niveau et n'existent que sous un avis avec message. `ratingCount` est le nombre d'avis, car chaque avis porte une note. Nom et avatar des auteurs sont lus dans `users/{uid}`, jamais recopiés.
 
 #### Contrat pour le formulaire de création (§2.4)
 
-- À la création d'un spot, les compteurs `averageRating`, `ratingCount`, `commentCount` et `favoriteCount` valent `0`.
+- À la création d'un spot, les compteurs `averageRating`, `ratingCount` et `favoriteCount` valent `0`.
 - `geohash` est absent : la Cloud Function `onSpotWritten` le calcule à partir de `location`.
 - Un client n'écrit jamais `geohash` ni les compteurs, et ne peut pas les modifier : `spots` est aujourd'hui fermé en écriture, les règles de création devront garder cette interdiction.
 
@@ -82,8 +82,12 @@ Déployer d'abord sur dev et vérifier sur l'app avant prod. Prérequis par proj
 - Tout est refusé par défaut, puis ouvert explicitement collection par collection.
 - `spots/{spotId}` : lecture pour tout utilisateur connecté, **aucune écriture client** (la création relèvera du formulaire §2.4).
 - `spots/{spotId}/favorites/{uid}` : fermé (lecture et écriture refusées) tant que ses règles ne sont pas écrites.
-- `spots/{spotId}/ratings/{uid}` : lecture pour tout connecté ; création/modification seulement si `uid == request.auth.uid`, clés exactes `value` et `updatedAt`, `value` entier de 1 à 5, `updatedAt == request.time`, et l'auteur du spot ne peut pas noter son propre spot (lecture du spot par `get()`). Pas de suppression.
-- `spots/{spotId}/comments/{commentId}` : lecture pour tout connecté ; création si le spot existe, `authorId == request.auth.uid`, clés exactes `authorId`, `text`, `createdAt`, texte de 1 à 500 caractères et non vide après `trim()`, `createdAt == request.time` ; suppression de son propre commentaire seulement ; pas de modification.
+- `spots/{spotId}/reviews/{uid}` : lecture pour tout connecté.
+  - Création : `uid == request.auth.uid`, le spot existe et l'utilisateur n'en est pas l'auteur (lecture du spot par `get()`), clés exactes `rating`, `text`, `createdAt`, `updatedAt`, `rating` entier de 1 à 5, `text` de 500 caractères au plus (vide accepté), `createdAt == updatedAt == request.time`.
+  - Modification : propriétaire, mêmes contrôles sur `rating` et `text`, `createdAt` inchangé, `updatedAt == request.time`, `replyCount` inchangé (réservé aux Functions).
+  - Suppression : propriétaire.
+- `spots/{spotId}/reviews/{uid}/replies/{replyId}` : lecture pour tout connecté ; création si l'avis existe et a un message non vide, `authorId == request.auth.uid`, clés exactes `authorId`, `text`, `createdAt`, texte de 1 à 500 caractères et non vide après `trim()`, `createdAt == request.time` ; suppression de sa propre réponse seulement ; pas de modification.
+- Les anciennes sous-collections `ratings` et `comments` n'ont plus de règle : elles sont fermées (tout est refusé par défaut) et le seed les purge sur dev.
 - Les règles sont versionnées et testées avec l'émulateur Firestore (voir ci-dessous).
 
 ### Tester les règles
@@ -105,7 +109,7 @@ export PATH="$(/usr/libexec/java_home -v 21)/bin:$PATH"
 
 Le script `test:rules` appelle `"$npm_node_execpath"` car le binaire autonome de `firebase` injecte son propre `node` dans la commande lancée : il faut donc passer par `npm run test:rules`, pas copier la commande à la main.
 
-Limites des chaînes dans les règles : `size()` compte des unités UTF-16 (comme `String.length` de Dart, utilisé par le composeur de commentaires : cohérent) et `trim()` ne retire que les espaces ASCII ; l'app trime avec Dart avant d'envoyer. `npm test` ne lance que les tests unitaires des Functions (le job CI `functions` fait `npm ci`, `npm run build`, `npm test`) ; les tests de règles, qui démarrent l'émulateur, restent en local.
+Limites des chaînes dans les règles : `size()` compte des unités UTF-16 (comme `String.length` de Dart, utilisé par les champs d'avis et de réponse : cohérent) et `trim()` ne retire que les espaces ASCII ; l'app trime avec Dart avant d'envoyer. `npm test` ne lance que les tests unitaires des Functions (le job CI `functions` fait `npm ci`, `npm run build`, `npm test`) ; les tests de règles, qui démarrent l'émulateur, restent en local.
 
 ## Cloud Functions
 
@@ -113,8 +117,9 @@ Code dans `functions/src` (TypeScript, 2nde génération, Node 22). Les compteur
 
 | Function | Déclencheur | Effet |
 |---|---|---|
-| `onRatingWritten` | écriture de `spots/{spotId}/ratings/{uid}` | recalcule `ratingCount` et `averageRating` (arrondi à 2 décimales, 0 sans note) |
-| `onCommentCreated` / `onCommentDeleted` | création / suppression de `spots/{spotId}/comments/{commentId}` | recalcule `commentCount` |
+| `onReviewWritten` | écriture de `spots/{spotId}/reviews/{uid}` | recalcule `ratingCount` et `averageRating` à partir de `reviews` (arrondi à 2 décimales, 0 sans avis) ; ne fait rien si la note est inchangée (message modifié ou `replyCount` écrit par une Function) |
+| `onReviewDeleted` | suppression de `spots/{spotId}/reviews/{uid}` | supprime les réponses de l'avis créées avant la suppression, pour ne laisser aucune réponse orpheline (un avis republié aussitôt garde ses nouvelles réponses) |
+| `onReplyCreated` / `onReplyDeleted` | création / suppression de `spots/{spotId}/reviews/{uid}/replies/{replyId}` | recalcule `replyCount` sur l'avis (`NOT_FOUND` ignoré si l'avis a été supprimé entre-temps) |
 | `onFavoriteCreated` / `onFavoriteDeleted` | création / suppression de `spots/{spotId}/favorites/{uid}` | recalcule `favoriteCount` |
 | `onSpotWritten` | écriture de `spots/{spotId}` | calcule `geohash` (précision 9) à partir de `location`, à la création ou quand `location` change ; rien si le spot est supprimé ou la position inchangée (évite la boucle d'écriture) |
 
@@ -122,7 +127,7 @@ Code dans `functions/src` (TypeScript, 2nde génération, Node 22). Les compteur
 
 `geohash` est aussi réservé au serveur : calculé par `onSpotWritten` avec `geofire-common` (précision 9), il reste absent (`null` côté app) un court instant après la création. Il est destiné aux requêtes de proximité de la carte.
 
-Chaque Function **recompte** via une requête d'agrégation (`count()`, `average('value')`) au lieu d'incrémenter : un événement rejoué ne compte jamais deux fois. Deux déclenchements concurrents peuvent toutefois écrire dans le désordre : le compteur peut alors rester légèrement périmé jusqu'au prochain événement sur le même spot, qui le recalcule. Si le spot a été supprimé entre-temps (erreur gRPC `NOT_FOUND`, code 5), l'écriture est ignorée.
+Chaque Function **recompte** via une requête d'agrégation (`count()`, `average('rating')`) au lieu d'incrémenter : un événement rejoué ne compte jamais deux fois. Deux déclenchements concurrents peuvent toutefois écrire dans le désordre : le compteur peut alors rester légèrement périmé jusqu'au prochain événement sur le même spot, qui le recalcule. Si le spot a été supprimé entre-temps (erreur gRPC `NOT_FOUND`, code 5), l'écriture est ignorée.
 
 **Région** : `REGION` dans `functions/src/index.ts` (`us-central1`) doit correspondre à la localisation de la base Firestore : `nam5` sur le projet dev, donc `us-central1` (`eur3` aurait donné `europe-west1`). À vérifier dans la Console : Firestore → onglet Base de données. Une région différente fonctionne mais ajoute de la latence et peut échouer au déploiement.
 
@@ -132,12 +137,17 @@ Le déploiement des Functions exige le plan Blaze et `firebase login` sur le com
 
 Utiliser `firebase-tools` installé via npm (`npm install -g firebase-tools`), pas le binaire autonome (`/usr/local/bin/firebase`, installé par `curl -sL firebase.tools | bash`) : son Node 20 / npm 8 embarqué plante sur l'étape `predeploy` (`Cannot read properties of undefined (reading 'stdin')`). Vérifier avec `which firebase`.
 
+**Ordre sur dev** : règles, puis Functions, puis seed.
+
 ```bash
 ./scripts/deploy-rules.sh dev
 ./scripts/deploy-functions.sh dev     # attendu : « Deploy complete! »
+npm --prefix functions run seed -- --project spotshare-dev-b6185
 ```
 
-Vérification manuelle sur dev : noter un spot depuis l'app, puis dans la Console (Firestore → `spots/{id}`) contrôler que `ratingCount` et `averageRating` sont à jour ; ajouter puis supprimer un commentaire et contrôler `commentCount`.
+Au déploiement des Functions, la CLI demande de confirmer la suppression de `onRatingWritten`, `onCommentCreated` et `onCommentDeleted` (remplacées par les Functions d'avis) : accepter. Le seed passe en dernier : s'il tournait avant, la purge de `ratings` et `comments` déclencherait ces anciennes Functions, qui réécriraient des compteurs à 0 par-dessus ceux du seed.
+
+Vérification manuelle sur dev : publier un avis depuis l'app, puis dans la Console (Firestore → `spots/{id}`) contrôler que `ratingCount` et `averageRating` sont à jour ; répondre à un avis et contrôler `replyCount` sur l'avis ; supprimer l'avis et contrôler que ses réponses ont disparu et que `ratingCount` a baissé.
 
 La prod est une étape de livraison : vérifier d'abord que le projet prod est en plan Blaze, puis `./scripts/deploy-rules.sh prod` et `./scripts/deploy-functions.sh prod`.
 
@@ -147,12 +157,12 @@ Script : `functions/scripts/seed.ts` (données dans `seed_data.ts`, testées par
 
 | Données | Contenu |
 |---|---|
-| `users/seed-user-{1..3}` | profils sans avatar |
+| `users/seed-user-{1..24}` | profils sans avatar |
 | `spots/seed-spot-{1..6}` | une catégorie chacun, adresses réelles à Paris ; `seed-spot-1` et `seed-spot-6` appartiennent à `seed-user-1` ; 3 spots avec une vidéo (clips libres de droits de 5 à 10 s, dont Big Buck Bunny en CC-BY (Blender Foundation) ; vignette = image extraite du clip, versionnée dans `functions/scripts/seed_assets/` et envoyée par le seed dans Storage sous `seed/thumbnails/`) |
-| `ratings/{uid}` | chaque utilisateur note les spots dont il n'est pas l'auteur |
-| `comments/seed-comment-<spot>-<n>` | de 3 à 25 par spot (`seed-spot-1` : 25) |
+| `reviews/{uid}` | de 3 à 23 avis par spot (`seed-spot-1` : 23, pour la pagination), jamais de l'auteur du spot ; un sur trois sans message |
+| `reviews/{uid}/replies/seed-reply-<spot>-<n>` | 1 ou 2 réponses sous les premiers avis avec message, dont une de l'auteur du spot |
 
-Les compteurs `averageRating`, `ratingCount` et `commentCount` sont calculés dans le script avec `ratingStatsFrom` (le même calcul que les Functions), `favoriteCount` vaut 0 et `geohash` est calculé avec `geohashFor` (comme la Function). Les ids étant fixes, un second lancement réécrit les mêmes documents. Les commentaires d'un lancement précédent qui n'existent plus dans le script ne sont pas supprimés.
+Les compteurs `averageRating` et `ratingCount` sont calculés dans le script avec `ratingStatsFrom` (le même calcul que les Functions), `replyCount` est écrit sur chaque avis, `favoriteCount` vaut 0 et `geohash` est calculé avec `geohashFor` (comme la Function). Les ids étant fixes, un second lancement réécrit les mêmes documents. Avant d'écrire, le script purge les anciennes sous-collections `ratings` et `comments` sous **tous** les spots de dev (`recursiveDelete`), puis écrit le reste avec un `BulkWriter` (un `batch` est limité à 500 opérations). Les avis ou réponses d'un lancement précédent qui n'existent plus dans le script ne sont pas supprimés.
 
 Le script ne s'exécute que pour `spotshare-dev-b6185`. Pour le tester sans toucher au projet réel, le lancer dans l'émulateur Firestore (la variable `FIRESTORE_EMULATOR_HOST` est alors prise en compte par `firebase-admin`). Avec le binaire `firebase` autonome, appeler `node` explicitement :
 
