@@ -246,6 +246,21 @@ void main() {
     expect(find.byType(NearbySpotTile), findsNothing);
   });
 
+  testWidgets(
+    'la poignée annonce Réduire la liste une fois le panneau déplié',
+    (tester) async {
+      await pumpMap(tester);
+
+      expect(find.bySemanticsLabel('Voir la liste'), findsOneWidget);
+
+      await tester.tap(find.bySemanticsLabel('Voir la liste'));
+      await tester.pumpAndSettle();
+
+      expect(find.bySemanticsLabel('Réduire la liste'), findsOneWidget);
+      expect(find.bySemanticsLabel('Voir la liste'), findsNothing);
+    },
+  );
+
   testWidgets('écran large : la liste passe en colonne à côté de la carte', (
     tester,
   ) async {

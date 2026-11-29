@@ -62,9 +62,13 @@ class _NearbySpotsSheetState extends State<NearbySpotsSheet> {
           controller: scrollController,
           slivers: [
             SliverToBoxAdapter(
-              child: SheetGrabber(
-                label: _isExpanded ? t.map.collapseList : t.map.expandList,
-                onTap: _toggle,
+              // Le builder du sheet ne se relance pas au glissement : on écoute le contrôleur.
+              child: ListenableBuilder(
+                listenable: _controller,
+                builder: (context, _) => SheetGrabber(
+                  label: _isExpanded ? t.map.collapseList : t.map.expandList,
+                  onTap: _toggle,
+                ),
               ),
             ),
             const SliverToBoxAdapter(child: NearbySpotsHeader()),
