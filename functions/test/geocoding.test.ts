@@ -68,7 +68,7 @@ test('suggestionsFrom ne garde que le libellé et la position', () => {
   const body = { results: [{ ...rivoli, country: 'France', rank: { confidence: 1 } }] };
 
   assert.deepEqual(suggestionsFrom(body), [
-    { label: rivoli.formatted, latitude: 48.8553, longitude: 2.3601 },
+    { label: rivoli.formatted, latitude: 48.8553, longitude: 2.3601, confidence: 1 },
   ]);
 });
 
@@ -100,5 +100,16 @@ test('fetchSuggestions échoue sans révéler l\'URL, qui contient la clé', asy
   await assert.rejects(
     fetchSuggestions('https://exemple?apiKey=SECRET', fetcher),
     (err: Error) => !err.message.includes('SECRET') && err.message.includes('401'),
+  );
+});
+
+test('suggestionsFrom met la confiance à 0 quand elle est absente ou hors bornes', () => {
+  const body = {
+    results: [rivoli, { ...rivoli, rank: { confidence: 0.4 } }, { ...rivoli, rank: { confidence: 7 } }],
+  };
+
+  assert.deepEqual(
+    suggestionsFrom(body).map((s) => s.confidence),
+    [0, 0.4, 0],
   );
 });

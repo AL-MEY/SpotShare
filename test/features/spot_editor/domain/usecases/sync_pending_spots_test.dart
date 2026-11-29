@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotshare/core/error/failure.dart';
+import 'package:spotshare/features/spot/domain/entities/geo_position.dart';
+import 'package:spotshare/features/spot_editor/domain/entities/address_suggestion.dart';
 import 'package:spotshare/features/spot_editor/domain/entities/pending_spot.dart';
 import 'package:spotshare/features/spot_editor/domain/usecases/sync_pending_spots.dart';
 
@@ -108,4 +110,65 @@ void main() {
       expect(editor.created.single.spotId, 'p2');
     },
   );
+
+  group('spot enregistré avec une adresse tapée', () {
+    const montmartre = GeoPosition(latitude: 48.8867, longitude: 2.3431);
+    const tertre = AddressSuggestion(
+      label: 'Place du Tertre, 75018 Paris',
+      position: montmartre,
+    );
+    const other = AddressSuggestion(
+      label: 'Place du Tertre, 31000 Toulouse',
+      position: paris,
+    );
+
+    test('une seule adresse possible : il est placé puis publié', () async {
+      geocoding.suggestions = [tertre];
+
+      final (published, queue) = await sync([buildUnplacedPending()]);
+
+      expect(published, 1);
+      expect(geocoding.queries.single.query, 'place du tertre');
+      final draft = editor.created.single.draft;
+      expect(draft.location, montmartre);
+      expect(draft.address, 'Place du Tertre, 75018 Paris');
+      expect(queue.spots, isEmpty);
+    });
+
+    test(
+      'plusieurs adresses possibles : il attend le choix de l\'utilisateur',
+      () async {
+        geocoding.suggestions = [tertre, other];
+        final unplaced = buildUnplacedPending();
+
+        final (published, queue) = await sync([unplaced]);
+
+        expect(published, 0);
+        expect(editor.created, isEmpty);
+        expect(queue.spots, [unplaced]);
+      },
+    );
+
+    test('aucune adresse trouvée : il attend aussi', () async {
+      geocoding.suggestions = [];
+
+      final (published, queue) = await sync([buildUnplacedPending()]);
+
+      expect(published, 0);
+      expect(queue.spots.single.status, PendingSpotStatus.needsLocation);
+    });
+
+    test('un spot à placer ne bloque pas les suivants', () async {
+      geocoding.suggestions = [tertre, other];
+
+      final (published, queue) = await sync([
+        buildUnplacedPending(),
+        buildPending(spotId: 'p2'),
+      ]);
+
+      expect(published, 1);
+      expect(editor.created.single.spotId, 'p2');
+      expect(queue.spots.single.spotId, 'p1');
+    });
+  });
 }

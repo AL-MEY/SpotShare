@@ -255,3 +255,7 @@ spotEditor:
     failed: Publication refusée
     retry: Réessayer de publier ${title}
     remove: Retirer ${title} de la file
+    needsLocation: Adresse à confirmer
+    confirm: Confirmer l’adresse de ${title}
+    confirmTitle: Où se trouve ${title} ?
+    confirmHint: 'Adresse saisie : ${address}'

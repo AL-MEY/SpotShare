@@ -10,6 +10,9 @@ abstract interface class PendingSpotRepository {
   // Met le spot en file et renvoie ce qui est réellement gardé (ses photos sont copiées en lieu sûr).
   Future<PendingSpot> add(PendingSpot spot);
 
+  // Remplace le spot de même id (par exemple une fois sa position trouvée).
+  Future<void> update(PendingSpot spot);
+
   Future<void> setStatus(String spotId, PendingSpotStatus status);
 
   // Retire le spot de la file et efface ses photos gardées.

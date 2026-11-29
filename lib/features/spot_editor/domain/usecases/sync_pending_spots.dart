@@ -1,4 +1,5 @@
 import 'package:spotshare/core/error/failure.dart';
+import 'package:spotshare/features/spot_editor/domain/entities/address_suggestion.dart';
 import 'package:spotshare/features/spot_editor/domain/entities/pending_spot.dart';
 import 'package:spotshare/features/spot_editor/domain/entities/spot_draft_rules.dart';
 import 'package:spotshare/features/spot_editor/domain/repositories/geocoding_repository.dart';
@@ -21,9 +22,12 @@ class SyncPendingSpots {
     var published = 0;
     for (final pending in await _queue.load()) {
       if (pending.authorId != authorId) continue;
-      if (pending.status != PendingSpotStatus.waiting) continue;
+      if (pending.status == PendingSpotStatus.failed) continue;
       try {
-        await _publish(pending, languageCode);
+        final located = await _located(pending, languageCode);
+        // Plusieurs adresses possibles : le spot attend que l'utilisateur choisisse la bonne.
+        if (located == null) continue;
+        await _publish(located, languageCode);
         await _queue.remove(pending.spotId);
         published++;
       } on NetworkFailure {
@@ -35,6 +39,24 @@ class SyncPendingSpots {
       }
     }
     return published;
+  }
+
+  // Le spot avec une position. Un spot enregistré avec une simple adresse tapée n'en a pas encore :
+  // on la cherche, et on ne tranche à la place de l'utilisateur que si une seule adresse est plausible.
+  Future<PendingSpot?> _located(
+    PendingSpot pending,
+    String languageCode,
+  ) async {
+    if (pending.draft.location != null) return pending;
+    final suggestions = await _geocoding.search(
+      pending.draft.address,
+      languageCode: languageCode,
+    );
+    final choice = AddressSuggestion.clearChoice(suggestions);
+    if (choice == null) return null;
+    final located = pending.locatedAt(choice);
+    await _queue.update(located);
+    return located;
   }
 
   Future<void> _publish(PendingSpot pending, String languageCode) async {

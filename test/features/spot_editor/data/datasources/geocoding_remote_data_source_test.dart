@@ -70,4 +70,17 @@ void main() {
 
     expect(await dataSource.search('rivoli', languageCode: 'fr'), isEmpty);
   });
+
+  test('lit la note de confiance, absente = 0', () async {
+    whenFunctionReturns({
+      'suggestions': [
+        {'label': 'A', 'latitude': 1, 'longitude': 2, 'confidence': 0.95},
+        {'label': 'B', 'latitude': 1, 'longitude': 2},
+      ],
+    });
+
+    final suggestions = await dataSource.search('rivoli', languageCode: 'fr');
+
+    expect(suggestions.map((s) => s.confidence), [0.95, 0.0]);
+  });
 }

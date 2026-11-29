@@ -5,7 +5,9 @@ export const MIN_QUERY_LENGTH = 3;
 export const MAX_QUERY_LENGTH = 200;
 export const MAX_SUGGESTIONS = 5;
 
-export type Suggestion = { label: string; latitude: number; longitude: number };
+// confidence : note du service de 0 à 1 (0 s'il ne la donne pas). L'app s'en sert pour savoir
+// si une adresse tapée hors ligne peut être placée sans demander confirmation.
+export type Suggestion = { label: string; latitude: number; longitude: number; confidence: number };
 export type SearchQuery = { text: string; lang: string };
 export type ReverseQuery = { latitude: number; longitude: number; lang: string };
 type Fetcher = (url: string) => Promise<{ ok: boolean; status: number; json(): Promise<unknown> }>;
@@ -69,7 +71,9 @@ export function suggestionsFrom(body: unknown): Suggestion[] {
     const { formatted, lat, lon } = result;
     if (typeof formatted !== 'string' || formatted.length === 0) continue;
     if (!inRange(lat, 90) || !inRange(lon, 180)) continue;
-    suggestions.push({ label: formatted, latitude: lat, longitude: lon });
+    const rank = isRecord(result.rank) ? result.rank.confidence : undefined;
+    const confidence = inRange(rank, 1) && rank >= 0 ? rank : 0;
+    suggestions.push({ label: formatted, latitude: lat, longitude: lon, confidence });
   }
   return suggestions.slice(0, MAX_SUGGESTIONS);
 }

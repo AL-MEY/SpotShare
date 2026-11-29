@@ -5,8 +5,10 @@ import 'package:spotshare/core/providers/submit_controller.dart';
 import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
 import 'package:spotshare/features/spot_editor/data/datasources/pending_spot_local_data_source.dart';
 import 'package:spotshare/features/spot_editor/data/repositories/local_pending_spot_repository.dart';
+import 'package:spotshare/features/spot_editor/domain/entities/address_suggestion.dart';
 import 'package:spotshare/features/spot_editor/domain/entities/pending_spot.dart';
 import 'package:spotshare/features/spot_editor/domain/repositories/pending_spot_repository.dart';
+import 'package:spotshare/features/spot_editor/domain/usecases/confirm_pending_location.dart';
 import 'package:spotshare/features/spot_editor/domain/usecases/queue_spot.dart';
 import 'package:spotshare/features/spot_editor/domain/usecases/sync_pending_spots.dart';
 import 'package:spotshare/features/spot_editor/presentation/providers/spot_editor_providers.dart';
@@ -31,6 +33,10 @@ final syncPendingSpotsProvider = Provider(
     ref.watch(spotEditorRepositoryProvider),
     ref.watch(geocodingRepositoryProvider),
   ),
+);
+
+final confirmPendingLocationProvider = Provider(
+  (ref) => ConfirmPendingLocation(ref.watch(pendingSpotRepositoryProvider)),
 );
 
 // Les spots en attente de l'utilisateur connecté (la file de l'appareil peut en contenir d'un autre compte).
@@ -79,6 +85,15 @@ class PendingSpotsSync extends AsyncNotifier<int> {
     );
     _previousRun = run.then<void>((_) {}, onError: (_) {});
     return run;
+  }
+
+  // L'utilisateur a choisi l'adresse d'un spot à placer : il peut partir, on relance la publication.
+  Future<void> confirmLocation(
+    PendingSpot spot,
+    AddressSuggestion choice,
+  ) async {
+    await ref.read(confirmPendingLocationProvider)(spot, choice);
+    ref.invalidateSelf();
   }
 
   // Remet un spot refusé en attente, puis relance la publication.

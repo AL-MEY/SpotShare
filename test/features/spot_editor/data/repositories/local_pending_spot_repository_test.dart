@@ -75,6 +75,19 @@ void main() {
     expect(await repository.load(), hasLength(2));
   });
 
+  test('update remplace le spot de même id', () async {
+    final repository = open();
+    final stored = await repository.add(pending());
+
+    await repository.update(
+      stored.copyWith(status: PendingSpotStatus.needsLocation),
+    );
+
+    final reloaded = (await open().load()).single;
+    expect(reloaded.status, PendingSpotStatus.needsLocation);
+    expect(reloaded.draft, stored.draft);
+  });
+
   test('setStatus change le statut du spot demandé', () async {
     final repository = open();
     await repository.add(pending());

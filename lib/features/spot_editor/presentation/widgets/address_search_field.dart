@@ -4,6 +4,7 @@ import 'package:spotshare/core/network/connectivity_provider.dart';
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
 import 'package:spotshare/features/spot_editor/domain/entities/spot_draft_rules.dart';
 import 'package:spotshare/features/spot_editor/presentation/providers/location_providers.dart';
+import 'package:spotshare/features/spot_editor/presentation/providers/spot_editor_providers.dart';
 import 'package:spotshare/features/spot_editor/presentation/spot_draft_issue_text.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
@@ -21,9 +22,12 @@ class AddressSearchField extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t;
-    // Création hors ligne : l'adresse est facultative, elle sera cherchée à la publication.
+    // Création hors ligne avec une position : l'adresse est facultative, elle sera cherchée à la publication.
     final isOnline = ref.watch(isOnlineProvider).value ?? true;
-    final allowEmpty = spotId == null && !isOnline;
+    final hasLocation = ref.watch(
+      spotDraftProvider(spotId).select((draft) => draft.location != null),
+    );
+    final allowEmpty = spotId == null && !isOnline && hasLocation;
     return TextFormField(
       controller: controller,
       decoration: InputDecoration(

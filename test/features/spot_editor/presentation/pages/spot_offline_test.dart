@@ -4,8 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/core/widgets/loading_button.dart';
 import 'package:spotshare/features/map/presentation/pages/map_page.dart';
+import 'package:spotshare/features/spot/domain/entities/geo_position.dart';
+import 'package:spotshare/features/spot_editor/domain/entities/address_suggestion.dart';
 import 'package:spotshare/features/spot_editor/domain/entities/pending_spot.dart';
 import 'package:spotshare/features/spot_editor/presentation/pages/spot_editor_page.dart';
+import 'package:spotshare/features/spot_editor/presentation/providers/location_providers.dart';
 import 'package:spotshare/features/spot_editor/presentation/providers/spot_editor_providers.dart';
 import 'package:spotshare/features/spot_editor/presentation/widgets/pending_spots_banner.dart';
 
@@ -91,7 +94,9 @@ void main() {
       },
     );
 
-    testWidgets('exige toujours une photo et une position', (tester) async {
+    testWidgets('exige une photo, et une position ou une adresse', (
+      tester,
+    ) async {
       await pump(tester);
 
       await tester.enterText(
@@ -102,7 +107,7 @@ void main() {
       await tester.pump();
 
       expect(find.text('Ajoute au moins une photo.'), findsOneWidget);
-      expect(find.text('Indique l’adresse du lieu.'), findsNothing);
+      expect(find.text('Indique l’adresse du lieu.'), findsOneWidget);
       expect(queue.spots, isEmpty);
     });
 
@@ -208,6 +213,107 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(editor.created.single.spotId, 'p1');
+      expect(queue.spots, isEmpty);
+    });
+  });
+
+  group('adresse tapée hors ligne', () {
+    const montmartre = GeoPosition(latitude: 48.8867, longitude: 2.3431);
+    const tertre = AddressSuggestion(
+      label: 'Place du Tertre, 75018 Paris',
+      position: montmartre,
+    );
+    const toulouse = AddressSuggestion(
+      label: 'Place du Tertre, 31000 Toulouse',
+      position: paris,
+    );
+
+    // Enregistre hors ligne un spot dont l'adresse est tapée à la main : aucune position.
+    Future<void> saveWithTypedAddress(WidgetTester tester) async {
+      final container = await pumpEditor(
+        tester,
+        editor: editor,
+        pending: queue,
+        connectivity: connectivity,
+        geocoding: geocoding,
+      );
+      container.read(spotDraftProvider(null).notifier).addPhotos([
+        '/tmp/a.jpg',
+      ]);
+      await tester.pump();
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Adresse'),
+        'place du tertre',
+      );
+      // Laisse la recherche d'adresse échouer (pas de réseau) avant de continuer.
+      await tester.pump();
+      await tester.pump(addressSearchDelay);
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Titre'),
+        'Belvédère',
+      );
+      await tapVisible(tester, find.text('Point de vue'));
+      await tester.pump();
+      await tapVisible(tester, find.text('Enregistrer hors ligne'));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> networkReturns(
+      WidgetTester tester,
+      List<AddressSuggestion> suggestions,
+    ) async {
+      geocoding
+        ..failure = null
+        ..suggestions = suggestions;
+      connectivity.setOnline(true);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('garde le spot avec son adresse, à placer plus tard', (
+      tester,
+    ) async {
+      await saveWithTypedAddress(tester);
+
+      final pending = queue.spots.single;
+      expect(pending.status, PendingSpotStatus.needsLocation);
+      expect(pending.draft.address, 'place du tertre');
+      expect(pending.draft.location, isNull);
+      expect(find.text('1 spot en attente'), findsOneWidget);
+    });
+
+    testWidgets('une seule adresse possible : publié sans rien demander', (
+      tester,
+    ) async {
+      await saveWithTypedAddress(tester);
+
+      await networkReturns(tester, [tertre]);
+
+      final published = editor.created.single.draft;
+      expect(published.location, montmartre);
+      expect(published.address, 'Place du Tertre, 75018 Paris');
+      expect(queue.spots, isEmpty);
+    });
+
+    testWidgets('plusieurs adresses possibles : publié après confirmation', (
+      tester,
+    ) async {
+      await saveWithTypedAddress(tester);
+      await networkReturns(tester, [tertre, toulouse]);
+      expect(editor.created, isEmpty);
+
+      await tester.tap(find.text('1 spot en attente'));
+      await tester.pumpAndSettle();
+      expect(find.text('Adresse à confirmer'), findsOneWidget);
+      await tester.tap(find.byTooltip('Confirmer l’adresse de Belvédère'));
+      await tester.pumpAndSettle();
+      await tester.pump(addressSearchDelay);
+      await tester.pump();
+      await tester.tap(find.text('Place du Tertre, 31000 Toulouse'));
+      await tester.pumpAndSettle();
+
+      final published = editor.created.single.draft;
+      expect(published.location, paris);
+      expect(published.address, 'Place du Tertre, 31000 Toulouse');
       expect(queue.spots, isEmpty);
     });
   });

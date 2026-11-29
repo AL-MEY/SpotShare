@@ -64,11 +64,13 @@ class _SpotEditorFormState extends ConsumerState<SpotEditorForm> {
 
   void _submit() {
     final isOnline = ref.read(isOnlineProvider).value ?? true;
-    // Création hors ligne : le spot est gardé sur l'appareil, et son adresse peut attendre le réseau.
+    // Création hors ligne : le spot est gardé sur l'appareil ; il lui suffit d'une position ou d'une adresse tapée.
     final isQueued = widget.spot == null && !isOnline;
     final fieldsAreValid = _formKey.currentState!.validate();
     final draft = _currentDraft();
-    final issues = SpotDraftRules.all(draft, allowMissingAddress: isQueued);
+    final issues = isQueued
+        ? SpotDraftRules.allOffline(draft)
+        : SpotDraftRules.all(draft);
     if (!fieldsAreValid || issues.isNotEmpty) {
       ref.read(draftIssuesVisibleProvider(_spotId).notifier).show();
       return;
