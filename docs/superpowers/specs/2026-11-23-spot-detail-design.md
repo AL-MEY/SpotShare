@@ -1,3 +1,5 @@
+> Les notes et commentaires (§4–§6) ont été remplacés par les avis et leurs réponses : voir [2026-11-29-spot-reviews-design.md](2026-11-29-spot-reviews-design.md).
+
 # Fiche Spot (« Detail View ») + notes et commentaires — design
 
 Date : 2026-11-23 · Branche : `feat/spot-detail`, partie de `feat/user-profile` (non mergée, elle apporte `firestore.rules`, `firebase.json`, `users/{uid}` et `SubmitController`). À rebaser sur `main` quand `feat/user-profile` y sera mergée.

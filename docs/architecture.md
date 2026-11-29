@@ -139,15 +139,15 @@ Feature `spot` (fiche détail d'un spot) : `domain`, `data` et `presentation` (f
 ```
 domain/  entities/spot.dart                    Spot (titre, catégorie, position, médias, tags, auteur, compteurs, moyenne)
          entities/spot_media.dart              SpotMedia scellé : SpotPhoto | SpotVideo
-         entities/                             geo_position, spot_category, rating, spot_comment, spot_author
+         entities/                             geo_position, spot_category, rating, spot_review, review_reply, spot_author
          repositories/spot_repository.dart     watchSpot(id), watchRecentSpots(limit:), watchNearbySpots(center, radiusInMeters:)
-         repositories/rating_repository.dart   watchMyRating(spotId, userId), rate(...)
-         repositories/comment_repository.dart  watchComments(spotId, limit:), addComment, deleteComment
+         repositories/review_repository.dart   watchReviews(spotId, limit:), watchMyReview, saveReview, deleteReview,
+                                               watchReplies(spotId, reviewId, limit:), addReply, deleteReply
          repositories/spot_author_repository.dart  watchAuthor(userId)
-         usecases/                             add_comment (trim du texte), delete_comment, rate_spot
-data/    models/                               spot_dto, spot_comment_dto, spot_author_dto (format Firestore)
-         mappers/                              DTO -> entité ; spot_mapper ignore les médias mal formés
-         datasources/                          un fichier par collection : spot, rating, comment, spot_author
+         usecases/                             save_review et add_reply (trim du texte), delete_review, delete_reply
+data/    models/                               spot_dto, review_dto, review_reply_dto, spot_author_dto (format Firestore)
+         mappers/                              DTO -> entité ; spot_mapper ignore les médias mal formés, review_mapper et review_reply_mapper les avis et réponses mal formés
+         datasources/                          un fichier par source : spot, review (avis et réponses), spot_author
          repositories/firebase_*_repository.dart  orchestrent la source et convertissent en Failure
 presentation/
          providers/spot_providers.dart         tous les providers de la feature (voir ci-dessous)
@@ -155,41 +155,42 @@ presentation/
          pages/spot_media_viewer_page.dart     SpotMediaViewerPage : visionneuse plein écran
          widgets/                              un widget par fichier : spot_detail_layout (galerie au-dessus
                                                ou à côté selon la largeur), spot_detail_content (en-tête,
-                                               description, tags, note, commentaires), spot_gallery,
+                                               description, tags, avis), spot_gallery,
                                                spot_media_pager, zoomable_photo, spot_video_player,
-                                               my_rating_stars, comment_composer, comment_list,
-                                               comment_tile…
+                                               my_review_card, review_editor, review_list,
+                                               review_tile, reply_thread, reply_tile…
 ```
 
 - Lecture directe sur Firestore, avec son cache natif hors-ligne : pas de base locale pour l'instant (approche A du design `docs/superpowers/specs/2026-11-23-spot-detail-design.md`, §4). Toutes les lectures sont exposées en `Stream` (les écritures sont des `Future`).
 - Spot absent : `NotFoundFailure` si la réponse vient du serveur, `NetworkFailure` si elle vient du cache (on ne sait pas encore s'il existe).
 - Média sans `type` ou sans champ requis : ignoré par le mapper, le reste du spot s'affiche. Catégorie inconnue : `SpotCategory.other`.
-- Notes : `spots/{id}/ratings/{uid}`, l'id du document est l'uid, donc une seule note par utilisateur par construction. Commentaires : `spots/{id}/comments`, du plus récent au plus ancien.
+- Avis : `spots/{id}/reviews/{uid}` (note 1 à 5 et message facultatif), l'id du document est l'uid, donc un seul avis par utilisateur par construction ; du plus récent au plus ancien. Réponses : `spots/{id}/reviews/{uid}/replies/{id}`, à un seul niveau, du plus ancien au plus récent ; l'avis porte `replyCount`.
 - Auteur : lu dans `users/{uid}` par la source de données propre à `spot` (`SpotAuthorRemoteDataSource`), sans importer `profile`. Un profil absent du cache est ignoré jusqu'à la réponse du serveur.
-- `averageRating`, `ratingCount`, `commentCount`, `favoriteCount` et `geohash` sont écrits côté serveur par les Cloud Functions (recomptage des notes, commentaires et favoris ; geohash calculé depuis `location`) : le client ne les modifie jamais. Voir [backend-firebase.md](backend-firebase.md#cloud-functions).
+- `averageRating`, `ratingCount` (le nombre d'avis), `favoriteCount`, `geohash` et `replyCount` (sur l'avis) sont écrits côté serveur par les Cloud Functions (recomptage des avis, réponses et favoris ; geohash calculé depuis `location`) : le client ne les modifie jamais. Voir [backend-firebase.md](backend-firebase.md#cloud-functions).
 
 ### Écrans
 
 - **Fiche** : `SpotDetailLayout` empile la galerie (`SliverAppBar` repliable) et `SpotDetailContent` ; en largeur `expanded`, galerie à gauche et contenu à droite.
 - **Galerie** : `SpotGallery` (`PageView` de vignettes, compteur « 1 sur N ») ; un tap ouvre `SpotMediaViewerPage`, dont `SpotMediaPager` affiche `ZoomablePhoto` (pager bloqué tant que la photo est zoomée) ou `SpotVideoPlayer` (`video_player`, indicateur pendant l'initialisation, contrôles dans `SpotVideoControls`).
-- **Note** : `SpotRatingSummary` (moyenne et nombre de notes) et `MyRatingStars` (ma note, 1 à 5, via `rateSpotControllerProvider`).
-- **Commentaires** : `CommentComposer` (1 à 500 caractères), `CommentList` (« Voir plus » par 20, liste conservée pendant le chargement, seuls les nouveaux commentaires s'animent), `CommentTile` (suppression de ses propres commentaires après confirmation).
+- **Avis** : `SpotRatingSummary` (moyenne et nombre d'avis) et `ReviewsTitle` ; `MyReviewCard` (mon avis : `ReviewEditor` pour noter de 1 à 5 avec un message facultatif de 500 caractères au plus, publication, modification, suppression après confirmation) ; l'auteur du spot ne note pas son propre spot. `ReviewList` (« Voir plus » par 20, liste conservée pendant le chargement, mon avis retiré de la liste) et `ReviewTile` (un par avis, il sélectionne son propre avis pour ne se reconstruire que lui).
+- **Réponses** : « Répondre » n'existe que sur un avis avec message ; `ReplyThread` (fil à un niveau, lu seulement une fois déplié, « Voir plus » par 20), `ReplyTile` (suppression de ses propres réponses après confirmation) et `ReplyComposer`. Supprimer un avis supprime ses réponses (Function `onReviewDeleted`).
 - **Entrée** : la fiche s'ouvre depuis la liste de la carte (`NearbySpotTile`), qui porte le même `Hero` que la première image de la galerie. `watchRecentSpots` reste disponible pour le feed, sans écran pour l'instant.
 
 ### Providers
 
 Fichier unique `presentation/providers/spot_providers.dart`, écrit à la main (pas de codegen).
 
-- **Infrastructure** : `spotRepositoryProvider`, `ratingRepositoryProvider`, `commentRepositoryProvider`, `spotAuthorRepositoryProvider` (construits sur `FirebaseFirestore.instance`), et les cas d'usage `rateSpotProvider`, `addCommentProvider`, `deleteCommentProvider`.
-- **Lectures** (`StreamProvider.autoDispose`) : `spotProvider(spotId)`, `spotAuthorProvider(userId)`, `myRatingProvider(spotId)` (`null` sans utilisateur connecté).
+- **Infrastructure** : `spotRepositoryProvider`, `reviewRepositoryProvider`, `spotAuthorRepositoryProvider` (construits sur `FirebaseFirestore.instance`), et les cas d'usage `saveReviewProvider`, `deleteReviewProvider`, `addReplyProvider`, `deleteReplyProvider`.
+- **Lectures** (`StreamProvider.autoDispose`) : `spotProvider(spotId)`, `spotAuthorProvider(userId)`, `myReviewProvider(spotId)` (`null` sans utilisateur connecté), `repliesProvider(key)`.
 - **Contenu sans compteurs** : `spotContentProvider(spotId)` (`Provider.autoDispose`) est ce que `SpotDetailPage` observe ; il met note et compteurs à 0 et retire le geohash (`withoutServerFields`, appliqué aussi au spot reçu en `extra`) pour ne notifier que si le contenu change. Les widgets qui affichent les compteurs les lisent via `.select` sur `spotProvider`.
-- **Pagination des commentaires** : `commentsLimitProvider(spotId)` (`CommentsLimit`, 20 par page, `showMore()`) ; `commentsProvider(spotId)` le `watch`, donc le flux est rouvert avec une limite plus grande à chaque `showMore()`.
-- **Actions** (`AsyncNotifierProvider.autoDispose<SubmitController, void>`) : `rateSpotControllerProvider`, `commentComposerControllerProvider`, `deleteCommentControllerProvider`.
+- **Pagination des avis** : `reviewsLimitProvider(spotId)` (`ReviewsLimit`, 20 par page, `showMore()`) ; `reviewsProvider(spotId)` le `watch`, donc le flux est rouvert avec une limite plus grande à chaque `showMore()`. `reviewPageProvider(spotId)` en tire les ids des avis (sans le mien) et `hasMore` (décidé sur la page brute) ; `reviewProvider(key)` sélectionne un avis, pour que `ReviewTile` ne se reconstruise que pour le sien. `key` est `ReviewKey` (`spotId`, `reviewId`).
+- **Pagination des réponses** : `repliesLimitProvider(key)` (`RepliesLimit`, 20 par page) et `repliesProvider(key)`, mêmes principes ; un fil n'est lu qu'une fois déplié.
+- **Actions** (`AsyncNotifierProvider.autoDispose<SubmitController, void>`) : `saveReviewControllerProvider`, `deleteReviewControllerProvider`, `deleteReplyControllerProvider`, et `replyControllerProvider(reviewId)` (un contrôleur par avis : répondre à un avis ne met pas les autres en chargement).
 - **Lecteur vidéo** : `videoControllerFactoryProvider` crée le `VideoPlayerController` ; surchargé en test, où aucun lecteur natif n'existe.
 
-**Mise à jour optimiste (latency compensation)** : Firestore émet l'écriture locale immédiatement dans les flux ouverts, puis l'annule si le serveur la rejette. `myRatingProvider` reste donc un simple `StreamProvider` : pas d'état optimiste géré à la main. L'erreur de l'écriture n'arrive pas par ce flux mais par `rateSpotControllerProvider` (`AsyncError`).
+**Mise à jour optimiste (latency compensation)** : Firestore émet l'écriture locale immédiatement dans les flux ouverts, puis l'annule si le serveur la rejette. `myReviewProvider` reste donc un simple `StreamProvider` : pas d'état optimiste géré à la main. L'erreur de l'écriture n'arrive pas par ce flux mais par `saveReviewControllerProvider` (`AsyncError`).
 
-**Lisibles par les autres features** (le feed par exemple) : uniquement les providers d'infrastructure `spotRepositoryProvider`, `ratingRepositoryProvider`, `commentRepositoryProvider`, `spotAuthorRepositoryProvider`, `rateSpotProvider`, `addCommentProvider`, `deleteCommentProvider`. Les providers d'état d'écran et les contrôleurs (`spotProvider`, `myRatingProvider`, `commentsLimitProvider`, `commentsProvider`, `spotAuthorProvider`, les trois `*ControllerProvider`) appartiennent aux écrans de `spot`.
+**Lisibles par les autres features** (le feed par exemple) : uniquement les providers d'infrastructure `spotRepositoryProvider`, `reviewRepositoryProvider`, `spotAuthorRepositoryProvider`, `saveReviewProvider`, `deleteReviewProvider`, `addReplyProvider`, `deleteReplyProvider`. Les providers d'état d'écran et les contrôleurs (`spotProvider`, `myReviewProvider`, `reviewsLimitProvider`, `reviewsProvider`, `reviewPageProvider`, `reviewProvider`, `repliesLimitProvider`, `repliesProvider`, `spotAuthorProvider`, les `*ControllerProvider`) appartiennent aux écrans de `spot`.
 
 ## Carte
 
