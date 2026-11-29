@@ -47,6 +47,7 @@ class TranslationsEn extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$forgotPassword$en forgotPassword = _Translations$forgotPassword$en._(_root);
 	@override late final _Translations$onboarding$en onboarding = _Translations$onboarding$en._(_root);
 	@override late final _Translations$profile$en profile = _Translations$profile$en._(_root);
+	@override late final _Translations$common$en common = _Translations$common$en._(_root);
 	@override late final _Translations$errors$en errors = _Translations$errors$en._(_root);
 	@override late final _Translations$map$en map = _Translations$map$en._(_root);
 	@override late final _Translations$spot$en spot = _Translations$spot$en._(_root);
@@ -155,9 +156,18 @@ class _Translations$profile$en extends Translations$profile$fr {
 	@override String get bio => 'Bio';
 	@override String get bioHint => 'A few words about you (optional)';
 	@override String get changeAvatar => 'Change profile photo';
+	@override String get signOut => 'Sign out';
+}
+
+// Path: common
+class _Translations$common$en extends Translations$common$fr {
+	_Translations$common$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
 	@override String get takePhoto => 'Take a photo';
 	@override String get chooseFromGallery => 'Choose from gallery';
-	@override String get signOut => 'Sign out';
 }
 
 // Path: errors
@@ -489,9 +499,9 @@ extension on TranslationsEn {
 			'profile.bio' => 'Bio',
 			'profile.bioHint' => 'A few words about you (optional)',
 			'profile.changeAvatar' => 'Change profile photo',
-			'profile.takePhoto' => 'Take a photo',
-			'profile.chooseFromGallery' => 'Choose from gallery',
 			'profile.signOut' => 'Sign out',
+			'common.takePhoto' => 'Take a photo',
+			'common.chooseFromGallery' => 'Choose from gallery',
 			'errors.network.title' => 'No connection',
 			'errors.network.message' => 'Can’t connect. Check your network.',
 			'errors.unauthenticated.title' => 'Sign-in required',

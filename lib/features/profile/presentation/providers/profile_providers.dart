@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:spotshare/core/providers/image_picker_provider.dart';
 import 'package:spotshare/core/providers/submit_controller.dart';
 import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
 import 'package:spotshare/features/profile/data/datasources/profile_remote_data_source.dart';
@@ -34,8 +35,6 @@ final profileSetupControllerProvider =
     AsyncNotifierProvider.autoDispose<SubmitController, void>(
       SubmitController.new,
     );
-
-final imagePickerProvider = Provider((ref) => ImagePicker());
 
 final pickedAvatarProvider =
     NotifierProvider.autoDispose<PickedAvatar, String?>(PickedAvatar.new);

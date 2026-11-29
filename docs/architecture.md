@@ -15,10 +15,11 @@ lib/
 │   ├── geo/                   # geohash et distance à vol d'oiseau (Dart pur)
 │   ├── layout/                # WindowSize (breakpoints compact / medium / expanded)
 │   ├── network/               # connectivityProvider, isOnlineProvider, isOnlineNowProvider
-│   ├── providers/             # notifiers génériques (SubmitController)
+│   ├── providers/             # notifiers génériques (SubmitController), imagePickerProvider
 │   ├── router/                # go_router + routes, tag Hero et taille de vignette partagés (spot_media_transition.dart)
 │   ├── theme/                 # ThemeData clair/sombre + AppTheme (theme_tailor)
-│   └── widgets/               # widgets génériques réutilisables (ErrorBottomSheet, LoadingButton…)
+│   └── widgets/               # widgets génériques réutilisables (ErrorBottomSheet, LoadingButton, ImageSourceSheet…)
+│                              # et spot_category_ui.dart : icône et libellé d'une catégorie (carte, fiche, formulaire)
 ├── i18n/                      # fr.i18n.yaml, en.i18n.yaml + strings*.g.dart (slang)
 └── features/
     └── <feature>/             # auth, profile, feed, spot, spot_editor, social, map…
@@ -124,9 +125,11 @@ presentation/
                                                saveProfileProvider, pickedAvatarProvider…
          pages/profile_setup_page.dart         dernière étape de l'onboarding, après l'inscription
          pages/profile_loading_page.dart       attente / erreur du chargement du profil
-         widgets/                              un widget par fichier : avatar_picker, image_source_sheet,
+         widgets/                              un widget par fichier : avatar_picker,
                                                display_name_field, bio_field,
                                                profile_load_error
+                                               (le choix appareil photo / galerie est dans core :
+                                               ImageSourceSheet et imagePickerProvider)
 ```
 
 - Le profil (`users/{uid}`) est distinct du compte (`AppUser`, Firebase Auth) : l'auth sait *qui* est connecté, le profil est ce que la communauté voit. L'e-mail n'est jamais copié dans le profil.
@@ -211,7 +214,7 @@ presentation/
          providers/map_providers.dart          tous les providers de la feature (voir ci-dessous)
          map_style.dart                        buildMapStyle(colors) : style MapLibre depuis les tokens du thème
          maplibre_camera.dart                  MapLibreCamera : implémente MapCamera sur le contrôleur MapLibre
-         spot_category_icon.dart, distance_label.dart   icône/libellé d'une catégorie, « 350 m » / « 1,2 km »
+         distance_label.dart                   « 350 m » / « 1,2 km » (icône et libellé d'une catégorie : core/widgets/spot_category_ui.dart)
          pages/map_page.dart                   MapPage : panneau en bas (téléphone) ou colonne à gauche (écran large)
          widgets/                              un widget par fichier : spot_map (MapLibre), spot_markers_layer,
                                                spot_pin, cluster_pin, user_location_dot/halo, map_search_bar,

@@ -7,7 +7,7 @@ class ImageSourceSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.t.profile;
+    final t = context.t.common;
     return SafeArea(
       child: Column(
         mainAxisSize: MainAxisSize.min,

@@ -39,9 +39,10 @@ profile:
   bio: Bio
   bioHint: A few words about you (optional)
   changeAvatar: Change profile photo
+  signOut: Sign out
+common:
   takePhoto: Take a photo
   chooseFromGallery: Choose from gallery
-  signOut: Sign out
 errors:
   network:
     title: No connection
