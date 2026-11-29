@@ -136,9 +136,7 @@ spot:
       one: ${n} day ago
       other: ${n} days ago
   reviews:
-    title:
-      one: Reviews (${n})
-      other: Reviews (${n})
+    title: Reviews (${n})
     yourReview: Your review
     messageHint: Add a message (optional)
     publish: Post

@@ -598,11 +598,8 @@ class Translations$spot$reviews$fr {
 
 	// Translations
 
-	/// fr: '(one) {Avis (${n})} (other) {Avis (${n})}'
-	String title({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
-		one: 'Avis (${n})',
-		other: 'Avis (${n})',
-	);
+	/// fr: 'Avis (${n})'
+	String title({required Object n}) => 'Avis (${n})';
 
 	/// fr: 'Ton avis'
 	String get yourReview => 'Ton avis';
@@ -814,7 +811,7 @@ extension on Translations {
 			'spot.relativeTime.minutesAgo' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Il y a ${n} minute', other: 'Il y a ${n} minutes', ), 
 			'spot.relativeTime.hoursAgo' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Il y a ${n} heure', other: 'Il y a ${n} heures', ), 
 			'spot.relativeTime.daysAgo' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Il y a ${n} jour', other: 'Il y a ${n} jours', ), 
-			'spot.reviews.title' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Avis (${n})', other: 'Avis (${n})', ), 
+			'spot.reviews.title' => ({required Object n}) => 'Avis (${n})',
 			'spot.reviews.yourReview' => 'Ton avis',
 			'spot.reviews.messageHint' => 'Ajoute un message (facultatif)',
 			'spot.reviews.publish' => 'Publier',

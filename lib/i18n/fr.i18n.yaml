@@ -136,9 +136,7 @@ spot:
       one: Il y a ${n} jour
       other: Il y a ${n} jours
   reviews:
-    title:
-      one: Avis (${n})
-      other: Avis (${n})
+    title: Avis (${n})
     yourReview: Ton avis
     messageHint: Ajoute un message (facultatif)
     publish: Publier

@@ -402,10 +402,7 @@ class _Translations$spot$reviews$en extends Translations$spot$reviews$fr {
 	final TranslationsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String title({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: 'Reviews (${n})',
-		other: 'Reviews (${n})',
-	);
+	@override String title({required Object n}) => 'Reviews (${n})';
 	@override String get yourReview => 'Your review';
 	@override String get messageHint => 'Add a message (optional)';
 	@override String get publish => 'Post';
@@ -555,7 +552,7 @@ extension on TranslationsEn {
 			'spot.relativeTime.minutesAgo' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} minute ago', other: '${n} minutes ago', ), 
 			'spot.relativeTime.hoursAgo' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} hour ago', other: '${n} hours ago', ), 
 			'spot.relativeTime.daysAgo' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} day ago', other: '${n} days ago', ), 
-			'spot.reviews.title' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Reviews (${n})', other: 'Reviews (${n})', ), 
+			'spot.reviews.title' => ({required Object n}) => 'Reviews (${n})',
 			'spot.reviews.yourReview' => 'Your review',
 			'spot.reviews.messageHint' => 'Add a message (optional)',
 			'spot.reviews.publish' => 'Post',
