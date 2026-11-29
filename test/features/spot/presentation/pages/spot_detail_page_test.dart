@@ -229,9 +229,11 @@ void main() {
     container.read(routerProvider).go(AppRoutes.spotDetail(spotId));
     await tester.pumpAndSettle();
 
-    final gallery = tester.getTopLeft(find.byType(SpotGallery));
     final title = tester.getTopLeft(find.textContaining('Avis ('));
-    expect(title.dx, greaterThan(gallery.dx));
+    final galleryRight = tester.getTopRight(find.byType(SpotGallery)).dx;
+    final galleryBottom = tester.getBottomLeft(find.byType(SpotGallery)).dy;
+    expect(title.dx, greaterThanOrEqualTo(galleryRight));
+    expect(title.dy, lessThan(galleryBottom));
   });
 
   testWidgets('à 390 px de large, la galerie est au-dessus des infos', (
