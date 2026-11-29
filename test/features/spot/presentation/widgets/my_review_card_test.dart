@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/core/network/connectivity_provider.dart';
 import 'package:spotshare/core/theme/app_theme_impl.dart';
 import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
@@ -24,8 +25,12 @@ void main() {
     SpotReview? mine,
     String spotAuthorId = 'other',
     bool online = true,
+    bool loading = false,
+    Failure? failure,
   }) async {
-    reviews = FakeReviewRepository();
+    reviews = FakeReviewRepository()
+      ..myReviewPending = loading
+      ..failure = failure;
     reviews.emitMyReview(mine);
     final auth = FakeAuthRepository(FakeAuthRepository.user);
     final authors = FakeSpotAuthorRepository();
@@ -186,5 +191,20 @@ void main() {
           .onPressed,
       isNull,
     );
+  });
+
+  testWidgets('n’affiche aucun éditeur tant que l’avis charge', (tester) async {
+    await pumpCard(tester, loading: true);
+
+    expect(find.text('Publier'), findsNothing);
+    expect(find.byType(TextField), findsNothing);
+  });
+
+  testWidgets('affiche l’erreur de chargement sans éditeur', (tester) async {
+    await pumpCard(tester, failure: const NetworkFailure());
+
+    expect(find.text('Publier'), findsNothing);
+    expect(find.byType(TextField), findsNothing);
+    expect(find.byType(Text), findsOneWidget);
   });
 }

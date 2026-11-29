@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/error/failure.dart';
+import 'package:spotshare/core/error/failure_message.dart';
 import 'package:spotshare/core/network/connectivity_provider.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/core/widgets/error_bottom_sheet.dart';
@@ -54,7 +55,17 @@ class _MyReviewCardState extends ConsumerState<MyReviewCard> {
     if (widget.spot.authorId == userId) {
       return Text(t.reviews.ownSpot, style: theme.textStyles.b1);
     }
-    final review = ref.watch(myReviewProvider(widget.spot.id)).value;
+    final myReview = ref.watch(myReviewProvider(widget.spot.id));
+    // Sans état connu, un éditeur « nouveau » écraserait peut-être un avis existant.
+    if (!myReview.hasValue) {
+      final error = myReview.error;
+      if (error == null) return const SizedBox.shrink();
+      return Text(
+        (error is Failure ? error : const UnknownFailure()).message(context.t),
+        style: theme.textStyles.b2,
+      );
+    }
+    final review = myReview.value;
     final online = ref.watch(isOnlineProvider).value ?? true;
     if (review == null) return ReviewEditor(spotId: widget.spot.id);
     if (_editing) {

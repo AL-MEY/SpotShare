@@ -15,6 +15,8 @@ class FakeReviewRepository implements ReviewRepository {
   Failure? failure;
   // Si non nul, chaque écriture l'attend avant d'être journalisée.
   Completer<void>? gate;
+  // true : watchMyReview n'émet rien, comme un flux encore en chargement.
+  bool myReviewPending = false;
   final saved = <({int rating, String text, bool isNew})>[];
   final deletedReviews = <String>[];
   final addedReplies = <({String reviewId, String text})>[];
@@ -73,7 +75,7 @@ class FakeReviewRepository implements ReviewRepository {
   }) async* {
     final failure = this.failure;
     if (failure != null) throw failure;
-    yield _myReview;
+    if (!myReviewPending) yield _myReview;
     yield* _myReviewController.stream;
   }
 
