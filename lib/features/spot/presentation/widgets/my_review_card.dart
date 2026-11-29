@@ -83,6 +83,7 @@ class _MyReviewCardState extends ConsumerState<MyReviewCard> {
     return _ReviewView(
       reviewKey: (spotId: widget.spot.id, reviewId: userId),
       review: review,
+      online: online,
       onEdit: online ? () => setState(() => _editing = true) : null,
       onDelete: online ? () => _delete(userId) : null,
     );
@@ -93,32 +94,35 @@ class _ReviewView extends StatelessWidget {
   const _ReviewView({
     required this.reviewKey,
     required this.review,
+    required this.online,
     this.onEdit,
     this.onDelete,
   });
 
   final ReviewKey reviewKey;
   final SpotReview review;
+  final bool online;
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
-    final t = context.t.spot.reviews;
+    final t = context.t.spot;
     final theme = context.appTheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: theme.spacing.spacingS,
       children: [
-        Text(t.yourReview, style: theme.textStyles.b1),
+        Text(t.reviews.yourReview, style: theme.textStyles.b1),
         ReviewBody(review: review),
         Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            TextButton(onPressed: onEdit, child: Text(t.edit)),
-            TextButton(onPressed: onDelete, child: Text(t.delete)),
+            TextButton(onPressed: onEdit, child: Text(t.reviews.edit)),
+            TextButton(onPressed: onDelete, child: Text(t.reviews.delete)),
           ],
         ),
+        if (!online) Text(t.offline, style: theme.textStyles.b2),
         ReviewReplies(reviewKey: reviewKey, review: review),
       ],
     );

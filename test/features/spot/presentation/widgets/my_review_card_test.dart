@@ -188,10 +188,32 @@ void main() {
     );
   });
 
+  testWidgets('hors ligne : l’éditeur explique pourquoi Publier est inactif', (
+    tester,
+  ) async {
+    await pumpCard(tester, online: false);
+
+    expect(
+      find.text('Hors connexion, certaines données peuvent être anciennes.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('en ligne : pas de mention hors connexion', (tester) async {
+    await pumpCard(tester, mine: myReview());
+
+    expect(find.textContaining('Hors connexion'), findsNothing);
+  });
+
   testWidgets('hors ligne : Modifier et Supprimer sont désactivés', (
     tester,
   ) async {
     await pumpCard(tester, mine: myReview(), online: false);
+
+    expect(
+      find.text('Hors connexion, certaines données peuvent être anciennes.'),
+      findsOneWidget,
+    );
 
     expect(
       tester

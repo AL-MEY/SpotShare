@@ -111,6 +111,7 @@ class _ReviewEditorState extends ConsumerState<ReviewEditor> {
               ),
             ],
           ),
+          if (!online) Text(t.offline, style: theme.textStyles.b2),
         ],
       ),
     );
