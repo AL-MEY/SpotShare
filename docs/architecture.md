@@ -163,7 +163,7 @@ presentation/
                                                review_tile, author_header, reply_thread, reply_tile…
 ```
 
-- Lecture directe sur Firestore, avec son cache natif hors-ligne : pas de base locale pour l'instant (approche A du design `docs/superpowers/specs/2026-11-23-spot-detail-design.md`, §4). Toutes les lectures sont exposées en `Stream` (les écritures sont des `Future`).
+- Lecture directe sur Firestore, avec son cache natif hors-ligne : pas de base locale pour l'instant : le repository masque la source, une base locale pourra s'y brancher plus tard sans toucher la fiche. Toutes les lectures sont exposées en `Stream` (les écritures sont des `Future`).
 - Spot absent : `NotFoundFailure` si la réponse vient du serveur, `NetworkFailure` si elle vient du cache (on ne sait pas encore s'il existe).
 - Spot mal formé (champ requis absent ou mal typé) : écarté des listes ; `watchSpot` le traite comme introuvable (`NotFoundFailure`).
 - Média sans `type` ou sans champ requis : ignoré par le mapper, le reste du spot s'affiche. Catégorie inconnue : `SpotCategory.other`.
