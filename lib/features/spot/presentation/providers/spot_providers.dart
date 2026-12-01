@@ -1,17 +1,22 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/providers/submit_controller.dart';
 import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
+import 'package:spotshare/features/spot/data/datasources/favorite_remote_data_source.dart';
 import 'package:spotshare/features/spot/data/datasources/review_remote_data_source.dart';
 import 'package:spotshare/features/spot/data/datasources/spot_author_remote_data_source.dart';
 import 'package:spotshare/features/spot/data/datasources/spot_remote_data_source.dart';
+import 'package:spotshare/features/spot/data/repositories/firebase_favorite_repository.dart';
 import 'package:spotshare/features/spot/data/repositories/firebase_review_repository.dart';
 import 'package:spotshare/features/spot/data/repositories/firebase_spot_author_repository.dart';
 import 'package:spotshare/features/spot/data/repositories/firebase_spot_repository.dart';
+import 'package:spotshare/features/spot/domain/entities/rating_distribution.dart';
 import 'package:spotshare/features/spot/domain/entities/review_reply.dart';
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_author.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_review.dart';
+import 'package:spotshare/features/spot/domain/repositories/favorite_repository.dart';
 import 'package:spotshare/features/spot/domain/repositories/review_repository.dart';
 import 'package:spotshare/features/spot/domain/repositories/spot_author_repository.dart';
 import 'package:spotshare/features/spot/domain/repositories/spot_repository.dart';
@@ -19,6 +24,7 @@ import 'package:spotshare/features/spot/domain/usecases/add_reply.dart';
 import 'package:spotshare/features/spot/domain/usecases/delete_reply.dart';
 import 'package:spotshare/features/spot/domain/usecases/delete_review.dart';
 import 'package:spotshare/features/spot/domain/usecases/save_review.dart';
+import 'package:spotshare/features/spot/domain/usecases/set_favorite.dart';
 import 'package:spotshare/features/spot/presentation/providers/review_page.dart';
 import 'package:video_player/video_player.dart';
 
@@ -29,8 +35,21 @@ final spotRepositoryProvider = Provider<SpotRepository>(
 
 final reviewRepositoryProvider = Provider<ReviewRepository>(
   (ref) => FirebaseReviewRepository(
-    ReviewRemoteDataSource(FirebaseFirestore.instance),
+    ReviewRemoteDataSource(
+      FirebaseFirestore.instance,
+      FirebaseStorage.instance,
+    ),
   ),
+);
+
+final favoriteRepositoryProvider = Provider<FavoriteRepository>(
+  (ref) => FirebaseFavoriteRepository(
+    FavoriteRemoteDataSource(FirebaseFirestore.instance),
+  ),
+);
+
+final setFavoriteProvider = Provider(
+  (ref) => SetFavorite(ref.watch(favoriteRepositoryProvider)),
 );
 
 final spotAuthorRepositoryProvider = Provider<SpotAuthorRepository>(
@@ -68,8 +87,12 @@ final spotProvider = StreamProvider.autoDispose.family<Spot, String>(
 );
 
 // Note et compteurs (écrits par le serveur) neutralisés : pas de rebuild quand seuls eux changent.
-Spot withoutServerFields(Spot spot) =>
-    spot.copyWith(averageRating: 0, ratingCount: 0, favoriteCount: 0);
+Spot withoutServerFields(Spot spot) => spot.copyWith(
+  averageRating: 0,
+  ratingCount: 0,
+  favoriteCount: 0,
+  ratingDistribution: const RatingDistribution(),
+);
 
 final spotContentProvider = Provider.autoDispose
     .family<AsyncValue<Spot>, String>(
@@ -95,6 +118,17 @@ final myReviewProvider = StreamProvider.autoDispose.family<SpotReview?, String>(
   },
   retry: (_, _) => null,
 );
+
+final isFavoriteProvider = StreamProvider.autoDispose.family<bool, String>((
+  ref,
+  spotId,
+) {
+  final userId = ref.watch(currentUserIdProvider);
+  if (userId == null) return Stream.value(false);
+  return ref
+      .watch(favoriteRepositoryProvider)
+      .watchIsFavorite(spotId: spotId, userId: userId);
+}, retry: (_, _) => null);
 
 // Nombre d'éléments demandés, augmenté de pageSize à chaque showMore().
 class PageLimit extends Notifier<int> {
@@ -172,6 +206,11 @@ final repliesProvider = StreamProvider.autoDispose
     }, retry: (_, _) => null);
 
 final saveReviewControllerProvider =
+    AsyncNotifierProvider.autoDispose<SubmitController, void>(
+      SubmitController.new,
+    );
+
+final favoriteControllerProvider =
     AsyncNotifierProvider.autoDispose<SubmitController, void>(
       SubmitController.new,
     );

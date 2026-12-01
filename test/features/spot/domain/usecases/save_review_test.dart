@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:spotshare/features/spot/domain/entities/rating.dart';
+import 'package:spotshare/features/spot/domain/entities/review_highlight.dart';
+import 'package:spotshare/features/spot/domain/entities/review_photo_draft.dart';
 import 'package:spotshare/features/spot/domain/repositories/review_repository.dart';
 import 'package:spotshare/features/spot/domain/usecases/save_review.dart';
 
@@ -18,6 +20,8 @@ void main() {
         rating: any(named: 'rating'),
         text: any(named: 'text'),
         isNew: any(named: 'isNew'),
+        highlights: any(named: 'highlights'),
+        photos: any(named: 'photos'),
       ),
     ).thenAnswer((_) async {});
   });
@@ -62,5 +66,50 @@ void main() {
         isNew: false,
       ),
     ).called(1);
+  });
+
+  test(
+    'SaveReview retire les points forts en double et transmet les photos',
+    () async {
+      await SaveReview(repository)(
+        spotId: 's1',
+        userId: 'u1',
+        rating: Rating(5),
+        text: '',
+        isNew: true,
+        highlights: const [
+          ReviewHighlight.calm,
+          ReviewHighlight.view,
+          ReviewHighlight.calm,
+        ],
+        photos: const [NewReviewPhoto('/tmp/a.jpg')],
+      );
+
+      verify(
+        () => repository.saveReview(
+          spotId: 's1',
+          userId: 'u1',
+          rating: Rating(5),
+          text: '',
+          isNew: true,
+          highlights: const [ReviewHighlight.calm, ReviewHighlight.view],
+          photos: const [NewReviewPhoto('/tmp/a.jpg')],
+        ),
+      ).called(1);
+    },
+  );
+
+  test('SaveReview refuse plus de photos que la limite', () {
+    expect(
+      () => SaveReview(repository)(
+        spotId: 's1',
+        userId: 'u1',
+        rating: Rating(5),
+        text: '',
+        isNew: true,
+        photos: List.filled(5, const NewReviewPhoto('/tmp/a.jpg')),
+      ),
+      throwsArgumentError,
+    );
   });
 }
