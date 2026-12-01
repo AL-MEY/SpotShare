@@ -41,7 +41,7 @@ class _ZoomablePhotoState extends State<ZoomablePhoto> {
   Widget build(BuildContext context) {
     final colors = context.appTheme.colors;
     final icon = Center(
-      child: Icon(Icons.image_outlined, color: colors.onInverse),
+      child: Icon(Icons.image_outlined, color: colors.onMedia),
     );
     final galleryWidth =
         MediaQuery.sizeOf(context).width *

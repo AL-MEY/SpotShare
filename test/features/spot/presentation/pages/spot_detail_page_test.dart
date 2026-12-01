@@ -1,62 +1,48 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/core/router/app_router.dart';
 import 'package:spotshare/core/router/not_found_page.dart';
+import 'package:spotshare/features/map/presentation/providers/map_providers.dart';
+import 'package:spotshare/features/spot/domain/entities/geo_position.dart';
+import 'package:spotshare/features/spot/domain/entities/rating_distribution.dart';
 import 'package:spotshare/features/spot/presentation/pages/spot_detail_page.dart';
-import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
+import 'package:spotshare/features/spot/presentation/pages/spot_reviews_page.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_back_button.dart';
-import 'package:spotshare/features/spot/presentation/widgets/spot_detail_layout.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_detail_skeleton.dart';
-import 'package:spotshare/features/spot/presentation/widgets/spot_gallery.dart';
-import 'package:spotshare/features/spot/presentation/widgets/spot_header.dart';
+import 'package:spotshare/features/spot/presentation/widgets/spot_detail_view.dart';
+import 'package:spotshare/features/spot/presentation/widgets/spot_overview_card.dart';
+import 'package:spotshare/features/spot/presentation/widgets/spot_place_card.dart';
+import 'package:spotshare/features/spot/presentation/widgets/spot_reviews_card.dart';
+import 'package:spotshare/features/spot/presentation/widgets/spot_section_tabs.dart';
 
-import '../../../../helpers/fake_auth_repository.dart';
+import '../../../../helpers/fake_location_repository.dart';
 import '../../../../helpers/fake_review_repository.dart';
-import '../../../../helpers/fake_spot_author_repository.dart';
-import '../../../../helpers/fake_spot_repository.dart';
-import '../../../../helpers/pump_app.dart';
 import '../../../../helpers/spot_fixtures.dart';
+import '../pump_spot.dart';
 
 void main() {
-  late FakeSpotRepository spots;
+  Finder inFiche(String text) => find.descendant(
+    of: find.byType(SpotDetailPage),
+    matching: find.text(text),
+  );
 
-  Future<ProviderContainer> pumpSpotApp(
-    WidgetTester tester, {
-    Failure? failure,
-  }) async {
-    spots = FakeSpotRepository(spot: buildSpot())..failure = failure;
-    addTearDown(spots.dispose);
-    final container = await pumpApp(
-      tester,
-      auth: FakeAuthRepository(FakeAuthRepository.user),
-      spots: spots,
-      overrides: [
-        reviewRepositoryProvider.overrideWithValue(FakeReviewRepository()),
-        spotAuthorRepositoryProvider.overrideWithValue(
-          FakeSpotAuthorRepository(),
-        ),
-      ],
-    );
-    await tester.pumpAndSettle();
-    return container;
-  }
+  final detail = AppRoutes.spotDetail(spotId);
+  const nearby = GeoPosition(latitude: 48.8606, longitude: 2.3522);
+
+  int currentTab(WidgetTester tester) =>
+      tester.widget<SpotSectionTabs>(find.byType(SpotSectionTabs)).current;
 
   testWidgets('affiche le squelette pendant le chargement d’un lien direct', (
     tester,
   ) async {
-    spots = FakeSpotRepository();
-    addTearDown(spots.dispose);
-    final container = await pumpApp(
-      tester,
-      auth: FakeAuthRepository(FakeAuthRepository.user),
-      spots: spots,
-    );
-    await tester.pumpAndSettle();
-    container.read(routerProvider).go(AppRoutes.spotDetail(spotId));
+    final bed = SpotTestBed();
+    bed.spots.spot = null;
+    await bed.pump(tester);
+    bed.container.read(routerProvider).go(detail);
+    await tester.pump();
     await tester.pump();
 
     expect(find.byType(SpotDetailPage), findsOneWidget);
@@ -64,171 +50,254 @@ void main() {
   });
 
   testWidgets(
-    'pendant le chargement, affiche le spot transmis sans ses compteurs',
+    'pendant le chargement, affiche le spot transmis sans compteurs',
     (tester) async {
-      spots = FakeSpotRepository();
-      addTearDown(spots.dispose);
-      final container = await pumpApp(
-        tester,
-        auth: FakeAuthRepository(FakeAuthRepository.user),
-        spots: spots,
-        overrides: [
-          reviewRepositoryProvider.overrideWithValue(FakeReviewRepository()),
-          spotAuthorRepositoryProvider.overrideWithValue(
-            FakeSpotAuthorRepository(),
-          ),
-        ],
-      );
-      await tester.pumpAndSettle();
-      final withCounters = buildSpot(
-        averageRating: 4,
-        ratingCount: 3,
-        favoriteCount: 1,
-      );
+      final bed = SpotTestBed();
+      bed.spots.spot = null;
+      await bed.pump(tester);
       unawaited(
-        container
+        bed.container
             .read(routerProvider)
-            .push(AppRoutes.spotDetail(spotId), extra: withCounters),
+            .push(detail, extra: buildSpot(averageRating: 4, ratingCount: 3)),
       );
       await tester.pump();
       await tester.pump();
 
       expect(find.byType(SpotDetailSkeleton), findsNothing);
-      final layout = tester.widget<SpotDetailLayout>(
-        find.byType(SpotDetailLayout),
-      );
-      expect(layout.spot, buildSpot());
+      final view = tester.widget<SpotDetailView>(find.byType(SpotDetailView));
+      expect(view.spot, buildSpot());
     },
   );
 
-  testWidgets('affiche le titre du spot une fois chargé', (tester) async {
-    final container = await pumpSpotApp(tester);
-    container.read(routerProvider).go(AppRoutes.spotDetail(spotId));
-    await tester.pumpAndSettle();
+  testWidgets('affiche les trois cartes et le titre une fois chargé', (
+    tester,
+  ) async {
+    await SpotTestBed().pump(tester, location: detail);
 
     expect(find.text('Café du coin'), findsOneWidget);
-    expect(find.byType(SpotDetailSkeleton), findsNothing);
+    expect(find.byType(SpotOverviewCard), findsOneWidget);
+    expect(find.byType(SpotPlaceCard), findsOneWidget);
+    expect(currentTab(tester), 0);
+  });
+
+  testWidgets('le sélecteur Aperçu / Lieu / Avis suit le carrousel', (
+    tester,
+  ) async {
+    setSurface(tester, const Size(390, 844));
+    await SpotTestBed().pump(tester, location: detail);
+
+    await tester.tap(inPage<SpotSectionTabs>(find.text('Lieu')));
+    await tester.pumpAndSettle();
+    expect(currentTab(tester), 1);
+
+    await tester.fling(find.byType(PageView), const Offset(-300, 0), 800);
+    await tester.pumpAndSettle();
+    expect(currentTab(tester), 2);
+  });
+
+  testWidgets('le cœur ajoute puis retire le spot des favoris', (tester) async {
+    final bed = SpotTestBed();
+    await bed.pump(tester, location: detail);
+
+    await tester.tap(find.byTooltip('Ajouter aux favoris'));
+    await tester.pumpAndSettle();
+    expect(bed.favorites.writes.single, (spotId: spotId, favorite: true));
+    expect(find.byTooltip('Retirer des favoris'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Retirer des favoris'));
+    await tester.pumpAndSettle();
+    expect(bed.favorites.writes.last, (spotId: spotId, favorite: false));
+  });
+
+  testWidgets('hors ligne, le cœur est désactivé', (tester) async {
+    final bed = SpotTestBed();
+    await bed.pump(tester, location: detail, online: false);
+
+    await tester.tap(find.byTooltip('Ajouter aux favoris'));
+    await tester.pumpAndSettle();
+    expect(bed.favorites.writes, isEmpty);
+  });
+
+  testWidgets('Y aller affiche le temps à pied et ouvre l’itinéraire', (
+    tester,
+  ) async {
+    final bed = SpotTestBed(spot: buildSpot(location: nearby));
+    await bed.pump(tester, location: detail);
+
+    expect(find.text('Y aller · 6 min'), findsOneWidget);
+    await tester.tap(find.text('Y aller · 6 min'));
+    await tester.pumpAndSettle();
+
+    final url = bed.launched.single;
+    expect(url.host, 'www.google.com');
+    expect(url.queryParameters['travelmode'], 'walking');
+    expect(url.queryParameters['destination'], '48.8606,2.3522');
+  });
+
+  testWidgets('la carte Lieu affiche les temps de trajet estimés', (
+    tester,
+  ) async {
+    setSurface(tester, const Size(390, 844));
+    final bed = SpotTestBed(spot: buildSpot(location: nearby));
+    await bed.pump(tester, location: detail);
+    await tester.tap(inPage<SpotSectionTabs>(find.text('Lieu')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('6 min à pied'), findsOneWidget);
+    expect(find.text('440 m de toi'), findsOneWidget);
+    expect(find.text('2 min à vélo · 1 min en voiture'), findsOneWidget);
+    await tester.tap(find.text('Ouvrir dans Plans'));
+    await tester.pumpAndSettle();
+    expect(bed.launched.single.path, '/maps/search/');
+  });
+
+  testWidgets('sans position, ni distance ni temps de trajet', (tester) async {
+    final bed = SpotTestBed(
+      location: FakeLocationRepository(failure: const LocationDeniedFailure()),
+    );
+    await bed.pump(tester, location: detail);
+
+    expect(find.text('Y aller'), findsOneWidget);
+    expect(find.textContaining('à pied'), findsNothing);
+  });
+
+  testWidgets('sur iOS, Y aller ouvre Apple Plans', (tester) async {
+    final bed = SpotTestBed();
+    await bed.pump(tester, location: detail);
+
+    await tester.tap(find.textContaining('Y aller'));
+    await tester.pumpAndSettle();
+
+    expect(bed.launched.single.host, 'maps.apple.com');
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets('la carte Avis résume les notes et ouvre la liste', (
+    tester,
+  ) async {
+    setSurface(tester, const Size(390, 844));
+    final spot = buildSpot(averageRating: 4.5, ratingCount: 2).copyWith(
+      ratingDistribution: const RatingDistribution(fourStars: 1, fiveStars: 1),
+    );
+    final bed = SpotTestBed(
+      spot: spot,
+      reviews: FakeReviewRepository([
+        buildReview(text: 'Très calme le matin'),
+        buildReview(authorId: 'b', rating: 5),
+      ]),
+    );
+    await bed.pump(tester, location: detail);
+    await tester.tap(inPage<SpotSectionTabs>(find.text('Avis')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Très calme le matin'), findsOneWidget);
+    expect(find.text('Donner mon avis'), findsOneWidget);
+    await tester.tap(find.text('Voir les 2 avis'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SpotReviewsPage), findsOneWidget);
+  });
+
+  testWidgets('l’auteur du spot ne peut pas donner d’avis', (tester) async {
+    setSurface(tester, const Size(390, 844));
+    final bed = SpotTestBed(spot: buildSpot(authorId: 'uid'));
+    await bed.pump(tester, location: detail);
+    await tester.tap(inPage<SpotSectionTabs>(find.text('Avis')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Aucun avis pour le moment.'), findsOneWidget);
+    expect(find.text('Donner mon avis'), findsNothing);
+  });
+
+  testWidgets('la fiche centre la carte sur le spot et la libère en partant', (
+    tester,
+  ) async {
+    final bed = SpotTestBed();
+    await bed.pump(tester);
+    bed.container.listen(spotFocusProvider, (_, _) {});
+    bed.container.listen(selectedSpotIdProvider, (_, _) {});
+
+    await bed.go(tester, detail);
+    expect(bed.container.read(spotFocusProvider), spotId);
+    expect(bed.container.read(selectedSpotIdProvider), spotId);
+
+    await bed.go(tester, AppRoutes.home);
+    expect(bed.container.read(spotFocusProvider), isNull);
   });
 
   testWidgets('affiche l’erreur et réessaie au tap sur Réessayer', (
     tester,
   ) async {
-    final container = await pumpSpotApp(
-      tester,
-      failure: const NetworkFailure(),
-    );
-    container.read(routerProvider).go(AppRoutes.spotDetail(spotId));
-    await tester.pumpAndSettle();
+    final bed = SpotTestBed();
+    bed.spots.failure = const NetworkFailure();
+    await bed.pump(tester, location: detail);
 
-    expect(find.text('Pas de connexion'), findsOneWidget);
+    expect(inFiche('Pas de connexion'), findsOneWidget);
+    expect(find.byType(SpotBackButton), findsOneWidget);
 
-    spots.failure = null;
-    await tester.tap(find.text('Réessayer'));
+    bed.spots.failure = null;
+    await tester.tap(inFiche('Réessayer'));
     await tester.pumpAndSettle();
 
     expect(find.text('Café du coin'), findsOneWidget);
   });
 
-  testWidgets('l’état d’erreur propose un bouton retour', (tester) async {
-    final container = await pumpSpotApp(
-      tester,
-      failure: const NetworkFailure(),
-    );
-    container.read(routerProvider).go(AppRoutes.spotDetail(spotId));
+  testWidgets('bascule sur Introuvable quand le spot est supprimé', (
+    tester,
+  ) async {
+    final bed = SpotTestBed();
+    await bed.pump(tester, location: detail);
+
+    bed.spots.emitFailure(const NotFoundFailure());
     await tester.pumpAndSettle();
 
-    expect(find.byType(SpotBackButton), findsOneWidget);
+    expect(inFiche('Introuvable'), findsOneWidget);
+    expect(find.byType(SpotOverviewCard), findsNothing);
   });
-
-  testWidgets(
-    'bascule sur Introuvable quand le spot est supprimé pendant l’affichage',
-    (tester) async {
-      final container = await pumpSpotApp(tester);
-      container.read(routerProvider).go(AppRoutes.spotDetail(spotId));
-      await tester.pumpAndSettle();
-      expect(find.text('Café du coin'), findsOneWidget);
-
-      spots.emitFailure(const NotFoundFailure());
-      await tester.pumpAndSettle();
-
-      expect(find.text('Introuvable'), findsOneWidget);
-      expect(find.text('Café du coin'), findsNothing);
-    },
-  );
 
   testWidgets('une route /spots/ inconnue affiche la page introuvable', (
     tester,
   ) async {
-    final container = await pumpSpotApp(tester);
-    container.read(routerProvider).go('/spots/$spotId/inconnu');
-    await tester.pumpAndSettle();
+    await SpotTestBed().pump(tester, location: '/spots/$spotId/inconnu');
 
     expect(find.byType(NotFoundPage), findsOneWidget);
   });
 
-  void setSurface(WidgetTester tester, Size size) {
-    tester.view.physicalSize = size;
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-  }
+  testWidgets('la fiche est posée sur la carte, sans fond opaque', (
+    tester,
+  ) async {
+    await SpotTestBed().pump(tester, location: detail);
 
-  testWidgets('à 1024 px : galerie à gauche, en-tête et avis à droite', (
+    final scaffold = tester.widget<Scaffold>(
+      inPage<SpotDetailPage>(find.byType(Scaffold)).first,
+    );
+    expect(scaffold.backgroundColor, Colors.transparent);
+  });
+
+  testWidgets('à 1024 px : les trois cartes côte à côte, sans sélecteur', (
     tester,
   ) async {
     setSurface(tester, const Size(1024, 768));
-    final container = await pumpSpotApp(tester);
-    container.read(routerProvider).go(AppRoutes.spotDetail(spotId));
-    await tester.pumpAndSettle();
+    await SpotTestBed().pump(tester, location: detail);
 
-    final gallery = tester.getTopLeft(find.byType(SpotGallery));
-    final galleryRight = tester.getTopRight(find.byType(SpotGallery)).dx;
-    final galleryBottom = tester.getBottomLeft(find.byType(SpotGallery)).dy;
-    final header = tester.getTopLeft(find.byType(SpotHeader));
-    final reviews = tester.getTopLeft(find.textContaining('Avis ('));
-    expect(gallery.dx, lessThan(header.dx));
-    expect(header.dy, lessThan(galleryBottom));
-    expect(reviews.dx, greaterThanOrEqualTo(galleryRight));
-    expect(reviews.dy, lessThan(galleryBottom));
+    final overview = tester.getTopLeft(find.byType(SpotOverviewCard));
+    final place = tester.getTopLeft(find.byType(SpotPlaceCard));
+    final reviews = tester.getTopLeft(find.byType(SpotReviewsCard));
+    expect(overview.dx, lessThan(place.dx));
+    expect(place.dx, lessThan(reviews.dx));
+    expect(overview.dy, place.dy);
+    expect(find.byType(SpotSectionTabs), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
-  testWidgets('la fiche affiche Avis (N) et l’éditeur de ton avis', (
-    tester,
-  ) async {
-    spots = FakeSpotRepository(spot: buildSpot(ratingCount: 3));
-    addTearDown(spots.dispose);
-    final container = await pumpApp(
-      tester,
-      auth: FakeAuthRepository(FakeAuthRepository.user),
-      spots: spots,
-      overrides: [
-        reviewRepositoryProvider.overrideWithValue(FakeReviewRepository()),
-        spotAuthorRepositoryProvider.overrideWithValue(
-          FakeSpotAuthorRepository(),
-        ),
-      ],
-    );
-    await tester.pumpAndSettle();
-    container.read(routerProvider).go(AppRoutes.spotDetail(spotId));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Avis (3)'), findsOneWidget);
-    expect(find.text('Publier'), findsOneWidget);
-    expect(find.text('Ta note'), findsNothing);
-  });
-
-  for (final size in const [Size(390, 844), Size(700, 900)]) {
-    testWidgets('à ${size.width.toInt()} px : galerie au-dessus des infos', (
+  for (final size in const [Size(320, 640), Size(390, 844), Size(700, 900)]) {
+    testWidgets('à ${size.width.toInt()} px : carrousel sans débordement', (
       tester,
     ) async {
       setSurface(tester, size);
-      final container = await pumpSpotApp(tester);
-      container.read(routerProvider).go(AppRoutes.spotDetail(spotId));
-      await tester.pumpAndSettle();
+      await SpotTestBed().pump(tester, location: detail);
 
-      final gallery = tester.getTopLeft(find.byType(SpotGallery));
-      final header = tester.getTopLeft(find.byType(SpotHeader));
-      expect(gallery.dy, lessThan(header.dy));
+      expect(find.byType(SpotSectionTabs), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   }
 }

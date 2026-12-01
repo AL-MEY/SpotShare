@@ -8,14 +8,17 @@ import 'package:spotshare/features/auth/presentation/pages/password_page.dart';
 import 'package:spotshare/features/auth/presentation/pages/welcome_page.dart';
 import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
 import 'package:spotshare/features/map/presentation/pages/map_page.dart';
+import 'package:spotshare/features/map/presentation/providers/map_providers.dart';
 import 'package:spotshare/features/onboarding/presentation/pages/location_permission_page.dart';
 import 'package:spotshare/features/profile/presentation/pages/profile_loading_page.dart';
 import 'package:spotshare/features/profile/presentation/pages/profile_setup_page.dart';
 import 'package:spotshare/features/profile/presentation/pages/tastes_page.dart';
 import 'package:spotshare/features/profile/presentation/providers/profile_providers.dart';
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
+import 'package:spotshare/features/spot/presentation/pages/review_composer_page.dart';
 import 'package:spotshare/features/spot/presentation/pages/spot_detail_page.dart';
 import 'package:spotshare/features/spot/presentation/pages/spot_media_viewer_page.dart';
+import 'package:spotshare/features/spot/presentation/pages/spot_reviews_page.dart';
 import 'package:spotshare/features/spot_editor/presentation/pages/photo_annotation_page.dart';
 import 'package:spotshare/features/spot_editor/presentation/pages/spot_editor_page.dart';
 import 'package:spotshare/features/spot_editor/presentation/widgets/pending_spots_banner.dart';
@@ -57,8 +60,24 @@ abstract final class AppRoutes {
 
   static const _annotateSegment = 'annotate';
   static String spotDetail(String spotId) => '$_spotsPrefix/$spotId';
-  static String spotMedia(String spotId, int index) =>
-      '${spotDetail(spotId)}/media?index=$index';
+  static String spotMedia(
+    String spotId,
+    int index, {
+    bool fromReviews = false,
+  }) =>
+      '${spotDetail(spotId)}/$_mediaSegment?index=$index'
+      '${fromReviews ? '&$_fromParam=$_reviewsSegment' : ''}';
+
+  static String spotReviews(String spotId) =>
+      '${spotDetail(spotId)}/$_reviewsSegment';
+
+  static String spotReviewCompose(String spotId) =>
+      '${spotDetail(spotId)}/$_reviewSegment';
+
+  static const _mediaSegment = 'media';
+  static const _reviewsSegment = 'reviews';
+  static const _reviewSegment = 'review';
+  static const _fromParam = 'from';
 
   static const public = {
     welcome,
@@ -83,6 +102,34 @@ final _annotateRoute = GoRoute(
     spotId: state.pathParameters['spotId'],
     index: int.tryParse(state.uri.queryParameters['index'] ?? '') ?? 0,
   ),
+);
+
+CustomTransitionPage<Object?> _overlayPage(
+  GoRouterState state,
+  Widget child, {
+  bool slide = true,
+}) => CustomTransitionPage(
+  key: state.pageKey,
+  opaque: false,
+  child: child,
+  transitionsBuilder: (_, animation, secondaryAnimation, child) {
+    final curved = animation.drive(CurveTween(curve: Curves.easeOutCubic));
+    return FadeTransition(
+      opacity: ReverseAnimation(secondaryAnimation),
+      child: FadeTransition(
+        opacity: curved,
+        child: slide
+            ? SlideTransition(
+                position: Tween(
+                  begin: const Offset(0, 0.08),
+                  end: Offset.zero,
+                ).animate(curved),
+                child: child,
+              )
+            : child,
+      ),
+    );
+  },
 );
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -119,6 +166,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         // Le bandeau des spots en attente vient de spot_editor : la carte l'affiche sans connaître cette feature.
         builder: (context, state) =>
             const MapPage(notice: PendingSpotsBanner()),
+        // Routes des spots sous l'accueil : la carte reste dessous, la fiche s'affiche par-dessus.
         routes: [
           // Avant « /spots/:spotId » : sinon go_router prendrait « new » pour l'id d'un spot.
           GoRoute(
@@ -135,19 +183,32 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: '${AppRoutes._spotsSegment}/:spotId',
-            builder: (context, state) => SpotDetailPage(
-              spotId: state.pathParameters['spotId']!,
-              // Spot de la liste d'origine, absent sur un lien direct.
-              initialSpot: switch (state.extra) {
-                final Spot spot => spot,
-                _ => null,
-              },
-              // Modifier / supprimer : apportés par spot_editor, que la fiche ne connaît pas.
-              actionsBuilder: (context, spot) => SpotOwnerMenu(spot: spot),
+            pageBuilder: (context, state) => _overlayPage(
+              state,
+              SpotDetailPage(
+                spotId: state.pathParameters['spotId']!,
+                // Spot de la liste d'origine, absent sur un lien direct.
+                initialSpot: switch (state.extra) {
+                  final Spot spot => spot,
+                  _ => null,
+                },
+                // Modifier / supprimer : apportés par spot_editor, que la fiche ne connaît pas.
+                actionsBuilder: (context, spot) => SpotOwnerMenu(spot: spot),
+                onSpotShown: (spot) {
+                  if (ref.mounted) {
+                    ref.read(spotFocusProvider.notifier).focus(spot);
+                  }
+                },
+                onClosed: () {
+                  if (ref.mounted) {
+                    ref.read(spotFocusProvider.notifier).release();
+                  }
+                },
+              ),
             ),
             routes: [
               GoRoute(
-                path: 'media',
+                path: AppRoutes._mediaSegment,
                 // Fondu plutôt que glissement : seule l'image en Hero bouge à l'écran.
                 pageBuilder: (context, state) => CustomTransitionPage(
                   key: state.pageKey,
@@ -158,9 +219,27 @@ final routerProvider = Provider<GoRouter>((ref) {
                           state.uri.queryParameters['index'] ?? '',
                         ) ??
                         0,
+                    fromReviews:
+                        state.uri.queryParameters[AppRoutes._fromParam] ==
+                        AppRoutes._reviewsSegment,
                   ),
                   transitionsBuilder: (_, animation, _, child) =>
                       FadeTransition(opacity: animation, child: child),
+                ),
+              ),
+              GoRoute(
+                path: AppRoutes._reviewsSegment,
+                pageBuilder: (context, state) => _overlayPage(
+                  state,
+                  SpotReviewsPage(spotId: state.pathParameters['spotId']!),
+                ),
+              ),
+              GoRoute(
+                path: AppRoutes._reviewSegment,
+                pageBuilder: (context, state) => _overlayPage(
+                  state,
+                  ReviewComposerPage(spotId: state.pathParameters['spotId']!),
+                  slide: false,
                 ),
               ),
             ],

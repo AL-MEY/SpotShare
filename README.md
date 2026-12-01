@@ -25,7 +25,7 @@ Les fichiers générés (`*.g.dart`, `*.tailor.dart`) sont versionnés : le proj
 
 ## Règles Firebase
 
-Les règles Firestore et Storage sont versionnées (`firestore.rules`, `storage.rules`). Après modification, les déployer (prérequis : `firebase login`) :
+Les règles Firestore et Storage et les index Firestore sont versionnés (`firestore.rules`, `storage.rules`, `firestore.indexes.json`). Après modification, les déployer (prérequis : `firebase login`) :
 
 ```bash
 ./scripts/deploy-rules.sh dev            # ou prod, ou all pour les deux
@@ -71,6 +71,7 @@ Détails : [docs/backend-firebase.md](docs/backend-firebase.md#données-de-démo
 | `cached_network_image` | Cache disque des images distantes (consultation hors-ligne) |
 | `video_player` | Lecture des vidéos de spots en plein écran : package officiel de l'équipe Flutter, aucun lecteur natif à écrire |
 | `maplibre` | Carte de l'accueil : seul moteur qui incline la carte et extrude les bâtiments (`flutter_map` ne le fait pas), avec un style entièrement personnalisable depuis le thème. Rendu dans une `Texture` Flutter, donc les marqueurs et le panneau sont de simples widgets posés dessus. Aucune clé d'API : les tuiles viennent d'OpenFreeMap (données OpenStreetMap) |
+| `url_launcher` | Ouvrir l'itinéraire ou le lieu d'un spot dans l'application de cartes (Google Maps, Apple Plans) par un lien https : plugin officiel de l'équipe Flutter, déjà présent indirectement (via `maplibre`), aucune clé d'API. Sur Android 11+, la requête d'intent `VIEW https` est déclarée dans `AndroidManifest.xml` |
 | `geolocator` | Position de l'utilisateur et demande de permission, pour centrer la carte et chercher les spots proches |
 | `connectivity_plus` | Détection du réseau pour le mode hors-ligne et la synchronisation différée |
 | `shared_preferences` | Persistance locale des préférences (langue choisie) |

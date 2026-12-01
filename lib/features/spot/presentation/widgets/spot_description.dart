@@ -3,11 +3,14 @@ import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
 class SpotDescription extends StatefulWidget {
-  const SpotDescription({super.key, required this.text});
-
-  static const collapsedLines = 5;
+  const SpotDescription({
+    super.key,
+    required this.text,
+    this.collapsedLines = 5,
+  });
 
   final String text;
+  final int collapsedLines;
 
   @override
   State<SpotDescription> createState() => _SpotDescriptionState();
@@ -25,7 +28,7 @@ class _SpotDescriptionState extends State<SpotDescription> {
       builder: (context, constraints) {
         final painter = TextPainter(
           text: TextSpan(text: widget.text, style: style),
-          maxLines: SpotDescription.collapsedLines,
+          maxLines: widget.collapsedLines,
           textDirection: Directionality.of(context),
           textScaler: MediaQuery.textScalerOf(context),
         )..layout(maxWidth: constraints.maxWidth);
@@ -37,7 +40,7 @@ class _SpotDescriptionState extends State<SpotDescription> {
             Text(
               widget.text,
               style: style,
-              maxLines: _expanded ? null : SpotDescription.collapsedLines,
+              maxLines: _expanded ? null : widget.collapsedLines,
               overflow: _expanded
                   ? TextOverflow.visible
                   : TextOverflow.ellipsis,

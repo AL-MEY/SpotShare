@@ -169,16 +169,57 @@ spot:
     restaurant: Restaurant
     park: Parc
     other: Autre
+  separator: " · "
   noRating: Pas encore de note
   ratingCount:
     one: ${n} avis
     other: ${n} avis
-  by: Par ${name}
+  by: par ${name}
   unknownAuthor: Auteur inconnu
   copyAddress: Copier l’adresse
   addressCopied: Adresse copiée
   readMore: Lire la suite
   readLess: Réduire
+  go: Y aller
+  goWithTime: Y aller · ${n} min
+  favorite:
+    add: Ajouter aux favoris
+    remove: Retirer des favoris
+  sections:
+    overview: Aperçu
+    place: Lieu
+    reviews: Avis
+  overview:
+    openPhotos: Voir les photos en grand
+    mediaCount:
+      one: 1 / ${n} photo
+      other: 1 / ${n} photos
+    meta: ${category} · ${distance} · ${minutes} min
+  place:
+    title: Où c’est
+    meters: ${n} m
+    kilometers: ${n} km
+    walk: ${n} min à pied
+    fromYou: ${distance} de toi
+    otherModes: ${bike} min à vélo · ${car} min en voiture
+    estimate: Estimation à vol d’oiseau
+    openInMaps: Ouvrir dans Plans
+    mapsUnavailable: Impossible d’ouvrir l’application de cartes.
+  highlights:
+    calm: Calme
+    welcome: Accueil
+    goodValue: Prix doux
+    terrace: Terrasse
+    goodCoffee: Bon café
+    workFriendly: Pour bosser
+    goodFood: Bonne cuisine
+    view: Belle vue
+    sunset: Coucher de soleil
+    photogenic: Photogénique
+    nature: Nature
+    familyFriendly: En famille
+    original: Original
+    easyAccess: Facile d’accès
   rateTooltip:
     one: Donner ${n} étoile
     other: Donner ${n} étoiles
@@ -194,11 +235,26 @@ spot:
       one: Il y a ${n} jour
       other: Il y a ${n} jours
   reviews:
-    title: Avis (${n})
-    yourReview: Ton avis
-    messageHint: Ajoute un message (facultatif)
-    publish: Publier
-    update: Mettre à jour
+    seeAll:
+      one: Voir l’avis
+      other: Voir les ${n} avis
+    write: Donner mon avis
+    editMine: Modifier mon avis
+    you: Toi
+    published: Merci, ton avis est publié !
+    backToSpot: Retour à la fiche
+    openPhoto: Agrandir la photo ${n}
+    distribution: "${stars} étoiles : ${n} avis"
+    filters:
+      all: Tous
+      fiveStars: 5 ★
+      fourStars: 4 ★
+      threeOrLess: 3 ★ et moins
+    sort:
+      label: Trier les avis
+      recent: Plus récents
+      best: Mieux notés
+    noMatch: Aucun avis avec cette note.
     edit: Modifier
     cancel: Annuler
     delete: Supprimer
@@ -222,14 +278,40 @@ spot:
     showMoreReplies: Voir plus de réponses
     deleteReplyTitle: Supprimer la réponse ?
     deleteReplyMessage: Cette action est définitive.
+  composer:
+    title: Ton avis
+    close: Fermer sans publier
+    ratingQuestion: Quelle note donnes-tu ?
+    ratingHint: Touche une étoile pour noter
+    ratingLabels:
+      poor: Décevant
+      meh: Bof
+      okay: Correct
+      good: Très bien
+      excellent: Excellent
+    highlights: Ce que tu as aimé
+    story: Raconte ton expérience
+    storyHint: Ambiance, accueil, ce qu’il faut savoir…
+    counter: ${n} / ${max} · optionnel
+    photos: Tes photos
+    addPhotos: Ajouter des photos
+    removePhoto: Retirer la photo
+    publish: Publier mon avis
+    update: Enregistrer mon avis
+    delete: Supprimer mon avis
   media:
-    position: ${current} sur ${total}
+    position: ${current} / ${total}
     play: Lire la vidéo
     pause: Mettre en pause
     mute: Couper le son
     unmute: Activer le son
     videoError: Impossible de lire cette vidéo.
     close: Fermer
+    photoBy: Photo de ${name}
+    inReview: Dans son avis · ${time}
+    spotPhoto: Photo du spot
+    seeReview: Voir l’avis
+    thumbnail: Photo ${n}
 spotEditor:
   createTitle: Nouveau spot
   editTitle: Modifier le spot

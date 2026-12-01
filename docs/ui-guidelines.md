@@ -23,7 +23,7 @@
 - Breakpoints centralisés dans `core/layout/breakpoints.dart` : `WindowSize.fromWidth(constraints.maxWidth)` (largeur disponible via `LayoutBuilder`), jamais de seuil en dur dans une page.
   - `compact` : largeur < 600 (téléphone)
   - `medium` : 600 ≤ largeur < 840
-  - `expanded` : largeur ≥ 840 (tablette), mise en page en deux colonnes (ex. fiche spot : galerie à gauche, infos à droite)
+  - `expanded` : largeur ≥ 840 (tablette), plus de contenu côte à côte (ex. fiche spot : les trois cartes Aperçu / Lieu / Avis en ligne au lieu du carrousel)
 - Tester au moins un écran clé en largeur tablette.
 
 ## Animations et fluidité
@@ -37,6 +37,7 @@
 - `CachedNetworkImage` pour toute image distante, avec `memCacheWidth`/`memCacheHeight` adaptés à la taille affichée et un placeholder.
 - Image d'arrivée d'un `Hero` (fiche, plein écran) : `SpotPreviewImage`, sans fondu, qui affiche d'abord la version déjà décodée par l'écran précédent (même URL et même largeur de décodage, ex. `spotListThumbnailSize`) puis la remplace par la version nette.
 - Plein écran d'un média : route en fondu (`CustomTransitionPage`), pour que seul le `Hero` bouge ; une vidéo vole sous forme d'affiche (`SpotVideoPoster`, cadrée comme le lecteur).
+- Fiche spot, liste des avis et formulaire d'avis : routes transparentes posées sur la carte (`opaque: false`, `Scaffold` au fond transparent) ; la carte reste visible et on ne quitte jamais le contexte du spot. Plein écran d'un média : fond noir dans les deux thèmes.
 
 ## Localisation FR / EN
 

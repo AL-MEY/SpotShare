@@ -1,95 +1,74 @@
 import 'package:flutter/material.dart';
-import 'package:spotshare/core/router/spot_media_transition.dart';
-import 'package:spotshare/core/theme/app_theme.dart';
-import 'package:spotshare/features/spot/domain/entities/spot.dart';
-import 'package:spotshare/features/spot/domain/entities/spot_media.dart';
-import 'package:spotshare/features/spot/presentation/widgets/spot_video_player.dart';
-import 'package:spotshare/features/spot/presentation/widgets/spot_video_poster.dart';
-import 'package:spotshare/features/spot/presentation/widgets/zoomable_photo.dart';
-import 'package:spotshare/i18n/strings.g.dart';
+import 'package:spotshare/features/spot/presentation/providers/spot_gallery_item.dart';
+import 'package:spotshare/features/spot/presentation/widgets/spot_media_page.dart';
 
 class SpotMediaPager extends StatefulWidget {
   const SpotMediaPager({
     super.key,
-    required this.spot,
-    required this.initialIndex,
+    required this.spotId,
+    required this.items,
+    required this.controller,
+    required this.current,
+    required this.onPageChanged,
+    required this.onDismiss,
   });
 
-  final Spot spot;
-  final int initialIndex;
+  static const dismissDistance = 120.0;
+  static const dismissVelocity = 700.0;
+
+  final String spotId;
+  final List<SpotGalleryItem> items;
+  final PageController controller;
+  final int current;
+  final ValueChanged<int> onPageChanged;
+  final VoidCallback onDismiss;
 
   @override
   State<SpotMediaPager> createState() => _SpotMediaPagerState();
 }
 
 class _SpotMediaPagerState extends State<SpotMediaPager> {
-  late final int _initial = widget.initialIndex.clamp(
-    0,
-    widget.spot.media.length - 1,
-  );
-  late final PageController _controller = PageController(initialPage: _initial);
-  late int _current = _initial;
-  // Photo zoomée : le pager est bloqué, le glissement déplace la photo.
   bool _zoomed = false;
+  double _dragOffset = 0;
 
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
+  void _onDragEnd(DragEndDetails details) {
+    final fast =
+        (details.primaryVelocity ?? 0) > SpotMediaPager.dismissVelocity;
+    if (_dragOffset > SpotMediaPager.dismissDistance || fast) {
+      widget.onDismiss();
+    } else {
+      setState(() => _dragOffset = 0);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = context.appTheme;
-    final media = widget.spot.media;
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        PageView.builder(
-          controller: _controller,
-          physics: _zoomed ? const NeverScrollableScrollPhysics() : null,
-          itemCount: media.length,
-          onPageChanged: (i) => setState(() => _current = i),
-          itemBuilder: (context, i) => Hero(
-            tag: spotMediaHeroTag(widget.spot.id, i),
-            // Une vidéo vole sous forme d'affiche : ni icône play, ni spinner en vol.
-            flightShuttleBuilder: switch (media[i]) {
-              final SpotVideo video => (_, _, _, _, _) => SpotVideoPoster(
-                video: video,
-              ),
-              SpotPhoto() => null,
-            },
-            child: switch (media[i]) {
-              SpotPhoto(:final url) => ZoomablePhoto(
-                url: url,
-                onZoomChanged: (zoomed) => setState(() => _zoomed = zoomed),
-              ),
-              final SpotVideo video => SpotVideoPlayer(
-                video: video,
-                isActive: i == _current,
-              ),
-            },
-          ),
-        ),
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: theme.spacing.spacingL,
-          child: SafeArea(
-            child: Center(
-              child: Text(
-                context.t.spot.media.position(
-                  current: _current + 1,
-                  total: media.length,
-                ),
-                style: theme.textStyles.b2.copyWith(
-                  color: theme.colors.onInverse,
-                ),
+    return GestureDetector(
+      onVerticalDragUpdate: _zoomed
+          ? null
+          : (details) => setState(
+              () => _dragOffset = (_dragOffset + details.delta.dy).clamp(
+                0,
+                double.infinity,
               ),
             ),
+      onVerticalDragEnd: _zoomed ? null : _onDragEnd,
+      child: Transform.translate(
+        offset: Offset(0, _dragOffset),
+        child: PageView.builder(
+          controller: widget.controller,
+          physics: _zoomed ? const NeverScrollableScrollPhysics() : null,
+          itemCount: widget.items.length,
+          onPageChanged: widget.onPageChanged,
+          itemBuilder: (context, i) => SpotMediaPage(
+            spotId: widget.spotId,
+            index: i,
+            item: widget.items[i],
+            isActive: i == widget.current,
+            onZoomChanged: (zoomed) => setState(() => _zoomed = zoomed),
           ),
         ),
-      ],
+      ),
     );
   }
 }
