@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
-import 'package:spotshare/features/map/presentation/widgets/map_add_spot_button.dart';
 import 'package:spotshare/features/map/presentation/widgets/map_category_chips.dart';
 import 'package:spotshare/features/map/presentation/widgets/map_locate_button.dart';
 import 'package:spotshare/features/map/presentation/widgets/map_search_bar.dart';
@@ -43,11 +42,7 @@ class MapOverlays extends StatelessWidget {
                 ),
                 Column(
                   spacing: theme.spacing.spacingXs,
-                  children: const [
-                    MapAddSpotButton(),
-                    MapLocateButton(),
-                    MapTiltButton(),
-                  ],
+                  children: const [MapLocateButton(), MapTiltButton()],
                 ),
               ],
             ),

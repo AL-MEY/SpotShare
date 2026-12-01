@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:spotshare/core/layout/breakpoints.dart';
 import 'package:spotshare/features/map/presentation/widgets/map_canvas.dart';
+import 'package:spotshare/features/map/presentation/widgets/map_navigation_bar.dart';
 import 'package:spotshare/features/map/presentation/widgets/map_overlays.dart';
 import 'package:spotshare/features/map/presentation/widgets/nearby_spots_panel.dart';
 import 'package:spotshare/features/map/presentation/widgets/nearby_spots_sheet.dart';
@@ -28,6 +29,7 @@ class MapPage extends StatelessWidget {
                     children: [
                       const MapCanvas(),
                       MapOverlays(notice: notice),
+                      const MapNavigationBar(),
                     ],
                   ),
                 ),
@@ -43,6 +45,7 @@ class MapPage extends StatelessWidget {
               ),
               MapOverlays(notice: notice),
               const NearbySpotsSheet(),
+              const MapNavigationBar(),
             ],
           );
         },
