@@ -18,7 +18,7 @@ lib/
 │   ├── providers/             # notifiers génériques (SubmitController), imagePickerProvider
 │   ├── router/                # go_router + routes, tag Hero et taille de vignette partagés (spot_media_transition.dart)
 │   ├── theme/                 # ThemeData clair/sombre + AppTheme (theme_tailor)
-│   └── widgets/               # widgets génériques réutilisables (ErrorBottomSheet, LoadingButton, ImageSourceSheet…)
+│   └── widgets/               # widgets génériques réutilisables (AppButton, AppIconButton, AppTextField, AppNavigationBar, ErrorBottomSheet…)
 │                              # et spot_category_ui.dart : icône et libellé d'une catégorie (carte, fiche, formulaire)
 ├── i18n/                      # fr.i18n.yaml, en.i18n.yaml + strings*.g.dart (slang)
 └── features/
@@ -259,7 +259,7 @@ presentation/
 ### Écrans et navigation
 
 - Routes : `AppRoutes.spotCreate` (`/spots/new`), `AppRoutes.spotEdit(id)` (`/spots/:spotId/edit`), et la route enfant `annotate` (`AppRoutes.spotAnnotate(spotId, index)`). **Piège** : `/spots/new` et `/spots/:spotId/edit` sont déclarées **avant** `/spots/:spotId`, sinon go_router prendrait `new` pour l'id d'un spot.
-- Entrées : le bouton « + » de la carte (`MapAddSpotButton`, qui ne connaît que la route) et le menu de la fiche.
+- Entrées : le « + » de la barre de navigation de la carte (`MapNavigationBar`, qui ne connaît que la route) et le menu de la fiche.
 - `SpotEditorPage` : une seule page pour deux modes. En édition : indicateur pendant le chargement, `SpotEditorUnavailable` si le spot est introuvable ou n'est pas celui de l'utilisateur.
 - `SpotEditorLayout` : une colonne qui défile sur téléphone ; en largeur `expanded`, photos et lieu à gauche, champs à droite.
 - Après une création, la fiche **remplace** le formulaire (`pushReplacement`) ; après une édition, retour à la fiche déjà dessous. Quitter avec des modifications demande confirmation (`PopScope` + `DiscardDraftDialog`).
@@ -303,7 +303,7 @@ presentation/
          pages/map_page.dart                   MapPage : panneau en bas (téléphone) ou colonne à gauche (écran large)
          widgets/                              un widget par fichier : spot_map (MapLibre), spot_markers_layer,
                                                spot_pin, cluster_pin, user_location_dot/halo, map_search_bar,
-                                               map_category_chips, map_add_spot_button, map_locate_button,
+                                               map_category_chips, map_navigation_bar, map_locate_button,
                                                map_tilt_button, nearby_spots_sheet,
                                                nearby_spots_panel, nearby_spots_list, nearby_spot_tile…
 ```
