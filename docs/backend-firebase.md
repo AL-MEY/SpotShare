@@ -62,10 +62,11 @@ Le document de profil est public pour tout utilisateur connecté (auteur d'un sp
 |---|---|---|
 | Firestore `spots/{spotId}` | `title` (3–80), `description` (0–2000, texte brut), `category` (`cafe`, `viewpoint`, `streetArt`, `restaurant`, `park`, `other`), `address` (1–200), `location` (geopoint), `media` (1–10 éléments `type`, `url`, `thumbnailUrl?`, `durationMs?`), `tags` (0–10, chacun de 1 à 24 caractères, sans virgule ni doublon), `authorId`, `createdAt` et `updatedAt` (horodatage serveur) | l'auteur du spot (feature `spot_editor`) ; suppression : l'auteur ou un administrateur |
 | Storage `spots/{uid}/{spotId}/photo_<n>.<ext>` | photo d'un spot (`photo_<horodatage>_<n>.<ext>` pour une photo ajoutée à l'édition) : `jpg`, `jpeg`, `png`, `webp` ou `heic`, type MIME correspondant, < 10 Mo | l'auteur du spot (`uid`) |
-| idem, champs serveur | `geohash`, `averageRating`, `ratingCount` (= nombre d'avis), `favoriteCount` | Cloud Functions uniquement |
-| Firestore `spots/{spotId}/reviews/{uid}` | `rating` (entier 1–5), `text` (0–500, vide = avis sans message), `createdAt` (première publication, jamais modifié ensuite), `updatedAt` (dernière modification) ; `replyCount` en plus, absent tant qu'aucune réponse | l'utilisateur `uid` (`replyCount` : Cloud Functions uniquement) |
+| idem, champs serveur | `geohash`, `averageRating`, `ratingCount` (= nombre d'avis), `ratingDistribution` (nombre d'avis par note : `{"1": n, …, "5": n}`), `favoriteCount` | Cloud Functions uniquement |
+| Firestore `spots/{spotId}/reviews/{uid}` | `rating` (entier 1–5), `text` (0–500, vide = avis sans message), `highlights` (facultatif, 0–6 ids de « Ce que tu as aimé » sans doublon, liste fermée = `ReviewHighlight`), `photos` (facultatif, 0–4 éléments `{url}` pointant dans `review_photos/{spotId}/{uid}/`), `createdAt` (première publication, jamais modifié ensuite), `updatedAt` (dernière modification) ; `replyCount` en plus, absent tant qu'aucune réponse | l'utilisateur `uid` (`replyCount` : Cloud Functions uniquement) |
+| Storage `review_photos/{spotId}/{uid}/photo_<horodatage>_<n>.<ext>` | photo d'un avis : `jpg`, `jpeg`, `png`, `webp` ou `heic`, type MIME correspondant, < 10 Mo | l'auteur de l'avis (`uid`) |
 | Firestore `spots/{spotId}/reviews/{uid}/replies/{replyId}` | `authorId`, `text` (1–500, non vide après trim), `createdAt` (horodatage serveur) | l'auteur de la réponse |
-| Firestore `spots/{spotId}/favorites/{uid}` | `createdAt` | le propriétaire `uid` (fonctionnalité favoris, règles encore fermées) |
+| Firestore `spots/{spotId}/favorites/{uid}` | `createdAt` (horodatage serveur) | le propriétaire `uid` |
 
 L'id d'un avis ou d'un favori est l'uid : un seul avis par personne par construction. Les réponses sont à un seul niveau et n'existent que sous un avis avec message. `ratingCount` est le nombre d'avis, car chaque avis porte une note. Nom et avatar des auteurs sont lus dans `users/{uid}`, jamais recopiés.
 
@@ -87,7 +88,7 @@ Limites connues :
 
 ## Règles de sécurité Firestore / Storage
 
-Fichiers versionnés à la racine : `firestore.rules` et `storage.rules`, référencés par `firebase.json`. Les alias de projets sont dans `.firebaserc` (`dev`, `prod`). Déploiement avec `scripts/deploy-rules.sh` (lance `firebase deploy --only firestore:rules,storage` sur chaque projet) :
+Fichiers versionnés à la racine : `firestore.rules`, `firestore.indexes.json` et `storage.rules`, référencés par `firebase.json`. Les alias de projets sont dans `.firebaserc` (`dev`, `prod`). Déploiement avec `scripts/deploy-rules.sh` (lance `firebase deploy --only firestore:rules,firestore:indexes,storage` sur chaque projet) :
 
 ```bash
 ./scripts/deploy-rules.sh dev            # ou prod, ou all pour les deux
@@ -105,9 +106,14 @@ Déployer d'abord sur dev et vérifier sur l'app avant prod. Prérequis par proj
   - **Suppression** : l'auteur, ou un administrateur (*custom claim* `admin: true` dans le jeton, que seul un script serveur peut poser). Le client ne supprime que le document.
   - Les règles n'ont pas de boucle : les médias sont vérifiés position par position, les tags d'un seul coup (collés par des virgules puis redécoupés). Une requête est limitée à **1000 expressions** : le cas le plus coûteux (10 nouvelles photos, 10 tags) est testé. Marge mesurée à l'émulateur : les contrôles des médias peuvent être doublés sans atteindre le plafond, pas triplés. Tout ajout dans `isValidSpot` doit repasser ce test.
 - Storage `spots/{uid}/{spotId}/{fichier}` : lecture pour tout connecté ; création et remplacement si `request.auth.uid == uid`, nom `photo_<n>` ou `photo_<horodatage>_<n>` avec une extension d'image, type MIME image, moins de 10 Mo ; pas de suppression par le client.
-- `spots/{spotId}/favorites/{uid}` : fermé (lecture et écriture refusées) tant que ses règles ne sont pas écrites.
+- Storage `review_photos/{spotId}/{uid}/{fichier}` : mêmes contrôles, sous l'uid de l'auteur de l'avis ; pas de suppression par le client (les Functions `onReviewDeleted` et `onSpotDeleted` nettoient).
+
+### Index composites
+
+`firestore.indexes.json` déclare les deux index des filtres et tris de la liste « Tous les avis » (collection `reviews`) : `rating` croissant + `createdAt` décroissant (une note précise ou « 3 ★ et moins » en `whereIn`, du plus récent au plus ancien) et `rating` décroissant + `createdAt` décroissant (« Mieux notés », avec ou sans `rating <= 3`). Firestore refuse une requête sans son index : déployer les index avec les règles (`./scripts/deploy-rules.sh`). La construction d'un index prend quelques minutes après le premier déploiement.
+- `spots/{spotId}/favorites/{uid}` : lecture et suppression par le propriétaire seulement ; création (et réécriture) si `uid == request.auth.uid`, le spot existe, clé unique `createdAt == request.time`. Le compteur `favoriteCount` reste écrit par les Functions.
 - `spots/{spotId}/reviews/{uid}` : lecture pour tout connecté.
-  - Création : `uid == request.auth.uid`, le spot existe et l'utilisateur n'en est pas l'auteur (lecture du spot par `get()`), clés exactes `rating`, `text`, `createdAt`, `updatedAt`, `rating` entier de 1 à 5, `text` de 500 caractères au plus (vide accepté), `createdAt == updatedAt == request.time`.
+  - Création : `uid == request.auth.uid`, le spot existe et l'utilisateur n'en est pas l'auteur (lecture du spot par `get()`), clés `rating`, `text`, `createdAt`, `updatedAt` obligatoires, `highlights` et `photos` facultatives, rien d'autre ; `rating` entier de 1 à 5, `text` de 500 caractères au plus (vide accepté), `highlights` liste de 6 ids connus au plus sans doublon, `photos` liste de 4 `{url}` au plus dont chaque URL est un fichier `photo_…` du dossier `review_photos/{spotId}/{uid}/` (une URL externe ou d'un autre auteur est refusée), `createdAt == updatedAt == request.time`.
   - Modification : propriétaire, mêmes contrôles sur `rating` et `text`, `createdAt` inchangé, `updatedAt == request.time`, `replyCount` inchangé (réservé aux Functions).
   - Suppression : propriétaire.
 - `spots/{spotId}/reviews/{uid}/replies/{replyId}` : lecture pour tout connecté ; création si l'avis existe et a un message non vide, `authorId == request.auth.uid`, clés exactes `authorId`, `text`, `createdAt`, texte de 1 à 500 caractères et non vide après `trim()`, `createdAt == request.time` ; suppression de sa propre réponse seulement ; pas de modification.
@@ -115,7 +121,7 @@ Déployer d'abord sur dev et vérifier sur l'app avant prod. Prérequis par proj
 
 ### Tester les règles
 
-`functions/test/rules.test.ts` (`@firebase/rules-unit-testing`, `node --test`) vérifie chaque règle Firestore ci-dessus et les règles Storage des photos de spots, cas autorisés et refusés (celles des avatars ne sont pas encore testées). Aucun projet réel n'est touché : les émulateurs Firestore et Storage (ports dans `firebase.json`) tournent sous l'id `demo-spotshare`.
+`functions/test/rules.test.ts` (`@firebase/rules-unit-testing`, `node --test`) vérifie chaque règle Firestore ci-dessus (dont favoris, points forts et photos d'avis) et les règles Storage des photos de spots et d'avis, cas autorisés et refusés (celles des avatars ne sont pas encore testées). Aucun projet réel n'est touché : les émulateurs Firestore et Storage (ports dans `firebase.json`) tournent sous l'id `demo-spotshare`.
 
 ```bash
 cd functions
@@ -130,7 +136,7 @@ Prérequis en local (la CI les installe elle-même) : `firebase-tools` installé
 export PATH="$(/usr/libexec/java_home -v 21)/bin:$PATH"
 ```
 
-Le script `test:rules` appelle `"$npm_node_execpath"` car le binaire autonome de `firebase` injecte son propre `node` dans la commande lancée : il faut donc passer par `npm run test:rules`, pas copier la commande à la main.
+Le script `test:rules` appelle `"$npm_node_execpath"` car le binaire autonome de `firebase` injecte son propre `node` dans la commande lancée : il faut donc passer par `npm run test:rules`, pas copier la commande à la main. Sous Windows, `npm` passe par `cmd`, qui ne comprend pas les guillemets simples du script : lancer depuis `functions/` `firebase emulators:exec --only firestore,storage --project demo-spotshare "node --test lib/test/rules.test.js"` (avec `firebase-tools` installé par npm).
 
 Limites des chaînes dans les règles : `size()` compte des unités UTF-16 (comme `String.length` de Dart, utilisé par les champs d'avis et de réponse : cohérent) et `trim()` ne retire que les espaces ASCII ; l'app trime avec Dart avant d'envoyer. `npm test` ne lance que les tests unitaires des Functions (le job CI `functions` fait `npm ci`, `npm run build`, `npm test`) ; les tests de règles, qui démarrent l'émulateur, tournent dans un job CI séparé, `rules` (Node 22, Java 21 Temurin, `npm ci`, `firebase-tools` installé globalement, `npm run build`, `npm run test:rules`).
 
@@ -140,18 +146,20 @@ Code dans `functions/src` (TypeScript, 2nde génération, Node 22). Les compteur
 
 | Function | Déclencheur | Effet |
 |---|---|---|
-| `onReviewWritten` | écriture de `spots/{spotId}/reviews/{uid}` | recalcule `ratingCount` et `averageRating` à partir de `reviews` (arrondi à 2 décimales, 0 sans avis) ; ne fait rien si la note est inchangée (message modifié ou `replyCount` écrit par une Function) |
-| `onReviewDeleted` | suppression de `spots/{spotId}/reviews/{uid}` | supprime les réponses de l'avis créées avant la suppression, pour ne laisser aucune réponse orpheline (un avis republié aussitôt garde ses nouvelles réponses) |
+| `onReviewWritten` | écriture de `spots/{spotId}/reviews/{uid}` | recalcule `ratingCount`, `averageRating` (arrondi à 2 décimales, 0 sans avis) et `ratingDistribution` (un `count()` par note) à partir de `reviews` ; ne fait rien si la note est inchangée (message, points forts ou photos modifiés, ou `replyCount` écrit par une Function) |
+| `onReviewDeleted` | suppression de `spots/{spotId}/reviews/{uid}` | supprime les réponses de l'avis créées avant la suppression, pour ne laisser aucune réponse orpheline (un avis republié aussitôt garde ses nouvelles réponses), puis ses photos (`review_photos/{spotId}/{uid}/`) |
 | `onReplyCreated` / `onReplyDeleted` | création / suppression de `spots/{spotId}/reviews/{uid}/replies/{replyId}` | recalcule `replyCount` sur l'avis (`NOT_FOUND` ignoré si l'avis a été supprimé entre-temps) |
 | `onFavoriteCreated` / `onFavoriteDeleted` | création / suppression de `spots/{spotId}/favorites/{uid}` | recalcule `favoriteCount` |
 | `onSpotWritten` | écriture de `spots/{spotId}` | calcule `geohash` (précision 9) à partir de `location`, à la création ou quand `location` change ; à la création, pose aussi les compteurs (`ratingCount`, `averageRating`, `favoriteCount`) en les recomptant ; rien si le spot est supprimé ou si rien n'est à écrire (évite la boucle d'écriture) |
 | `searchAddress` | appel direct depuis l'app (*callable*) : `{ query, lang }` | relaie la recherche d'adresse à Geoapify et renvoie `{ suggestions: [{ label, latitude, longitude, exact }] }` (5 au plus) ; `exact` est vrai seulement si Geoapify est certain d'avoir trouvé le lieu précis demandé : `rank.confidence` égal à 1, `rank.match_type` égal à `full_match`, et `result_type` égal à `building` ou `amenity` (`isExactMatch` dans `geocoding.ts`). Faux dans le doute. L'app s'en sert pour savoir si une adresse tapée hors ligne peut être placée sans confirmation |
 | `reverseGeocode` | appel direct depuis l'app (*callable*) : `{ latitude, longitude, lang }` | relaie le géocodage inverse (position → adresse), même format de réponse (1 résultat) |
-| `onSpotDeleted` | suppression de `spots/{spotId}` | supprime les sous-collections du spot (`recursiveDelete` : avis et leurs réponses, favoris) puis ses photos dans Storage (`spots/{authorId}/{spotId}/`) |
+| `onSpotDeleted` | suppression de `spots/{spotId}` | supprime les sous-collections du spot (`recursiveDelete` : avis et leurs réponses, favoris), ses photos dans Storage (`spots/{authorId}/{spotId}/`) puis celles de ses avis (`review_photos/{spotId}/`) |
 
 `favoriteCount` est réservé au serveur : le client crée ou supprime seulement son document `favorites/{uid}`, jamais le compteur.
 
 `geohash` est aussi réservé au serveur : calculé par `onSpotWritten` avec `geofire-common` (précision 9), il reste absent un court instant après la création. L'app ne le lit pas (absent de l'entité et du DTO) : seule la requête de zone le filtre. Il est destiné aux requêtes de proximité de la carte.
+
+**Photos d'avis** : comme pour un spot, elles partent dans Storage avant l'écriture de l'avis ; si l'écriture échoue, ou si une photo est retirée en modifiant l'avis, le fichier reste orphelin jusqu'à la suppression de l'avis ou du spot (le client n'a pas le droit de supprimer).
 
 **Compteurs à la création** : `onSpotWritten` les recompte (`readSpotStats`) au lieu d'écrire `0` en dur. Les déclencheurs n'arrivent pas dans un ordre garanti : si une note était comptée avant que cette Function ne s'exécute, un `0` en dur l'écraserait. La liste des compteurs n'existe ainsi qu'à un endroit, côté serveur.
 
@@ -194,7 +202,7 @@ Script : `functions/scripts/seed.ts` (données dans `seed_data.ts`, testées par
 | `reviews/{uid}` | de 3 à 23 avis par spot (`seed-spot-1` : 23, pour la pagination), jamais de l'auteur du spot ; un sur trois sans message |
 | `reviews/{uid}/replies/seed-reply-<spot>-<n>` | 1 ou 2 réponses sous les premiers avis avec message, dont une de l'auteur du spot |
 
-Les compteurs `averageRating` et `ratingCount` sont calculés dans le script avec `ratingStatsFrom` (le même calcul que les Functions), `replyCount` est écrit sur chaque avis, `favoriteCount` vaut 0 et `geohash` est calculé avec `geohashFor` (comme la Function). Les ids étant fixes, un second lancement réécrit les mêmes documents. Le script écrit avec un `BulkWriter` (un `batch` est limité à 500 opérations). Les avis ou réponses d'un lancement précédent qui n'existent plus dans le script ne sont pas supprimés.
+Les compteurs `averageRating`, `ratingCount` et `ratingDistribution` sont calculés dans le script avec `ratingStatsFrom` et `ratingDistributionFrom` (les mêmes calculs que les Functions), `replyCount` est écrit sur chaque avis, `favoriteCount` vaut 0 et `geohash` est calculé avec `geohashFor` (comme la Function). Les ids étant fixes, un second lancement réécrit les mêmes documents. Le script écrit avec un `BulkWriter` (un `batch` est limité à 500 opérations). Les avis ou réponses d'un lancement précédent qui n'existent plus dans le script ne sont pas supprimés.
 
 Le script ne s'exécute que pour `spotshare-dev-b6185`. Pour le tester sans toucher au projet réel, le lancer dans l'émulateur Firestore (la variable `FIRESTORE_EMULATOR_HOST` est alors prise en compte par `firebase-admin`). Avec le binaire `firebase` autonome, appeler `node` explicitement :
 

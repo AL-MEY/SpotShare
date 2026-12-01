@@ -25,7 +25,7 @@ import {
   type Suggestion,
 } from './geocoding.js';
 import { deleteRepliesBefore, eventTimestamp, recomputeReplyCount } from './replies.js';
-import { deleteSpotData } from './spot_cleanup.js';
+import { deleteReviewPhotos, deleteSpotData } from './spot_cleanup.js';
 import { spotServerFields } from './spot_fields.js';
 
 // Doit correspondre à la localisation de la base Firestore (nam5 → us-central1).
@@ -41,9 +41,11 @@ export const onReviewWritten = onDocumentWritten('spots/{spotId}/reviews/{uid}',
   return recomputeRatingStats(db, event.params.spotId);
 });
 
-export const onReviewDeleted = onDocumentDeleted('spots/{spotId}/reviews/{uid}', (event) =>
-  deleteRepliesBefore(db, event.params.spotId, event.params.uid, eventTimestamp(event.time)),
-);
+export const onReviewDeleted = onDocumentDeleted('spots/{spotId}/reviews/{uid}', async (event) => {
+  const { spotId, uid } = event.params;
+  await deleteRepliesBefore(db, spotId, uid, eventTimestamp(event.time));
+  await deleteReviewPhotos(getStorage().bucket(), spotId, uid);
+});
 
 const repliesPath = 'spots/{spotId}/reviews/{reviewId}/replies/{replyId}';
 

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Firestore } from 'firebase-admin/firestore';
-import { deleteSpotData, spotFolder } from '../src/spot_cleanup.js';
+import { deleteReviewPhotos, deleteSpotData, reviewPhotosFolder, spotFolder } from '../src/spot_cleanup.js';
 
 function fakes() {
   const calls: string[] = [];
@@ -34,7 +34,11 @@ test('deleteSpotData supprime les sous-collections puis le dossier de photos', a
 
   await deleteSpotData(db, files, 's1', 'uid');
 
-  assert.deepEqual(calls, ['firestore:spots/s1', 'storage:spots/uid/s1/']);
+  assert.deepEqual(calls, [
+    'firestore:spots/s1',
+    'storage:spots/uid/s1/',
+    'storage:review_photos/s1/',
+  ]);
 });
 
 test('deleteSpotData ne touche pas à Storage quand l\'auteur est inconnu', async () => {
@@ -42,5 +46,18 @@ test('deleteSpotData ne touche pas à Storage quand l\'auteur est inconnu', asyn
 
   await deleteSpotData(db, files, 's1', undefined);
 
-  assert.deepEqual(calls, ['firestore:spots/s1']);
+  assert.deepEqual(calls, ['firestore:spots/s1', 'storage:review_photos/s1/']);
+});
+
+test('reviewPhotosFolder se termine par /, pour un spot ou un seul avis', () => {
+  assert.equal(reviewPhotosFolder('s1'), 'review_photos/s1/');
+  assert.equal(reviewPhotosFolder('s1', 'uid'), 'review_photos/s1/uid/');
+});
+
+test('deleteReviewPhotos ne supprime que le dossier de cet avis', async () => {
+  const { calls, files } = fakes();
+
+  await deleteReviewPhotos(files, 's1', 'uid');
+
+  assert.deepEqual(calls, ['storage:review_photos/s1/uid/']);
 });
