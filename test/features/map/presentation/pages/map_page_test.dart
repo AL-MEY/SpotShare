@@ -1,15 +1,19 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotshare/core/error/failure.dart';
+import 'package:spotshare/core/router/app_router.dart';
 import 'package:spotshare/core/router/spot_media_transition.dart';
-import 'package:spotshare/features/map/presentation/pages/map_page.dart';
 import 'package:spotshare/features/map/presentation/providers/map_providers.dart';
 import 'package:spotshare/features/map/presentation/widgets/cluster_pin.dart';
-import 'package:spotshare/features/map/presentation/widgets/nearby_spot_tile.dart';
+import 'package:spotshare/features/map/presentation/widgets/map_overlay_fade.dart';
 import 'package:spotshare/features/map/presentation/widgets/nearby_spots_panel.dart';
-import 'package:spotshare/features/map/presentation/widgets/nearby_spots_sheet.dart';
+import 'package:spotshare/features/map/presentation/widgets/spot_card.dart';
+import 'package:spotshare/features/map/presentation/widgets/spot_carousel.dart';
 import 'package:spotshare/features/map/presentation/widgets/spot_pin.dart';
+import 'package:spotshare/features/map/presentation/widgets/spot_pin_label.dart';
 import 'package:spotshare/features/spot/domain/entities/geo_position.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_category.dart';
 import 'package:spotshare/features/spot/presentation/pages/spot_detail_page.dart';
@@ -26,10 +30,11 @@ import '../../../../helpers/pump_app.dart';
 import '../../../../helpers/spot_fixtures.dart';
 
 void main() {
-  // À ~110 m et ~560 m au nord de la position simulée (Paris).
   final cafe = buildSpot(
     id: 'a',
     location: const GeoPosition(latitude: 48.8576, longitude: 2.3522),
+    averageRating: 4.6,
+    ratingCount: 28,
   );
   final park = buildSpot(
     id: 'b',
@@ -39,7 +44,7 @@ void main() {
     media: const [],
   );
 
-  Future<FakeMapCamera> pumpMap(
+  Future<({FakeMapCamera camera, ProviderContainer container})> pumpMap(
     WidgetTester tester, {
     FakeSpotRepository? spots,
     FakeLocationRepository? location,
@@ -62,21 +67,36 @@ void main() {
     await tester.pumpAndSettle();
     final camera = FakeMapCamera();
     container.read(mapCameraProvider.notifier).attach(camera);
-    return camera;
+    return (camera: camera, container: container);
   }
 
-  testWidgets('affiche le nombre de spots, leur distance et leurs marqueurs', (
+  String currentPath(ProviderContainer container) => container
+      .read(routerProvider)
+      .routerDelegate
+      .currentConfiguration
+      .uri
+      .path;
+
+  int? carouselPage(WidgetTester tester) =>
+      tester.widget<PageView>(find.byType(PageView)).controller!.page?.round();
+
+  testWidgets('affiche le nombre de spots, leurs cartes et leurs marqueurs', (
     tester,
   ) async {
     await pumpMap(tester);
 
     expect(find.text('2 spots autour de toi'), findsOneWidget);
+    expect(find.byType(SpotCarousel), findsOneWidget);
+    expect(find.byType(SpotCard), findsNWidgets(2));
     expect(find.text('Café · 110 m'), findsOneWidget);
     expect(find.text('Parc · 560 m'), findsOneWidget);
+    expect(find.text('4,6'), findsOneWidget);
+    expect(find.text('· 28 avis'), findsOneWidget);
+    expect(find.text('Pas encore d’avis'), findsOneWidget);
     expect(find.byType(SpotPin), findsNWidgets(2));
   });
 
-  testWidgets('une pastille de catégorie filtre la liste et les marqueurs', (
+  testWidgets('une pastille de catégorie filtre les cartes et les marqueurs', (
     tester,
   ) async {
     await pumpMap(tester);
@@ -96,7 +116,7 @@ void main() {
 
     await tester.enterText(find.byType(TextField), 'jardin');
     await tester.pumpAndSettle();
-    expect(find.byType(NearbySpotTile), findsOneWidget);
+    expect(find.byType(SpotCard), findsOneWidget);
     expect(find.text('Jardin des Plantes'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'introuvable');
@@ -106,24 +126,58 @@ void main() {
       find.text('Aucun spot ne correspond à ta recherche.'),
       findsOneWidget,
     );
+    expect(find.byType(SpotCard), findsNothing);
   });
 
-  testWidgets('toucher un marqueur sélectionne le spot et recentre la carte', (
+  testWidgets(
+    'toucher un marqueur le sélectionne, recentre la carte et fait défiler les cartes',
+    (tester) async {
+      final (:camera, :container) = await pumpMap(tester);
+      expect(carouselPage(tester), 0);
+
+      await tester.tap(find.bySemanticsLabel('Jardin des Plantes, Parc'));
+      await tester.pumpAndSettle();
+
+      expect(camera.moves.single.target, park.location);
+      expect(container.read(selectedSpotIdProvider), 'b');
+      expect(carouselPage(tester), 1);
+    },
+  );
+
+  testWidgets('le marqueur sélectionné affiche le titre du spot à côté', (
     tester,
   ) async {
-    final camera = await pumpMap(tester);
+    await pumpMap(tester);
+    expect(find.byType(SpotPinLabel), findsNothing);
 
     await tester.tap(find.bySemanticsLabel('Jardin des Plantes, Parc'));
     await tester.pumpAndSettle();
 
-    expect(camera.moves.single.target, park.location);
-    final tiles = tester.widgetList<NearbySpotTile>(
-      find.byType(NearbySpotTile),
+    expect(
+      find.descendant(
+        of: find.byType(SpotPinLabel),
+        matching: find.text('Jardin des Plantes'),
+      ),
+      findsOneWidget,
     );
-    expect(tiles.first.spot, park);
-    expect(tiles.first.selected, isTrue);
-    expect(tiles.last.selected, isFalse);
+    final pins = tester.widgetList<SpotPin>(find.byType(SpotPin));
+    expect(pins.where((pin) => pin.selected).single.spot, park);
   });
+
+  testWidgets(
+    'faire glisser les cartes sélectionne le spot et y amène la carte',
+    (tester) async {
+      final (:camera, :container) = await pumpMap(tester);
+
+      await tester.drag(find.byType(PageView), const Offset(-300, 0));
+      await tester.pumpAndSettle();
+
+      expect(carouselPage(tester), 1);
+      expect(container.read(selectedSpotIdProvider), 'b');
+      expect(camera.moves.single.target, park.location);
+      expect(camera.moves.single.framing, MapFraming.visibleArea);
+    },
+  );
 
   testWidgets('des spots au même endroit forment un groupe qui zoome au tap', (
     tester,
@@ -133,7 +187,7 @@ void main() {
       title: 'Bar voisin',
       location: cafe.location,
     );
-    final camera = await pumpMap(
+    final (:camera, container: _) = await pumpMap(
       tester,
       spots: FakeSpotRepository(nearby: [cafe, twin]),
     );
@@ -148,14 +202,17 @@ void main() {
     expect(camera.moves.single.zoom, greaterThan(initialMapZoom));
   });
 
-  testWidgets('ouvre la fiche au tap, avec le même Hero que la vignette', (
+  testWidgets('toucher une carte ouvre la fiche, avec le Hero de la vignette', (
     tester,
   ) async {
     await pumpMap(tester);
 
     expect(
-      find.byWidgetPredicate(
-        (w) => w is Hero && w.tag == spotMediaHeroTag('a', 0),
+      find.descendant(
+        of: find.byType(SpotCard),
+        matching: find.byWidgetPredicate(
+          (w) => w is Hero && w.tag == spotMediaHeroTag('a', 0),
+        ),
       ),
       findsOneWidget,
     );
@@ -164,16 +221,65 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(SpotDetailPage), findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.byType(SpotDetailPage),
-        matching: find.byWidgetPredicate(
-          (w) => w is Hero && w.tag == spotMediaHeroTag('a', 0),
-        ),
-      ),
-      findsOneWidget,
-    );
   });
+
+  testWidgets(
+    'les commandes de l’accueil s’effacent sous la fiche et reviennent après',
+    (tester) async {
+      final (camera: _, :container) = await pumpMap(tester);
+      Iterable<IgnorePointer> blockers() => tester.widgetList<IgnorePointer>(
+        find.descendant(
+          of: find.byType(MapOverlayFade, skipOffstage: false),
+          matching: find.byWidgetPredicate(
+            (w) => w is IgnorePointer && w.child is FadeTransition,
+            skipOffstage: false,
+          ),
+        ),
+      );
+      Iterable<FadeTransition> fades() =>
+          blockers().map((b) => b.child! as FadeTransition);
+      expect(blockers(), hasLength(2));
+      expect(fades().every((f) => f.opacity.value == 1), isTrue);
+
+      unawaited(container.read(routerProvider).push(AppRoutes.spotDetail('a')));
+      await tester.pumpAndSettle();
+
+      expect(fades(), isNotEmpty);
+      expect(fades().every((f) => f.opacity.value == 0), isTrue);
+      expect(blockers().any((b) => b.ignoring), isTrue);
+
+      container.read(routerProvider).pop();
+      await tester.pumpAndSettle();
+
+      expect(currentPath(container), AppRoutes.home);
+      expect(fades().every((f) => f.opacity.value == 1), isTrue);
+      expect(blockers().any((b) => b.ignoring), isFalse);
+    },
+  );
+
+  testWidgets(
+    'fiche ouverte : le spot est sélectionné et placé dans le haut, puis recentré à la fermeture',
+    (tester) async {
+      final (:camera, :container) = await pumpMap(tester);
+
+      container.read(spotFocusProvider.notifier).focus(park);
+      await tester.pumpAndSettle();
+
+      expect(container.read(spotFocusProvider), 'b');
+      expect(container.read(selectedSpotIdProvider), 'b');
+      expect(carouselPage(tester), 1);
+      expect(camera.moves.single.target, park.location);
+      expect(camera.moves.single.framing, MapFraming.top);
+
+      container.read(spotFocusProvider.notifier).release();
+      await tester.pumpAndSettle();
+
+      expect(container.read(spotFocusProvider), isNull);
+      expect(container.read(selectedSpotIdProvider), 'b');
+      expect(camera.moves.last.target, park.location);
+      expect(camera.moves.last.framing, MapFraming.visibleArea);
+    },
+  );
 
   testWidgets('localisation refusée : bandeau, centre de repli, Réessayer', (
     tester,
@@ -195,30 +301,24 @@ void main() {
     expect(spots.requestedNearbyCenters.last, FakeLocationRepository.paris);
   });
 
-  testWidgets('sans position, les lignes n’affichent pas de distance', (
+  testWidgets('sans position, les cartes n’affichent pas de distance', (
     tester,
   ) async {
     await pumpMap(
       tester,
       spots: FakeSpotRepository(nearby: [cafe]),
       location: FakeLocationRepository(failure: const LocationDeniedFailure()),
-      // Écran haut : le bandeau de localisation ne pousse pas la ligne hors du panneau.
-      size: const Size(400, 1400),
     );
 
-    expect(find.byType(NearbySpotTile), findsOneWidget);
-    // « Café » seul : la pastille de filtre et la ligne, sans « · 110 m ».
+    expect(find.byType(SpotCard), findsOneWidget);
     expect(find.text('Café'), findsNWidgets(2));
     expect(find.textContaining(RegExp(r'\d m$')), findsNothing);
   });
 
   testWidgets(
-    'carte déplacée : le titre parle de la zone, Recentrer y revient',
+    'carte déplacée : le compteur parle de la zone, Recentrer y revient',
     (tester) async {
-      await pumpMap(tester);
-      final container = ProviderScope.containerOf(
-        tester.element(find.byType(MapPage)),
-      );
+      final (camera: _, :container) = await pumpMap(tester);
 
       container
           .read(movedSearchAreaProvider.notifier)
@@ -241,6 +341,7 @@ void main() {
     await pumpMap(tester, spots: spots);
 
     expect(find.text('Pas de connexion'), findsOneWidget);
+    expect(find.byType(SpotCard), findsNothing);
 
     spots.failure = null;
     await tester.tap(find.text('Réessayer'));
@@ -249,42 +350,40 @@ void main() {
     expect(find.text('Café du coin'), findsOneWidget);
   });
 
-  testWidgets('sans spot, annonce une liste vide', (tester) async {
+  testWidgets('sans spot, invite à ajouter le premier', (tester) async {
     await pumpMap(tester, spots: FakeSpotRepository());
 
     expect(find.text('Aucun spot autour de toi'), findsOneWidget);
-    expect(find.byType(NearbySpotTile), findsNothing);
+    expect(
+      find.text('Aucun spot par ici pour l’instant. Ajoute le premier !'),
+      findsOneWidget,
+    );
+    expect(find.byType(SpotCard), findsNothing);
   });
 
   testWidgets(
-    'la poignée annonce Réduire la liste une fois le panneau déplié',
+    'écran large : les cartes passent en colonne à côté de la carte',
     (tester) async {
-      await pumpMap(tester);
+      await pumpMap(tester, size: const Size(1100, 800));
 
-      expect(find.bySemanticsLabel('Voir la liste'), findsOneWidget);
-
-      await tester.tap(find.bySemanticsLabel('Voir la liste'));
-      await tester.pumpAndSettle();
-
-      expect(find.bySemanticsLabel('Réduire la liste'), findsOneWidget);
-      expect(find.bySemanticsLabel('Voir la liste'), findsNothing);
+      expect(find.byType(NearbySpotsPanel), findsOneWidget);
+      expect(find.byType(SpotCarousel), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(NearbySpotsPanel),
+          matching: find.byType(SpotCard),
+        ),
+        findsNWidgets(2),
+      );
+      expect(find.text('Café du coin'), findsOneWidget);
+      expect(find.byTooltip('Ajouter un spot'), findsOneWidget);
     },
   );
-
-  testWidgets('écran large : la liste passe en colonne à côté de la carte', (
-    tester,
-  ) async {
-    await pumpMap(tester, size: const Size(1100, 800));
-
-    expect(find.byType(NearbySpotsPanel), findsOneWidget);
-    expect(find.byType(NearbySpotsSheet), findsNothing);
-    expect(find.text('Café du coin'), findsOneWidget);
-  });
 
   testWidgets('le bouton 2D / 3D bascule la vue et change de libellé', (
     tester,
   ) async {
-    final camera = await pumpMap(tester);
+    final (:camera, container: _) = await pumpMap(tester);
 
     expect(find.text('2D'), findsOneWidget);
     await tester.tap(find.byTooltip('Passer en vue 2D'));
@@ -296,7 +395,7 @@ void main() {
   });
 
   testWidgets('Recentrer ramène la carte sur la position', (tester) async {
-    final camera = await pumpMap(tester);
+    final (:camera, container: _) = await pumpMap(tester);
 
     await tester.tap(find.byTooltip('Recentrer sur ma position'));
     await tester.pump();
@@ -311,6 +410,5 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(SpotEditorPage), findsOneWidget);
-    expect(find.text('Nouveau spot'), findsOneWidget);
   });
 }

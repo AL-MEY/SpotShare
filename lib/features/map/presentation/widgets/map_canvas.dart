@@ -12,6 +12,7 @@ class MapCanvas extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Garde la caméra en vie tant que la page existe : personne d'autre ne l'observe.
     ref.listen(mapCameraProvider, (_, _) {});
+    ref.listen(spotFocusProvider, (_, _) {});
     final center = ref.watch(mapCenterProvider).value;
     if (center == null) {
       return ColoredBox(color: context.appTheme.colors.mapLand);

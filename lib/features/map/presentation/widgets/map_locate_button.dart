@@ -11,23 +11,27 @@ class MapLocateButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = context.appTheme;
-    return Material(
-      color: theme.colors.background,
-      shape: const CircleBorder(),
-      shadowColor: theme.colors.scrim,
-      elevation: theme.spacing.spacing3xs,
-      child: IconButton(
-        tooltip: context.t.map.recenter,
-        icon: Icon(Icons.my_location, color: theme.colors.foreground),
-        onPressed: () {
-          final position = ref.read(userPositionProvider).value;
-          if (position == null) {
-            ref.invalidate(userPositionProvider);
-            return;
-          }
-          ref.read(movedSearchAreaProvider.notifier).reset();
-          ref.read(mapCameraProvider)?.moveTo(position, zoom: initialMapZoom);
-        },
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        boxShadow: theme.shadows.float,
+      ),
+      child: Material(
+        color: theme.colors.surface,
+        shape: const CircleBorder(),
+        child: IconButton(
+          tooltip: context.t.map.recenter,
+          icon: Icon(Icons.my_location, color: theme.colors.foreground),
+          onPressed: () {
+            final position = ref.read(userPositionProvider).value;
+            if (position == null) {
+              ref.invalidate(userPositionProvider);
+              return;
+            }
+            ref.read(movedSearchAreaProvider.notifier).reset();
+            ref.read(mapCameraProvider)?.moveTo(position, zoom: initialMapZoom);
+          },
+        ),
       ),
     );
   }

@@ -8,39 +8,52 @@ import 'package:spotshare/i18n/strings.g.dart';
 class MapSearchBar extends ConsumerWidget {
   const MapSearchBar({super.key});
 
-  static const _height = 52.0;
+  static const _height = 48.0;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = context.appTheme;
-    return Material(
-      color: theme.colors.background,
-      shape: const StadiumBorder(),
-      shadowColor: theme.colors.scrim,
-      elevation: theme.spacing.spacing2xs,
-      child: SizedBox(
-        height: _height,
-        child: Row(
-          children: [
-            SizedBox(width: theme.spacing.spacingM),
-            Icon(Icons.search, color: theme.colors.foregroundMuted),
-            SizedBox(width: theme.spacing.spacingXs),
-            Expanded(
-              child: TextField(
-                onChanged: ref.read(mapSearchQueryProvider.notifier).update,
-                textInputAction: TextInputAction.search,
-                style: theme.textStyles.b1,
-                decoration: InputDecoration(
-                  hintText: context.t.map.searchHint,
-                  border: InputBorder.none,
-                  isCollapsed: true,
-                ),
+    return Container(
+      height: _height,
+      padding: EdgeInsets.only(
+        left: theme.spacing.spacingM,
+        right: theme.spacing.spacing3xs,
+      ),
+      decoration: ShapeDecoration(
+        color: theme.colors.surface,
+        shape: StadiumBorder(
+          side: BorderSide(
+            color: theme.colors.border,
+            width: theme.stroke.strokeS,
+          ),
+        ),
+        shadows: theme.shadows.float,
+      ),
+      child: Row(
+        spacing: theme.spacing.spacingXs,
+        children: [
+          Icon(
+            Icons.search,
+            size: theme.spacing.spacingL,
+            color: theme.colors.foregroundMuted,
+          ),
+          Expanded(
+            child: TextField(
+              onChanged: ref.read(mapSearchQueryProvider.notifier).update,
+              textInputAction: TextInputAction.search,
+              style: theme.textStyles.b1,
+              decoration: InputDecoration(
+                hintText: context.t.map.searchHint,
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                filled: false,
+                isCollapsed: true,
               ),
             ),
-            const MapProfileButton(),
-            SizedBox(width: theme.spacing.spacing2xs),
-          ],
-        ),
+          ),
+          const MapProfileButton(),
+        ],
       ),
     );
   }

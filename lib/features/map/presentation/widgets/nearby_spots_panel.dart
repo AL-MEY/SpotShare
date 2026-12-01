@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
-import 'package:spotshare/features/map/presentation/widgets/nearby_spots_header.dart';
+import 'package:spotshare/features/map/presentation/widgets/location_notice.dart';
 import 'package:spotshare/features/map/presentation/widgets/nearby_spots_list.dart';
 
 class NearbySpotsPanel extends StatelessWidget {
@@ -10,23 +10,26 @@ class NearbySpotsPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = context.appTheme;
+    final spacing = context.appTheme.spacing;
     return SizedBox(
       width: width,
       child: Material(
-        color: theme.colors.background,
+        color: context.appTheme.colors.background,
         child: SafeArea(
           right: false,
           child: CustomScrollView(
             slivers: [
-              SliverToBoxAdapter(
-                child: SizedBox(height: theme.spacing.spacingL),
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(
+                  spacing.spacingL,
+                  spacing.spacingL,
+                  spacing.spacingL,
+                  spacing.spacingS,
+                ),
+                sliver: const SliverToBoxAdapter(child: LocationNotice()),
               ),
-              const SliverToBoxAdapter(child: NearbySpotsHeader()),
               const NearbySpotsList(),
-              SliverToBoxAdapter(
-                child: SizedBox(height: theme.spacing.spacingL),
-              ),
+              SliverToBoxAdapter(child: SizedBox(height: spacing.spacingL)),
             ],
           ),
         ),

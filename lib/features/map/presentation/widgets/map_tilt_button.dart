@@ -17,23 +17,27 @@ class MapTiltButton extends ConsumerWidget {
     final tilted = ref.watch(mapTiltedProvider);
     return Tooltip(
       message: tilted ? t.switchTo2d : t.switchTo3d,
-      child: Material(
-        color: theme.colors.background,
-        shape: const CircleBorder(),
-        shadowColor: theme.colors.scrim,
-        elevation: theme.spacing.spacing3xs,
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: ref.read(mapTiltedProvider.notifier).toggle,
-          child: SizedBox.square(
-            dimension: _size,
-            child: Center(
-              child: AnimatedSwitcher(
-                duration: Durations.short4,
-                child: Text(
-                  tilted ? t.view2d : t.view3d,
-                  key: ValueKey(tilted),
-                  style: theme.textStyles.l1,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          boxShadow: theme.shadows.float,
+        ),
+        child: Material(
+          color: theme.colors.surface,
+          shape: const CircleBorder(),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: ref.read(mapTiltedProvider.notifier).toggle,
+            child: SizedBox.square(
+              dimension: _size,
+              child: Center(
+                child: AnimatedSwitcher(
+                  duration: Durations.short4,
+                  child: Text(
+                    tilted ? t.view2d : t.view3d,
+                    key: ValueKey(tilted),
+                    style: theme.textStyles.l1,
+                  ),
                 ),
               ),
             ),
