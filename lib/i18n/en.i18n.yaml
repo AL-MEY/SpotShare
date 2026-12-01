@@ -156,8 +156,11 @@ map:
   meters: ${n} m
   kilometers: ${n} km
   defaultCenter: Map centred on Paris until we get your position.
-  expandList: Show the list
-  collapseList: Collapse the list
+  empty: No spots around here yet. Add the first one!
+  noReviews: No reviews yet
+  reviewCount:
+    one: ${n} review
+    other: ${n} reviews
 spot:
   category:
     cafe: Café

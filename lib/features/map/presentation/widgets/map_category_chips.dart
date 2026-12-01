@@ -10,8 +10,6 @@ import 'package:spotshare/i18n/strings.g.dart';
 class MapCategoryChips extends ConsumerWidget {
   const MapCategoryChips({super.key});
 
-  static const _height = 52.0;
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t;
@@ -20,13 +18,11 @@ class MapCategoryChips extends ConsumerWidget {
     final filter = ref.read(mapCategoryFilterProvider.notifier);
     final categories = <SpotCategory?>[null, ...SpotCategory.values];
     return SizedBox(
-      height: _height,
+      height: MapFilterChip.height,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.symmetric(
-          horizontal: theme.spacing.spacingM,
-          vertical: theme.spacing.spacing2xs,
-        ),
+        clipBehavior: Clip.none,
+        padding: EdgeInsets.symmetric(horizontal: theme.spacing.spacingL),
         itemCount: categories.length,
         separatorBuilder: (_, _) => SizedBox(width: theme.spacing.spacingXs),
         itemBuilder: (context, index) {

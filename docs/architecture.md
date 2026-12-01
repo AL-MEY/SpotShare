@@ -306,7 +306,7 @@ presentation/
 
 ## Carte
 
-Feature `map` : l'accueil. Une carte inclinée avec les bâtiments en relief, les spots proches en marqueurs et en liste.
+Feature `map` : l'accueil. Une carte inclinée avec les bâtiments en relief, les spots proches en marqueurs et en cartes.
 
 ```
 domain/  entities/map_marker.dart              MapMarker scellé : SpotMarker | ClusterMarker
@@ -321,32 +321,39 @@ presentation/
          map_style.dart                        buildMapStyle(colors) : style MapLibre depuis les tokens du thème
          maplibre_camera.dart                  MapLibreCamera : implémente MapCamera sur le contrôleur MapLibre
          distance_label.dart                   « 350 m » / « 1,2 km » (icône et libellé d'une catégorie : core/widgets/spot_category_ui.dart)
-         pages/map_page.dart                   MapPage : panneau en bas (téléphone) ou colonne à gauche (écran large)
+         pages/map_page.dart                   MapPage : carrousel de cartes en bas (téléphone) ou colonne à gauche (écran large)
          widgets/                              un widget par fichier : spot_map (MapLibre), spot_markers_layer,
                                                spot_pin, cluster_pin, user_location_dot/halo, map_search_bar,
-                                               map_category_chips, map_navigation_bar, map_locate_button,
-                                               map_tilt_button, nearby_spots_sheet,
-                                               nearby_spots_panel, nearby_spots_list, nearby_spot_tile…
+                                               map_category_chips, map_spot_count, map_navigation_bar,
+                                               map_locate_button, map_tilt_button, map_overlays (haut),
+                                               map_bottom_panel (bas), map_overlay_fade, spot_pin_label,
+                                               nearby_spots_carousel, spot_carousel, spot_card,
+                                               nearby_spots_panel, nearby_spots_list…
 ```
 
 - **Moteur** : `maplibre` rend la carte dans une `Texture` Flutter. Les marqueurs sont des widgets (`WidgetLayer`), pas des images : même thème, mêmes `Semantics`, mêmes tests que le reste de l'app. Les tuiles vectorielles viennent d'OpenFreeMap (données OpenStreetMap, sans clé d'API) ; l'attribution reste affichée sur la carte (`SourceAttribution`).
 - **Style** : `buildMapStyle` écrit le style MapLibre en JSON à partir des tokens `map*` du thème (terrain, rues, grands axes, végétation, eau, bâtiments). Clair et sombre viennent du même code. Les bâtiments sont extrudés à leur hauteur réelle, avec une teinte plus soutenue quand ils sont hauts ; entre les zooms 14 et 15,5 ils sortent progressivement du sol, pour qu'un quartier dense vu de loin reste lisible.
 - **2D / 3D** : `MapTiltButton` bascule `mapTiltedProvider`. En 3D la caméra est inclinée et le calque `building-3d` (extrusion) est visible ; en 2D elle repasse à la verticale, nord en haut, et c'est le calque `building-flat` (empreintes à plat) qui s'affiche. Les deux calques sont dans le même style : on ne change que leur visibilité, sans recharger la carte. Un changement de thème recharge le style, d'où le rappel dans `onStyleLoaded`. Le choix n'est pas mémorisé d'un lancement à l'autre.
 - **Spots d'une zone** : `SpotRepository.watchNearbySpots(center, radiusInMeters:)` interroge Firestore par plages de `geohash` (une requête par cellule recouvrant le rayon, `core/geo/geohash.dart`), fusionne les résultats, puis refiltre sur la distance réelle et trie du plus proche au plus loin. La précision des cellules s'adapte au rayon (5 caractères pour un quartier, 1 pour un continent) et chaque cellule est limitée à 100 spots, pour borner les lectures quand la carte est très dézoomée. Un spot dont le `geohash` n'est pas encore écrit par la Cloud Function n'apparaît pas.
-- **La recherche suit la carte** : au départ, la zone est un disque de 2 km autour de la position. À la fin de chaque mouvement de caméra, `SearchAreaFor` calcule la zone affichée (centre de la caméra, rayon déduit du zoom, 2 km au minimum) ; elle ne remplace la zone chargée que si la carte a glissé de plus de 40 % du rayon ou si le zoom a nettement changé, pour ne pas rouvrir les flux Firestore à chaque petit geste. Le titre du panneau passe alors de « autour de toi » à « dans cette zone », et « Recentrer » revient à la recherche autour de la position. Les distances de la liste restent mesurées depuis la position réelle (absentes si elle est inconnue).
+- **La recherche suit la carte** : au départ, la zone est un disque de 2 km autour de la position. À la fin de chaque mouvement de caméra, `SearchAreaFor` calcule la zone affichée (centre de la caméra, rayon déduit du zoom, 2 km au minimum) ; elle ne remplace la zone chargée que si la carte a glissé de plus de 40 % du rayon ou si le zoom a nettement changé, pour ne pas rouvrir les flux Firestore à chaque petit geste. La pastille du nombre de spots (sous les filtres) passe alors de « autour de toi » à « dans cette zone », et « Recentrer » revient à la recherche autour de la position. Les distances des cartes restent mesurées depuis la position réelle (absentes si elle est inconnue).
 - **Regroupement** : `ClusterSpots` projette chaque spot en pixels (Web Mercator) au zoom courant et regroupe ceux qui tombent dans la même case de 56 px. Recalculé seulement quand le zoom change d'un demi-niveau (`mapZoomProvider`). Toucher un groupe zoome dessus.
-- **Position** : demandée à l'ouverture. Refusée ou introuvable, la carte se centre sur Paris (`defaultMapCenter`) et le panneau affiche un bandeau avec « Réessayer » ; l'app reste utilisable.
-- **Testabilité** : les widgets ne connaissent ni MapLibre ni son contrôleur. Ils passent par `spotMapBuilderProvider` (fabrique de la carte, surchargée en test par `FakeSpotMap`) et par l'interface `MapCamera` (`moveTo`, `setTilted`), dont l'implémentation réelle est `MapLibreCamera`.
+- **Position** : demandée à l'ouverture. Refusée ou introuvable, la carte se centre sur Paris (`defaultMapCenter`) et un bandeau avec « Réessayer » s'affiche au-dessus des cartes (en haut de la colonne sur écran large) ; l'app reste utilisable.
+- **Testabilité** : les widgets ne connaissent ni MapLibre ni son contrôleur. Ils passent par `spotMapBuilderProvider` (fabrique de la carte, surchargée en test par `FakeSpotMap`) et par l'interface `MapCamera` (`moveTo`, `setTilted`), dont l'implémentation réelle est `MapLibreCamera`. `moveTo` prend un cadrage `MapFraming` : `visibleArea` (par défaut, centre de la zone laissée libre par le carrousel et la barre) ou `top` (cible vers 22 % du haut de l'écran, au-dessus des cartes de la fiche ; `MapLibreCamera` le traduit en marge basse de `hauteur × (1 − 2 × 0,22)`).
+
+- **Accueil (téléphone)** : en haut, barre de recherche, filtres de catégorie, pastille « N spots autour de toi » (avec le bandeau des spots en attente) et boutons ronds (recentrer, 2D / 3D). En bas, un carrousel de `SpotCard` (`PageView`, une carte de 262 px par page, cadrée à gauche) au-dessus de la barre de navigation (Carte et « + », seules destinations existantes). Faire glisser jusqu'à une carte sélectionne son spot et y amène la caméra ; toucher un marqueur le sélectionne et fait défiler le carrousel jusqu'à sa carte ; toucher une carte ouvre la fiche (`Hero` sur la vignette). Chargement, erreur (« Réessayer »), aucun spot et aucun résultat s'affichent à la place du carrousel. Le marqueur sélectionné est plus grand, avec le titre du spot dans une bulle à sa gauche (`SpotPinLabel`).
+- **Fiche par-dessus la carte** : les commandes de l'accueil (haut, carrousel, barre, colonne de l'écran large) sont enveloppées dans `MapOverlayFade`, qui les estompe et les rend inactives selon `ModalRoute.of(context).secondaryAnimation` : dès qu'une route recouvre l'accueil, seule la carte reste visible.
+- **Écran large** (≥ 840) : les mêmes `SpotCard` en colonne (`NearbySpotsPanel`), le spot sélectionné en tête.
 
 ### Providers
 
 - **Infrastructure** : `locationRepositoryProvider`, `getCurrentPositionProvider`, `clusterSpotsProvider`, `filterSpotsProvider`, `searchAreaForProvider`, `spotMapBuilderProvider`.
 - **Données** : `userPositionProvider` (en erreur si la position est refusée), `mapCenterProvider` (position, sinon centre de repli : ne passe jamais en erreur), `movedSearchAreaProvider` (zone choisie en déplaçant la carte, `null` au départ), `searchAreaProvider` (zone effective), `nearbySpotsProvider` (flux des spots de cette zone).
 - **Filtres, sélection et vue** (`Notifier`) : `mapCategoryFilterProvider`, `mapSearchQueryProvider`, `selectedSpotIdProvider`, `mapZoomProvider`, `mapTiltedProvider` (3D ou 2D).
-- **Dérivés** : `visibleSpotsProvider` (spots proches filtrés, ce que liste et carte affichent), `mapMarkersProvider` (spots visibles regroupés selon le zoom).
+- **Dérivés** : `visibleSpotsProvider` (spots proches filtrés, ce que cartes et marqueurs affichent), `mapMarkersProvider` (spots visibles regroupés selon le zoom).
 - **Caméra** : `mapCameraProvider` porte le `MapCamera` de la carte affichée. `MapCanvas` l'écoute pour le garder en vie tant que la page existe.
+- **Fiche ouverte** : `spotFocusProvider` (`SpotFocus`) contient l'id du spot dont la fiche est affichée par-dessus la carte. Le routeur appelle `focus(spot)` à l'ouverture (sélection du spot, caméra en `MapFraming.top`) et `release()` à la fermeture (le spot reste sélectionné et revient au centre de la zone libre). `MapCanvas` l'écoute aussi pour le garder en vie.
 
-Rebuilds : `SpotMap` ne dépend que du thème. Seul `SpotMarkersLayer` se reconstruit quand les spots, la sélection ou la position changent ; la liste et le titre du panneau observent chacun leur provider.
+Rebuilds : `SpotMap` ne dépend que du thème. Seul `SpotMarkersLayer` se reconstruit quand les spots, la sélection ou la position changent ; chaque `SpotCard` n'observe que sa propre sélection (`select`), la pastille du nombre de spots et les états du carrousel observent chacun leur provider.
 
 ## Offline et persistance locale
 

@@ -217,6 +217,38 @@ void main() {
     expect(camera.tilts, [false, true]);
   });
 
+  test(
+    'la fiche ouverte sélectionne le spot et le place dans le haut de la carte',
+    () {
+      final container = createContainer();
+      container.listen(spotFocusProvider, (_, _) {});
+      container.listen(selectedSpotIdProvider, (_, _) {});
+      container.listen(mapCameraProvider, (_, _) {});
+      final camera = FakeMapCamera();
+      container.read(mapCameraProvider.notifier).attach(camera);
+
+      container.read(spotFocusProvider.notifier).focus(park);
+
+      expect(container.read(spotFocusProvider), 'b');
+      expect(container.read(selectedSpotIdProvider), 'b');
+      expect(camera.moves.single, (
+        target: lyon,
+        zoom: null,
+        framing: MapFraming.top,
+      ));
+
+      container.read(spotFocusProvider.notifier).release();
+
+      expect(container.read(spotFocusProvider), isNull);
+      expect(container.read(selectedSpotIdProvider), 'b');
+      expect(camera.moves.last, (
+        target: lyon,
+        zoom: null,
+        framing: MapFraming.visibleArea,
+      ));
+    },
+  );
+
   test('le zoom est arrondi au demi-niveau', () {
     final container = createContainer();
     container.listen(mapZoomProvider, (_, _) {});

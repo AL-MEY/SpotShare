@@ -3,4 +3,4 @@ String spotMediaHeroTag(String spotId, int index) =>
     'spot-media-$spotId-$index';
 
 // Largeur des vignettes de liste : la fiche réutilise ce décodage en cache comme aperçu.
-const spotListThumbnailSize = 60.0;
+const spotListThumbnailSize = 96.0;

@@ -149,6 +149,31 @@ class SelectedSpotId extends Notifier<String?> {
   void select(String? spotId) => state = spotId;
 }
 
+final spotFocusProvider = NotifierProvider.autoDispose<SpotFocus, String?>(
+  SpotFocus.new,
+);
+
+class SpotFocus extends Notifier<String?> {
+  GeoPosition? _location;
+
+  @override
+  String? build() => null;
+
+  void focus(Spot spot) {
+    state = spot.id;
+    _location = spot.location;
+    ref.read(selectedSpotIdProvider.notifier).select(spot.id);
+    ref.read(mapCameraProvider)?.moveTo(spot.location, framing: MapFraming.top);
+  }
+
+  void release() {
+    final location = _location;
+    state = null;
+    _location = null;
+    if (location != null) ref.read(mapCameraProvider)?.moveTo(location);
+  }
+}
+
 final mapZoomProvider = NotifierProvider.autoDispose<MapZoom, double>(
   MapZoom.new,
 );
@@ -172,9 +197,15 @@ final mapMarkersProvider = Provider.autoDispose<List<MapMarker>>((ref) {
   );
 });
 
+enum MapFraming { visibleArea, top }
+
 // Ce que les widgets peuvent demander à la carte, sans dépendre de MapLibre.
 abstract interface class MapCamera {
-  void moveTo(GeoPosition target, {double? zoom});
+  void moveTo(
+    GeoPosition target, {
+    double? zoom,
+    MapFraming framing = MapFraming.visibleArea,
+  });
 
   // Incline la carte et extrude les bâtiments (3D), ou la remet à plat vue du dessus (2D).
   void setTilted({required bool tilted});

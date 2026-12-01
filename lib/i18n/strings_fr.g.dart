@@ -356,11 +356,17 @@ class Translations$map$fr {
 	/// fr: 'Carte centrée sur Paris en attendant ta position.'
 	String get defaultCenter => 'Carte centrée sur Paris en attendant ta position.';
 
-	/// fr: 'Voir la liste'
-	String get expandList => 'Voir la liste';
+	/// fr: 'Aucun spot par ici pour l’instant. Ajoute le premier !'
+	String get empty => 'Aucun spot par ici pour l’instant. Ajoute le premier !';
 
-	/// fr: 'Réduire la liste'
-	String get collapseList => 'Réduire la liste';
+	/// fr: 'Pas encore d’avis'
+	String get noReviews => 'Pas encore d’avis';
+
+	/// fr: '(one) {${n} avis} (other) {${n} avis}'
+	String reviewCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} avis',
+		other: '${n} avis',
+	);
 }
 
 // Path: spot
@@ -1384,8 +1390,9 @@ extension on Translations {
 			'map.meters' => ({required Object n}) => '${n} m',
 			'map.kilometers' => ({required Object n}) => '${n} km',
 			'map.defaultCenter' => 'Carte centrée sur Paris en attendant ta position.',
-			'map.expandList' => 'Voir la liste',
-			'map.collapseList' => 'Réduire la liste',
+			'map.empty' => 'Aucun spot par ici pour l’instant. Ajoute le premier !',
+			'map.noReviews' => 'Pas encore d’avis',
+			'map.reviewCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} avis', other: '${n} avis', ), 
 			'spot.category.cafe' => 'Café',
 			'spot.category.viewpoint' => 'Point de vue',
 			'spot.category.streetArt' => 'Street art',

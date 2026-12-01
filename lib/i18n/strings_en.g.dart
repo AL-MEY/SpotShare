@@ -223,8 +223,12 @@ class _Translations$map$en extends Translations$map$fr {
 	@override String meters({required Object n}) => '${n} m';
 	@override String kilometers({required Object n}) => '${n} km';
 	@override String get defaultCenter => 'Map centred on Paris until we get your position.';
-	@override String get expandList => 'Show the list';
-	@override String get collapseList => 'Collapse the list';
+	@override String get empty => 'No spots around here yet. Add the first one!';
+	@override String get noReviews => 'No reviews yet';
+	@override String reviewCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} review',
+		other: '${n} reviews',
+	);
 }
 
 // Path: spot
@@ -882,8 +886,9 @@ extension on TranslationsEn {
 			'map.meters' => ({required Object n}) => '${n} m',
 			'map.kilometers' => ({required Object n}) => '${n} km',
 			'map.defaultCenter' => 'Map centred on Paris until we get your position.',
-			'map.expandList' => 'Show the list',
-			'map.collapseList' => 'Collapse the list',
+			'map.empty' => 'No spots around here yet. Add the first one!',
+			'map.noReviews' => 'No reviews yet',
+			'map.reviewCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} review', other: '${n} reviews', ), 
 			'spot.category.cafe' => 'Café',
 			'spot.category.viewpoint' => 'Viewpoint',
 			'spot.category.streetArt' => 'Street art',

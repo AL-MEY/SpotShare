@@ -3,6 +3,7 @@ import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/features/map/presentation/widgets/map_category_chips.dart';
 import 'package:spotshare/features/map/presentation/widgets/map_locate_button.dart';
 import 'package:spotshare/features/map/presentation/widgets/map_search_bar.dart';
+import 'package:spotshare/features/map/presentation/widgets/map_spot_count.dart';
 import 'package:spotshare/features/map/presentation/widgets/map_tilt_button.dart';
 
 class MapOverlays extends StatelessWidget {
@@ -13,35 +14,37 @@ class MapOverlays extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = context.appTheme;
+    final spacing = context.appTheme.spacing;
     return SafeArea(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: spacing.spacingS,
         children: [
           Padding(
             padding: EdgeInsets.fromLTRB(
-              theme.spacing.spacingM,
-              theme.spacing.spacingXs,
-              theme.spacing.spacingM,
-              theme.spacing.spacingXs,
+              spacing.spacingL,
+              spacing.spacingXs,
+              spacing.spacingL,
+              0,
             ),
             child: const MapSearchBar(),
           ),
           const MapCategoryChips(),
           Padding(
-            padding: EdgeInsets.all(theme.spacing.spacingM),
+            padding: EdgeInsets.symmetric(horizontal: spacing.spacingL),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: theme.spacing.spacingXs,
+              spacing: spacing.spacingXs,
               children: [
                 Expanded(
-                  child: Align(
-                    alignment: Alignment.topLeft,
-                    child: notice ?? const SizedBox.shrink(),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: spacing.spacingXs,
+                    children: [const MapSpotCount(), ?notice],
                   ),
                 ),
                 Column(
-                  spacing: theme.spacing.spacingXs,
+                  spacing: spacing.spacingXs,
                   children: const [MapLocateButton(), MapTiltButton()],
                 ),
               ],
