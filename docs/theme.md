@@ -90,16 +90,22 @@ Padding(
 
 Le design system a deux couches de couleurs :
 
-- **Primitives** (`neutral100` à `neutral1200`, `brand100` à `brand300`, `error100`, `error200`, `graphite*`, `park*`, `water*`, `sun*`, `slate*`, `neutralAlpha*`) : des gammes sans signification. Elles sont **privées**, dans la classe `_Palette` de l'impl.
+- **Primitives** (`white`, `stone*`, `ink*`, `stoneAlpha*`, `flame200`, `error100`, `error200`, `park*`, `water*`) : des gammes sans signification. Elles sont **privées**, dans la classe `_Palette` de l'impl.
 - **Alias fonctionnels** (`background`, `surface`, `foreground`, `action`, `accent`, `border`…) : ce qu'une couleur *veut dire*. Ce sont les seuls champs de `AppColorsTheme`, donc les seuls accessibles aux widgets.
 
 Un widget écrit `colors.foreground`, jamais « le neutre 1100 ». En sombre, `foreground` pointe vers une autre primitive : le widget n'a rien à gérer, et l'accessibilité (les contrastes) se règle à un seul endroit.
 
-Deux alias nomment des primitives utilisées directement sur les photos : `mediaButton` (`neutralAlpha30`) et `mediaLabel` (`neutralAlpha40`).
+Deux alias nomment des primitives utilisées directement sur les photos : `mediaButton` (`stoneAlpha30`) et `mediaLabel` (`stoneAlpha40`).
 
-La palette actuelle (« Ciel ») : des neutres légèrement bleutés (blanc, gris-bleu, marine), le marine pour le texte et les actions, et un jaune soleil en `accent` (`onAccent` est marine dans les deux thèmes, pour rester lisible sur le jaune). En sombre, l'interface passe sur des gris neutres (`graphite*`) alors que la carte reste bleue : avec les deux en marine, l'écran n'était qu'un camaïeu de bleus.
+La palette actuelle (« Pierre ») : des neutres chauds en clair (`stone*` : fond pierre, surfaces blanches, texte et actions encre), des gris bleutés en sombre (`ink*`). L'interface est monochrome : `accent` (marqueurs, étoiles) est l'encre en clair et un orange (`flame200`) en sombre ; `onAccent` est blanc dans les deux thèmes.
 
-Sept alias colorent la carte : `mapLand` (terrain), `mapRoad` (rues), `mapRoadMajor` (grands axes, en jaune pâle), `mapPark` (parcs et végétation), `mapWater` (eau), `mapBuilding` (bâtiments bas) et `mapBuildingTall` (teinte des bâtiments hauts et contour des bâtiments en vue 2D). Les bâtiments sont volontairement teintés (bleu ardoise) : ils doivent se détacher du terrain et des rues, qui sont clairs. En sombre l'ordre s'inverse en gardant la hiérarchie : terrain le plus foncé, bâtiments au milieu, rues les plus claires. `buildMapStyle` les convertit en style MapLibre : passer du clair au sombre recolore la carte sans autre code.
+Quatre alias colorent la barre de navigation : `navBar` (fond de la pilule), `onNavBar` (icônes non sélectionnées), `navBarSelected` et `onNavBarSelected` (pilule de l'onglet actif et son contenu).
+
+Sept alias colorent la carte : `mapLand` (terrain), `mapRoad` (rues), `mapRoadMajor` (grands axes), `mapPark` (parcs et végétation), `mapWater` (eau), `mapBuilding` (bâtiments bas) et `mapBuildingTall` (teinte des bâtiments hauts et contour des bâtiments en vue 2D). Les bâtiments sont plus foncés que le terrain et les rues, pour s'en détacher. En sombre l'ordre s'inverse en gardant la hiérarchie : terrain le plus foncé, bâtiments au milieu, rues les plus claires. `buildMapStyle` les convertit en style MapLibre : passer du clair au sombre recolore la carte sans autre code.
+
+### Thèmes des widgets Material
+
+`_buildTheme` règle aussi les widgets Material utilisés par les composants de `core/widgets/` : boutons pilule de 56 px (`filledButtonTheme`, `outlinedButtonTheme` avec un contour de 1,5 px en `action`, `textButtonTheme`), champs remplis en `surface` aux coins `rM` (`inputDecorationTheme`, contour `border` puis `foreground` au focus), titre d'`AppBar` centré en `h3`. Les composants eux-mêmes sont décrits dans [ui-guidelines.md](ui-guidelines.md#composants-de-base-corewidgets).
 
 ### Correspondance avec Material 3
 
@@ -113,7 +119,7 @@ Dans `_buildTheme`, les alias sont recopiés dans les rôles du `ColorScheme`, e
 | `surface` | `surfaceContainerLow`, `surfaceContainer` |
 | `surfaceMuted` | `surfaceContainerHigh`, `surfaceContainerHighest` |
 | `foreground`, `foregroundMuted` | `onSurface`, `onSurfaceVariant` |
-| `border`, `borderSubtle` | `outline`, `outlineVariant` |
+| `border` | `outline`, `outlineVariant` |
 | `error` | `error` |
 | `inverse`, `onInverse` | `inverseSurface`, `onInverseSurface` |
 

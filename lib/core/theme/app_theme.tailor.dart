@@ -96,7 +96,6 @@ mixin _$AppColorsThemeTailorMixin on ThemeExtension<AppColorsTheme> {
   Color get foreground;
   Color get foregroundMuted;
   Color get border;
-  Color get borderSubtle;
   Color get action;
   Color get onAction;
   Color get accent;
@@ -116,6 +115,10 @@ mixin _$AppColorsThemeTailorMixin on ThemeExtension<AppColorsTheme> {
   Color get mapBuilding;
   Color get mapRoadMajor;
   Color get mapBuildingTall;
+  Color get navBar;
+  Color get onNavBar;
+  Color get navBarSelected;
+  Color get onNavBarSelected;
 
   @override
   AppColorsTheme copyWith({
@@ -125,7 +128,6 @@ mixin _$AppColorsThemeTailorMixin on ThemeExtension<AppColorsTheme> {
     Color? foreground,
     Color? foregroundMuted,
     Color? border,
-    Color? borderSubtle,
     Color? action,
     Color? onAction,
     Color? accent,
@@ -145,6 +147,10 @@ mixin _$AppColorsThemeTailorMixin on ThemeExtension<AppColorsTheme> {
     Color? mapBuilding,
     Color? mapRoadMajor,
     Color? mapBuildingTall,
+    Color? navBar,
+    Color? onNavBar,
+    Color? navBarSelected,
+    Color? onNavBarSelected,
   }) {
     return AppColorsTheme(
       background: background ?? this.background,
@@ -153,7 +159,6 @@ mixin _$AppColorsThemeTailorMixin on ThemeExtension<AppColorsTheme> {
       foreground: foreground ?? this.foreground,
       foregroundMuted: foregroundMuted ?? this.foregroundMuted,
       border: border ?? this.border,
-      borderSubtle: borderSubtle ?? this.borderSubtle,
       action: action ?? this.action,
       onAction: onAction ?? this.onAction,
       accent: accent ?? this.accent,
@@ -173,6 +178,10 @@ mixin _$AppColorsThemeTailorMixin on ThemeExtension<AppColorsTheme> {
       mapBuilding: mapBuilding ?? this.mapBuilding,
       mapRoadMajor: mapRoadMajor ?? this.mapRoadMajor,
       mapBuildingTall: mapBuildingTall ?? this.mapBuildingTall,
+      navBar: navBar ?? this.navBar,
+      onNavBar: onNavBar ?? this.onNavBar,
+      navBarSelected: navBarSelected ?? this.navBarSelected,
+      onNavBarSelected: onNavBarSelected ?? this.onNavBarSelected,
     );
   }
 
@@ -189,7 +198,6 @@ mixin _$AppColorsThemeTailorMixin on ThemeExtension<AppColorsTheme> {
       foreground: Color.lerp(foreground, other.foreground, t)!,
       foregroundMuted: Color.lerp(foregroundMuted, other.foregroundMuted, t)!,
       border: Color.lerp(border, other.border, t)!,
-      borderSubtle: Color.lerp(borderSubtle, other.borderSubtle, t)!,
       action: Color.lerp(action, other.action, t)!,
       onAction: Color.lerp(onAction, other.onAction, t)!,
       accent: Color.lerp(accent, other.accent, t)!,
@@ -209,6 +217,14 @@ mixin _$AppColorsThemeTailorMixin on ThemeExtension<AppColorsTheme> {
       mapBuilding: Color.lerp(mapBuilding, other.mapBuilding, t)!,
       mapRoadMajor: Color.lerp(mapRoadMajor, other.mapRoadMajor, t)!,
       mapBuildingTall: Color.lerp(mapBuildingTall, other.mapBuildingTall, t)!,
+      navBar: Color.lerp(navBar, other.navBar, t)!,
+      onNavBar: Color.lerp(onNavBar, other.onNavBar, t)!,
+      navBarSelected: Color.lerp(navBarSelected, other.navBarSelected, t)!,
+      onNavBarSelected: Color.lerp(
+        onNavBarSelected,
+        other.onNavBarSelected,
+        t,
+      )!,
     );
   }
 
@@ -235,10 +251,6 @@ mixin _$AppColorsThemeTailorMixin on ThemeExtension<AppColorsTheme> {
               other.foregroundMuted,
             ) &&
             const DeepCollectionEquality().equals(border, other.border) &&
-            const DeepCollectionEquality().equals(
-              borderSubtle,
-              other.borderSubtle,
-            ) &&
             const DeepCollectionEquality().equals(action, other.action) &&
             const DeepCollectionEquality().equals(onAction, other.onAction) &&
             const DeepCollectionEquality().equals(accent, other.accent) &&
@@ -272,6 +284,16 @@ mixin _$AppColorsThemeTailorMixin on ThemeExtension<AppColorsTheme> {
             const DeepCollectionEquality().equals(
               mapBuildingTall,
               other.mapBuildingTall,
+            ) &&
+            const DeepCollectionEquality().equals(navBar, other.navBar) &&
+            const DeepCollectionEquality().equals(onNavBar, other.onNavBar) &&
+            const DeepCollectionEquality().equals(
+              navBarSelected,
+              other.navBarSelected,
+            ) &&
+            const DeepCollectionEquality().equals(
+              onNavBarSelected,
+              other.onNavBarSelected,
             ));
   }
 
@@ -285,7 +307,6 @@ mixin _$AppColorsThemeTailorMixin on ThemeExtension<AppColorsTheme> {
       const DeepCollectionEquality().hash(foreground),
       const DeepCollectionEquality().hash(foregroundMuted),
       const DeepCollectionEquality().hash(border),
-      const DeepCollectionEquality().hash(borderSubtle),
       const DeepCollectionEquality().hash(action),
       const DeepCollectionEquality().hash(onAction),
       const DeepCollectionEquality().hash(accent),
@@ -305,6 +326,10 @@ mixin _$AppColorsThemeTailorMixin on ThemeExtension<AppColorsTheme> {
       const DeepCollectionEquality().hash(mapBuilding),
       const DeepCollectionEquality().hash(mapRoadMajor),
       const DeepCollectionEquality().hash(mapBuildingTall),
+      const DeepCollectionEquality().hash(navBar),
+      const DeepCollectionEquality().hash(onNavBar),
+      const DeepCollectionEquality().hash(navBarSelected),
+      const DeepCollectionEquality().hash(onNavBarSelected),
     ]);
   }
 }
