@@ -38,9 +38,11 @@ abstract final class AppRoutes {
   static const onboardingTastes = '$_onboardingPrefix/tastes';
   static const onboardingLocation = '$_onboardingPrefix/location';
 
-  static const _spotsPrefix = '/spots';
+  static const _spotsSegment = 'spots';
+  static const _spotsPrefix = '/$_spotsSegment';
 
   static const spotCreate = '$_spotsPrefix/$_newSegment';
+  static const _spotCreateSegment = '$_spotsSegment/$_newSegment';
   static const _newSegment = 'new';
   static const _editSegment = 'edit';
 
@@ -117,6 +119,53 @@ final routerProvider = Provider<GoRouter>((ref) {
         // Le bandeau des spots en attente vient de spot_editor : la carte l'affiche sans connaître cette feature.
         builder: (context, state) =>
             const MapPage(notice: PendingSpotsBanner()),
+        routes: [
+          // Avant « /spots/:spotId » : sinon go_router prendrait « new » pour l'id d'un spot.
+          GoRoute(
+            path: AppRoutes._spotCreateSegment,
+            builder: (context, state) => const SpotEditorPage(),
+            routes: [_annotateRoute],
+          ),
+          GoRoute(
+            path:
+                '${AppRoutes._spotsSegment}/:spotId/${AppRoutes._editSegment}',
+            builder: (context, state) =>
+                SpotEditorPage(spotId: state.pathParameters['spotId']),
+            routes: [_annotateRoute],
+          ),
+          GoRoute(
+            path: '${AppRoutes._spotsSegment}/:spotId',
+            builder: (context, state) => SpotDetailPage(
+              spotId: state.pathParameters['spotId']!,
+              // Spot de la liste d'origine, absent sur un lien direct.
+              initialSpot: switch (state.extra) {
+                final Spot spot => spot,
+                _ => null,
+              },
+              // Modifier / supprimer : apportés par spot_editor, que la fiche ne connaît pas.
+              actionsBuilder: (context, spot) => SpotOwnerMenu(spot: spot),
+            ),
+            routes: [
+              GoRoute(
+                path: 'media',
+                // Fondu plutôt que glissement : seule l'image en Hero bouge à l'écran.
+                pageBuilder: (context, state) => CustomTransitionPage(
+                  key: state.pageKey,
+                  child: SpotMediaViewerPage(
+                    spotId: state.pathParameters['spotId']!,
+                    initialIndex:
+                        int.tryParse(
+                          state.uri.queryParameters['index'] ?? '',
+                        ) ??
+                        0,
+                  ),
+                  transitionsBuilder: (_, animation, _, child) =>
+                      FadeTransition(opacity: animation, child: child),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
       GoRoute(
         path: AppRoutes.welcome,
@@ -162,47 +211,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.onboardingLocation,
         builder: (context, state) => const LocationPermissionPage(),
-      ),
-      // Avant « /spots/:spotId » : sinon go_router prendrait « new » pour l'id d'un spot.
-      GoRoute(
-        path: AppRoutes.spotCreate,
-        builder: (context, state) => const SpotEditorPage(),
-        routes: [_annotateRoute],
-      ),
-      GoRoute(
-        path: '${AppRoutes._spotsPrefix}/:spotId/${AppRoutes._editSegment}',
-        builder: (context, state) =>
-            SpotEditorPage(spotId: state.pathParameters['spotId']),
-        routes: [_annotateRoute],
-      ),
-      GoRoute(
-        path: '${AppRoutes._spotsPrefix}/:spotId',
-        builder: (context, state) => SpotDetailPage(
-          spotId: state.pathParameters['spotId']!,
-          // Spot de la liste d'origine, absent sur un lien direct.
-          initialSpot: switch (state.extra) {
-            final Spot spot => spot,
-            _ => null,
-          },
-          // Modifier / supprimer : apportés par spot_editor, que la fiche ne connaît pas.
-          actionsBuilder: (context, spot) => SpotOwnerMenu(spot: spot),
-        ),
-        routes: [
-          GoRoute(
-            path: 'media',
-            // Fondu plutôt que glissement : seule l'image en Hero bouge à l'écran.
-            pageBuilder: (context, state) => CustomTransitionPage(
-              key: state.pageKey,
-              child: SpotMediaViewerPage(
-                spotId: state.pathParameters['spotId']!,
-                initialIndex:
-                    int.tryParse(state.uri.queryParameters['index'] ?? '') ?? 0,
-              ),
-              transitionsBuilder: (_, animation, _, child) =>
-                  FadeTransition(opacity: animation, child: child),
-            ),
-          ),
-        ],
       ),
     ],
     errorBuilder: (context, state) => const NotFoundPage(),
