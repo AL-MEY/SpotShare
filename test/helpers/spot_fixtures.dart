@@ -1,5 +1,6 @@
 import 'package:spotshare/features/spot/domain/entities/geo_position.dart';
 import 'package:spotshare/features/spot/domain/entities/rating.dart';
+import 'package:spotshare/features/spot/domain/entities/review_highlight.dart';
 import 'package:spotshare/features/spot/domain/entities/review_reply.dart';
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_category.dart';
@@ -53,6 +54,8 @@ SpotReview buildReview({
   DateTime? createdAt,
   DateTime? updatedAt,
   int replyCount = 0,
+  List<ReviewHighlight> highlights = const [],
+  List<String> photos = const [],
 }) => SpotReview(
   authorId: authorId,
   rating: Rating(rating),
@@ -60,6 +63,8 @@ SpotReview buildReview({
   createdAt: createdAt ?? DateTime(2026, 11),
   updatedAt: updatedAt ?? createdAt ?? DateTime(2026, 11),
   replyCount: replyCount,
+  highlights: highlights,
+  photos: photos,
 );
 
 ReviewReply buildReply({

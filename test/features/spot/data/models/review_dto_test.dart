@@ -74,4 +74,33 @@ void main() {
 
     expect(dto.rating, isNull);
   });
+
+  test(
+    'lit points forts et URL des photos, ignore les éléments mal formés',
+    () async {
+      final dto = ReviewDto.fromFirestore(
+        await snapshot('spots/s1/reviews/u1', {
+          'rating': 5,
+          'highlights': ['calm', 3, 'view'],
+          'photos': [
+            {'url': 'https://example.com/a.jpg'},
+            {'nope': true},
+            'https://example.com/b.jpg',
+          ],
+        }),
+      );
+
+      expect(dto.highlights, ['calm', 'view']);
+      expect(dto.photoUrls, ['https://example.com/a.jpg']);
+    },
+  );
+
+  test('un avis sans points forts ni photos donne des listes vides', () async {
+    final dto = ReviewDto.fromFirestore(
+      await snapshot('spots/s1/reviews/u1', {'rating': 5}),
+    );
+
+    expect(dto.highlights, isEmpty);
+    expect(dto.photoUrls, isEmpty);
+  });
 }

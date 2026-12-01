@@ -112,7 +112,12 @@ void main() {
     await tester.enterText(find.byType(TextField), 'Top du top');
     await tester.tap(find.text('Mettre à jour'));
     await tester.pumpAndSettle();
-    expect(reviews.saved, [(rating: 3, text: 'Top du top', isNew: false)]);
+    expect(
+      reviews.saved.map(
+        (s) => (rating: s.rating, text: s.text, isNew: s.isNew),
+      ),
+      [(rating: 3, text: 'Top du top', isNew: false)],
+    );
     expect(find.text('Modifier'), findsOneWidget);
   });
 

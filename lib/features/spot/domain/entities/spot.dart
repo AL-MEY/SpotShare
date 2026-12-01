@@ -1,5 +1,6 @@
 import 'package:spotshare/core/collection/list_equals.dart';
 import 'package:spotshare/features/spot/domain/entities/geo_position.dart';
+import 'package:spotshare/features/spot/domain/entities/rating_distribution.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_category.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_media.dart';
 
@@ -18,6 +19,7 @@ class Spot {
     required this.averageRating,
     required this.ratingCount,
     required this.favoriteCount,
+    this.ratingDistribution = const RatingDistribution(),
   });
 
   // Limites d'un spot, vérifiées par le formulaire (SpotDraftRules) et répétées dans firestore.rules.
@@ -42,11 +44,13 @@ class Spot {
   final double averageRating;
   final int ratingCount;
   final int favoriteCount;
+  final RatingDistribution ratingDistribution;
 
   Spot copyWith({
     double? averageRating,
     int? ratingCount,
     int? favoriteCount,
+    RatingDistribution? ratingDistribution,
   }) => Spot(
     id: id,
     title: title,
@@ -61,6 +65,7 @@ class Spot {
     averageRating: averageRating ?? this.averageRating,
     ratingCount: ratingCount ?? this.ratingCount,
     favoriteCount: favoriteCount ?? this.favoriteCount,
+    ratingDistribution: ratingDistribution ?? this.ratingDistribution,
   );
 
   String? get coverImageUrl => media.isEmpty ? null : media.first.previewUrl;
@@ -80,7 +85,8 @@ class Spot {
       other.createdAt == createdAt &&
       other.averageRating == averageRating &&
       other.ratingCount == ratingCount &&
-      other.favoriteCount == favoriteCount;
+      other.favoriteCount == favoriteCount &&
+      other.ratingDistribution == ratingDistribution;
 
   @override
   int get hashCode => Object.hash(
@@ -97,5 +103,6 @@ class Spot {
     averageRating,
     ratingCount,
     favoriteCount,
+    ratingDistribution,
   );
 }

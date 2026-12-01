@@ -1,11 +1,16 @@
+import 'dart:io';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:spotshare/features/spot/data/models/review_dto.dart';
 import 'package:spotshare/features/spot/data/models/review_reply_dto.dart';
+import 'package:spotshare/features/spot/domain/entities/review_query.dart';
 
 class ReviewRemoteDataSource {
-  ReviewRemoteDataSource(this._firestore);
+  ReviewRemoteDataSource(this._firestore, this._storage);
 
   final FirebaseFirestore _firestore;
+  final FirebaseStorage _storage;
 
   CollectionReference<Map<String, dynamic>> _reviews(String spotId) =>
       _firestore.collection('spots/$spotId/reviews');
@@ -15,12 +20,44 @@ class ReviewRemoteDataSource {
     String reviewId,
   ) => _reviews(spotId).doc(reviewId).collection('replies');
 
-  Stream<List<ReviewDto>> watchReviews(String spotId, int limit) =>
-      _reviews(spotId)
-          .orderBy('createdAt', descending: true)
-          .limit(limit)
-          .snapshots()
-          .map((q) => q.docs.map(ReviewDto.fromFirestore).toList());
+  Stream<List<ReviewDto>> watchReviews(
+    String spotId,
+    int limit,
+    ReviewQuery query,
+  ) => _filtered(_reviews(spotId), query)
+      .limit(limit)
+      .snapshots()
+      .map((q) => q.docs.map(ReviewDto.fromFirestore).toList());
+
+  Query<Map<String, dynamic>> _filtered(
+    CollectionReference<Map<String, dynamic>> reviews,
+    ReviewQuery query,
+  ) {
+    final ratings = query.filter.ratings;
+    return switch ((query.filter, query.sort)) {
+      (ReviewFilter.all, ReviewSort.recent) => reviews.orderBy(
+        'createdAt',
+        descending: true,
+      ),
+      (ReviewFilter.all, ReviewSort.best) =>
+        reviews
+            .orderBy('rating', descending: true)
+            .orderBy('createdAt', descending: true),
+      (ReviewFilter.fiveStars || ReviewFilter.fourStars, _) =>
+        reviews
+            .where('rating', isEqualTo: ratings.single)
+            .orderBy('createdAt', descending: true),
+      (ReviewFilter.threeOrLess, ReviewSort.best) =>
+        reviews
+            .where('rating', isLessThanOrEqualTo: ratings.last)
+            .orderBy('rating', descending: true)
+            .orderBy('createdAt', descending: true),
+      (ReviewFilter.threeOrLess, ReviewSort.recent) =>
+        reviews
+            .where('rating', whereIn: ratings)
+            .orderBy('createdAt', descending: true),
+    };
+  }
 
   Stream<ReviewDto?> watchReview(String spotId, String userId) =>
       _reviews(spotId)
@@ -31,11 +68,9 @@ class ReviewRemoteDataSource {
   Future<void> createReview(
     String spotId,
     String userId,
-    int rating,
-    String text,
+    Map<String, Object> content,
   ) => _reviews(spotId).doc(userId).set({
-    'rating': rating,
-    'text': text,
+    ...content,
     'createdAt': FieldValue.serverTimestamp(),
     'updatedAt': FieldValue.serverTimestamp(),
   });
@@ -44,16 +79,31 @@ class ReviewRemoteDataSource {
   Future<void> updateReview(
     String spotId,
     String userId,
-    int rating,
-    String text,
-  ) => _reviews(spotId).doc(userId).update({
-    'rating': rating,
-    'text': text,
-    'updatedAt': FieldValue.serverTimestamp(),
-  });
+    Map<String, Object> content,
+  ) =>
+      _reviews(spotId)
+          .doc(userId)
+          .update({...content, 'updatedAt': FieldValue.serverTimestamp()});
 
   Future<void> deleteReview(String spotId, String userId) =>
       _reviews(spotId).doc(userId).delete();
+
+  Future<String> uploadPhoto({
+    required String spotId,
+    required String userId,
+    required String filePath,
+    required String name,
+  }) async {
+    final extension = filePath.split('.').last.toLowerCase();
+    final ref = _storage.ref('review_photos/$spotId/$userId/$name.$extension');
+    await ref.putFile(
+      File(filePath),
+      SettableMetadata(
+        contentType: 'image/${extension == 'jpg' ? 'jpeg' : extension}',
+      ),
+    );
+    return ref.getDownloadURL();
+  }
 
   Stream<List<ReviewReplyDto>> watchReplies(
     String spotId,

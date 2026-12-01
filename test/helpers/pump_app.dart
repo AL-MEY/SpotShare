@@ -13,6 +13,7 @@ import 'package:spotshare/i18n/strings.g.dart';
 
 import 'fake_auth_repository.dart';
 import 'fake_connectivity.dart';
+import 'fake_favorite_repository.dart';
 import 'fake_geocoding_repository.dart';
 import 'fake_location_repository.dart';
 import 'fake_pending_spot_repository.dart';
@@ -32,6 +33,7 @@ Future<ProviderContainer> pumpApp(
   FakeGeocodingRepository? geocoding,
   FakePendingSpotRepository? pending,
   FakeConnectivity? connectivity,
+  FakeFavoriteRepository? favorites,
   bool online = true,
   List<Override> overrides = const [],
 }) async {
@@ -43,6 +45,8 @@ Future<ProviderContainer> pumpApp(
   addTearDown(spotRepository.dispose);
   final pendingRepository = pending ?? FakePendingSpotRepository();
   addTearDown(pendingRepository.dispose);
+  final favoriteRepository = favorites ?? FakeFavoriteRepository();
+  addTearDown(favoriteRepository.dispose);
   await tester.runAsync(() => LocaleSettings.setLocale(locale));
   await tester.pumpWidget(
     ProviderScope(
@@ -66,6 +70,7 @@ Future<ProviderContainer> pumpApp(
           geocoding ?? FakeGeocodingRepository(),
         ),
         pendingSpotRepositoryProvider.overrideWithValue(pendingRepository),
+        favoriteRepositoryProvider.overrideWithValue(favoriteRepository),
         ...overrides,
       ],
       child: TranslationProvider(child: const SpotShareApp()),

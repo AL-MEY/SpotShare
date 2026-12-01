@@ -144,4 +144,21 @@ void main() {
       expect(dto.averageRating, 0);
     },
   );
+
+  test('lit la répartition des notes et ignore les clés invalides', () async {
+    final dto = SpotDto.fromFirestore(
+      await _snapshot({
+        ...base,
+        'ratingDistribution': {'1': 2, '5': 7, 'x': 3, '4': 'bad'},
+      }),
+    );
+
+    expect(dto.ratingDistribution, {1: 2, 5: 7});
+  });
+
+  test('sans répartition, la map est vide', () async {
+    final dto = SpotDto.fromFirestore(await _snapshot(base));
+
+    expect(dto.ratingDistribution, isEmpty);
+  });
 }

@@ -37,6 +37,7 @@ class SpotDto {
     required this.averageRating,
     required this.ratingCount,
     required this.favoriteCount,
+    this.ratingDistribution = const {},
   });
 
   // Lecture tolérante : un champ absent ou mal typé vaut null, le mapper écarte alors le spot.
@@ -77,6 +78,14 @@ class SpotDto {
         final num n => n.toInt(),
         _ => 0,
       },
+      ratingDistribution: switch (data['ratingDistribution']) {
+        final Map<Object?, Object?> counts => {
+          for (final MapEntry(:key, :value) in counts.entries)
+            if (key is String && int.tryParse(key) != null && value is num)
+              int.parse(key): value.toInt(),
+        },
+        _ => const {},
+      },
     );
   }
 
@@ -93,6 +102,7 @@ class SpotDto {
   final double averageRating;
   final int ratingCount;
   final int favoriteCount;
+  final Map<int, int> ratingDistribution;
 }
 
 List<Object?> _list(Object? value) => value is List ? value : const [];
