@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotshare/core/error/failure.dart';
-import 'package:spotshare/core/widgets/loading_button.dart';
+import 'package:spotshare/core/widgets/app_button.dart';
+import 'package:spotshare/core/widgets/app_text_field.dart';
 import 'package:spotshare/features/map/presentation/pages/map_page.dart';
 import 'package:spotshare/features/spot/domain/entities/geo_position.dart';
 import 'package:spotshare/features/spot_editor/domain/entities/address_suggestion.dart';
@@ -48,7 +49,7 @@ void main() {
     await tapVisible(tester, find.text('Utiliser ma position'));
     await tester.pumpAndSettle();
     await tester.enterText(
-      find.widgetWithText(TextFormField, 'Titre'),
+      find.widgetWithText(AppTextField, 'Titre'),
       'Café du coin',
     );
     await tapVisible(tester, find.text('Café'));
@@ -101,7 +102,7 @@ void main() {
       await pump(tester);
 
       await tester.enterText(
-        find.widgetWithText(TextFormField, 'Titre'),
+        find.widgetWithText(AppTextField, 'Titre'),
         'Café du coin',
       );
       await tapVisible(tester, find.text('Enregistrer hors ligne'));
@@ -142,7 +143,7 @@ void main() {
       connectivity: connectivity,
     );
 
-    final button = tester.widget<LoadingButton>(find.byType(LoadingButton));
+    final button = tester.widget<AppButton>(find.byType(AppButton));
     expect(button.onPressed, isNull);
     expect(
       find.textContaining('un spot ne peut pas être modifié'),
@@ -245,14 +246,14 @@ void main() {
       ]);
       await tester.pump();
       await tester.enterText(
-        find.widgetWithText(TextFormField, 'Adresse'),
+        find.widgetWithText(AppTextField, 'Adresse'),
         'place du tertre',
       );
       // Laisse la recherche d'adresse échouer (pas de réseau) avant de continuer.
       await tester.pump();
       await tester.pump(addressSearchDelay);
       await tester.enterText(
-        find.widgetWithText(TextFormField, 'Titre'),
+        find.widgetWithText(AppTextField, 'Titre'),
         'Belvédère',
       );
       await tapVisible(tester, find.text('Point de vue'));

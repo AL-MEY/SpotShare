@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:spotshare/core/router/app_router.dart';
-import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/core/widgets/app_icon_button.dart';
 
 class SpotBackButton extends StatelessWidget {
   const SpotBackButton({
@@ -24,21 +24,13 @@ class SpotBackButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.appTheme.colors;
-    final style = onMedia
-        ? IconButton.styleFrom(
-            backgroundColor: colors.mediaButton,
-            foregroundColor: colors.onMedia,
-          )
-        : null;
     final tooltip = closeTooltip;
-    if (tooltip == null) {
-      return BackButton(style: style, onPressed: () => _back(context));
-    }
-    return IconButton(
-      tooltip: tooltip,
-      icon: const Icon(Icons.close),
-      style: style,
+    return AppIconButton(
+      icon: tooltip == null
+          ? Icons.arrow_back_ios_new_rounded
+          : Icons.close_rounded,
+      tooltip: tooltip ?? MaterialLocalizations.of(context).backButtonTooltip,
+      onMedia: onMedia,
       onPressed: () => _back(context),
     );
   }

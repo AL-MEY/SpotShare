@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:spotshare/core/router/app_router.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/core/widgets/app_button.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
 class WelcomePage extends StatelessWidget {
@@ -33,13 +34,14 @@ class WelcomePage extends StatelessWidget {
                 textAlign: TextAlign.center,
               ),
               const Spacer(),
-              FilledButton(
+              AppButton(
+                label: t.welcome.start,
                 onPressed: () => context.push(AppRoutes.onboarding),
-                child: Text(t.welcome.start),
               ),
-              TextButton(
+              AppButton(
+                label: t.welcome.alreadyHaveAccount,
+                variant: AppButtonVariant.outlined,
                 onPressed: () => context.push(AppRoutes.login),
-                child: Text(t.welcome.alreadyHaveAccount),
               ),
             ],
           ),

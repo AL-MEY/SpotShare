@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:spotshare/core/widgets/app_text_field.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
 final _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
@@ -11,9 +12,10 @@ class EmailField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.t.auth;
-    return TextFormField(
+    return AppTextField(
+      label: t.email,
       controller: controller,
-      decoration: InputDecoration(labelText: t.email),
+      leadingIcon: Icons.mail_outline,
       keyboardType: TextInputType.emailAddress,
       textInputAction: TextInputAction.next,
       autofillHints: const [AutofillHints.email],

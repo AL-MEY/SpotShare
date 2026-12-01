@@ -8,6 +8,7 @@ import 'package:spotshare/core/router/app_router.dart';
 import 'package:spotshare/core/router/not_found_page.dart';
 import 'package:spotshare/features/spot/presentation/pages/spot_detail_page.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
+import 'package:spotshare/features/spot/presentation/widgets/spot_back_button.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_detail_layout.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_detail_skeleton.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_gallery.dart';
@@ -136,7 +137,7 @@ void main() {
     container.read(routerProvider).go(AppRoutes.spotDetail(spotId));
     await tester.pumpAndSettle();
 
-    expect(find.byType(BackButton), findsOneWidget);
+    expect(find.byType(SpotBackButton), findsOneWidget);
   });
 
   testWidgets(
