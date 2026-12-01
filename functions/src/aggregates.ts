@@ -27,17 +27,29 @@ export function ratingChanged(
   return before?.rating !== after?.rating;
 }
 
+export const STARS = [1, 2, 3, 4, 5] as const;
+
+export function ratingDistributionFrom(counts: readonly number[]): Record<string, number> {
+  return Object.fromEntries(STARS.map((stars, i) => [String(stars), counts[i] ?? 0]));
+}
+
 // Recompte au lieu d'incrémenter : un événement rejoué donne le même total.
 export async function readRatingStats(db: Firestore, spotId: string) {
-  const snapshot = await db
-    .collection(`spots/${spotId}/reviews`)
-    .aggregate({
-      count: AggregateField.count(),
-      average: AggregateField.average('rating'),
-    })
-    .get();
+  const reviews = db.collection(`spots/${spotId}/reviews`);
+  const [snapshot, ...perStar] = await Promise.all([
+    reviews
+      .aggregate({
+        count: AggregateField.count(),
+        average: AggregateField.average('rating'),
+      })
+      .get(),
+    ...STARS.map((stars) => reviews.where('rating', '==', stars).count().get()),
+  ]);
   const { count, average } = snapshot.data();
-  return ratingStatsFrom(count, average);
+  return {
+    ...ratingStatsFrom(count, average),
+    ratingDistribution: ratingDistributionFrom(perStar.map((s) => s.data().count)),
+  };
 }
 
 export async function recomputeRatingStats(db: Firestore, spotId: string): Promise<void> {
@@ -54,7 +66,10 @@ export async function recomputeFavoriteCount(db: Firestore, spotId: string): Pro
 }
 
 // Tous les compteurs d'un spot, recomptés : à sa création, on ne risque pas d'écraser un compteur déjà calculé.
-export async function readSpotStats(db: Firestore, spotId: string): Promise<Record<string, number>> {
+export async function readSpotStats(
+  db: Firestore,
+  spotId: string,
+): Promise<Record<string, unknown>> {
   const [rating, favorites] = await Promise.all([
     readRatingStats(db, spotId),
     readFavoriteCount(db, spotId),

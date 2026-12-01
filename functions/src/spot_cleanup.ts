@@ -12,7 +12,10 @@ export function spotFolder(authorId: unknown, spotId: string): string | null {
   return `spots/${authorId}/${spotId}/`;
 }
 
-// Après la suppression d'un spot : ses sous-collections (avis et leurs réponses, favoris) puis ses photos.
+export function reviewPhotosFolder(spotId: string, reviewId?: string): string {
+  return reviewId === undefined ? `review_photos/${spotId}/` : `review_photos/${spotId}/${reviewId}/`;
+}
+
 export async function deleteSpotData(
   db: Firestore,
   files: FileStore,
@@ -22,4 +25,13 @@ export async function deleteSpotData(
   await db.recursiveDelete(db.doc(`spots/${spotId}`));
   const folder = spotFolder(authorId, spotId);
   if (folder) await files.deleteFiles({ prefix: folder });
+  await files.deleteFiles({ prefix: reviewPhotosFolder(spotId) });
+}
+
+export async function deleteReviewPhotos(
+  files: FileStore,
+  spotId: string,
+  reviewId: string,
+): Promise<void> {
+  await files.deleteFiles({ prefix: reviewPhotosFolder(spotId, reviewId) });
 }
