@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/core/widgets/app_button.dart';
 import 'package:spotshare/core/widgets/error_bottom_sheet.dart';
-import 'package:spotshare/core/widgets/loading_button.dart';
 import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
 import 'package:spotshare/features/auth/presentation/widgets/email_field.dart';
 import 'package:spotshare/features/auth/presentation/widgets/password_field.dart';
@@ -70,14 +70,15 @@ class _SignUpPageState extends ConsumerState<SignUpPage> {
                   isNewPassword: true,
                   onSubmitted: _signUp,
                 ),
-                LoadingButton(
+                AppButton(
                   label: t.submit,
                   isLoading: isLoading,
                   onPressed: _signUp,
                 ),
-                OutlinedButton(
+                AppButton(
+                  label: context.t.auth.continueWithGoogle,
+                  variant: AppButtonVariant.outlined,
                   onPressed: isLoading ? null : _signInWithGoogle,
-                  child: Text(context.t.auth.continueWithGoogle),
                 ),
               ],
             ),

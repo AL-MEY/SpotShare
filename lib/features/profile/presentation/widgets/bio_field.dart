@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:spotshare/core/widgets/app_text_field.dart';
 import 'package:spotshare/features/profile/domain/entities/user_profile.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
@@ -10,9 +11,10 @@ class BioField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.t.profile;
-    return TextFormField(
+    return AppTextField(
+      label: t.bio,
+      hint: t.bioHint,
       controller: controller,
-      decoration: InputDecoration(labelText: t.bio, hintText: t.bioHint),
       maxLength: UserProfile.bioMaxLength,
       minLines: 2,
       maxLines: 4,

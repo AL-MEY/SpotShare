@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/core/router/app_router.dart';
+import 'package:spotshare/core/widgets/app_text_field.dart';
 import 'package:spotshare/features/map/presentation/pages/map_page.dart';
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
 import 'package:spotshare/features/spot/presentation/pages/spot_detail_page.dart';
@@ -87,7 +88,7 @@ void main() {
       await choose(tester, 'Modifier');
 
       await tester.enterText(
-        find.widgetWithText(TextFormField, 'Titre'),
+        find.widgetWithText(AppTextField, 'Titre'),
         'Café du port',
       );
       await tapVisible(tester, find.text('Enregistrer'));

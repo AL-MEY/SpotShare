@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotshare/core/error/failure.dart';
+import 'package:spotshare/core/widgets/app_text_field.dart';
 import 'package:spotshare/features/spot/domain/entities/geo_position.dart';
 import 'package:spotshare/features/spot_editor/domain/entities/address_suggestion.dart';
 import 'package:spotshare/features/spot_editor/presentation/providers/location_providers.dart';
@@ -18,7 +19,10 @@ const _suggestion = AddressSuggestion(
   position: _montmartre,
 );
 
-final _addressField = find.widgetWithText(TextFormField, 'Adresse');
+final _addressField = find.descendant(
+  of: find.widgetWithText(AppTextField, 'Adresse'),
+  matching: find.byType(TextFormField),
+);
 
 String _addressText(WidgetTester tester) =>
     tester.widget<TextFormField>(_addressField).controller!.text;

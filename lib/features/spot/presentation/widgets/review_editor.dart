@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/network/connectivity_provider.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
-import 'package:spotshare/core/widgets/loading_button.dart';
+import 'package:spotshare/core/widgets/app_button.dart';
 import 'package:spotshare/core/widgets/rating_stars.dart';
 import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
 import 'package:spotshare/features/spot/domain/entities/rating.dart';
@@ -111,7 +111,7 @@ class _ReviewEditorState extends ConsumerState<ReviewEditor> {
                   onPressed: sending ? null : widget.onDone,
                   child: Text(t.reviews.cancel),
                 ),
-              LoadingButton(
+              AppButton(
                 label: widget.initial == null
                     ? t.reviews.publish
                     : t.reviews.update,

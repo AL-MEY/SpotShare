@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/core/network/connectivity_provider.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/core/widgets/app_button.dart';
 import 'package:spotshare/core/widgets/error_bottom_sheet.dart';
-import 'package:spotshare/core/widgets/loading_button.dart';
 import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
 import 'package:spotshare/features/spot/domain/entities/review_reply.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
@@ -90,7 +90,7 @@ class _ReplyComposerState extends ConsumerState<ReplyComposer> {
             ),
             validator: _validate,
           ),
-          LoadingButton(
+          AppButton(
             label: t.reviews.send,
             isLoading: sending,
             onPressed: online ? () => _send(userId) : null,

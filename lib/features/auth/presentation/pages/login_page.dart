@@ -4,8 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/core/router/app_router.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/core/widgets/app_button.dart';
 import 'package:spotshare/core/widgets/error_bottom_sheet.dart';
-import 'package:spotshare/core/widgets/loading_button.dart';
 import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
 import 'package:spotshare/features/auth/presentation/widgets/email_field.dart';
 import 'package:spotshare/features/auth/presentation/widgets/password_field.dart';
@@ -75,14 +75,15 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     child: Text(t.forgotPassword),
                   ),
                 ),
-                LoadingButton(
+                AppButton(
                   label: t.submit,
                   isLoading: isLoading,
                   onPressed: _signIn,
                 ),
-                OutlinedButton(
+                AppButton(
+                  label: context.t.auth.continueWithGoogle,
+                  variant: AppButtonVariant.outlined,
                   onPressed: isLoading ? null : _signInWithGoogle,
-                  child: Text(context.t.auth.continueWithGoogle),
                 ),
               ],
             ),

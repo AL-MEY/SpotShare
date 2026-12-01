@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:spotshare/core/widgets/app_text_field.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
 const minPasswordLength = 6;
@@ -35,16 +36,15 @@ class _PasswordFieldState extends State<PasswordField> {
   @override
   Widget build(BuildContext context) {
     final t = context.t.auth;
-    return TextFormField(
+    return AppTextField(
+      label: t.password,
       controller: widget.controller,
       obscureText: _obscured,
-      decoration: InputDecoration(
-        labelText: t.password,
-        suffixIcon: IconButton(
-          tooltip: _obscured ? t.showPassword : t.hidePassword,
-          icon: Icon(_obscured ? Icons.visibility : Icons.visibility_off),
-          onPressed: () => setState(() => _obscured = !_obscured),
-        ),
+      leadingIcon: Icons.lock_outline,
+      suffix: IconButton(
+        tooltip: _obscured ? t.showPassword : t.hidePassword,
+        icon: Icon(_obscured ? Icons.visibility : Icons.visibility_off),
+        onPressed: () => setState(() => _obscured = !_obscured),
       ),
       textInputAction: TextInputAction.done,
       autofillHints: [

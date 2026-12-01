@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:spotshare/core/router/app_router.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/core/widgets/app_button.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
 class OnboardingPage extends StatelessWidget {
@@ -34,9 +35,9 @@ class OnboardingPage extends StatelessWidget {
                 textAlign: TextAlign.center,
               ),
               const Spacer(),
-              FilledButton(
+              AppButton(
+                label: t.next,
                 onPressed: () => context.push(AppRoutes.signUp),
-                child: Text(t.next),
               ),
             ],
           ),

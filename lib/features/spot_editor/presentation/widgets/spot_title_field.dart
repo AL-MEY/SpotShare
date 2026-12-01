@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:spotshare/core/widgets/app_text_field.dart';
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
 import 'package:spotshare/features/spot_editor/domain/entities/spot_draft_rules.dart';
 import 'package:spotshare/features/spot_editor/presentation/spot_draft_issue_text.dart';
@@ -12,12 +13,10 @@ class SpotTitleField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.t;
-    return TextFormField(
+    return AppTextField(
+      label: t.spotEditor.title,
+      hint: t.spotEditor.titleHint,
       controller: controller,
-      decoration: InputDecoration(
-        labelText: t.spotEditor.title,
-        hintText: t.spotEditor.titleHint,
-      ),
       maxLength: Spot.titleMaxLength,
       textInputAction: TextInputAction.next,
       textCapitalization: TextCapitalization.sentences,

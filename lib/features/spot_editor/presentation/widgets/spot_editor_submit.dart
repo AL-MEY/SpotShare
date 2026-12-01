@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/network/connectivity_provider.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
-import 'package:spotshare/core/widgets/loading_button.dart';
+import 'package:spotshare/core/widgets/app_button.dart';
 import 'package:spotshare/features/spot_editor/presentation/providers/pending_spot_providers.dart';
 import 'package:spotshare/features/spot_editor/presentation/providers/spot_editor_providers.dart';
 import 'package:spotshare/i18n/strings.g.dart';
@@ -37,7 +37,7 @@ class SpotEditorSubmit extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: theme.spacing.spacingXs,
       children: [
-        LoadingButton(
+        AppButton(
           label: label,
           isLoading: isLoading,
           onPressed: isBlocked ? null : onSubmit,

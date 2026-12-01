@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/network/connectivity_provider.dart';
+import 'package:spotshare/core/widgets/app_text_field.dart';
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
 import 'package:spotshare/features/spot_editor/domain/entities/spot_draft_rules.dart';
 import 'package:spotshare/features/spot_editor/presentation/providers/location_providers.dart';
@@ -28,13 +29,11 @@ class AddressSearchField extends ConsumerWidget {
       spotDraftProvider(spotId).select((draft) => draft.location != null),
     );
     final allowEmpty = spotId == null && !isOnline && hasLocation;
-    return TextFormField(
+    return AppTextField(
+      label: t.spotEditor.location.address,
+      hint: t.spotEditor.location.addressHint,
+      leadingIcon: Icons.search,
       controller: controller,
-      decoration: InputDecoration(
-        labelText: t.spotEditor.location.address,
-        hintText: t.spotEditor.location.addressHint,
-        prefixIcon: const Icon(Icons.search),
-      ),
       maxLength: Spot.addressMaxLength,
       textInputAction: TextInputAction.search,
       keyboardType: TextInputType.streetAddress,

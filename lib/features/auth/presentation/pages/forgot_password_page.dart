@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/core/widgets/app_button.dart';
 import 'package:spotshare/core/widgets/error_bottom_sheet.dart';
-import 'package:spotshare/core/widgets/loading_button.dart';
 import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
 import 'package:spotshare/features/auth/presentation/widgets/email_field.dart';
 import 'package:spotshare/i18n/strings.g.dart';
@@ -67,7 +67,7 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                   ),
                 ),
                 EmailField(controller: _email),
-                LoadingButton(
+                AppButton(
                   label: t.submit,
                   isLoading: ref
                       .watch(passwordResetControllerProvider)

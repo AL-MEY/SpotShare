@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotshare/core/error/failure.dart';
+import 'package:spotshare/core/widgets/app_text_field.dart';
 import 'package:spotshare/features/map/presentation/pages/map_page.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_category.dart';
 import 'package:spotshare/features/spot_editor/presentation/pages/spot_editor_page.dart';
@@ -11,7 +12,7 @@ import '../../../../helpers/fake_spot_repository.dart';
 import '../../../../helpers/pump_editor.dart';
 import '../../../../helpers/spot_fixtures.dart';
 
-final _titleField = find.widgetWithText(TextFormField, 'Titre');
+final _titleField = find.widgetWithText(AppTextField, 'Titre');
 // Le champ des tags est le dernier champ de texte de l'écran.
 final _tagField = find.byType(TextField).last;
 
