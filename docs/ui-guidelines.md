@@ -12,7 +12,7 @@
 
 - Dans un widget, tout passe par `context.appTheme` : `colors`, `textStyles`, `spacing`, `radius`, `stroke`, `shadows`, `opacity`.
 - Aucune couleur, taille de texte, marge ou rayon en dur dans un widget.
-- `accent` (le jaune) est réservé au favori, aux étoiles de note, aux marqueurs et au spot sélectionné : jamais sur un bouton d'action, qui utilise `action`. Ce qui se pose dessus (icône d'un marqueur) utilise `onAccent`.
+- `accent` (la couleur des marqueurs : encre en clair, orange en sombre) est réservé au favori, aux étoiles de note, aux marqueurs et au spot sélectionné : jamais sur un bouton d'action, qui utilise `action`. Ce qui se pose dessus (icône d'un marqueur) utilise `onAccent`.
 - La carte suit le thème : ses couleurs sont les tokens `map*` du thème (terrain, rues, grands axes, végétation, eau, bâtiments), injectés dans le style par `buildMapStyle` (`features/map/presentation/map_style.dart`). Aucune couleur n'est écrite dans un fichier de style à part.
 - Fonctionnement du thème (fichiers, primitives et alias, correspondance Material 3, police) et ajout d'un token : [theme.md](theme.md).
 - Respecter les zones sécurisées : `SafeArea` sur chaque page (ou `Scaffold` qui la gère correctement).
@@ -50,9 +50,15 @@
 
 - Toujours `context.go(AppRoutes.xxx)` / `context.push(AppRoutes.xxx)` (go_router), jamais `Navigator.push` vers une page ni de chemin en dur. Détails : [architecture.md](architecture.md#navigation).
 
-## Boutons d'action asynchrone
+## Composants de base (`core/widgets/`)
 
-- `LoadingButton` (`core/widgets/loading_button.dart`) : `FilledButton` désactivé avec un indicateur pendant `isLoading`. À utiliser pour toute soumission branchée sur un `AsyncValue`.
+Leur apparence vient des thèmes Material posés dans `app_theme_impl.dart` (`filledButtonTheme`, `outlinedButtonTheme`, `textButtonTheme`, `inputDecorationTheme`, `appBarTheme`) : un `FilledButton` ou un `TextButton` écrit directement (dialogues) a donc le même style.
+
+- `AppButton` : bouton pilule de 56 px. `variant` : `filled` (action principale, par défaut), `outlined` (action secondaire), `text` (lien discret). `onPressed: null` le désactive ; `isLoading: true` le désactive et affiche un indicateur, à utiliser pour toute soumission branchée sur un `AsyncValue`.
+- `AppIconButton` : bouton rond de 44 px sur `surface`, pour fermer un écran ou revenir en arrière (`tooltip` obligatoire). `onMedia: true` : variante translucide posée sur une photo. `SpotBackButton` s'en sert.
+- `AppTextField` : `TextFormField` avec son libellé au-dessus (`label`), `hint`, `leadingIcon` (icône à gauche du texte), `suffix`, compteur via `maxLength`. Bordure fine au repos, plus épaisse en `foreground` au focus, `error` en erreur.
+- `StatusBarStyle` : couleur des icônes de la barre d'état. Chaque page **sans** `AppBar` s'enveloppe dans `StatusBarStyle.forBackground(couleurDuFond, child: Scaffold(…))` (icônes claires sur fond sombre, foncées sur fond clair), ou `StatusBarStyle.light` sur une photo. Une `AppBar` pose son propre style et l'emporte : le style par défaut vient de `appBarTheme.systemOverlayStyle` (d'après `background`), une `AppBar` posée sur une photo passe `systemOverlayStyle: SystemUiOverlayStyle.light`.
+- `AppNavigationBar` : barre de navigation flottante en pilule (`navBar`). Prend une liste d'`AppNavigationDestination` (icône, libellé) : la destination sélectionnée devient une pilule claire avec son libellé, les autres restent des icônes (libellé en tooltip). `isPrimary: true` : action centrale cerclée (ajouter un spot), jamais affichée comme sélectionnée.
 
 ## Affichage des erreurs
 
