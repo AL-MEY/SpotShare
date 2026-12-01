@@ -4,6 +4,7 @@ import 'package:spotshare/core/theme/app_theme.dart';
 
 abstract final class _Palette {
   static const white = Color(0xFFFFFFFF);
+  static const black = Color(0xFF000000);
   static const stone100 = Color(0xFFFCFCFA);
   static const stone200 = Color(0xFFF0F0EC);
   static const stone300 = Color(0xFFEDEDEA);
@@ -28,6 +29,7 @@ abstract final class _Palette {
   static const stoneAlpha40 = Color.fromRGBO(18, 18, 16, 0.4);
   static const stoneAlpha60 = Color.fromRGBO(18, 18, 16, 0.6);
   static const flame200 = Color(0xFFE8693F);
+  static const flame300 = Color(0xFFCC3F1C);
   static const error100 = Color(0xFFFF8FA3);
   static const error200 = Color(0xFFA8182A);
   static const success100 = Color(0xFF6FD39A);
@@ -49,6 +51,7 @@ const _lightColors = AppColorsTheme(
   onAction: _Palette.white,
   accent: _Palette.stone1000,
   onAccent: _Palette.white,
+  favorite: _Palette.flame300,
   error: _Palette.error200,
   success: _Palette.success200,
   focus: _Palette.stone1000,
@@ -56,6 +59,7 @@ const _lightColors = AppColorsTheme(
   onInverse: _Palette.stone200,
   scrim: _Palette.stoneAlpha60,
   onMedia: _Palette.white,
+  mediaBackground: _Palette.black,
   mediaButton: _Palette.stoneAlpha30,
   mediaLabel: _Palette.stoneAlpha40,
   mapLand: _Palette.stone300,
@@ -82,6 +86,7 @@ const _darkColors = AppColorsTheme(
   onAction: _Palette.ink1000,
   accent: _Palette.flame200,
   onAccent: _Palette.white,
+  favorite: _Palette.flame200,
   error: _Palette.error100,
   success: _Palette.success100,
   focus: _Palette.ink100,
@@ -89,6 +94,7 @@ const _darkColors = AppColorsTheme(
   onInverse: _Palette.ink800,
   scrim: _Palette.stoneAlpha60,
   onMedia: _Palette.white,
+  mediaBackground: _Palette.black,
   mediaButton: _Palette.stoneAlpha30,
   mediaLabel: _Palette.stoneAlpha40,
   mapLand: _Palette.ink900,
