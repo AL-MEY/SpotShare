@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/error/failure.dart';
+import 'package:spotshare/core/widgets/status_bar_style.dart';
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_back_button.dart';
@@ -44,15 +45,18 @@ class SpotDetailPage extends ConsumerWidget {
       // Lien direct sans spot transmis : squelette.
       _ => const SpotDetailSkeleton(),
     };
-    return Scaffold(
-      // Retour seulement hors fiche : la fiche a sa propre barre.
-      appBar: body is SpotDetailLayout
-          ? null
-          : AppBar(
-              backgroundColor: Colors.transparent,
-              leading: const SpotBackButton(),
-            ),
-      body: AnimatedSwitcher(duration: kThemeAnimationDuration, child: body),
+    // Photo en haut de la fiche. Sans fiche, l'AppBar impose le style du thème.
+    return StatusBarStyle.light(
+      child: Scaffold(
+        // Retour seulement hors fiche : la fiche a sa propre barre.
+        appBar: body is SpotDetailLayout
+            ? null
+            : AppBar(
+                backgroundColor: Colors.transparent,
+                leading: const SpotBackButton(),
+              ),
+        body: AnimatedSwitcher(duration: kThemeAnimationDuration, child: body),
+      ),
     );
   }
 }
