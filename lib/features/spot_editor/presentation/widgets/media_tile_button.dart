@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 
-// Petit bouton rond posé sur une image : lisible quelle que soit la photo dessous.
 class MediaTileButton extends StatelessWidget {
   const MediaTileButton({
     required this.icon,
@@ -9,6 +8,9 @@ class MediaTileButton extends StatelessWidget {
     required this.onPressed,
     super.key,
   });
+
+  static const hitSize = 44.0;
+  static const circleSize = 26.0;
 
   final IconData icon;
   final String tooltip;
@@ -18,12 +20,25 @@ class MediaTileButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = context.appTheme;
     return IconButton(
-      icon: Icon(icon, size: theme.spacing.spacingM),
       tooltip: tooltip,
       onPressed: onPressed,
       style: IconButton.styleFrom(
-        backgroundColor: theme.colors.mediaButton,
-        foregroundColor: theme.colors.onMedia,
+        fixedSize: const Size.square(hitSize),
+        minimumSize: const Size.square(hitSize),
+        padding: EdgeInsets.zero,
+      ),
+      icon: Container(
+        width: circleSize,
+        height: circleSize,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: theme.colors.mediaLabel,
+        ),
+        child: Icon(
+          icon,
+          size: theme.spacing.spacingM,
+          color: theme.colors.onMedia,
+        ),
       ),
     );
   }

@@ -39,7 +39,7 @@ void main() {
     );
     container.read(spotDraftProvider(null).notifier).addPhotos(['/tmp/a.jpg']);
     await tester.pump();
-    await tester.tap(find.byTooltip('Annoter la photo 1'));
+    await tester.tap(find.bySemanticsLabel('Annoter la photo 1'));
     await tester.pumpAndSettle();
     return container;
   }

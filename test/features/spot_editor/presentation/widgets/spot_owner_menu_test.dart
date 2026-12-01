@@ -78,6 +78,7 @@ void main() {
 
       expect(find.byType(SpotEditorPage), findsOneWidget);
       expect(find.text('Modifier le spot'), findsOneWidget);
+      await tapStep(tester, 'Infos');
       expect(find.text('Café du coin'), findsOneWidget);
     });
 
@@ -86,11 +87,13 @@ void main() {
     ) async {
       await pumpDetail(tester, buildSpot(authorId: 'uid'));
       await choose(tester, 'Modifier');
+      await tapStep(tester, 'Infos');
 
       await tester.enterText(
         find.widgetWithText(AppTextField, 'Titre'),
         'Café du port',
       );
+      await tapStep(tester, 'Tags');
       await tapVisible(tester, find.text('Enregistrer'));
       await tester.pumpAndSettle();
 

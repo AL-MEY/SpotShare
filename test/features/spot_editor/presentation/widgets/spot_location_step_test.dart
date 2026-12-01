@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotshare/core/error/failure.dart';
-import 'package:spotshare/core/widgets/app_text_field.dart';
 import 'package:spotshare/features/spot/domain/entities/geo_position.dart';
 import 'package:spotshare/features/spot_editor/domain/entities/address_suggestion.dart';
 import 'package:spotshare/features/spot_editor/presentation/providers/location_providers.dart';
@@ -10,6 +9,7 @@ import 'package:spotshare/features/spot_editor/presentation/providers/spot_edito
 import 'package:spotshare/features/spot_editor/presentation/widgets/address_suggestion_tile.dart';
 
 import '../../../../helpers/fake_geocoding_repository.dart';
+import '../../../../helpers/fake_location_picker.dart';
 import '../../../../helpers/fake_location_repository.dart';
 import '../../../../helpers/pump_editor.dart';
 
@@ -19,17 +19,19 @@ const _suggestion = AddressSuggestion(
   position: _montmartre,
 );
 
-final _addressField = find.descendant(
-  of: find.widgetWithText(AppTextField, 'Adresse'),
-  matching: find.byType(TextFormField),
-);
+final _addressField = find.byType(TextFormField);
+final _picker = find.byType(FakeLocationPicker);
 
 String _addressText(WidgetTester tester) =>
     tester.widget<TextFormField>(_addressField).controller!.text;
 
-// Laisse passer le délai de recherche, puis la réponse du faux serveur.
+List<GeoPosition> _mapMoves(WidgetTester tester) =>
+    tester.state<FakeLocationPickerState>(_picker).moves;
+
+void _movePin(WidgetTester tester, GeoPosition position) =>
+    tester.widget<FakeLocationPicker>(_picker).onMoved(position);
+
 Future<void> _waitForSearch(WidgetTester tester) async {
-  // Première image : l'écran prend en compte le texte tapé et lance la recherche (donc son délai).
   await tester.pump();
   await tester.pump(addressSearchDelay);
   await tester.pump();
@@ -44,27 +46,93 @@ void main() {
     location = FakeLocationRepository();
   });
 
-  Future<ProviderContainer> pump(WidgetTester tester) =>
-      pumpEditor(tester, geocoding: geocoding, location: location);
+  Future<ProviderContainer> pump(WidgetTester tester) async {
+    final container = await pumpEditor(
+      tester,
+      geocoding: geocoding,
+      location: location,
+    );
+    container.read(spotDraftProvider(null).notifier).addPhotos(['/tmp/a.jpg']);
+    await tester.pump();
+    await tapContinue(tester);
+    return container;
+  }
 
-  group('Utiliser ma position', () {
-    testWidgets('place le spot et remplit l\'adresse', (tester) async {
+  testWidgets('la carte démarre sans position imposée au spot', (tester) async {
+    final container = await pump(tester);
+
+    expect(tester.widget<FakeLocationPicker>(_picker).initialCenter, isNull);
+    expect(find.text('Aucune position pour le moment'), findsOneWidget);
+    expect(container.read(spotDraftProvider(null)).location, isNull);
+  });
+
+  group('déplacer la carte', () {
+    testWidgets('place le spot sous le pin puis cherche son adresse', (
+      tester,
+    ) async {
       final container = await pump(tester);
-      expect(find.text('Aucune position pour le moment'), findsOneWidget);
 
-      await tapVisible(tester, find.text('Utiliser ma position'));
+      _movePin(tester, _montmartre);
+      await tester.pump();
+      expect(container.read(spotDraftProvider(null)).location, _montmartre);
+      expect(geocoding.reversed, isEmpty);
+
+      await tester.pump(addressSearchDelay);
+      await tester.pumpAndSettle();
+
+      expect(geocoding.reversed.single.position, _montmartre);
+      expect(_addressText(tester), '1 rue de Rivoli, Paris');
+      expect(find.text('48.8867, 2.3431'), findsOneWidget);
+    });
+
+    testWidgets('ne cherche que l\'adresse du dernier arrêt de la carte', (
+      tester,
+    ) async {
+      await pump(tester);
+
+      _movePin(tester, FakeLocationRepository.paris);
+      await tester.pump(const Duration(milliseconds: 100));
+      _movePin(tester, _montmartre);
+      await tester.pump(addressSearchDelay);
+      await tester.pumpAndSettle();
+
+      expect(geocoding.reversed.single.position, _montmartre);
+    });
+
+    testWidgets('efface l\'adresse si celle du pin est introuvable', (
+      tester,
+    ) async {
+      final container = await pump(tester);
+      await tester.enterText(_addressField, 'ancienne adresse');
+      geocoding.failure = const NetworkFailure();
+
+      _movePin(tester, _montmartre);
+      await tester.pump(addressSearchDelay);
+      await tester.pumpAndSettle();
+
+      expect(container.read(spotDraftProvider(null)).location, _montmartre);
+      expect(_addressText(tester), isEmpty);
+      expect(find.text('Adresse à préciser'), findsOneWidget);
+    });
+  });
+
+  group('Ma position', () {
+    testWidgets('place le spot, centre la carte et remplit l\'adresse', (
+      tester,
+    ) async {
+      final container = await pump(tester);
+
+      await tapVisible(tester, find.text('Ma position'));
       await tester.pumpAndSettle();
 
       expect(
         container.read(spotDraftProvider(null)).location,
         FakeLocationRepository.paris,
       );
+      expect(_mapMoves(tester), [FakeLocationRepository.paris]);
       expect(_addressText(tester), '1 rue de Rivoli, Paris');
       expect(geocoding.reversed.single.languageCode, 'fr');
-      expect(
-        find.text('Position enregistrée (48.8566, 2.3522)'),
-        findsOneWidget,
-      );
+      expect(find.text('48.8566, 2.3522'), findsOneWidget);
     });
 
     testWidgets('affiche l\'erreur si la localisation est refusée', (
@@ -73,7 +141,7 @@ void main() {
       location.failure = const LocationDeniedFailure();
       final container = await pump(tester);
 
-      await tapVisible(tester, find.text('Utiliser ma position'));
+      await tapVisible(tester, find.text('Ma position'));
       await tester.pumpAndSettle();
 
       expect(find.text('Localisation refusée'), findsOneWidget);
@@ -86,7 +154,7 @@ void main() {
       geocoding.failure = const NetworkFailure();
       final container = await pump(tester);
 
-      await tapVisible(tester, find.text('Utiliser ma position'));
+      await tapVisible(tester, find.text('Ma position'));
       await tester.pumpAndSettle();
 
       expect(container.read(spotDraftProvider(null)).location, isNotNull);
@@ -122,7 +190,7 @@ void main() {
       expect(find.text('Recherche…'), findsNothing);
     });
 
-    testWidgets('choisir une suggestion place le spot et remplit l\'adresse', (
+    testWidgets('choisir une suggestion place le spot et déplace la carte', (
       tester,
     ) async {
       final container = await pump(tester);
@@ -134,7 +202,9 @@ void main() {
 
       expect(_addressText(tester), 'Place du Tertre, 75018 Paris');
       expect(container.read(spotDraftProvider(null)).location, _montmartre);
+      expect(_mapMoves(tester), [_montmartre]);
       expect(find.byType(AddressSuggestionTile), findsNothing);
+      expect(geocoding.reversed, isEmpty);
     });
 
     testWidgets('dit quand aucune adresse ne correspond', (tester) async {
@@ -162,5 +232,20 @@ void main() {
       );
       expect(_addressText(tester), 'place du tertre');
     });
+  });
+
+  testWidgets('Continuer sans lieu signale l\'adresse et la position', (
+    tester,
+  ) async {
+    await pump(tester);
+
+    await tapContinue(tester);
+
+    expect(find.text('Indique l’adresse du lieu.'), findsOneWidget);
+    expect(
+      find.text('Déplace la carte pour placer le pin, ou cherche une adresse.'),
+      findsOneWidget,
+    );
+    expect(find.text('Où se trouve le spot ?'), findsOneWidget);
   });
 }

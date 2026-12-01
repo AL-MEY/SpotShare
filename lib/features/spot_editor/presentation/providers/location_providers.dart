@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/providers/submit_controller.dart';
+import 'package:spotshare/features/map/presentation/providers/map_providers.dart';
+import 'package:spotshare/features/spot/domain/entities/geo_position.dart';
 import 'package:spotshare/features/spot_editor/domain/entities/address_suggestion.dart';
 import 'package:spotshare/features/spot_editor/presentation/providers/spot_editor_providers.dart';
 
@@ -38,6 +40,11 @@ final addressSuggestionsProvider = FutureProvider.autoDispose
         languageCode: search.languageCode,
       );
     }, retry: (_, _) => null);
+
+final previewUserPositionProvider = FutureProvider.autoDispose<GeoPosition>(
+  (ref) => ref.watch(getCurrentPositionProvider)(),
+  retry: (_, _) => null,
+);
 
 // État du bouton « Utiliser ma position ».
 final locateControllerProvider =

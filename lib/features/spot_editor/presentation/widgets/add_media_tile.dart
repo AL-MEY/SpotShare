@@ -1,38 +1,45 @@
 import 'package:flutter/material.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
-import 'package:spotshare/features/spot_editor/presentation/widgets/draft_media_tile.dart';
+import 'package:spotshare/features/spot_editor/presentation/dashed_border_painter.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
-// La case « + » à la suite des vignettes.
 class AddMediaTile extends StatelessWidget {
-  const AddMediaTile({required this.onTap, super.key});
+  const AddMediaTile({required this.radius, required this.onTap, super.key});
 
+  final double radius;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final t = context.t.spotEditor.photos;
     final theme = context.appTheme;
-    final radius = BorderRadius.circular(theme.radius.rM);
+    final borderRadius = BorderRadius.circular(radius);
     return Semantics(
       button: true,
-      label: context.t.spotEditor.photos.add,
-      child: SizedBox.square(
-        dimension: DraftMediaTile.size,
-        child: Material(
-          color: theme.colors.surfaceMuted,
-          shape: RoundedRectangleBorder(
-            borderRadius: radius,
-            side: BorderSide(
-              color: theme.colors.border,
-              width: theme.stroke.strokeS,
-            ),
+      label: t.add,
+      child: ExcludeSemantics(
+        child: CustomPaint(
+          foregroundPainter: DashedBorderPainter(
+            color: theme.colors.foregroundMuted,
+            strokeWidth: theme.stroke.strokeS,
+            radius: radius,
+            dashLength: theme.spacing.spacing2xs,
           ),
-          child: InkWell(
-            borderRadius: radius,
-            onTap: onTap,
-            child: Icon(
-              Icons.add_a_photo_outlined,
-              color: theme.colors.foregroundMuted,
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              borderRadius: borderRadius,
+              onTap: onTap,
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: theme.spacing.spacing2xs,
+                  children: [
+                    Icon(Icons.add, color: theme.colors.foreground),
+                    Text(t.addShort, style: theme.textStyles.l1),
+                  ],
+                ),
+              ),
             ),
           ),
         ),
