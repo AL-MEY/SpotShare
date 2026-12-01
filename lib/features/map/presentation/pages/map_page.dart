@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:spotshare/core/layout/breakpoints.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/core/widgets/status_bar_style.dart';
+import 'package:spotshare/features/map/presentation/widgets/map_bottom_panel.dart';
 import 'package:spotshare/features/map/presentation/widgets/map_canvas.dart';
-import 'package:spotshare/features/map/presentation/widgets/map_navigation_bar.dart';
+import 'package:spotshare/features/map/presentation/widgets/map_overlay_fade.dart';
 import 'package:spotshare/features/map/presentation/widgets/map_overlays.dart';
 import 'package:spotshare/features/map/presentation/widgets/nearby_spots_panel.dart';
-import 'package:spotshare/features/map/presentation/widgets/nearby_spots_sheet.dart';
 
 class MapPage extends StatelessWidget {
   const MapPage({this.notice, super.key});
@@ -26,14 +26,16 @@ class MapPage extends StatelessWidget {
                 WindowSize.expanded) {
               return Row(
                 children: [
-                  const NearbySpotsPanel(),
+                  const MapOverlayFade(child: NearbySpotsPanel()),
                   Expanded(
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
                         const MapCanvas(),
-                        MapOverlays(notice: notice),
-                        const MapNavigationBar(),
+                        MapOverlayFade(child: MapOverlays(notice: notice)),
+                        const MapOverlayFade(
+                          child: MapBottomPanel(showSpots: false),
+                        ),
                       ],
                     ),
                   ),
@@ -43,13 +45,9 @@ class MapPage extends StatelessWidget {
             return Stack(
               fit: StackFit.expand,
               children: [
-                MapCanvas(
-                  bottomInset:
-                      constraints.maxHeight * NearbySpotsSheet.restingSize,
-                ),
-                MapOverlays(notice: notice),
-                const NearbySpotsSheet(),
-                const MapNavigationBar(),
+                MapCanvas(bottomInset: MapBottomPanel.mapInsetOf(context)),
+                MapOverlayFade(child: MapOverlays(notice: notice)),
+                const MapOverlayFade(child: MapBottomPanel()),
               ],
             );
           },

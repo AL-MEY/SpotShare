@@ -103,8 +103,11 @@ map:
   meters: ${n} m
   kilometers: ${n} km
   defaultCenter: Carte centrée sur Paris en attendant ta position.
-  expandList: Voir la liste
-  collapseList: Réduire la liste
+  empty: Aucun spot par ici pour l’instant. Ajoute le premier !
+  noReviews: Pas encore d’avis
+  reviewCount:
+    one: ${n} avis
+    other: ${n} avis
 spot:
   category:
     cafe: Café

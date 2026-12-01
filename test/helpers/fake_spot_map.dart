@@ -36,12 +36,15 @@ class FakeSpotMap extends ConsumerWidget {
 }
 
 class FakeMapCamera implements MapCamera {
-  final moves = <({GeoPosition target, double? zoom})>[];
+  final moves = <({GeoPosition target, double? zoom, MapFraming framing})>[];
   final tilts = <bool>[];
 
   @override
-  void moveTo(GeoPosition target, {double? zoom}) =>
-      moves.add((target: target, zoom: zoom));
+  void moveTo(
+    GeoPosition target, {
+    double? zoom,
+    MapFraming framing = MapFraming.visibleArea,
+  }) => moves.add((target: target, zoom: zoom, framing: framing));
 
   @override
   void setTilted({required bool tilted}) => tilts.add(tilted);
