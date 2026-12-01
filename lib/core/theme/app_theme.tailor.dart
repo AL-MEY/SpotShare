@@ -100,12 +100,14 @@ mixin _$AppColorsThemeTailorMixin on ThemeExtension<AppColorsTheme> {
   Color get onAction;
   Color get accent;
   Color get onAccent;
+  Color get favorite;
   Color get error;
   Color get focus;
   Color get inverse;
   Color get onInverse;
   Color get scrim;
   Color get onMedia;
+  Color get mediaBackground;
   Color get mediaButton;
   Color get mediaLabel;
   Color get mapLand;
@@ -132,12 +134,14 @@ mixin _$AppColorsThemeTailorMixin on ThemeExtension<AppColorsTheme> {
     Color? onAction,
     Color? accent,
     Color? onAccent,
+    Color? favorite,
     Color? error,
     Color? focus,
     Color? inverse,
     Color? onInverse,
     Color? scrim,
     Color? onMedia,
+    Color? mediaBackground,
     Color? mediaButton,
     Color? mediaLabel,
     Color? mapLand,
@@ -163,12 +167,14 @@ mixin _$AppColorsThemeTailorMixin on ThemeExtension<AppColorsTheme> {
       onAction: onAction ?? this.onAction,
       accent: accent ?? this.accent,
       onAccent: onAccent ?? this.onAccent,
+      favorite: favorite ?? this.favorite,
       error: error ?? this.error,
       focus: focus ?? this.focus,
       inverse: inverse ?? this.inverse,
       onInverse: onInverse ?? this.onInverse,
       scrim: scrim ?? this.scrim,
       onMedia: onMedia ?? this.onMedia,
+      mediaBackground: mediaBackground ?? this.mediaBackground,
       mediaButton: mediaButton ?? this.mediaButton,
       mediaLabel: mediaLabel ?? this.mediaLabel,
       mapLand: mapLand ?? this.mapLand,
@@ -202,12 +208,14 @@ mixin _$AppColorsThemeTailorMixin on ThemeExtension<AppColorsTheme> {
       onAction: Color.lerp(onAction, other.onAction, t)!,
       accent: Color.lerp(accent, other.accent, t)!,
       onAccent: Color.lerp(onAccent, other.onAccent, t)!,
+      favorite: Color.lerp(favorite, other.favorite, t)!,
       error: Color.lerp(error, other.error, t)!,
       focus: Color.lerp(focus, other.focus, t)!,
       inverse: Color.lerp(inverse, other.inverse, t)!,
       onInverse: Color.lerp(onInverse, other.onInverse, t)!,
       scrim: Color.lerp(scrim, other.scrim, t)!,
       onMedia: Color.lerp(onMedia, other.onMedia, t)!,
+      mediaBackground: Color.lerp(mediaBackground, other.mediaBackground, t)!,
       mediaButton: Color.lerp(mediaButton, other.mediaButton, t)!,
       mediaLabel: Color.lerp(mediaLabel, other.mediaLabel, t)!,
       mapLand: Color.lerp(mapLand, other.mapLand, t)!,
@@ -255,12 +263,17 @@ mixin _$AppColorsThemeTailorMixin on ThemeExtension<AppColorsTheme> {
             const DeepCollectionEquality().equals(onAction, other.onAction) &&
             const DeepCollectionEquality().equals(accent, other.accent) &&
             const DeepCollectionEquality().equals(onAccent, other.onAccent) &&
+            const DeepCollectionEquality().equals(favorite, other.favorite) &&
             const DeepCollectionEquality().equals(error, other.error) &&
             const DeepCollectionEquality().equals(focus, other.focus) &&
             const DeepCollectionEquality().equals(inverse, other.inverse) &&
             const DeepCollectionEquality().equals(onInverse, other.onInverse) &&
             const DeepCollectionEquality().equals(scrim, other.scrim) &&
             const DeepCollectionEquality().equals(onMedia, other.onMedia) &&
+            const DeepCollectionEquality().equals(
+              mediaBackground,
+              other.mediaBackground,
+            ) &&
             const DeepCollectionEquality().equals(
               mediaButton,
               other.mediaButton,
@@ -311,12 +324,14 @@ mixin _$AppColorsThemeTailorMixin on ThemeExtension<AppColorsTheme> {
       const DeepCollectionEquality().hash(onAction),
       const DeepCollectionEquality().hash(accent),
       const DeepCollectionEquality().hash(onAccent),
+      const DeepCollectionEquality().hash(favorite),
       const DeepCollectionEquality().hash(error),
       const DeepCollectionEquality().hash(focus),
       const DeepCollectionEquality().hash(inverse),
       const DeepCollectionEquality().hash(onInverse),
       const DeepCollectionEquality().hash(scrim),
       const DeepCollectionEquality().hash(onMedia),
+      const DeepCollectionEquality().hash(mediaBackground),
       const DeepCollectionEquality().hash(mediaButton),
       const DeepCollectionEquality().hash(mediaLabel),
       const DeepCollectionEquality().hash(mapLand),

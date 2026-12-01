@@ -90,12 +90,12 @@ Padding(
 
 Le design system a deux couches de couleurs :
 
-- **Primitives** (`white`, `stone*`, `ink*`, `stoneAlpha*`, `flame200`, `error100`, `error200`, `park*`, `water*`) : des gammes sans signification. Elles sont **privées**, dans la classe `_Palette` de l'impl.
+- **Primitives** (`white`, `black`, `stone*`, `ink*`, `stoneAlpha*`, `flame200`, `flame300`, `error100`, `error200`, `park*`, `water*`) : des gammes sans signification. Elles sont **privées**, dans la classe `_Palette` de l'impl.
 - **Alias fonctionnels** (`background`, `surface`, `foreground`, `action`, `accent`, `border`…) : ce qu'une couleur *veut dire*. Ce sont les seuls champs de `AppColorsTheme`, donc les seuls accessibles aux widgets.
 
 Un widget écrit `colors.foreground`, jamais « le neutre 1100 ». En sombre, `foreground` pointe vers une autre primitive : le widget n'a rien à gérer, et l'accessibilité (les contrastes) se règle à un seul endroit.
 
-Deux alias nomment des primitives utilisées directement sur les photos : `mediaButton` (`stoneAlpha30`) et `mediaLabel` (`stoneAlpha40`).
+Trois alias servent aux photos : `mediaButton` (`stoneAlpha30`) et `mediaLabel` (`stoneAlpha40`) pour ce qui se pose dessus, et `mediaBackground` (noir dans les deux thèmes) pour le fond de la visionneuse plein écran. `favorite` colore le cœur d'un spot en favori (`flame300` en clair, `flame200` en sombre).
 
 La palette actuelle (« Pierre ») : des neutres chauds en clair (`stone*` : fond pierre, surfaces blanches, texte et actions encre), des gris bleutés en sombre (`ink*`). L'interface est monochrome : `accent` (marqueurs, étoiles) est l'encre en clair et un orange (`flame200`) en sombre ; `onAccent` est blanc dans les deux thèmes.
 

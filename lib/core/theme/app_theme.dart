@@ -45,12 +45,14 @@ class AppColorsTheme extends ThemeExtension<AppColorsTheme>
     required this.onAction,
     required this.accent,
     required this.onAccent,
+    required this.favorite,
     required this.error,
     required this.focus,
     required this.inverse,
     required this.onInverse,
     required this.scrim,
     required this.onMedia,
+    required this.mediaBackground,
     required this.mediaButton,
     required this.mediaLabel,
     required this.mapLand,
@@ -95,6 +97,8 @@ class AppColorsTheme extends ThemeExtension<AppColorsTheme>
 
   @override
   final Color onAccent;
+  @override
+  final Color favorite;
 
   @override
   final Color error;
@@ -113,6 +117,8 @@ class AppColorsTheme extends ThemeExtension<AppColorsTheme>
 
   @override
   final Color onMedia;
+  @override
+  final Color mediaBackground;
 
   @override
   final Color mediaButton;
