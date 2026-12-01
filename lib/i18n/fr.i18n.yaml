@@ -81,6 +81,7 @@ map:
   searchHint: Rechercher un spot, un tag…
   all: Tous
   recenter: Recentrer sur ma position
+  tab: Carte
   addSpot: Ajouter un spot
   view2d: 2D
   view3d: 3D

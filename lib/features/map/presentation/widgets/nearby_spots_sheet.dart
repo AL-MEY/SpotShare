@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/core/widgets/app_navigation_bar.dart';
 import 'package:spotshare/features/map/presentation/widgets/nearby_spots_header.dart';
 import 'package:spotshare/features/map/presentation/widgets/nearby_spots_list.dart';
 import 'package:spotshare/features/map/presentation/widgets/sheet_grabber.dart';
@@ -9,7 +10,8 @@ class NearbySpotsSheet extends StatefulWidget {
   const NearbySpotsSheet({super.key});
 
   static const restingSize = 0.32;
-  static const _minSize = 0.12;
+  // Assez haut pour garder la poignée au-dessus de la barre de navigation.
+  static const _minSize = 0.22;
   static const _maxSize = 0.74;
   static const _toggleDuration = Duration(milliseconds: 250);
 
@@ -75,7 +77,10 @@ class _NearbySpotsSheetState extends State<NearbySpotsSheet> {
             SliverSafeArea(
               top: false,
               sliver: SliverToBoxAdapter(
-                child: SizedBox(height: theme.spacing.spacingL),
+                // Le bas de la liste reste visible au-dessus de la barre de navigation.
+                child: SizedBox(
+                  height: AppNavigationBar.height + theme.spacing.spacingL * 2,
+                ),
               ),
             ),
           ],

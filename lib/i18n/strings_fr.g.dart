@@ -290,6 +290,9 @@ class Translations$map$fr {
 	/// fr: 'Recentrer sur ma position'
 	String get recenter => 'Recentrer sur ma position';
 
+	/// fr: 'Carte'
+	String get tab => 'Carte';
+
 	/// fr: 'Ajouter un spot'
 	String get addSpot => 'Ajouter un spot';
 
@@ -1124,6 +1127,7 @@ extension on Translations {
 			'map.searchHint' => 'Rechercher un spot, un tag…',
 			'map.all' => 'Tous',
 			'map.recenter' => 'Recentrer sur ma position',
+			'map.tab' => 'Carte',
 			'map.addSpot' => 'Ajouter un spot',
 			'map.view2d' => '2D',
 			'map.view3d' => '3D',
