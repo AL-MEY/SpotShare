@@ -7,6 +7,7 @@ import 'package:spotshare/features/auth/presentation/pages/login_page.dart';
 import 'package:spotshare/features/auth/presentation/pages/sign_up_page.dart';
 import 'package:spotshare/features/auth/presentation/pages/welcome_page.dart';
 import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
+import 'package:spotshare/features/map/presentation/location_picker.dart';
 import 'package:spotshare/features/map/presentation/pages/map_page.dart';
 import 'package:spotshare/features/map/presentation/providers/map_providers.dart';
 import 'package:spotshare/features/onboarding/presentation/pages/onboarding_page.dart';
@@ -149,14 +150,18 @@ final routerProvider = Provider<GoRouter>((ref) {
           // Avant « /spots/:spotId » : sinon go_router prendrait « new » pour l'id d'un spot.
           GoRoute(
             path: AppRoutes._spotCreateSegment,
-            builder: (context, state) => const SpotEditorPage(),
+            builder: (context, state) => SpotEditorPage(
+              locationPicker: ref.read(locationPickerBuilderProvider),
+            ),
             routes: [_annotateRoute],
           ),
           GoRoute(
             path:
                 '${AppRoutes._spotsSegment}/:spotId/${AppRoutes._editSegment}',
-            builder: (context, state) =>
-                SpotEditorPage(spotId: state.pathParameters['spotId']),
+            builder: (context, state) => SpotEditorPage(
+              spotId: state.pathParameters['spotId'],
+              locationPicker: ref.read(locationPickerBuilderProvider),
+            ),
             routes: [_annotateRoute],
           ),
           GoRoute(

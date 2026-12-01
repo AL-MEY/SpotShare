@@ -53,15 +53,22 @@ void main() {
   ) async {
     container.read(spotDraftProvider(null).notifier).addPhotos(['/tmp/a.jpg']);
     await tester.pump();
-    await tapVisible(tester, find.text('Utiliser ma position'));
+    await tapContinue(tester);
+    await tapVisible(tester, find.text('Ma position'));
     await tester.pumpAndSettle();
+    await tapContinue(tester);
     await tester.enterText(
       find.widgetWithText(AppTextField, 'Titre'),
       '  Café du coin ',
     );
     await tapVisible(tester, find.text('Café'));
     await tester.pump();
+    await tapContinue(tester);
   }
+
+  final publishButton = find.byWidgetPredicate(
+    (widget) => widget is AppButton && widget.label == 'Publier',
+  );
 
   testWidgets('publie le spot puis ouvre sa fiche à la place du formulaire', (
     tester,
@@ -93,8 +100,8 @@ void main() {
 
     await tapVisible(tester, find.text('Publier'));
     await tester.pump();
-    expect(tester.widget<AppButton>(find.byType(AppButton)).isLoading, isTrue);
-    await tester.tap(find.byType(AppButton), warnIfMissed: false);
+    expect(tester.widget<AppButton>(publishButton).isLoading, isTrue);
+    await tester.tap(publishButton, warnIfMissed: false);
     await tester.pump();
     editor.gate!.complete();
     await tester.pumpAndSettle();

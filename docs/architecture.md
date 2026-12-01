@@ -242,20 +242,31 @@ data/    models/                               spot_write_dto (la Map envoyée �
          repositories/                         firebase_spot_editor, firebase_geocoding, local_pending_spot
 presentation/
          providers/spot_editor_providers.dart  infrastructure, brouillon, envoi, suppression
-         providers/location_providers.dart     recherche d'adresse (délai), bouton « Ma position »
+         providers/location_providers.dart     recherche d'adresse (délai), bouton « Ma position »,
+                                               position de l'utilisateur pour l'aperçu
          providers/annotation_providers.dart   traits, couleur, photo décodée, enregistrement
          providers/pending_spot_providers.dart file d'attente et synchronisation
          annotation_stroke.dart, annotation_renderer.dart   un trait, et la seule fonction qui sait le dessiner
          spot_draft_issue_text.dart            SpotDraftIssue -> texte localisé
+         editor_step.dart                      EditorStep : les 4 étapes, et l'étape où se corrige chaque SpotDraftIssue
+         tag_suggestions_for.dart              tags proposés selon la catégorie (listes traduites dans l'i18n)
+         pill_input_decoration.dart, dashed_border_painter.dart   champ en pilule, bordure pointillée
          pages/spot_editor_page.dart           SpotEditorPage : création (spotId null) ou édition
          pages/photo_annotation_page.dart      PhotoAnnotationPage : dessiner sur une photo du brouillon
-         widgets/                              un widget par fichier : spot_editor_form, spot_editor_layout,
-                                               editor_section, spot_title_field, spot_description_field,
-                                               spot_category_selector, spot_tags_field, spot_media_section,
-                                               draft_media_tile, add_media_tile, spot_location_section,
-                                               address_search_field, address_suggestions, location_status,
-                                               spot_editor_submit, annotation_canvas, annotation_painter,
-                                               annotation_toolbar, spot_owner_menu, delete_spot_dialog,
+         widgets/                              un widget par fichier. Assistant : spot_editor_form, spot_editor_frame,
+                                               spot_editor_header, editor_step_indicator, editor_step_dot,
+                                               spot_editor_bottom_bar, spot_editor_submit, spot_editor_step_body,
+                                               editor_step_title, editor_issue_text.
+                                               Étape 1 : spot_photos_step, draft_media_grid, reorderable_media_tile,
+                                               draft_media_tile, media_tile_button, cover_badge, add_media_tile,
+                                               photo_reorder_hint, photo_source_buttons, photo_source_button.
+                                               Étape 2 : spot_location_step, address_search_field, address_suggestions,
+                                               location_picker_panel, map_hint_pill, my_position_button, pin_address_row.
+                                               Étape 3 : spot_info_step, spot_title_field, spot_category_selector,
+                                               category_tile, spot_description_field.
+                                               Étape 4 : spot_tags_step, spot_tags_field, tag_chip, tag_suggestions,
+                                               spot_preview_card, spot_preview_photo, spot_preview_details.
+                                               Autres : annotation_*, spot_owner_menu, delete_spot_dialog,
                                                pending_spots_banner, pending_spots_sheet, pending_spot_tile…
 ```
 
@@ -268,9 +279,11 @@ presentation/
 
 ### Où vit l'état du formulaire
 
-- **Texte** (titre, description, adresse) : `TextEditingController` dans `SpotEditorForm`, validé par le `Form` (`AutovalidateMode.onUserInteraction`) : l'erreur apparaît pendant la saisie, sans notifier Riverpod à chaque lettre.
-- **Le reste** (catégorie, médias, position, tags) : `spotDraftProvider(spotId)`, un `Notifier` en `autoDispose.family`. L'argument est l'id du spot modifié, `null` pour une création : quitter le formulaire vide le brouillon, sans code de nettoyage. Chaque section n'écoute que son champ avec `.select`.
-- `draftIssuesVisibleProvider(spotId)` : les erreurs des sections sans champ de texte (photos, catégorie, lieu) n'apparaissent qu'après un premier essai d'envoi.
+- **Texte** (titre, description, adresse) : `TextEditingController` dans `SpotEditorForm`, qui survit au changement d'étape, validé par le `Form` (`AutovalidateMode.onUserInteraction`) : l'erreur apparaît pendant la saisie, sans notifier Riverpod à chaque lettre.
+- **Le reste** (catégorie, médias et leur ordre, position, tags) : `spotDraftProvider(spotId)`, un `Notifier` en `autoDispose.family`. L'argument est l'id du spot modifié, `null` pour une création : quitter le formulaire vide le brouillon, sans code de nettoyage. Chaque widget n'écoute que son champ avec `.select`.
+- **Étape affichée** : état visuel local de `SpotEditorForm` (`setState`) : l'étape courante et la plus lointaine atteinte. En création, l'indicateur n'ouvre qu'une étape déjà atteinte ; en édition, toutes.
+- `draftIssuesVisibleProvider(spotId)` : vrai après un « Continuer » ou un envoi refusé, remis à faux à chaque changement d'étape. Tant qu'il est vrai, les erreurs de l'étape affichée apparaissent, celles des champs de texte comprises (le `Form` passe en `AutovalidateMode.always`).
+- **Validation par étape** : « Continuer » calcule `SpotDraftRules.all` (ou `allOffline` pour une création hors ligne) sur le brouillon complet et ne garde que les problèmes de l'étape affichée (`EditorStep.of`) : une étape suivante incomplète ne bloque pas. L'envoi final vérifie tout et ouvre la première étape fautive (`EditorStep.firstWithIssue`). Les champs de texte d'une autre étape ne sont pas montés : ce sont les mêmes règles, appliquées au texte des contrôleurs, qui les vérifient.
 - `spotEditorControllerProvider` (`AsyncNotifier<String?>`) porte initial / loading / data / error de l'envoi ; sa valeur est l'id du spot enregistré, pour ouvrir sa fiche.
 - En édition, `editedSpotProvider(spotId)` lit le spot **une seule fois** (`watchSpot(id).first`, via `spotRepositoryProvider`) : un compteur qui change pendant la saisie ne réinitialise pas le formulaire.
 
@@ -279,19 +292,26 @@ presentation/
 - Routes : `AppRoutes.spotCreate` (`/spots/new`), `AppRoutes.spotEdit(id)` (`/spots/:spotId/edit`), et la route enfant `annotate` (`AppRoutes.spotAnnotate(spotId, index)`). **Piège** : `/spots/new` et `/spots/:spotId/edit` sont déclarées **avant** `/spots/:spotId`, sinon go_router prendrait `new` pour l'id d'un spot.
 - Entrées : le « + » de la barre de navigation de la carte (`MapNavigationBar`, qui ne connaît que la route) et le menu de la fiche.
 - `SpotEditorPage` : une seule page pour deux modes. En édition : indicateur pendant le chargement, `SpotEditorUnavailable` si le spot est introuvable ou n'est pas celui de l'utilisateur.
-- `SpotEditorLayout` : une colonne qui défile sur téléphone ; en largeur `expanded`, photos et lieu à gauche, champs à droite.
-- Après une création, la fiche **remplace** le formulaire (`pushReplacement`) ; après une édition, retour à la fiche déjà dessous. Quitter avec des modifications demande confirmation (`PopScope` + `DiscardDraftDialog`).
-- **Inversion de dépendance entre features** : la fiche (`spot`) et la carte (`map`) affichent des widgets de `spot_editor` sans l'importer. `SpotDetailPage` reçoit un `actionsBuilder` et `MapPage` un `notice` ; c'est le routeur (`core`) qui y branche `SpotOwnerMenu` et `PendingSpotsBanner`.
+- **Assistant en 4 étapes** (1 Photos, 2 Lieu, 3 Infos, 4 Tags) : `SpotEditorFrame` empile l'en-tête (`SpotEditorHeader` : fermer, titre), l'indicateur d'étapes (`EditorStepIndicator`), le contenu de l'étape (`SpotEditorStepBody`) et la barre du bas (`SpotEditorBottomBar` : « Retour », « Continuer », puis « Publier » / « Enregistrer » / « Enregistrer hors ligne » à la dernière étape). Colonne centrée de 600 px au plus : même rendu sur tablette.
+- Après une création, la fiche **remplace** le formulaire (`pushReplacement`) ; après une édition, retour à la fiche déjà dessous. Le bouton fermer demande confirmation s'il y a des modifications (`DiscardDraftDialog`) ; le retour du système (`PopScope`) revient d'abord à l'étape précédente.
+- **Inversion de dépendance entre features** : la fiche (`spot`) et la carte (`map`) affichent des widgets de `spot_editor` sans l'importer, et inversement. `SpotDetailPage` reçoit un `actionsBuilder` et `MapPage` un `notice` ; c'est le routeur (`core`) qui y branche `SpotOwnerMenu` et `PendingSpotsBanner`. De même, `SpotEditorPage` reçoit un `locationPicker` (voir « Lieu »).
 
 ### Photos et annotation
 
-- `SpotDraftNotifier.pickPhotos` ouvre l'appareil photo ou la galerie (`imagePickerProvider`), photos réduites à 1600 px à la source. Les nouvelles photos restent des chemins locaux (`LocalPhoto`) jusqu'à l'envoi.
+- `SpotDraftNotifier.pickPhotos` ouvre l'appareil photo ou la galerie (`imagePickerProvider`), photos réduites à 1600 px à la source : boutons « Appareil » et « Galerie », ou la case « Ajouter » de la grille. Les nouvelles photos restent des chemins locaux (`LocalPhoto`) jusqu'à l'envoi ; les médias déjà publiés (`ExistingMedia`, vidéo comprise via son affiche) s'affichent pareil.
+- La première photo est la couverture (grande case, badge « Couverture »). Ordre : appui long puis glisser une case sur une autre (`LongPressDraggable` + `DragTarget`, `ReorderableMediaTile`), qui appelle `SpotDraftNotifier.movePhoto(from, to)` ; au lecteur d'écran, deux actions « Avancer / Reculer la photo ».
+- Toucher une photo locale ouvre son annotation.
 - Annotation : `AnnotationCanvas` capte le doigt (`GestureDetector`) et `AnnotationPainter` (`CustomPainter`) redessine. Les points d'un trait sont stockés **en proportion de l'image** (0 à 1) : le même trait se redessine à l'écran et, à sa taille d'origine, dans le fichier final. `paintStrokes` (`annotation_renderer.dart`) est la seule fonction qui trace : écran et export ne peuvent pas diverger.
 - « Terminer » dessine photo + traits dans un `PictureRecorder`, encode en PNG (seul format que Flutter sait écrire) et remplace la photo dans le brouillon. Seule une photo locale s'annote.
 
 ### Lieu
 
-- « Utiliser ma position » : `getCurrentPositionProvider` (feature `map`), puis `ReverseGeocode` pour l'adresse. Si l'adresse ne peut pas être trouvée, la position est gardée et l'adresse reste à saisir.
+- **Carte à pin fixe** : on déplace la carte sous un pin fixé au centre. La carte vit dans `map` (`LocationPickerMap`, MapLibre vue du dessus, `buildMapStyle`), le formulaire dans `spot_editor` : aucune n'importe l'autre. Le contrat est dans `core/widgets/location_picker.dart` : `LocationPickerBuilder` (fabrique : centre initial, contrôleur, rappel `onMoved`) et `LocationPickerController` (`moveTo`, pour que le formulaire déplace la carte). `map` expose la fabrique par `locationPickerBuilderProvider` (`map/presentation/location_picker.dart`) ; le routeur la passe à `SpotEditorPage`. En test, `pumpApp` la remplace par `FakeLocationPicker`.
+- `onMoved` n'est appelé qu'après un **geste** de l'utilisateur (`CameraChangeReason.gesture`), jamais après un `moveTo` : le spot prend le centre de la carte, puis, 400 ms après le dernier arrêt (`addressSearchDelay`), `ReverseGeocode` remplace le texte de l'adresse. Si elle est introuvable (hors ligne), le champ est vidé : l'ancienne adresse ne correspond plus au pin. Le spot n'est jamais placé tout seul à l'ouverture.
+- « Ma position » : `getCurrentPositionProvider` (feature `map`), déplace la carte, puis `ReverseGeocode` pour l'adresse. Si l'adresse ne peut pas être trouvée, la position est gardée et l'adresse reste à saisir.
+- Choisir une suggestion place le spot, remplit l'adresse et déplace la carte, sans recherche inverse.
+- L'étape ne défile pas tant que l'écran est assez haut : la carte reçoit tous les gestes verticaux. Sur un écran trop bas (clavier ouvert, paysage), elle défile, avec une carte de hauteur minimale.
+- Hors ligne, les tuiles peuvent manquer, mais l'adresse tapée et « Ma position » suffisent (règles `allOffline`).
 - Recherche : `addressSuggestionsProvider((text, languageCode))`, un `FutureProvider.autoDispose.family` qui attend 400 ms avant d'appeler le serveur. Si l'utilisateur tape encore, l'écran n'écoute plus cette recherche : elle est détruite pendant l'attente et n'appelle rien. Sous 3 caractères, `SearchAddress` ne demande rien.
 - La clé du service de géocodage n'est jamais dans l'app : voir [backend-firebase.md](backend-firebase.md#cloud-functions).
 

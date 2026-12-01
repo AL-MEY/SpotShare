@@ -439,7 +439,18 @@ class Translations$spotEditor$fr {
 	/// fr: 'Enregistrer'
 	String get save => 'Enregistrer';
 
+	/// fr: 'Fermer sans enregistrer'
+	String get close => 'Fermer sans enregistrer';
+
+	/// fr: 'Retour'
+	String get back => 'Retour';
+
+	/// fr: 'Continuer'
+	String get next => 'Continuer';
+
+	late final Translations$spotEditor$steps$fr steps = Translations$spotEditor$steps$fr.internal(_root);
 	late final Translations$spotEditor$sections$fr sections = Translations$spotEditor$sections$fr.internal(_root);
+	late final Translations$spotEditor$info$fr info = Translations$spotEditor$info$fr.internal(_root);
 
 	/// fr: 'Titre'
 	String get title => 'Titre';
@@ -1018,6 +1029,21 @@ class Translations$spot$media$fr {
 	String thumbnail({required Object n}) => 'Photo ${n}';
 }
 
+// Path: spotEditor.steps
+class Translations$spotEditor$steps$fr {
+	Translations$spotEditor$steps$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Étapes'
+	String get label => 'Étapes';
+
+	/// fr: 'Étape ${n} sur ${total} : ${name}'
+	String step({required Object n, required Object total, required Object name}) => 'Étape ${n} sur ${total} : ${name}';
+}
+
 // Path: spotEditor.sections
 class Translations$spotEditor$sections$fr {
 	Translations$spotEditor$sections$fr.internal(this._root);
@@ -1040,6 +1066,18 @@ class Translations$spotEditor$sections$fr {
 
 	/// fr: 'Tags'
 	String get tags => 'Tags';
+}
+
+// Path: spotEditor.info
+class Translations$spotEditor$info$fr {
+	Translations$spotEditor$info$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Parle-nous du spot'
+	String get title => 'Parle-nous du spot';
 }
 
 // Path: spotEditor.issues
@@ -1068,8 +1106,8 @@ class Translations$spotEditor$issues$fr {
 	/// fr: '${max} caractères maximum.'
 	String addressTooLong({required Object max}) => '${max} caractères maximum.';
 
-	/// fr: 'Place le spot avec ta position ou une recherche d’adresse.'
-	String get locationMissing => 'Place le spot avec ta position ou une recherche d’adresse.';
+	/// fr: 'Déplace la carte pour placer le pin, ou cherche une adresse.'
+	String get locationMissing => 'Déplace la carte pour placer le pin, ou cherche une adresse.';
 
 	/// fr: 'Ajoute au moins une photo.'
 	String get mediaMissing => 'Ajoute au moins une photo.';
@@ -1089,6 +1127,9 @@ class Translations$spotEditor$tags$fr {
 
 	// Translations
 
+	/// fr: 'Derniers détails'
+	String get title => 'Derniers détails';
+
 	/// fr: 'Ajouter un tag'
 	String get hint => 'Ajouter un tag';
 
@@ -1098,8 +1139,13 @@ class Translations$spotEditor$tags$fr {
 	/// fr: 'Retirer le tag ${tag}'
 	String remove({required Object tag}) => 'Retirer le tag ${tag}';
 
-	/// fr: '${count} sur ${max}'
-	String counter({required Object count, required Object max}) => '${count} sur ${max}';
+	/// fr: 'Suggestions'
+	String get suggestions => 'Suggestions';
+
+	/// fr: 'Aperçu sur la carte'
+	String get preview => 'Aperçu sur la carte';
+
+	late final Translations$spotEditor$tags$suggested$fr suggested = Translations$spotEditor$tags$suggested$fr.internal(_root);
 }
 
 // Path: spotEditor.discard
@@ -1131,8 +1177,35 @@ class Translations$spotEditor$photos$fr {
 
 	// Translations
 
+	/// fr: 'Tes photos'
+	String get title => 'Tes photos';
+
+	/// fr: 'La première photo sert de couverture sur la carte.'
+	String get subtitle => 'La première photo sert de couverture sur la carte.';
+
+	/// fr: 'Couverture'
+	String get cover => 'Couverture';
+
+	/// fr: 'Appareil'
+	String get camera => 'Appareil';
+
+	/// fr: 'Galerie'
+	String get gallery => 'Galerie';
+
 	/// fr: 'Ajouter une photo'
 	String get add => 'Ajouter une photo';
+
+	/// fr: 'Ajouter'
+	String get addShort => 'Ajouter';
+
+	/// fr: 'Maintiens pour réordonner'
+	String get reorderHint => 'Maintiens pour réordonner';
+
+	/// fr: 'Avancer la photo ${n}'
+	String moveEarlier({required Object n}) => 'Avancer la photo ${n}';
+
+	/// fr: 'Reculer la photo ${n}'
+	String moveLater({required Object n}) => 'Reculer la photo ${n}';
 
 	/// fr: 'Retirer la photo ${n}'
 	String remove({required Object n}) => 'Retirer la photo ${n}';
@@ -1140,8 +1213,8 @@ class Translations$spotEditor$photos$fr {
 	/// fr: 'Annoter la photo ${n}'
 	String annotate({required Object n}) => 'Annoter la photo ${n}';
 
-	/// fr: '${count} sur ${max}'
-	String counter({required Object count, required Object max}) => '${count} sur ${max}';
+	/// fr: '${count} / ${max}'
+	String counter({required Object count, required Object max}) => '${count} / ${max}';
 
 	/// fr: 'Vidéo'
 	String get video => 'Vidéo';
@@ -1188,8 +1261,14 @@ class Translations$spotEditor$location$fr {
 
 	// Translations
 
-	/// fr: 'Utiliser ma position'
-	String get useMyPosition => 'Utiliser ma position';
+	/// fr: 'Où se trouve le spot ?'
+	String get title => 'Où se trouve le spot ?';
+
+	/// fr: 'Ma position'
+	String get useMyPosition => 'Ma position';
+
+	/// fr: 'Déplace la carte pour placer le pin'
+	String get mapHint => 'Déplace la carte pour placer le pin';
 
 	/// fr: 'Adresse'
 	String get address => 'Adresse';
@@ -1206,11 +1285,14 @@ class Translations$spotEditor$location$fr {
 	/// fr: 'Recherche indisponible, saisis l’adresse à la main.'
 	String get searchUnavailable => 'Recherche indisponible, saisis l’adresse à la main.';
 
-	/// fr: 'Position enregistrée (${latitude}, ${longitude})'
-	String positioned({required Object latitude, required Object longitude}) => 'Position enregistrée (${latitude}, ${longitude})';
+	/// fr: '${latitude}, ${longitude}'
+	String positioned({required Object latitude, required Object longitude}) => '${latitude}, ${longitude}';
 
 	/// fr: 'Aucune position pour le moment'
 	String get notPositioned => 'Aucune position pour le moment';
+
+	/// fr: 'Adresse à préciser'
+	String get noAddress => 'Adresse à préciser';
 }
 
 // Path: spotEditor.menu
@@ -1367,6 +1449,51 @@ class Translations$spot$composer$ratingLabels$fr {
 
 	/// fr: 'Excellent'
 	String get excellent => 'Excellent';
+}
+
+// Path: spotEditor.tags.suggested
+class Translations$spotEditor$tags$suggested$fr {
+	Translations$spotEditor$tags$suggested$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+	List<String> get cafe => [
+		'cosy',
+		'terrasse',
+		'brunch',
+		'wifi',
+	];
+	List<String> get viewpoint => [
+		'panorama',
+		'coucher-de-soleil',
+		'photo',
+		'balade',
+	];
+	List<String> get streetArt => [
+		'fresque',
+		'graffiti',
+		'photo',
+		'urbain',
+	];
+	List<String> get restaurant => [
+		'terrasse',
+		'en-famille',
+		'végétarien',
+		'pas-cher',
+	];
+	List<String> get park => [
+		'nature',
+		'balade',
+		'pique-nique',
+		'calme',
+	];
+	List<String> get other => [
+		'nature',
+		'balade',
+		'photo',
+		'insolite',
+	];
 }
 
 /// The flat map containing all translations for locale <fr>.
@@ -1581,11 +1708,17 @@ extension on Translations {
 			'spotEditor.editTitle' => 'Modifier le spot',
 			'spotEditor.publish' => 'Publier',
 			'spotEditor.save' => 'Enregistrer',
+			'spotEditor.close' => 'Fermer sans enregistrer',
+			'spotEditor.back' => 'Retour',
+			'spotEditor.next' => 'Continuer',
+			'spotEditor.steps.label' => 'Étapes',
+			'spotEditor.steps.step' => ({required Object n, required Object total, required Object name}) => 'Étape ${n} sur ${total} : ${name}',
 			'spotEditor.sections.photos' => 'Photos',
 			'spotEditor.sections.info' => 'Infos',
 			'spotEditor.sections.category' => 'Catégorie',
 			'spotEditor.sections.location' => 'Lieu',
 			'spotEditor.sections.tags' => 'Tags',
+			'spotEditor.info.title' => 'Parle-nous du spot',
 			'spotEditor.title' => 'Titre',
 			'spotEditor.titleHint' => 'Le nom du lieu',
 			'spotEditor.description' => 'Description',
@@ -1596,22 +1729,57 @@ extension on Translations {
 			'spotEditor.issues.categoryMissing' => 'Choisis une catégorie.',
 			'spotEditor.issues.addressMissing' => 'Indique l’adresse du lieu.',
 			'spotEditor.issues.addressTooLong' => ({required Object max}) => '${max} caractères maximum.',
-			'spotEditor.issues.locationMissing' => 'Place le spot avec ta position ou une recherche d’adresse.',
+			'spotEditor.issues.locationMissing' => 'Déplace la carte pour placer le pin, ou cherche une adresse.',
 			'spotEditor.issues.mediaMissing' => 'Ajoute au moins une photo.',
 			'spotEditor.issues.tooManyMedia' => ({required Object max}) => '${max} photos maximum.',
 			'spotEditor.issues.tooManyTags' => ({required Object max}) => '${max} tags maximum.',
+			'spotEditor.tags.title' => 'Derniers détails',
 			'spotEditor.tags.hint' => 'Ajouter un tag',
 			'spotEditor.tags.add' => 'Ajouter le tag',
 			'spotEditor.tags.remove' => ({required Object tag}) => 'Retirer le tag ${tag}',
-			'spotEditor.tags.counter' => ({required Object count, required Object max}) => '${count} sur ${max}',
+			'spotEditor.tags.suggestions' => 'Suggestions',
+			'spotEditor.tags.preview' => 'Aperçu sur la carte',
+			'spotEditor.tags.suggested.cafe.0' => 'cosy',
+			'spotEditor.tags.suggested.cafe.1' => 'terrasse',
+			'spotEditor.tags.suggested.cafe.2' => 'brunch',
+			'spotEditor.tags.suggested.cafe.3' => 'wifi',
+			'spotEditor.tags.suggested.viewpoint.0' => 'panorama',
+			'spotEditor.tags.suggested.viewpoint.1' => 'coucher-de-soleil',
+			'spotEditor.tags.suggested.viewpoint.2' => 'photo',
+			'spotEditor.tags.suggested.viewpoint.3' => 'balade',
+			'spotEditor.tags.suggested.streetArt.0' => 'fresque',
+			'spotEditor.tags.suggested.streetArt.1' => 'graffiti',
+			'spotEditor.tags.suggested.streetArt.2' => 'photo',
+			'spotEditor.tags.suggested.streetArt.3' => 'urbain',
+			'spotEditor.tags.suggested.restaurant.0' => 'terrasse',
+			'spotEditor.tags.suggested.restaurant.1' => 'en-famille',
+			'spotEditor.tags.suggested.restaurant.2' => 'végétarien',
+			'spotEditor.tags.suggested.restaurant.3' => 'pas-cher',
+			'spotEditor.tags.suggested.park.0' => 'nature',
+			'spotEditor.tags.suggested.park.1' => 'balade',
+			'spotEditor.tags.suggested.park.2' => 'pique-nique',
+			'spotEditor.tags.suggested.park.3' => 'calme',
+			'spotEditor.tags.suggested.other.0' => 'nature',
+			'spotEditor.tags.suggested.other.1' => 'balade',
+			'spotEditor.tags.suggested.other.2' => 'photo',
+			'spotEditor.tags.suggested.other.3' => 'insolite',
 			'spotEditor.discard.title' => 'Quitter sans enregistrer ?',
 			'spotEditor.discard.message' => 'Tes modifications seront perdues.',
 			'spotEditor.discard.confirm' => 'Quitter',
 			'spotEditor.discard.cancel' => 'Rester',
+			'spotEditor.photos.title' => 'Tes photos',
+			'spotEditor.photos.subtitle' => 'La première photo sert de couverture sur la carte.',
+			'spotEditor.photos.cover' => 'Couverture',
+			'spotEditor.photos.camera' => 'Appareil',
+			'spotEditor.photos.gallery' => 'Galerie',
 			'spotEditor.photos.add' => 'Ajouter une photo',
+			'spotEditor.photos.addShort' => 'Ajouter',
+			'spotEditor.photos.reorderHint' => 'Maintiens pour réordonner',
+			'spotEditor.photos.moveEarlier' => ({required Object n}) => 'Avancer la photo ${n}',
+			'spotEditor.photos.moveLater' => ({required Object n}) => 'Reculer la photo ${n}',
 			'spotEditor.photos.remove' => ({required Object n}) => 'Retirer la photo ${n}',
 			'spotEditor.photos.annotate' => ({required Object n}) => 'Annoter la photo ${n}',
-			'spotEditor.photos.counter' => ({required Object count, required Object max}) => '${count} sur ${max}',
+			'spotEditor.photos.counter' => ({required Object count, required Object max}) => '${count} / ${max}',
 			'spotEditor.photos.video' => 'Vidéo',
 			'spotEditor.photos.unreadable' => 'Aperçu indisponible',
 			'spotEditor.annotation.title' => 'Annoter',
@@ -1621,14 +1789,17 @@ extension on Translations {
 			'spotEditor.annotation.clear' => 'Tout effacer',
 			'spotEditor.annotation.color' => ({required Object n}) => 'Couleur ${n}',
 			'spotEditor.annotation.canvas' => 'Photo à annoter',
-			'spotEditor.location.useMyPosition' => 'Utiliser ma position',
+			'spotEditor.location.title' => 'Où se trouve le spot ?',
+			'spotEditor.location.useMyPosition' => 'Ma position',
+			'spotEditor.location.mapHint' => 'Déplace la carte pour placer le pin',
 			'spotEditor.location.address' => 'Adresse',
 			'spotEditor.location.addressHint' => 'Cherche une adresse ou saisis-la',
 			'spotEditor.location.searching' => 'Recherche…',
 			'spotEditor.location.noSuggestion' => 'Aucune adresse trouvée.',
 			'spotEditor.location.searchUnavailable' => 'Recherche indisponible, saisis l’adresse à la main.',
-			'spotEditor.location.positioned' => ({required Object latitude, required Object longitude}) => 'Position enregistrée (${latitude}, ${longitude})',
+			'spotEditor.location.positioned' => ({required Object latitude, required Object longitude}) => '${latitude}, ${longitude}',
 			'spotEditor.location.notPositioned' => 'Aucune position pour le moment',
+			'spotEditor.location.noAddress' => 'Adresse à préciser',
 			'spotEditor.menu.tooltip' => 'Actions sur le spot',
 			'spotEditor.menu.edit' => 'Modifier',
 			'spotEditor.menu.delete' => 'Supprimer',

@@ -80,6 +80,39 @@ void main() {
     expect(draft().media, const [LocalPhoto('/b.jpg')]);
   });
 
+  test('movePhoto déplace une photo, la couverture comprise', () {
+    notifier().addPhotos(['/a.jpg', '/b.jpg', '/c.jpg']);
+
+    notifier().movePhoto(2, 0);
+
+    expect(draft().media, const [
+      LocalPhoto('/c.jpg'),
+      LocalPhoto('/a.jpg'),
+      LocalPhoto('/b.jpg'),
+    ]);
+  });
+
+  test('movePhoto vers la fin décale les photos suivantes', () {
+    notifier().addPhotos(['/a.jpg', '/b.jpg', '/c.jpg']);
+
+    notifier().movePhoto(0, 2);
+
+    expect(draft().media, const [
+      LocalPhoto('/b.jpg'),
+      LocalPhoto('/c.jpg'),
+      LocalPhoto('/a.jpg'),
+    ]);
+  });
+
+  test('movePhoto ignore une position hors de la liste', () {
+    notifier().addPhotos(['/a.jpg', '/b.jpg']);
+
+    notifier().movePhoto(0, 5);
+    notifier().movePhoto(-1, 0);
+
+    expect(draft().media, const [LocalPhoto('/a.jpg'), LocalPhoto('/b.jpg')]);
+  });
+
   test('replaceMedia met la photo annotée à la place de l\'originale', () {
     notifier().addPhotos(['/a.jpg', '/b.jpg']);
 

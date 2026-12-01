@@ -136,6 +136,14 @@ class SpotDraftNotifier extends Notifier<SpotDraft> {
     ],
   );
 
+  void movePhoto(int from, int to) {
+    final media = [...state.media];
+    if (from == to || from < 0 || to < 0) return;
+    if (from >= media.length || to >= media.length) return;
+    media.insert(to, media.removeAt(from));
+    state = state.copyWith(media: media);
+  }
+
   // Après annotation : la photo dessinée prend la place de l'originale.
   void replaceMedia(DraftMedia old, String newPath) => state = state.copyWith(
     media: [for (final m in state.media) m == old ? LocalPhoto(newPath) : m],
@@ -175,6 +183,8 @@ class DraftIssuesVisible extends Notifier<bool> {
   bool build() => false;
 
   void show() => state = true;
+
+  void hide() => state = false;
 }
 
 final spotEditorControllerProvider =

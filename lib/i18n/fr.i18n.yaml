@@ -264,12 +264,20 @@ spotEditor:
   editTitle: Modifier le spot
   publish: Publier
   save: Enregistrer
+  close: Fermer sans enregistrer
+  back: Retour
+  next: Continuer
+  steps:
+    label: Étapes
+    step: "Étape ${n} sur ${total} : ${name}"
   sections:
     photos: Photos
     info: Infos
     category: Catégorie
     location: Lieu
     tags: Tags
+  info:
+    title: Parle-nous du spot
   title: Titre
   titleHint: Le nom du lieu
   description: Description
@@ -281,25 +289,43 @@ spotEditor:
     categoryMissing: Choisis une catégorie.
     addressMissing: Indique l’adresse du lieu.
     addressTooLong: ${max} caractères maximum.
-    locationMissing: Place le spot avec ta position ou une recherche d’adresse.
+    locationMissing: Déplace la carte pour placer le pin, ou cherche une adresse.
     mediaMissing: Ajoute au moins une photo.
     tooManyMedia: ${max} photos maximum.
     tooManyTags: ${max} tags maximum.
   tags:
+    title: Derniers détails
     hint: Ajouter un tag
     add: Ajouter le tag
     remove: Retirer le tag ${tag}
-    counter: ${count} sur ${max}
+    suggestions: Suggestions
+    preview: Aperçu sur la carte
+    suggested:
+      cafe: [cosy, terrasse, brunch, wifi]
+      viewpoint: [panorama, coucher-de-soleil, photo, balade]
+      streetArt: [fresque, graffiti, photo, urbain]
+      restaurant: [terrasse, en-famille, végétarien, pas-cher]
+      park: [nature, balade, pique-nique, calme]
+      other: [nature, balade, photo, insolite]
   discard:
     title: Quitter sans enregistrer ?
     message: Tes modifications seront perdues.
     confirm: Quitter
     cancel: Rester
   photos:
+    title: Tes photos
+    subtitle: La première photo sert de couverture sur la carte.
+    cover: Couverture
+    camera: Appareil
+    gallery: Galerie
     add: Ajouter une photo
+    addShort: Ajouter
+    reorderHint: Maintiens pour réordonner
+    moveEarlier: Avancer la photo ${n}
+    moveLater: Reculer la photo ${n}
     remove: Retirer la photo ${n}
     annotate: Annoter la photo ${n}
-    counter: ${count} sur ${max}
+    counter: ${count} / ${max}
     video: Vidéo
     unreadable: Aperçu indisponible
   annotation:
@@ -311,14 +337,17 @@ spotEditor:
     color: Couleur ${n}
     canvas: Photo à annoter
   location:
-    useMyPosition: Utiliser ma position
+    title: Où se trouve le spot ?
+    useMyPosition: Ma position
+    mapHint: Déplace la carte pour placer le pin
     address: Adresse
     addressHint: Cherche une adresse ou saisis-la
     searching: Recherche…
     noSuggestion: Aucune adresse trouvée.
     searchUnavailable: Recherche indisponible, saisis l’adresse à la main.
-    positioned: Position enregistrée (${latitude}, ${longitude})
+    positioned: ${latitude}, ${longitude}
     notPositioned: Aucune position pour le moment
+    noAddress: Adresse à préciser
   menu:
     tooltip: Actions sur le spot
     edit: Modifier
