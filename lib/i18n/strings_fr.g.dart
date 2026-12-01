@@ -42,7 +42,6 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 
 	// Translations
 	late final Translations$app$fr app = Translations$app$fr.internal(_root);
-	late final Translations$home$fr home = Translations$home$fr.internal(_root);
 	late final Translations$welcome$fr welcome = Translations$welcome$fr.internal(_root);
 	late final Translations$auth$fr auth = Translations$auth$fr.internal(_root);
 	late final Translations$login$fr login = Translations$login$fr.internal(_root);
@@ -51,6 +50,8 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$onboarding$fr onboarding = Translations$onboarding$fr.internal(_root);
 	late final Translations$profile$fr profile = Translations$profile$fr.internal(_root);
 	late final Translations$errors$fr errors = Translations$errors$fr.internal(_root);
+	late final Translations$map$fr map = Translations$map$fr.internal(_root);
+	late final Translations$spot$fr spot = Translations$spot$fr.internal(_root);
 }
 
 // Path: app
@@ -63,24 +64,6 @@ class Translations$app$fr {
 
 	/// fr: 'SpotShare'
 	String get title => 'SpotShare';
-}
-
-// Path: home
-class Translations$home$fr {
-	Translations$home$fr.internal(this._root);
-
-	final Translations _root; // ignore: unused_field
-
-	// Translations
-
-	/// fr: 'Bienvenue sur SpotShare'
-	String get welcome => 'Bienvenue sur SpotShare';
-
-	/// fr: 'Partage tes meilleurs spots'
-	String get subtitle => 'Partage tes meilleurs spots';
-
-	/// fr: 'Se déconnecter'
-	String get signOut => 'Se déconnecter';
 }
 
 // Path: welcome
@@ -265,6 +248,8 @@ class Translations$errors$fr {
 	late final Translations$errors$invalidCredentials$fr invalidCredentials = Translations$errors$invalidCredentials$fr.internal(_root);
 	late final Translations$errors$emailAlreadyUsed$fr emailAlreadyUsed = Translations$errors$emailAlreadyUsed$fr.internal(_root);
 	late final Translations$errors$weakPassword$fr weakPassword = Translations$errors$weakPassword$fr.internal(_root);
+	late final Translations$errors$locationDenied$fr locationDenied = Translations$errors$locationDenied$fr.internal(_root);
+	late final Translations$errors$locationUnavailable$fr locationUnavailable = Translations$errors$locationUnavailable$fr.internal(_root);
 	late final Translations$errors$unknown$fr unknown = Translations$errors$unknown$fr.internal(_root);
 
 	/// fr: 'Réessayer'
@@ -275,6 +260,124 @@ class Translations$errors$fr {
 
 	/// fr: 'Retour à l’accueil'
 	String get backHome => 'Retour à l’accueil';
+}
+
+// Path: map
+class Translations$map$fr {
+	Translations$map$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Rechercher un spot, un tag…'
+	String get searchHint => 'Rechercher un spot, un tag…';
+
+	/// fr: 'Tous'
+	String get all => 'Tous';
+
+	/// fr: 'Recentrer sur ma position'
+	String get recenter => 'Recentrer sur ma position';
+
+	/// fr: '2D'
+	String get view2d => '2D';
+
+	/// fr: '3D'
+	String get view3d => '3D';
+
+	/// fr: 'Passer en vue 2D'
+	String get switchTo2d => 'Passer en vue 2D';
+
+	/// fr: 'Passer en vue 3D'
+	String get switchTo3d => 'Passer en vue 3D';
+
+	/// fr: 'Mon profil'
+	String get profile => 'Mon profil';
+
+	/// fr: '(zero) {Aucun spot autour de toi} (one) {${n} spot autour de toi} (other) {${n} spots autour de toi}'
+	String nearbyCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		zero: 'Aucun spot autour de toi',
+		one: '${n} spot autour de toi',
+		other: '${n} spots autour de toi',
+	);
+
+	/// fr: '(zero) {Aucun spot dans cette zone} (one) {${n} spot dans cette zone} (other) {${n} spots dans cette zone}'
+	String areaCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		zero: 'Aucun spot dans cette zone',
+		one: '${n} spot dans cette zone',
+		other: '${n} spots dans cette zone',
+	);
+
+	/// fr: 'Aucun spot ne correspond à ta recherche.'
+	String get noMatch => 'Aucun spot ne correspond à ta recherche.';
+
+	/// fr: '(one) {${n} spot regroupé} (other) {${n} spots regroupés}'
+	String cluster({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} spot regroupé',
+		other: '${n} spots regroupés',
+	);
+
+	/// fr: '${n} m'
+	String meters({required Object n}) => '${n} m';
+
+	/// fr: '${n} km'
+	String kilometers({required Object n}) => '${n} km';
+
+	/// fr: 'Carte centrée sur Paris en attendant ta position.'
+	String get defaultCenter => 'Carte centrée sur Paris en attendant ta position.';
+
+	/// fr: 'Voir la liste'
+	String get expandList => 'Voir la liste';
+
+	/// fr: 'Réduire la liste'
+	String get collapseList => 'Réduire la liste';
+}
+
+// Path: spot
+class Translations$spot$fr {
+	Translations$spot$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+	late final Translations$spot$category$fr category = Translations$spot$category$fr.internal(_root);
+
+	/// fr: 'Pas encore de note'
+	String get noRating => 'Pas encore de note';
+
+	/// fr: '(one) {${n} avis} (other) {${n} avis}'
+	String ratingCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} avis',
+		other: '${n} avis',
+	);
+
+	/// fr: 'Par ${name}'
+	String by({required Object name}) => 'Par ${name}';
+
+	/// fr: 'Auteur inconnu'
+	String get unknownAuthor => 'Auteur inconnu';
+
+	/// fr: 'Copier l’adresse'
+	String get copyAddress => 'Copier l’adresse';
+
+	/// fr: 'Adresse copiée'
+	String get addressCopied => 'Adresse copiée';
+
+	/// fr: 'Lire la suite'
+	String get readMore => 'Lire la suite';
+
+	/// fr: 'Réduire'
+	String get readLess => 'Réduire';
+
+	/// fr: '(one) {Donner ${n} étoile} (other) {Donner ${n} étoiles}'
+	String rateTooltip({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'Donner ${n} étoile',
+		other: 'Donner ${n} étoiles',
+	);
+
+	late final Translations$spot$relativeTime$fr relativeTime = Translations$spot$relativeTime$fr.internal(_root);
+	late final Translations$spot$reviews$fr reviews = Translations$spot$reviews$fr.internal(_root);
+	late final Translations$spot$media$fr media = Translations$spot$media$fr.internal(_root);
 }
 
 // Path: errors.network
@@ -382,6 +485,36 @@ class Translations$errors$weakPassword$fr {
 	String get message => 'Choisis un mot de passe plus long.';
 }
 
+// Path: errors.locationDenied
+class Translations$errors$locationDenied$fr {
+	Translations$errors$locationDenied$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Localisation refusée'
+	String get title => 'Localisation refusée';
+
+	/// fr: 'Autorise la localisation pour voir les spots autour de toi.'
+	String get message => 'Autorise la localisation pour voir les spots autour de toi.';
+}
+
+// Path: errors.locationUnavailable
+class Translations$errors$locationUnavailable$fr {
+	Translations$errors$locationUnavailable$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Position introuvable'
+	String get title => 'Position introuvable';
+
+	/// fr: 'Impossible d’obtenir ta position. Vérifie que la localisation est activée.'
+	String get message => 'Impossible d’obtenir ta position. Vérifie que la localisation est activée.';
+}
+
 // Path: errors.unknown
 class Translations$errors$unknown$fr {
 	Translations$errors$unknown$fr.internal(this._root);
@@ -397,6 +530,183 @@ class Translations$errors$unknown$fr {
 	String get message => 'Une erreur est survenue. Réessaie.';
 }
 
+// Path: spot.category
+class Translations$spot$category$fr {
+	Translations$spot$category$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Café'
+	String get cafe => 'Café';
+
+	/// fr: 'Point de vue'
+	String get viewpoint => 'Point de vue';
+
+	/// fr: 'Street art'
+	String get streetArt => 'Street art';
+
+	/// fr: 'Restaurant'
+	String get restaurant => 'Restaurant';
+
+	/// fr: 'Parc'
+	String get park => 'Parc';
+
+	/// fr: 'Autre'
+	String get other => 'Autre';
+}
+
+// Path: spot.relativeTime
+class Translations$spot$relativeTime$fr {
+	Translations$spot$relativeTime$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'À l’instant'
+	String get justNow => 'À l’instant';
+
+	/// fr: '(one) {Il y a ${n} minute} (other) {Il y a ${n} minutes}'
+	String minutesAgo({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'Il y a ${n} minute',
+		other: 'Il y a ${n} minutes',
+	);
+
+	/// fr: '(one) {Il y a ${n} heure} (other) {Il y a ${n} heures}'
+	String hoursAgo({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'Il y a ${n} heure',
+		other: 'Il y a ${n} heures',
+	);
+
+	/// fr: '(one) {Il y a ${n} jour} (other) {Il y a ${n} jours}'
+	String daysAgo({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'Il y a ${n} jour',
+		other: 'Il y a ${n} jours',
+	);
+}
+
+// Path: spot.reviews
+class Translations$spot$reviews$fr {
+	Translations$spot$reviews$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Avis (${n})'
+	String title({required Object n}) => 'Avis (${n})';
+
+	/// fr: 'Ton avis'
+	String get yourReview => 'Ton avis';
+
+	/// fr: 'Ajoute un message (facultatif)'
+	String get messageHint => 'Ajoute un message (facultatif)';
+
+	/// fr: 'Publier'
+	String get publish => 'Publier';
+
+	/// fr: 'Mettre à jour'
+	String get update => 'Mettre à jour';
+
+	/// fr: 'Modifier'
+	String get edit => 'Modifier';
+
+	/// fr: 'Annuler'
+	String get cancel => 'Annuler';
+
+	/// fr: 'Supprimer'
+	String get delete => 'Supprimer';
+
+	/// fr: 'Supprimer ton avis ?'
+	String get deleteTitle => 'Supprimer ton avis ?';
+
+	/// fr: 'Les réponses à ton avis seront aussi supprimées.'
+	String get deleteMessage => 'Les réponses à ton avis seront aussi supprimées.';
+
+	/// fr: '(modifié)'
+	String get edited => '(modifié)';
+
+	/// fr: '${max} caractères maximum.'
+	String tooLong({required Object max}) => '${max} caractères maximum.';
+
+	/// fr: 'C’est ton spot : tu ne peux pas lui donner d’avis, mais tu peux répondre aux avis.'
+	String get ownSpot => 'C’est ton spot : tu ne peux pas lui donner d’avis, mais tu peux répondre aux avis.';
+
+	/// fr: 'Aucun avis pour le moment. Donne le premier !'
+	String get none => 'Aucun avis pour le moment. Donne le premier !';
+
+	/// fr: 'Aucun avis pour le moment.'
+	String get noneForAuthor => 'Aucun avis pour le moment.';
+
+	/// fr: 'Connexion requise pour cette action.'
+	String get offlineAction => 'Connexion requise pour cette action.';
+
+	/// fr: 'Voir plus d’avis'
+	String get showMore => 'Voir plus d’avis';
+
+	/// fr: 'Répondre'
+	String get reply => 'Répondre';
+
+	/// fr: '(one) {Voir la réponse} (other) {Voir les ${n} réponses}'
+	String showReplies({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'Voir la réponse',
+		other: 'Voir les ${n} réponses',
+	);
+
+	/// fr: 'Masquer les réponses'
+	String get hideReplies => 'Masquer les réponses';
+
+	/// fr: 'Ta réponse'
+	String get replyHint => 'Ta réponse';
+
+	/// fr: 'Envoyer'
+	String get send => 'Envoyer';
+
+	/// fr: 'Écris quelque chose avant d’envoyer.'
+	String get replyEmpty => 'Écris quelque chose avant d’envoyer.';
+
+	/// fr: 'Voir plus de réponses'
+	String get showMoreReplies => 'Voir plus de réponses';
+
+	/// fr: 'Supprimer la réponse ?'
+	String get deleteReplyTitle => 'Supprimer la réponse ?';
+
+	/// fr: 'Cette action est définitive.'
+	String get deleteReplyMessage => 'Cette action est définitive.';
+}
+
+// Path: spot.media
+class Translations$spot$media$fr {
+	Translations$spot$media$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: '${current} sur ${total}'
+	String position({required Object current, required Object total}) => '${current} sur ${total}';
+
+	/// fr: 'Lire la vidéo'
+	String get play => 'Lire la vidéo';
+
+	/// fr: 'Mettre en pause'
+	String get pause => 'Mettre en pause';
+
+	/// fr: 'Couper le son'
+	String get mute => 'Couper le son';
+
+	/// fr: 'Activer le son'
+	String get unmute => 'Activer le son';
+
+	/// fr: 'Impossible de lire cette vidéo.'
+	String get videoError => 'Impossible de lire cette vidéo.';
+
+	/// fr: 'Fermer'
+	String get close => 'Fermer';
+}
+
 /// The flat map containing all translations for locale <fr>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -406,9 +716,6 @@ extension on Translations {
 	dynamic _flatMapFunction(String path) {
 		return switch (path) {
 			'app.title' => 'SpotShare',
-			'home.welcome' => 'Bienvenue sur SpotShare',
-			'home.subtitle' => 'Partage tes meilleurs spots',
-			'home.signOut' => 'Se déconnecter',
 			'welcome.tagline' => 'Partage tes meilleurs spots',
 			'welcome.start' => 'Commencer',
 			'welcome.alreadyHaveAccount' => 'J’ai déjà un compte',
@@ -458,11 +765,84 @@ extension on Translations {
 			'errors.emailAlreadyUsed.message' => 'Un compte existe déjà avec cet e-mail. Connecte-toi.',
 			'errors.weakPassword.title' => 'Mot de passe trop faible',
 			'errors.weakPassword.message' => 'Choisis un mot de passe plus long.',
+			'errors.locationDenied.title' => 'Localisation refusée',
+			'errors.locationDenied.message' => 'Autorise la localisation pour voir les spots autour de toi.',
+			'errors.locationUnavailable.title' => 'Position introuvable',
+			'errors.locationUnavailable.message' => 'Impossible d’obtenir ta position. Vérifie que la localisation est activée.',
 			'errors.unknown.title' => 'Oups',
 			'errors.unknown.message' => 'Une erreur est survenue. Réessaie.',
 			'errors.retry' => 'Réessayer',
 			'errors.close' => 'Fermer',
 			'errors.backHome' => 'Retour à l’accueil',
+			'map.searchHint' => 'Rechercher un spot, un tag…',
+			'map.all' => 'Tous',
+			'map.recenter' => 'Recentrer sur ma position',
+			'map.view2d' => '2D',
+			'map.view3d' => '3D',
+			'map.switchTo2d' => 'Passer en vue 2D',
+			'map.switchTo3d' => 'Passer en vue 3D',
+			'map.profile' => 'Mon profil',
+			'map.nearbyCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, zero: 'Aucun spot autour de toi', one: '${n} spot autour de toi', other: '${n} spots autour de toi', ), 
+			'map.areaCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, zero: 'Aucun spot dans cette zone', one: '${n} spot dans cette zone', other: '${n} spots dans cette zone', ), 
+			'map.noMatch' => 'Aucun spot ne correspond à ta recherche.',
+			'map.cluster' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} spot regroupé', other: '${n} spots regroupés', ), 
+			'map.meters' => ({required Object n}) => '${n} m',
+			'map.kilometers' => ({required Object n}) => '${n} km',
+			'map.defaultCenter' => 'Carte centrée sur Paris en attendant ta position.',
+			'map.expandList' => 'Voir la liste',
+			'map.collapseList' => 'Réduire la liste',
+			'spot.category.cafe' => 'Café',
+			'spot.category.viewpoint' => 'Point de vue',
+			'spot.category.streetArt' => 'Street art',
+			'spot.category.restaurant' => 'Restaurant',
+			'spot.category.park' => 'Parc',
+			'spot.category.other' => 'Autre',
+			'spot.noRating' => 'Pas encore de note',
+			'spot.ratingCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} avis', other: '${n} avis', ), 
+			'spot.by' => ({required Object name}) => 'Par ${name}',
+			'spot.unknownAuthor' => 'Auteur inconnu',
+			'spot.copyAddress' => 'Copier l’adresse',
+			'spot.addressCopied' => 'Adresse copiée',
+			'spot.readMore' => 'Lire la suite',
+			'spot.readLess' => 'Réduire',
+			'spot.rateTooltip' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Donner ${n} étoile', other: 'Donner ${n} étoiles', ), 
+			'spot.relativeTime.justNow' => 'À l’instant',
+			'spot.relativeTime.minutesAgo' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Il y a ${n} minute', other: 'Il y a ${n} minutes', ), 
+			'spot.relativeTime.hoursAgo' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Il y a ${n} heure', other: 'Il y a ${n} heures', ), 
+			'spot.relativeTime.daysAgo' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Il y a ${n} jour', other: 'Il y a ${n} jours', ), 
+			'spot.reviews.title' => ({required Object n}) => 'Avis (${n})',
+			'spot.reviews.yourReview' => 'Ton avis',
+			'spot.reviews.messageHint' => 'Ajoute un message (facultatif)',
+			'spot.reviews.publish' => 'Publier',
+			'spot.reviews.update' => 'Mettre à jour',
+			'spot.reviews.edit' => 'Modifier',
+			'spot.reviews.cancel' => 'Annuler',
+			'spot.reviews.delete' => 'Supprimer',
+			'spot.reviews.deleteTitle' => 'Supprimer ton avis ?',
+			'spot.reviews.deleteMessage' => 'Les réponses à ton avis seront aussi supprimées.',
+			'spot.reviews.edited' => '(modifié)',
+			'spot.reviews.tooLong' => ({required Object max}) => '${max} caractères maximum.',
+			'spot.reviews.ownSpot' => 'C’est ton spot : tu ne peux pas lui donner d’avis, mais tu peux répondre aux avis.',
+			'spot.reviews.none' => 'Aucun avis pour le moment. Donne le premier !',
+			'spot.reviews.noneForAuthor' => 'Aucun avis pour le moment.',
+			'spot.reviews.offlineAction' => 'Connexion requise pour cette action.',
+			'spot.reviews.showMore' => 'Voir plus d’avis',
+			'spot.reviews.reply' => 'Répondre',
+			'spot.reviews.showReplies' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Voir la réponse', other: 'Voir les ${n} réponses', ), 
+			'spot.reviews.hideReplies' => 'Masquer les réponses',
+			'spot.reviews.replyHint' => 'Ta réponse',
+			'spot.reviews.send' => 'Envoyer',
+			'spot.reviews.replyEmpty' => 'Écris quelque chose avant d’envoyer.',
+			'spot.reviews.showMoreReplies' => 'Voir plus de réponses',
+			'spot.reviews.deleteReplyTitle' => 'Supprimer la réponse ?',
+			'spot.reviews.deleteReplyMessage' => 'Cette action est définitive.',
+			'spot.media.position' => ({required Object current, required Object total}) => '${current} sur ${total}',
+			'spot.media.play' => 'Lire la vidéo',
+			'spot.media.pause' => 'Mettre en pause',
+			'spot.media.mute' => 'Couper le son',
+			'spot.media.unmute' => 'Activer le son',
+			'spot.media.videoError' => 'Impossible de lire cette vidéo.',
+			'spot.media.close' => 'Fermer',
 			_ => null,
 		};
 	}

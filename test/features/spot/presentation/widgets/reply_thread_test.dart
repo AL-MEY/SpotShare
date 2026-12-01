@@ -1,0 +1,276 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:spotshare/core/error/failure.dart';
+import 'package:spotshare/core/network/connectivity_provider.dart';
+import 'package:spotshare/core/theme/app_theme_impl.dart';
+import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
+import 'package:spotshare/features/spot/domain/entities/spot_review.dart';
+import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
+import 'package:spotshare/features/spot/presentation/widgets/reply_composer.dart';
+import 'package:spotshare/features/spot/presentation/widgets/reply_tile.dart';
+import 'package:spotshare/features/spot/presentation/widgets/review_list.dart';
+import 'package:spotshare/i18n/strings.g.dart';
+
+import '../../../../helpers/fake_auth_repository.dart';
+import '../../../../helpers/fake_connectivity.dart';
+import '../../../../helpers/fake_review_repository.dart';
+import '../../../../helpers/fake_spot_author_repository.dart';
+import '../../../../helpers/fake_spot_repository.dart';
+import '../../../../helpers/spot_fixtures.dart';
+
+void main() {
+  late FakeReviewRepository reviews;
+
+  Future<void> pumpList(
+    WidgetTester tester, {
+    required List<SpotReview> initial,
+    bool online = true,
+    bool unknownAuthor = false,
+  }) async {
+    reviews = FakeReviewRepository(initial)..emitMyReview(null);
+    final spots = FakeSpotRepository(spot: buildSpot());
+    final auth = FakeAuthRepository(FakeAuthRepository.user);
+    final authors = FakeSpotAuthorRepository(
+      unknownAuthor ? null : FakeSpotAuthorRepository.author,
+    );
+    addTearDown(reviews.dispose);
+    addTearDown(spots.dispose);
+    addTearDown(auth.dispose);
+    addTearDown(authors.dispose);
+    await tester.runAsync(() => LocaleSettings.setLocale(AppLocale.fr));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(auth),
+          spotRepositoryProvider.overrideWithValue(spots),
+          reviewRepositoryProvider.overrideWithValue(reviews),
+          spotAuthorRepositoryProvider.overrideWithValue(authors),
+          connectivityProvider.overrideWithValue(
+            FakeConnectivity(online: online),
+          ),
+        ],
+        child: TranslationProvider(
+          child: MaterialApp(
+            theme: lightTheme,
+            locale: const Locale('fr'),
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            home: const Scaffold(
+              body: CustomScrollView(slivers: [ReviewList(spotId: spotId)]),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> openThread(
+    WidgetTester tester, [
+    String label = 'Répondre',
+  ]) async {
+    await tester.tap(find.text(label).first);
+    await tester.pumpAndSettle();
+  }
+
+  Finder field([int index = 0]) => find
+      .descendant(
+        of: find.byType(ReplyComposer),
+        matching: find.byType(TextField),
+      )
+      .at(index);
+
+  Finder send([int index = 0]) => find.byType(FilledButton).at(index);
+
+  testWidgets('déplier affiche les réponses du plus ancien au plus récent', (
+    tester,
+  ) async {
+    await pumpList(tester, initial: [buildReview(replyCount: 2)]);
+    reviews.emitReplies('other', [
+      buildReply(id: '1', text: 'Première'),
+      buildReply(id: '2', text: 'Seconde'),
+    ]);
+
+    await openThread(tester, 'Voir les 2 réponses');
+
+    expect(find.byType(ReplyTile), findsNWidgets(2));
+    expect(
+      tester.getTopLeft(find.text('Première')).dy,
+      lessThan(tester.getTopLeft(find.text('Seconde')).dy),
+    );
+  });
+
+  testWidgets('répondre «  Oui  » envoie Oui puis vide le champ', (
+    tester,
+  ) async {
+    await pumpList(tester, initial: [buildReview()]);
+    await openThread(tester);
+
+    await tester.enterText(field(), '  Oui  ');
+    await tester.tap(send());
+    await tester.pumpAndSettle();
+
+    expect(reviews.addedReplies, [(reviewId: 'other', text: 'Oui')]);
+    expect(tester.widget<TextField>(field()).controller!.text, isEmpty);
+  });
+
+  testWidgets('une réponse vide affiche le message d’erreur', (tester) async {
+    await pumpList(tester, initial: [buildReview()]);
+    await openThread(tester);
+
+    await tester.enterText(field(), '   ');
+    await tester.tap(send());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Écris quelque chose avant d’envoyer.'), findsOneWidget);
+    expect(reviews.addedReplies, isEmpty);
+  });
+
+  testWidgets('deux taps rapides sur Envoyer ne produisent qu’un ajout', (
+    tester,
+  ) async {
+    await pumpList(tester, initial: [buildReview()]);
+    await openThread(tester);
+    reviews.gate = Completer<void>();
+
+    await tester.enterText(field(), 'Oui');
+    await tester.tap(send());
+    await tester.pump();
+    await tester.tap(send(), warnIfMissed: false);
+    await tester.pump();
+    reviews.gate!.complete();
+    await tester.pumpAndSettle();
+
+    expect(reviews.addedReplies, hasLength(1));
+  });
+
+  testWidgets('l’envoi dans un fil ne désactive pas le champ d’un autre', (
+    tester,
+  ) async {
+    await pumpList(
+      tester,
+      initial: [
+        buildReview(authorId: 'a'),
+        buildReview(authorId: 'b'),
+      ],
+    );
+    await tester.tap(find.text('Répondre').at(0));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Répondre').at(1));
+    await tester.pumpAndSettle();
+    reviews.gate = Completer<void>();
+
+    await tester.enterText(field(), 'Oui');
+    await tester.tap(send());
+    await tester.pump();
+
+    expect(tester.widget<TextField>(field()).enabled, isFalse);
+    expect(tester.widget<TextField>(field(1)).enabled, isTrue);
+    reviews.gate!.complete();
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('la poubelle n’est que sur mes réponses et supprime après '
+      'confirmation', (tester) async {
+    await pumpList(tester, initial: [buildReview(replyCount: 2)]);
+    reviews.emitReplies('other', [
+      buildReply(id: 'x', text: 'Pas moi'),
+      buildReply(id: 'mine', authorId: 'uid', text: 'Moi'),
+    ]);
+    await openThread(tester, 'Voir les 2 réponses');
+
+    expect(find.byIcon(Icons.delete_outline), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.delete_outline));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, 'Supprimer'));
+    await tester.pumpAndSettle();
+
+    expect(reviews.deletedReplies, ['mine']);
+  });
+
+  testWidgets('hors ligne, le champ est désactivé', (tester) async {
+    await pumpList(tester, initial: [buildReview()], online: false);
+    await openThread(tester);
+
+    expect(tester.widget<TextField>(field()).enabled, isFalse);
+  });
+
+  testWidgets('un auteur sans profil affiche Auteur inconnu', (tester) async {
+    await pumpList(
+      tester,
+      initial: [buildReview(replyCount: 1)],
+      unknownAuthor: true,
+    );
+    reviews.emitReplies('other', [buildReply()]);
+    await openThread(tester, 'Voir la réponse');
+
+    expect(
+      find.descendant(
+        of: find.byType(ReplyTile),
+        matching: find.text('Auteur inconnu'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Masquer les réponses ferme un fil ouvert via Répondre', (
+    tester,
+  ) async {
+    await pumpList(tester, initial: [buildReview()]);
+    await openThread(tester);
+
+    await tester.tap(find.text('Masquer les réponses'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ReplyComposer), findsNothing);
+  });
+
+  testWidgets('un fil en chargement affiche un indicateur', (tester) async {
+    await pumpList(tester, initial: [buildReview(replyCount: 1)]);
+    reviews.repliesPending = true;
+
+    await tester.tap(find.text('Voir la réponse'));
+    await tester.pump();
+
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(ReplyTile), findsNothing);
+  });
+
+  testWidgets('un fil en erreur affiche le message d’erreur', (tester) async {
+    await pumpList(tester, initial: [buildReview(replyCount: 1)]);
+    reviews.failure = const NetworkFailure();
+
+    await openThread(tester, 'Voir la réponse');
+
+    expect(
+      find.text('Connexion impossible. Vérifie ton réseau.'),
+      findsOneWidget,
+    );
+    expect(find.byType(ReplyTile), findsNothing);
+  });
+
+  testWidgets('les réponses restent affichées pendant un Voir plus', (
+    tester,
+  ) async {
+    await pumpList(tester, initial: [buildReview(replyCount: 25)]);
+    reviews.emitReplies('other', [
+      for (var i = 0; i < 25; i++) buildReply(id: 'r$i', text: 'Réponse $i'),
+    ]);
+    await openThread(tester, 'Voir les 25 réponses');
+    reviews.repliesPending = true;
+
+    await tester.scrollUntilVisible(
+      find.text('Voir plus de réponses'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Voir plus de réponses'));
+    await tester.pump();
+
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.text('Réponse 0', skipOffstage: false), findsOneWidget);
+  });
+}

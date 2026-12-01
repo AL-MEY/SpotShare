@@ -1,1 +1,3 @@
 #include "Generated.xcconfig"
+// maplibre_native ne publie pas de binaire pour le simulateur Intel.
+EXCLUDED_ARCHS[sdk=iphonesimulator*] = i386 x86_64

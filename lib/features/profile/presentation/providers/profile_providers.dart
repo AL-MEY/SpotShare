@@ -19,6 +19,7 @@ final profileRepositoryProvider = Provider<ProfileRepository>(
   ),
 );
 
+// Pas de relance auto de Riverpod : l'erreur s'affiche tout de suite.
 final currentProfileProvider = StreamProvider<UserProfile?>((ref) {
   final userId = ref.watch(currentUserIdProvider);
   if (userId == null) return Stream.value(null);

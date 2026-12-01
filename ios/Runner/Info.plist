@@ -15,6 +15,8 @@
         </array>
       </dict>
     </array>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>SpotShare uses your location to show the spots around you.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>SpotShare uses the camera to take your profile and spot photos.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

@@ -12,31 +12,38 @@
 
 - Dans un widget, tout passe par `context.appTheme` : `colors`, `textStyles`, `spacing`, `radius`, `stroke`, `shadows`, `opacity`.
 - Aucune couleur, taille de texte, marge ou rayon en dur dans un widget.
-- `accent` (le vermillon) est réservé au favori, aux marqueurs et au spot sélectionné : jamais sur un bouton d'action, qui utilise `action`.
+- `accent` (le jaune) est réservé au favori, aux étoiles de note, aux marqueurs et au spot sélectionné : jamais sur un bouton d'action, qui utilise `action`. Ce qui se pose dessus (icône d'un marqueur) utilise `onAccent`.
+- La carte suit le thème : ses couleurs sont les tokens `map*` du thème (terrain, rues, grands axes, végétation, eau, bâtiments), injectés dans le style par `buildMapStyle` (`features/map/presentation/map_style.dart`). Aucune couleur n'est écrite dans un fichier de style à part.
 - Fonctionnement du thème (fichiers, primitives et alias, correspondance Material 3, police) et ajout d'un token : [theme.md](theme.md).
 - Respecter les zones sécurisées : `SafeArea` sur chaque page (ou `Scaffold` qui la gère correctement).
 
 ## Responsive
 
 - Layout adaptatif téléphone et tablette via `LayoutBuilder`, `OrientationBuilder` ou `MediaQuery.sizeOf(context)`.
-- Breakpoints centralisés dans `core/` (ex. compact < 600, medium < 840, expanded ≥ 840).
+- Breakpoints centralisés dans `core/layout/breakpoints.dart` : `WindowSize.fromWidth(constraints.maxWidth)` (largeur disponible via `LayoutBuilder`), jamais de seuil en dur dans une page.
+  - `compact` : largeur < 600 (téléphone)
+  - `medium` : 600 ≤ largeur < 840
+  - `expanded` : largeur ≥ 840 (tablette), mise en page en deux colonnes (ex. fiche spot : galerie à gauche, infos à droite)
 - Tester au moins un écran clé en largeur tablette.
 
 ## Animations et fluidité
 
-- Transitions `Hero` entre une carte du feed / de la carte et la fiche détaillée (même `tag` unique, ex. `spot-image-$id`).
+- Transitions `Hero` entre une carte du feed / de la carte et la fiche détaillée (même `tag` unique, `spotMediaHeroTag(spotId, index)`, soit `spot-media-$spotId-$index`).
 - `AnimatedSwitcher` pour les transitions d'état (loading → data, favori on/off).
 - Objectif 60/120 fps : listes avec `ListView.builder` / `PageView.builder`, pas de travail lourd dans `build`, pas de rebuild global.
 
 ## Images
 
 - `CachedNetworkImage` pour toute image distante, avec `memCacheWidth`/`memCacheHeight` adaptés à la taille affichée et un placeholder.
+- Image d'arrivée d'un `Hero` (fiche, plein écran) : `SpotPreviewImage`, sans fondu, qui affiche d'abord la version déjà décodée par l'écran précédent (même URL et même largeur de décodage, ex. `spotListThumbnailSize`) puis la remplace par la version nette.
+- Plein écran d'un média : route en fondu (`CustomTransitionPage`), pour que seul le `Hero` bouge ; une vidéo vole sous forme d'affiche (`SpotVideoPoster`, cadrée comme le lecteur).
 
 ## Localisation FR / EN
 
 - slang : clés dans `lib/i18n/fr.i18n.yaml` (langue de base) et `en.i18n.yaml`, config dans `slang.yaml`, génération via `./scripts/generate_theme_and_i18n.sh` (qui lance `fvm dart run slang`) (fichiers `strings*.g.dart` versionnés, jamais édités à la main).
-- Accès dans un widget : `context.t.home.welcome` (import `package:spotshare/i18n/strings.g.dart`).
+- Accès dans un widget : `context.t.welcome.tagline` (import `package:spotshare/i18n/strings.g.dart`).
 - Aucun texte visible en dur : toujours une clé, ajoutée dans **les deux** fichiers.
+- Langue d'un format (`intl`) : toujours `t.$meta.locale.languageCode`. Nombre à une décimale (note moyenne, kilomètres) : `formatOneDecimal(t, value)` (`core/format/one_decimal.dart`).
 - La langue choisie par l'utilisateur est persistée localement et restaurée au démarrage.
 
 ## Navigation

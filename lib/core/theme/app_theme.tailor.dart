@@ -112,6 +112,10 @@ mixin _$AppColorsThemeTailorMixin on ThemeExtension<AppColorsTheme> {
   Color get mapLand;
   Color get mapRoad;
   Color get mapPark;
+  Color get mapWater;
+  Color get mapBuilding;
+  Color get mapRoadMajor;
+  Color get mapBuildingTall;
 
   @override
   AppColorsTheme copyWith({
@@ -137,6 +141,10 @@ mixin _$AppColorsThemeTailorMixin on ThemeExtension<AppColorsTheme> {
     Color? mapLand,
     Color? mapRoad,
     Color? mapPark,
+    Color? mapWater,
+    Color? mapBuilding,
+    Color? mapRoadMajor,
+    Color? mapBuildingTall,
   }) {
     return AppColorsTheme(
       background: background ?? this.background,
@@ -161,6 +169,10 @@ mixin _$AppColorsThemeTailorMixin on ThemeExtension<AppColorsTheme> {
       mapLand: mapLand ?? this.mapLand,
       mapRoad: mapRoad ?? this.mapRoad,
       mapPark: mapPark ?? this.mapPark,
+      mapWater: mapWater ?? this.mapWater,
+      mapBuilding: mapBuilding ?? this.mapBuilding,
+      mapRoadMajor: mapRoadMajor ?? this.mapRoadMajor,
+      mapBuildingTall: mapBuildingTall ?? this.mapBuildingTall,
     );
   }
 
@@ -193,6 +205,10 @@ mixin _$AppColorsThemeTailorMixin on ThemeExtension<AppColorsTheme> {
       mapLand: Color.lerp(mapLand, other.mapLand, t)!,
       mapRoad: Color.lerp(mapRoad, other.mapRoad, t)!,
       mapPark: Color.lerp(mapPark, other.mapPark, t)!,
+      mapWater: Color.lerp(mapWater, other.mapWater, t)!,
+      mapBuilding: Color.lerp(mapBuilding, other.mapBuilding, t)!,
+      mapRoadMajor: Color.lerp(mapRoadMajor, other.mapRoadMajor, t)!,
+      mapBuildingTall: Color.lerp(mapBuildingTall, other.mapBuildingTall, t)!,
     );
   }
 
@@ -243,7 +259,20 @@ mixin _$AppColorsThemeTailorMixin on ThemeExtension<AppColorsTheme> {
             ) &&
             const DeepCollectionEquality().equals(mapLand, other.mapLand) &&
             const DeepCollectionEquality().equals(mapRoad, other.mapRoad) &&
-            const DeepCollectionEquality().equals(mapPark, other.mapPark));
+            const DeepCollectionEquality().equals(mapPark, other.mapPark) &&
+            const DeepCollectionEquality().equals(mapWater, other.mapWater) &&
+            const DeepCollectionEquality().equals(
+              mapBuilding,
+              other.mapBuilding,
+            ) &&
+            const DeepCollectionEquality().equals(
+              mapRoadMajor,
+              other.mapRoadMajor,
+            ) &&
+            const DeepCollectionEquality().equals(
+              mapBuildingTall,
+              other.mapBuildingTall,
+            ));
   }
 
   @override
@@ -272,6 +301,10 @@ mixin _$AppColorsThemeTailorMixin on ThemeExtension<AppColorsTheme> {
       const DeepCollectionEquality().hash(mapLand),
       const DeepCollectionEquality().hash(mapRoad),
       const DeepCollectionEquality().hash(mapPark),
+      const DeepCollectionEquality().hash(mapWater),
+      const DeepCollectionEquality().hash(mapBuilding),
+      const DeepCollectionEquality().hash(mapRoadMajor),
+      const DeepCollectionEquality().hash(mapBuildingTall),
     ]);
   }
 }
@@ -466,6 +499,7 @@ mixin _$AppRadiusThemeTailorMixin on ThemeExtension<AppRadiusTheme> {
   double get rXs;
   double get rS;
   double get rM;
+  double get rL;
   double get full;
 
   @override
@@ -474,6 +508,7 @@ mixin _$AppRadiusThemeTailorMixin on ThemeExtension<AppRadiusTheme> {
     double? rXs,
     double? rS,
     double? rM,
+    double? rL,
     double? full,
   }) {
     return AppRadiusTheme(
@@ -481,6 +516,7 @@ mixin _$AppRadiusThemeTailorMixin on ThemeExtension<AppRadiusTheme> {
       rXs: rXs ?? this.rXs,
       rS: rS ?? this.rS,
       rM: rM ?? this.rM,
+      rL: rL ?? this.rL,
       full: full ?? this.full,
     );
   }
@@ -496,6 +532,7 @@ mixin _$AppRadiusThemeTailorMixin on ThemeExtension<AppRadiusTheme> {
       rXs: t < 0.5 ? rXs : other.rXs,
       rS: t < 0.5 ? rS : other.rS,
       rM: t < 0.5 ? rM : other.rM,
+      rL: t < 0.5 ? rL : other.rL,
       full: t < 0.5 ? full : other.full,
     );
   }
@@ -509,6 +546,7 @@ mixin _$AppRadiusThemeTailorMixin on ThemeExtension<AppRadiusTheme> {
             const DeepCollectionEquality().equals(rXs, other.rXs) &&
             const DeepCollectionEquality().equals(rS, other.rS) &&
             const DeepCollectionEquality().equals(rM, other.rM) &&
+            const DeepCollectionEquality().equals(rL, other.rL) &&
             const DeepCollectionEquality().equals(full, other.full));
   }
 
@@ -520,6 +558,7 @@ mixin _$AppRadiusThemeTailorMixin on ThemeExtension<AppRadiusTheme> {
       const DeepCollectionEquality().hash(rXs),
       const DeepCollectionEquality().hash(rS),
       const DeepCollectionEquality().hash(rM),
+      const DeepCollectionEquality().hash(rL),
       const DeepCollectionEquality().hash(full),
     );
   }

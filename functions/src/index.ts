@@ -1,0 +1,56 @@
+import { initializeApp } from 'firebase-admin/app';
+import { getFirestore } from 'firebase-admin/firestore';
+import { setGlobalOptions } from 'firebase-functions/v2';
+import {
+  onDocumentCreated,
+  onDocumentDeleted,
+  onDocumentWritten,
+} from 'firebase-functions/v2/firestore';
+import { ratingChanged, recomputeFavoriteCount, recomputeRatingStats, updateIfExists } from './aggregates.js';
+import { geohashFor, locationChanged } from './geohash.js';
+import { deleteRepliesBefore, eventTimestamp, recomputeReplyCount } from './replies.js';
+
+// Doit correspondre à la localisation de la base Firestore (nam5 → us-central1).
+const REGION = 'us-central1';
+
+setGlobalOptions({ region: REGION });
+initializeApp();
+
+const db = getFirestore();
+
+export const onReviewWritten = onDocumentWritten('spots/{spotId}/reviews/{uid}', (event) => {
+  if (!ratingChanged(event.data?.before.data(), event.data?.after.data())) return;
+  return recomputeRatingStats(db, event.params.spotId);
+});
+
+export const onReviewDeleted = onDocumentDeleted('spots/{spotId}/reviews/{uid}', (event) =>
+  deleteRepliesBefore(db, event.params.spotId, event.params.uid, eventTimestamp(event.time)),
+);
+
+const repliesPath = 'spots/{spotId}/reviews/{reviewId}/replies/{replyId}';
+
+export const onReplyCreated = onDocumentCreated(repliesPath, (event) =>
+  recomputeReplyCount(db, event.params.spotId, event.params.reviewId),
+);
+
+export const onReplyDeleted = onDocumentDeleted(repliesPath, (event) =>
+  recomputeReplyCount(db, event.params.spotId, event.params.reviewId),
+);
+
+export const onFavoriteCreated = onDocumentCreated('spots/{spotId}/favorites/{uid}', (event) =>
+  recomputeFavoriteCount(db, event.params.spotId),
+);
+
+export const onFavoriteDeleted = onDocumentDeleted('spots/{spotId}/favorites/{uid}', (event) =>
+  recomputeFavoriteCount(db, event.params.spotId),
+);
+
+// Garde anti-boucle : écrire le geohash relance la Function, qui ne doit alors rien réécrire.
+export const onSpotWritten = onDocumentWritten('spots/{spotId}', (event) => {
+  const before = event.data?.before.data()?.location;
+  const after = event.data?.after.data()?.location;
+  if (!locationChanged(before, after)) return;
+  return updateIfExists(db, `spots/${event.params.spotId}`, {
+    geohash: geohashFor(after.latitude, after.longitude),
+  });
+});

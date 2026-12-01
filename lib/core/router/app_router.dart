@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:spotshare/core/router/not_found_page.dart';
@@ -7,11 +7,14 @@ import 'package:spotshare/features/auth/presentation/pages/login_page.dart';
 import 'package:spotshare/features/auth/presentation/pages/sign_up_page.dart';
 import 'package:spotshare/features/auth/presentation/pages/welcome_page.dart';
 import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
+import 'package:spotshare/features/map/presentation/pages/map_page.dart';
 import 'package:spotshare/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:spotshare/features/profile/presentation/pages/profile_loading_page.dart';
 import 'package:spotshare/features/profile/presentation/pages/profile_setup_page.dart';
 import 'package:spotshare/features/profile/presentation/providers/profile_providers.dart';
-import 'package:spotshare/home_page.dart';
+import 'package:spotshare/features/spot/domain/entities/spot.dart';
+import 'package:spotshare/features/spot/presentation/pages/spot_detail_page.dart';
+import 'package:spotshare/features/spot/presentation/pages/spot_media_viewer_page.dart';
 
 abstract final class AppRoutes {
   static const home = '/';
@@ -23,6 +26,12 @@ abstract final class AppRoutes {
   static const _signUpSegment = 'sign-up';
   static const profileLoading = '/loading';
   static const profileSetup = '/profile-setup';
+
+  static const _spotsPrefix = '/spots';
+
+  static String spotDetail(String spotId) => '$_spotsPrefix/$spotId';
+  static String spotMedia(String spotId, int index) =>
+      '${spotDetail(spotId)}/media?index=$index';
 
   static const public = {welcome, login, signUp, forgotPassword, onboarding};
 
@@ -56,7 +65,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(
         path: AppRoutes.home,
-        builder: (context, state) => const HomePage(),
+        builder: (context, state) => const MapPage(),
       ),
       GoRoute(
         path: AppRoutes.welcome,
@@ -77,6 +86,33 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.profileSetup,
         builder: (context, state) => const ProfileSetupPage(),
+      ),
+      GoRoute(
+        path: '${AppRoutes._spotsPrefix}/:spotId',
+        builder: (context, state) => SpotDetailPage(
+          spotId: state.pathParameters['spotId']!,
+          // Spot de la liste d'origine, absent sur un lien direct.
+          initialSpot: switch (state.extra) {
+            final Spot spot => spot,
+            _ => null,
+          },
+        ),
+        routes: [
+          GoRoute(
+            path: 'media',
+            // Fondu plutôt que glissement : seule l'image en Hero bouge à l'écran.
+            pageBuilder: (context, state) => CustomTransitionPage(
+              key: state.pageKey,
+              child: SpotMediaViewerPage(
+                spotId: state.pathParameters['spotId']!,
+                initialIndex:
+                    int.tryParse(state.uri.queryParameters['index'] ?? '') ?? 0,
+              ),
+              transitionsBuilder: (_, animation, _, child) =>
+                  FadeTransition(opacity: animation, child: child),
+            ),
+          ),
+        ],
       ),
       GoRoute(
         path: AppRoutes.onboarding,

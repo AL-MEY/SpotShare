@@ -40,7 +40,6 @@ class TranslationsEn extends Translations with BaseTranslations<AppLocale, Trans
 
 	// Translations
 	@override late final _Translations$app$en app = _Translations$app$en._(_root);
-	@override late final _Translations$home$en home = _Translations$home$en._(_root);
 	@override late final _Translations$welcome$en welcome = _Translations$welcome$en._(_root);
 	@override late final _Translations$auth$en auth = _Translations$auth$en._(_root);
 	@override late final _Translations$login$en login = _Translations$login$en._(_root);
@@ -49,6 +48,8 @@ class TranslationsEn extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$onboarding$en onboarding = _Translations$onboarding$en._(_root);
 	@override late final _Translations$profile$en profile = _Translations$profile$en._(_root);
 	@override late final _Translations$errors$en errors = _Translations$errors$en._(_root);
+	@override late final _Translations$map$en map = _Translations$map$en._(_root);
+	@override late final _Translations$spot$en spot = _Translations$spot$en._(_root);
 }
 
 // Path: app
@@ -59,18 +60,6 @@ class _Translations$app$en extends Translations$app$fr {
 
 	// Translations
 	@override String get title => 'SpotShare';
-}
-
-// Path: home
-class _Translations$home$en extends Translations$home$fr {
-	_Translations$home$en._(TranslationsEn root) : this._root = root, super.internal(root);
-
-	final TranslationsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get welcome => 'Welcome to SpotShare';
-	@override String get subtitle => 'Share your best spots';
-	@override String get signOut => 'Sign out';
 }
 
 // Path: welcome
@@ -185,10 +174,77 @@ class _Translations$errors$en extends Translations$errors$fr {
 	@override late final _Translations$errors$invalidCredentials$en invalidCredentials = _Translations$errors$invalidCredentials$en._(_root);
 	@override late final _Translations$errors$emailAlreadyUsed$en emailAlreadyUsed = _Translations$errors$emailAlreadyUsed$en._(_root);
 	@override late final _Translations$errors$weakPassword$en weakPassword = _Translations$errors$weakPassword$en._(_root);
+	@override late final _Translations$errors$locationDenied$en locationDenied = _Translations$errors$locationDenied$en._(_root);
+	@override late final _Translations$errors$locationUnavailable$en locationUnavailable = _Translations$errors$locationUnavailable$en._(_root);
 	@override late final _Translations$errors$unknown$en unknown = _Translations$errors$unknown$en._(_root);
 	@override String get retry => 'Try again';
 	@override String get close => 'Close';
 	@override String get backHome => 'Back to home';
+}
+
+// Path: map
+class _Translations$map$en extends Translations$map$fr {
+	_Translations$map$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get searchHint => 'Search a spot, a tag…';
+	@override String get all => 'All';
+	@override String get recenter => 'Recenter on my position';
+	@override String get view2d => '2D';
+	@override String get view3d => '3D';
+	@override String get switchTo2d => 'Switch to 2D view';
+	@override String get switchTo3d => 'Switch to 3D view';
+	@override String get profile => 'My profile';
+	@override String nearbyCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		zero: 'No spots around you',
+		one: '${n} spot around you',
+		other: '${n} spots around you',
+	);
+	@override String areaCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		zero: 'No spots in this area',
+		one: '${n} spot in this area',
+		other: '${n} spots in this area',
+	);
+	@override String get noMatch => 'No spot matches your search.';
+	@override String cluster({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} grouped spot',
+		other: '${n} grouped spots',
+	);
+	@override String meters({required Object n}) => '${n} m';
+	@override String kilometers({required Object n}) => '${n} km';
+	@override String get defaultCenter => 'Map centred on Paris until we get your position.';
+	@override String get expandList => 'Show the list';
+	@override String get collapseList => 'Collapse the list';
+}
+
+// Path: spot
+class _Translations$spot$en extends Translations$spot$fr {
+	_Translations$spot$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override late final _Translations$spot$category$en category = _Translations$spot$category$en._(_root);
+	@override String get noRating => 'No rating yet';
+	@override String ratingCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} review',
+		other: '${n} reviews',
+	);
+	@override String by({required Object name}) => 'By ${name}';
+	@override String get unknownAuthor => 'Unknown author';
+	@override String get copyAddress => 'Copy address';
+	@override String get addressCopied => 'Address copied';
+	@override String get readMore => 'Read more';
+	@override String get readLess => 'Show less';
+	@override String rateTooltip({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Give ${n} star',
+		other: 'Give ${n} stars',
+	);
+	@override late final _Translations$spot$relativeTime$en relativeTime = _Translations$spot$relativeTime$en._(_root);
+	@override late final _Translations$spot$reviews$en reviews = _Translations$spot$reviews$en._(_root);
+	@override late final _Translations$spot$media$en media = _Translations$spot$media$en._(_root);
 }
 
 // Path: errors.network
@@ -268,6 +324,28 @@ class _Translations$errors$weakPassword$en extends Translations$errors$weakPassw
 	@override String get message => 'Pick a longer password.';
 }
 
+// Path: errors.locationDenied
+class _Translations$errors$locationDenied$en extends Translations$errors$locationDenied$fr {
+	_Translations$errors$locationDenied$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Location denied';
+	@override String get message => 'Allow location access to see the spots around you.';
+}
+
+// Path: errors.locationUnavailable
+class _Translations$errors$locationUnavailable$en extends Translations$errors$locationUnavailable$fr {
+	_Translations$errors$locationUnavailable$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Position not found';
+	@override String get message => 'Can’t get your position. Check that location is turned on.';
+}
+
 // Path: errors.unknown
 class _Translations$errors$unknown$en extends Translations$errors$unknown$fr {
 	_Translations$errors$unknown$en._(TranslationsEn root) : this._root = root, super.internal(root);
@@ -279,6 +357,97 @@ class _Translations$errors$unknown$en extends Translations$errors$unknown$fr {
 	@override String get message => 'Something went wrong. Try again.';
 }
 
+// Path: spot.category
+class _Translations$spot$category$en extends Translations$spot$category$fr {
+	_Translations$spot$category$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get cafe => 'Café';
+	@override String get viewpoint => 'Viewpoint';
+	@override String get streetArt => 'Street art';
+	@override String get restaurant => 'Restaurant';
+	@override String get park => 'Park';
+	@override String get other => 'Other';
+}
+
+// Path: spot.relativeTime
+class _Translations$spot$relativeTime$en extends Translations$spot$relativeTime$fr {
+	_Translations$spot$relativeTime$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get justNow => 'Just now';
+	@override String minutesAgo({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} minute ago',
+		other: '${n} minutes ago',
+	);
+	@override String hoursAgo({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} hour ago',
+		other: '${n} hours ago',
+	);
+	@override String daysAgo({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} day ago',
+		other: '${n} days ago',
+	);
+}
+
+// Path: spot.reviews
+class _Translations$spot$reviews$en extends Translations$spot$reviews$fr {
+	_Translations$spot$reviews$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String title({required Object n}) => 'Reviews (${n})';
+	@override String get yourReview => 'Your review';
+	@override String get messageHint => 'Add a message (optional)';
+	@override String get publish => 'Post';
+	@override String get update => 'Update';
+	@override String get edit => 'Edit';
+	@override String get cancel => 'Cancel';
+	@override String get delete => 'Delete';
+	@override String get deleteTitle => 'Delete your review?';
+	@override String get deleteMessage => 'Replies to your review will be deleted too.';
+	@override String get edited => '(edited)';
+	@override String tooLong({required Object max}) => '${max} characters max.';
+	@override String get ownSpot => 'This is your spot: you can’t review it, but you can reply to reviews.';
+	@override String get none => 'No reviews yet. Be the first!';
+	@override String get noneForAuthor => 'No reviews yet.';
+	@override String get offlineAction => 'Connection required for this action.';
+	@override String get showMore => 'Show more reviews';
+	@override String get reply => 'Reply';
+	@override String showReplies({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Show reply',
+		other: 'Show ${n} replies',
+	);
+	@override String get hideReplies => 'Hide replies';
+	@override String get replyHint => 'Your reply';
+	@override String get send => 'Send';
+	@override String get replyEmpty => 'Write something before sending.';
+	@override String get showMoreReplies => 'Show more replies';
+	@override String get deleteReplyTitle => 'Delete this reply?';
+	@override String get deleteReplyMessage => 'This can’t be undone.';
+}
+
+// Path: spot.media
+class _Translations$spot$media$en extends Translations$spot$media$fr {
+	_Translations$spot$media$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String position({required Object current, required Object total}) => '${current} of ${total}';
+	@override String get play => 'Play video';
+	@override String get pause => 'Pause';
+	@override String get mute => 'Mute';
+	@override String get unmute => 'Unmute';
+	@override String get videoError => 'This video can’t be played.';
+	@override String get close => 'Close';
+}
+
 /// The flat map containing all translations for locale <en>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -288,9 +457,6 @@ extension on TranslationsEn {
 	dynamic _flatMapFunction(String path) {
 		return switch (path) {
 			'app.title' => 'SpotShare',
-			'home.welcome' => 'Welcome to SpotShare',
-			'home.subtitle' => 'Share your best spots',
-			'home.signOut' => 'Sign out',
 			'welcome.tagline' => 'Share your best spots',
 			'welcome.start' => 'Get started',
 			'welcome.alreadyHaveAccount' => 'I already have an account',
@@ -340,11 +506,84 @@ extension on TranslationsEn {
 			'errors.emailAlreadyUsed.message' => 'An account already exists with this email. Sign in instead.',
 			'errors.weakPassword.title' => 'Password too weak',
 			'errors.weakPassword.message' => 'Pick a longer password.',
+			'errors.locationDenied.title' => 'Location denied',
+			'errors.locationDenied.message' => 'Allow location access to see the spots around you.',
+			'errors.locationUnavailable.title' => 'Position not found',
+			'errors.locationUnavailable.message' => 'Can’t get your position. Check that location is turned on.',
 			'errors.unknown.title' => 'Oops',
 			'errors.unknown.message' => 'Something went wrong. Try again.',
 			'errors.retry' => 'Try again',
 			'errors.close' => 'Close',
 			'errors.backHome' => 'Back to home',
+			'map.searchHint' => 'Search a spot, a tag…',
+			'map.all' => 'All',
+			'map.recenter' => 'Recenter on my position',
+			'map.view2d' => '2D',
+			'map.view3d' => '3D',
+			'map.switchTo2d' => 'Switch to 2D view',
+			'map.switchTo3d' => 'Switch to 3D view',
+			'map.profile' => 'My profile',
+			'map.nearbyCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: 'No spots around you', one: '${n} spot around you', other: '${n} spots around you', ), 
+			'map.areaCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: 'No spots in this area', one: '${n} spot in this area', other: '${n} spots in this area', ), 
+			'map.noMatch' => 'No spot matches your search.',
+			'map.cluster' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} grouped spot', other: '${n} grouped spots', ), 
+			'map.meters' => ({required Object n}) => '${n} m',
+			'map.kilometers' => ({required Object n}) => '${n} km',
+			'map.defaultCenter' => 'Map centred on Paris until we get your position.',
+			'map.expandList' => 'Show the list',
+			'map.collapseList' => 'Collapse the list',
+			'spot.category.cafe' => 'Café',
+			'spot.category.viewpoint' => 'Viewpoint',
+			'spot.category.streetArt' => 'Street art',
+			'spot.category.restaurant' => 'Restaurant',
+			'spot.category.park' => 'Park',
+			'spot.category.other' => 'Other',
+			'spot.noRating' => 'No rating yet',
+			'spot.ratingCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} review', other: '${n} reviews', ), 
+			'spot.by' => ({required Object name}) => 'By ${name}',
+			'spot.unknownAuthor' => 'Unknown author',
+			'spot.copyAddress' => 'Copy address',
+			'spot.addressCopied' => 'Address copied',
+			'spot.readMore' => 'Read more',
+			'spot.readLess' => 'Show less',
+			'spot.rateTooltip' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Give ${n} star', other: 'Give ${n} stars', ), 
+			'spot.relativeTime.justNow' => 'Just now',
+			'spot.relativeTime.minutesAgo' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} minute ago', other: '${n} minutes ago', ), 
+			'spot.relativeTime.hoursAgo' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} hour ago', other: '${n} hours ago', ), 
+			'spot.relativeTime.daysAgo' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} day ago', other: '${n} days ago', ), 
+			'spot.reviews.title' => ({required Object n}) => 'Reviews (${n})',
+			'spot.reviews.yourReview' => 'Your review',
+			'spot.reviews.messageHint' => 'Add a message (optional)',
+			'spot.reviews.publish' => 'Post',
+			'spot.reviews.update' => 'Update',
+			'spot.reviews.edit' => 'Edit',
+			'spot.reviews.cancel' => 'Cancel',
+			'spot.reviews.delete' => 'Delete',
+			'spot.reviews.deleteTitle' => 'Delete your review?',
+			'spot.reviews.deleteMessage' => 'Replies to your review will be deleted too.',
+			'spot.reviews.edited' => '(edited)',
+			'spot.reviews.tooLong' => ({required Object max}) => '${max} characters max.',
+			'spot.reviews.ownSpot' => 'This is your spot: you can’t review it, but you can reply to reviews.',
+			'spot.reviews.none' => 'No reviews yet. Be the first!',
+			'spot.reviews.noneForAuthor' => 'No reviews yet.',
+			'spot.reviews.offlineAction' => 'Connection required for this action.',
+			'spot.reviews.showMore' => 'Show more reviews',
+			'spot.reviews.reply' => 'Reply',
+			'spot.reviews.showReplies' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Show reply', other: 'Show ${n} replies', ), 
+			'spot.reviews.hideReplies' => 'Hide replies',
+			'spot.reviews.replyHint' => 'Your reply',
+			'spot.reviews.send' => 'Send',
+			'spot.reviews.replyEmpty' => 'Write something before sending.',
+			'spot.reviews.showMoreReplies' => 'Show more replies',
+			'spot.reviews.deleteReplyTitle' => 'Delete this reply?',
+			'spot.reviews.deleteReplyMessage' => 'This can’t be undone.',
+			'spot.media.position' => ({required Object current, required Object total}) => '${current} of ${total}',
+			'spot.media.play' => 'Play video',
+			'spot.media.pause' => 'Pause',
+			'spot.media.mute' => 'Mute',
+			'spot.media.unmute' => 'Unmute',
+			'spot.media.videoError' => 'This video can’t be played.',
+			'spot.media.close' => 'Close',
 			_ => null,
 		};
 	}

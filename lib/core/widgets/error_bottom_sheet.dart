@@ -30,6 +30,8 @@ class ErrorBottomSheet extends StatelessWidget {
     InvalidCredentialsFailure() => Icons.key_off,
     EmailAlreadyUsedFailure() => Icons.alternate_email,
     WeakPasswordFailure() => Icons.password,
+    LocationDeniedFailure() => Icons.location_disabled,
+    LocationUnavailableFailure() => Icons.location_searching,
     UnknownFailure() => Icons.error_outline,
   };
 

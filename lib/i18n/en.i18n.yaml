@@ -1,9 +1,5 @@
 app:
   title: SpotShare
-home:
-  welcome: Welcome to SpotShare
-  subtitle: Share your best spots
-  signOut: Sign out
 welcome:
   tagline: Share your best spots
   start: Get started
@@ -68,9 +64,110 @@ errors:
   weakPassword:
     title: Password too weak
     message: Pick a longer password.
+  locationDenied:
+    title: Location denied
+    message: Allow location access to see the spots around you.
+  locationUnavailable:
+    title: Position not found
+    message: Can’t get your position. Check that location is turned on.
   unknown:
     title: Oops
     message: Something went wrong. Try again.
   retry: Try again
   close: Close
   backHome: Back to home
+map:
+  searchHint: Search a spot, a tag…
+  all: All
+  recenter: Recenter on my position
+  view2d: 2D
+  view3d: 3D
+  switchTo2d: Switch to 2D view
+  switchTo3d: Switch to 3D view
+  profile: My profile
+  nearbyCount:
+    zero: No spots around you
+    one: ${n} spot around you
+    other: ${n} spots around you
+  areaCount:
+    zero: No spots in this area
+    one: ${n} spot in this area
+    other: ${n} spots in this area
+  noMatch: No spot matches your search.
+  cluster:
+    one: ${n} grouped spot
+    other: ${n} grouped spots
+  meters: ${n} m
+  kilometers: ${n} km
+  defaultCenter: Map centred on Paris until we get your position.
+  expandList: Show the list
+  collapseList: Collapse the list
+spot:
+  category:
+    cafe: Café
+    viewpoint: Viewpoint
+    streetArt: Street art
+    restaurant: Restaurant
+    park: Park
+    other: Other
+  noRating: No rating yet
+  ratingCount:
+    one: ${n} review
+    other: ${n} reviews
+  by: By ${name}
+  unknownAuthor: Unknown author
+  copyAddress: Copy address
+  addressCopied: Address copied
+  readMore: Read more
+  readLess: Show less
+  rateTooltip:
+    one: Give ${n} star
+    other: Give ${n} stars
+  relativeTime:
+    justNow: Just now
+    minutesAgo:
+      one: ${n} minute ago
+      other: ${n} minutes ago
+    hoursAgo:
+      one: ${n} hour ago
+      other: ${n} hours ago
+    daysAgo:
+      one: ${n} day ago
+      other: ${n} days ago
+  reviews:
+    title: Reviews (${n})
+    yourReview: Your review
+    messageHint: Add a message (optional)
+    publish: Post
+    update: Update
+    edit: Edit
+    cancel: Cancel
+    delete: Delete
+    deleteTitle: Delete your review?
+    deleteMessage: Replies to your review will be deleted too.
+    edited: (edited)
+    tooLong: ${max} characters max.
+    ownSpot: "This is your spot: you can’t review it, but you can reply to reviews."
+    none: No reviews yet. Be the first!
+    noneForAuthor: No reviews yet.
+    offlineAction: Connection required for this action.
+    showMore: Show more reviews
+    reply: Reply
+    showReplies:
+      one: Show reply
+      other: Show ${n} replies
+    hideReplies: Hide replies
+    replyHint: Your reply
+    send: Send
+    replyEmpty: Write something before sending.
+    showMoreReplies: Show more replies
+    deleteReplyTitle: Delete this reply?
+    deleteReplyMessage: This can’t be undone.
+  media:
+    position: ${current} of ${total}
+    play: Play video
+    pause: Pause
+    mute: Mute
+    unmute: Unmute
+    videoError: This video can’t be played.
+    close: Close
