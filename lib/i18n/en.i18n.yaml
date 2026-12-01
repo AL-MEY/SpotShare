@@ -317,12 +317,20 @@ spotEditor:
   editTitle: Edit spot
   publish: Publish
   save: Save
+  close: Close without saving
+  back: Back
+  next: Continue
+  steps:
+    label: Steps
+    step: "Step ${n} of ${total}: ${name}"
   sections:
     photos: Photos
     info: Info
     category: Category
     location: Location
     tags: Tags
+  info:
+    title: Tell us about the spot
   title: Title
   titleHint: The name of the place
   description: Description
@@ -334,25 +342,43 @@ spotEditor:
     categoryMissing: Pick a category.
     addressMissing: Enter the address of the place.
     addressTooLong: ${max} characters maximum.
-    locationMissing: Place the spot with your position or an address search.
+    locationMissing: Move the map to place the pin, or search for an address.
     mediaMissing: Add at least one photo.
     tooManyMedia: ${max} photos maximum.
     tooManyTags: ${max} tags maximum.
   tags:
+    title: Final details
     hint: Add a tag
     add: Add the tag
     remove: Remove the tag ${tag}
-    counter: ${count} of ${max}
+    suggestions: Suggestions
+    preview: Preview on the map
+    suggested:
+      cafe: [cosy, terrace, brunch, wifi]
+      viewpoint: [panorama, sunset, photo, walk]
+      streetArt: [mural, graffiti, photo, urban]
+      restaurant: [terrace, family, vegetarian, cheap]
+      park: [nature, walk, picnic, quiet]
+      other: [nature, walk, photo, unusual]
   discard:
     title: Leave without saving?
     message: Your changes will be lost.
     confirm: Leave
     cancel: Stay
   photos:
+    title: Your photos
+    subtitle: The first photo is the cover on the map.
+    cover: Cover
+    camera: Camera
+    gallery: Gallery
     add: Add a photo
+    addShort: Add
+    reorderHint: Hold to reorder
+    moveEarlier: Move photo ${n} earlier
+    moveLater: Move photo ${n} later
     remove: Remove photo ${n}
     annotate: Annotate photo ${n}
-    counter: ${count} of ${max}
+    counter: ${count} / ${max}
     video: Video
     unreadable: Preview unavailable
   annotation:
@@ -364,14 +390,17 @@ spotEditor:
     color: Color ${n}
     canvas: Photo to annotate
   location:
-    useMyPosition: Use my position
+    title: Where is the spot?
+    useMyPosition: My position
+    mapHint: Move the map to place the pin
     address: Address
     addressHint: Search for an address or type it
     searching: Searching…
     noSuggestion: No address found.
     searchUnavailable: Search unavailable, type the address by hand.
-    positioned: Position saved (${latitude}, ${longitude})
+    positioned: ${latitude}, ${longitude}
     notPositioned: No position yet
+    noAddress: Address to be specified
   menu:
     tooltip: Spot actions
     edit: Edit

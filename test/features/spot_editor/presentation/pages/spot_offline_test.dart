@@ -46,14 +46,17 @@ void main() {
   ) async {
     container.read(spotDraftProvider(null).notifier).addPhotos(['/tmp/a.jpg']);
     await tester.pump();
-    await tapVisible(tester, find.text('Utiliser ma position'));
+    await tapContinue(tester);
+    await tapVisible(tester, find.text('Ma position'));
     await tester.pumpAndSettle();
+    await tapContinue(tester);
     await tester.enterText(
       find.widgetWithText(AppTextField, 'Titre'),
       'Café du coin',
     );
     await tapVisible(tester, find.text('Café'));
     await tester.pump();
+    await tapContinue(tester);
   }
 
   group('création hors ligne', () {
@@ -66,7 +69,8 @@ void main() {
     );
 
     testWidgets('le bouton propose d\'enregistrer hors ligne', (tester) async {
-      await pump(tester);
+      final container = await pump(tester);
+      await fillOfflineDraft(tester, container);
 
       expect(find.text('Enregistrer hors ligne'), findsOneWidget);
       expect(find.text('Publier'), findsNothing);
@@ -99,17 +103,26 @@ void main() {
     testWidgets('exige une photo, et une position ou une adresse', (
       tester,
     ) async {
-      await pump(tester);
+      final container = await pump(tester);
 
-      await tester.enterText(
-        find.widgetWithText(AppTextField, 'Titre'),
-        'Café du coin',
-      );
-      await tapVisible(tester, find.text('Enregistrer hors ligne'));
-      await tester.pump();
-
+      await tapContinue(tester);
       expect(find.text('Ajoute au moins une photo.'), findsOneWidget);
+
+      container.read(spotDraftProvider(null).notifier).addPhotos([
+        '/tmp/a.jpg',
+      ]);
+      await tester.pump();
+      await tapContinue(tester);
+      await tapContinue(tester);
+
       expect(find.text('Indique l’adresse du lieu.'), findsOneWidget);
+      expect(
+        find.text(
+          'Déplace la carte pour placer le pin, ou cherche une adresse.',
+        ),
+        findsNothing,
+      );
+      expect(find.text('Où se trouve le spot ?'), findsOneWidget);
       expect(queue.spots, isEmpty);
     });
 
@@ -142,8 +155,13 @@ void main() {
       editor: editor,
       connectivity: connectivity,
     );
+    await tapStep(tester, 'Tags');
 
-    final button = tester.widget<AppButton>(find.byType(AppButton));
+    final button = tester.widget<AppButton>(
+      find.byWidgetPredicate(
+        (widget) => widget is AppButton && widget.label == 'Enregistrer',
+      ),
+    );
     expect(button.onPressed, isNull);
     expect(
       find.textContaining('un spot ne peut pas être modifié'),
@@ -245,19 +263,19 @@ void main() {
         '/tmp/a.jpg',
       ]);
       await tester.pump();
-      await tester.enterText(
-        find.widgetWithText(AppTextField, 'Adresse'),
-        'place du tertre',
-      );
+      await tapContinue(tester);
+      await tester.enterText(find.byType(TextFormField), 'place du tertre');
       // Laisse la recherche d'adresse échouer (pas de réseau) avant de continuer.
       await tester.pump();
       await tester.pump(addressSearchDelay);
+      await tapContinue(tester);
       await tester.enterText(
         find.widgetWithText(AppTextField, 'Titre'),
         'Belvédère',
       );
       await tapVisible(tester, find.text('Point de vue'));
       await tester.pump();
+      await tapContinue(tester);
       await tapVisible(tester, find.text('Enregistrer hors ligne'));
       await tester.pumpAndSettle();
     }

@@ -62,3 +62,13 @@ Future<void> tapVisible(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
   await tester.tap(finder);
 }
+
+Future<void> tapContinue(WidgetTester tester) async {
+  await tapVisible(tester, find.text('Continuer'));
+  await tester.pumpAndSettle();
+}
+
+Future<void> tapStep(WidgetTester tester, String label) async {
+  await tester.tap(find.text(label));
+  await tester.pumpAndSettle();
+}

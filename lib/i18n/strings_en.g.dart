@@ -279,7 +279,12 @@ class _Translations$spotEditor$en extends Translations$spotEditor$fr {
 	@override String get editTitle => 'Edit spot';
 	@override String get publish => 'Publish';
 	@override String get save => 'Save';
+	@override String get close => 'Close without saving';
+	@override String get back => 'Back';
+	@override String get next => 'Continue';
+	@override late final _Translations$spotEditor$steps$en steps = _Translations$spotEditor$steps$en._(_root);
 	@override late final _Translations$spotEditor$sections$en sections = _Translations$spotEditor$sections$en._(_root);
+	@override late final _Translations$spotEditor$info$en info = _Translations$spotEditor$info$en._(_root);
 	@override String get title => 'Title';
 	@override String get titleHint => 'The name of the place';
 	@override String get description => 'Description';
@@ -714,6 +719,17 @@ class _Translations$spot$media$en extends Translations$spot$media$fr {
 	@override String thumbnail({required Object n}) => 'Photo ${n}';
 }
 
+// Path: spotEditor.steps
+class _Translations$spotEditor$steps$en extends Translations$spotEditor$steps$fr {
+	_Translations$spotEditor$steps$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'Steps';
+	@override String step({required Object n, required Object total, required Object name}) => 'Step ${n} of ${total}: ${name}';
+}
+
 // Path: spotEditor.sections
 class _Translations$spotEditor$sections$en extends Translations$spotEditor$sections$fr {
 	_Translations$spotEditor$sections$en._(TranslationsEn root) : this._root = root, super.internal(root);
@@ -726,6 +742,16 @@ class _Translations$spotEditor$sections$en extends Translations$spotEditor$secti
 	@override String get category => 'Category';
 	@override String get location => 'Location';
 	@override String get tags => 'Tags';
+}
+
+// Path: spotEditor.info
+class _Translations$spotEditor$info$en extends Translations$spotEditor$info$fr {
+	_Translations$spotEditor$info$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Tell us about the spot';
 }
 
 // Path: spotEditor.issues
@@ -741,7 +767,7 @@ class _Translations$spotEditor$issues$en extends Translations$spotEditor$issues$
 	@override String get categoryMissing => 'Pick a category.';
 	@override String get addressMissing => 'Enter the address of the place.';
 	@override String addressTooLong({required Object max}) => '${max} characters maximum.';
-	@override String get locationMissing => 'Place the spot with your position or an address search.';
+	@override String get locationMissing => 'Move the map to place the pin, or search for an address.';
 	@override String get mediaMissing => 'Add at least one photo.';
 	@override String tooManyMedia({required Object max}) => '${max} photos maximum.';
 	@override String tooManyTags({required Object max}) => '${max} tags maximum.';
@@ -754,10 +780,13 @@ class _Translations$spotEditor$tags$en extends Translations$spotEditor$tags$fr {
 	final TranslationsEn _root; // ignore: unused_field
 
 	// Translations
+	@override String get title => 'Final details';
 	@override String get hint => 'Add a tag';
 	@override String get add => 'Add the tag';
 	@override String remove({required Object tag}) => 'Remove the tag ${tag}';
-	@override String counter({required Object count, required Object max}) => '${count} of ${max}';
+	@override String get suggestions => 'Suggestions';
+	@override String get preview => 'Preview on the map';
+	@override late final _Translations$spotEditor$tags$suggested$en suggested = _Translations$spotEditor$tags$suggested$en._(_root);
 }
 
 // Path: spotEditor.discard
@@ -780,10 +809,19 @@ class _Translations$spotEditor$photos$en extends Translations$spotEditor$photos$
 	final TranslationsEn _root; // ignore: unused_field
 
 	// Translations
+	@override String get title => 'Your photos';
+	@override String get subtitle => 'The first photo is the cover on the map.';
+	@override String get cover => 'Cover';
+	@override String get camera => 'Camera';
+	@override String get gallery => 'Gallery';
 	@override String get add => 'Add a photo';
+	@override String get addShort => 'Add';
+	@override String get reorderHint => 'Hold to reorder';
+	@override String moveEarlier({required Object n}) => 'Move photo ${n} earlier';
+	@override String moveLater({required Object n}) => 'Move photo ${n} later';
 	@override String remove({required Object n}) => 'Remove photo ${n}';
 	@override String annotate({required Object n}) => 'Annotate photo ${n}';
-	@override String counter({required Object count, required Object max}) => '${count} of ${max}';
+	@override String counter({required Object count, required Object max}) => '${count} / ${max}';
 	@override String get video => 'Video';
 	@override String get unreadable => 'Preview unavailable';
 }
@@ -811,14 +849,17 @@ class _Translations$spotEditor$location$en extends Translations$spotEditor$locat
 	final TranslationsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get useMyPosition => 'Use my position';
+	@override String get title => 'Where is the spot?';
+	@override String get useMyPosition => 'My position';
+	@override String get mapHint => 'Move the map to place the pin';
 	@override String get address => 'Address';
 	@override String get addressHint => 'Search for an address or type it';
 	@override String get searching => 'Searching…';
 	@override String get noSuggestion => 'No address found.';
 	@override String get searchUnavailable => 'Search unavailable, type the address by hand.';
-	@override String positioned({required Object latitude, required Object longitude}) => 'Position saved (${latitude}, ${longitude})';
+	@override String positioned({required Object latitude, required Object longitude}) => '${latitude}, ${longitude}';
 	@override String get notPositioned => 'No position yet';
+	@override String get noAddress => 'Address to be specified';
 }
 
 // Path: spotEditor.menu
@@ -921,6 +962,51 @@ class _Translations$spot$composer$ratingLabels$en extends Translations$spot$comp
 	@override String get okay => 'Okay';
 	@override String get good => 'Very good';
 	@override String get excellent => 'Excellent';
+}
+
+// Path: spotEditor.tags.suggested
+class _Translations$spotEditor$tags$suggested$en extends Translations$spotEditor$tags$suggested$fr {
+	_Translations$spotEditor$tags$suggested$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override List<String> get cafe => [
+		'cosy',
+		'terrace',
+		'brunch',
+		'wifi',
+	];
+	@override List<String> get viewpoint => [
+		'panorama',
+		'sunset',
+		'photo',
+		'walk',
+	];
+	@override List<String> get streetArt => [
+		'mural',
+		'graffiti',
+		'photo',
+		'urban',
+	];
+	@override List<String> get restaurant => [
+		'terrace',
+		'family',
+		'vegetarian',
+		'cheap',
+	];
+	@override List<String> get park => [
+		'nature',
+		'walk',
+		'picnic',
+		'quiet',
+	];
+	@override List<String> get other => [
+		'nature',
+		'walk',
+		'photo',
+		'unusual',
+	];
 }
 
 /// The flat map containing all translations for locale <en>.
@@ -1179,11 +1265,17 @@ extension on TranslationsEn {
 			'spotEditor.editTitle' => 'Edit spot',
 			'spotEditor.publish' => 'Publish',
 			'spotEditor.save' => 'Save',
+			'spotEditor.close' => 'Close without saving',
+			'spotEditor.back' => 'Back',
+			'spotEditor.next' => 'Continue',
+			'spotEditor.steps.label' => 'Steps',
+			'spotEditor.steps.step' => ({required Object n, required Object total, required Object name}) => 'Step ${n} of ${total}: ${name}',
 			'spotEditor.sections.photos' => 'Photos',
 			'spotEditor.sections.info' => 'Info',
 			'spotEditor.sections.category' => 'Category',
 			'spotEditor.sections.location' => 'Location',
 			'spotEditor.sections.tags' => 'Tags',
+			'spotEditor.info.title' => 'Tell us about the spot',
 			'spotEditor.title' => 'Title',
 			'spotEditor.titleHint' => 'The name of the place',
 			'spotEditor.description' => 'Description',
@@ -1194,22 +1286,57 @@ extension on TranslationsEn {
 			'spotEditor.issues.categoryMissing' => 'Pick a category.',
 			'spotEditor.issues.addressMissing' => 'Enter the address of the place.',
 			'spotEditor.issues.addressTooLong' => ({required Object max}) => '${max} characters maximum.',
-			'spotEditor.issues.locationMissing' => 'Place the spot with your position or an address search.',
+			'spotEditor.issues.locationMissing' => 'Move the map to place the pin, or search for an address.',
 			'spotEditor.issues.mediaMissing' => 'Add at least one photo.',
 			'spotEditor.issues.tooManyMedia' => ({required Object max}) => '${max} photos maximum.',
 			'spotEditor.issues.tooManyTags' => ({required Object max}) => '${max} tags maximum.',
+			'spotEditor.tags.title' => 'Final details',
 			'spotEditor.tags.hint' => 'Add a tag',
 			'spotEditor.tags.add' => 'Add the tag',
 			'spotEditor.tags.remove' => ({required Object tag}) => 'Remove the tag ${tag}',
-			'spotEditor.tags.counter' => ({required Object count, required Object max}) => '${count} of ${max}',
+			'spotEditor.tags.suggestions' => 'Suggestions',
+			'spotEditor.tags.preview' => 'Preview on the map',
+			'spotEditor.tags.suggested.cafe.0' => 'cosy',
+			'spotEditor.tags.suggested.cafe.1' => 'terrace',
+			'spotEditor.tags.suggested.cafe.2' => 'brunch',
+			'spotEditor.tags.suggested.cafe.3' => 'wifi',
+			'spotEditor.tags.suggested.viewpoint.0' => 'panorama',
+			'spotEditor.tags.suggested.viewpoint.1' => 'sunset',
+			'spotEditor.tags.suggested.viewpoint.2' => 'photo',
+			'spotEditor.tags.suggested.viewpoint.3' => 'walk',
+			'spotEditor.tags.suggested.streetArt.0' => 'mural',
+			'spotEditor.tags.suggested.streetArt.1' => 'graffiti',
+			'spotEditor.tags.suggested.streetArt.2' => 'photo',
+			'spotEditor.tags.suggested.streetArt.3' => 'urban',
+			'spotEditor.tags.suggested.restaurant.0' => 'terrace',
+			'spotEditor.tags.suggested.restaurant.1' => 'family',
+			'spotEditor.tags.suggested.restaurant.2' => 'vegetarian',
+			'spotEditor.tags.suggested.restaurant.3' => 'cheap',
+			'spotEditor.tags.suggested.park.0' => 'nature',
+			'spotEditor.tags.suggested.park.1' => 'walk',
+			'spotEditor.tags.suggested.park.2' => 'picnic',
+			'spotEditor.tags.suggested.park.3' => 'quiet',
+			'spotEditor.tags.suggested.other.0' => 'nature',
+			'spotEditor.tags.suggested.other.1' => 'walk',
+			'spotEditor.tags.suggested.other.2' => 'photo',
+			'spotEditor.tags.suggested.other.3' => 'unusual',
 			'spotEditor.discard.title' => 'Leave without saving?',
 			'spotEditor.discard.message' => 'Your changes will be lost.',
 			'spotEditor.discard.confirm' => 'Leave',
 			'spotEditor.discard.cancel' => 'Stay',
+			'spotEditor.photos.title' => 'Your photos',
+			'spotEditor.photos.subtitle' => 'The first photo is the cover on the map.',
+			'spotEditor.photos.cover' => 'Cover',
+			'spotEditor.photos.camera' => 'Camera',
+			'spotEditor.photos.gallery' => 'Gallery',
 			'spotEditor.photos.add' => 'Add a photo',
+			'spotEditor.photos.addShort' => 'Add',
+			'spotEditor.photos.reorderHint' => 'Hold to reorder',
+			'spotEditor.photos.moveEarlier' => ({required Object n}) => 'Move photo ${n} earlier',
+			'spotEditor.photos.moveLater' => ({required Object n}) => 'Move photo ${n} later',
 			'spotEditor.photos.remove' => ({required Object n}) => 'Remove photo ${n}',
 			'spotEditor.photos.annotate' => ({required Object n}) => 'Annotate photo ${n}',
-			'spotEditor.photos.counter' => ({required Object count, required Object max}) => '${count} of ${max}',
+			'spotEditor.photos.counter' => ({required Object count, required Object max}) => '${count} / ${max}',
 			'spotEditor.photos.video' => 'Video',
 			'spotEditor.photos.unreadable' => 'Preview unavailable',
 			'spotEditor.annotation.title' => 'Annotate',
@@ -1219,14 +1346,17 @@ extension on TranslationsEn {
 			'spotEditor.annotation.clear' => 'Clear all',
 			'spotEditor.annotation.color' => ({required Object n}) => 'Color ${n}',
 			'spotEditor.annotation.canvas' => 'Photo to annotate',
-			'spotEditor.location.useMyPosition' => 'Use my position',
+			'spotEditor.location.title' => 'Where is the spot?',
+			'spotEditor.location.useMyPosition' => 'My position',
+			'spotEditor.location.mapHint' => 'Move the map to place the pin',
 			'spotEditor.location.address' => 'Address',
 			'spotEditor.location.addressHint' => 'Search for an address or type it',
 			'spotEditor.location.searching' => 'Searching…',
 			'spotEditor.location.noSuggestion' => 'No address found.',
 			'spotEditor.location.searchUnavailable' => 'Search unavailable, type the address by hand.',
-			'spotEditor.location.positioned' => ({required Object latitude, required Object longitude}) => 'Position saved (${latitude}, ${longitude})',
+			'spotEditor.location.positioned' => ({required Object latitude, required Object longitude}) => '${latitude}, ${longitude}',
 			'spotEditor.location.notPositioned' => 'No position yet',
+			'spotEditor.location.noAddress' => 'Address to be specified',
 			'spotEditor.menu.tooltip' => 'Spot actions',
 			'spotEditor.menu.edit' => 'Edit',
 			'spotEditor.menu.delete' => 'Delete',
