@@ -1,101 +1,103 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 
 abstract final class _Palette {
-  static const neutral100 = Color(0xFFFFFFFF);
-  static const neutral200 = Color(0xFFF3F5F9);
-  static const neutral250 = Color(0xFFEAEEF4);
-  static const neutral300 = Color(0xFFE1E7F0);
-  static const neutral400 = Color(0xFFD3DAE5);
-  static const neutral500 = Color(0xFFA3ADC2);
-  static const neutral600 = Color(0xFF6B7690);
-  static const neutral700 = Color(0xFF566079);
-  static const neutral1000 = Color(0xFF172340);
-  static const neutral1100 = Color(0xFF14213D);
-  static const neutral1200 = Color(0xFF0E1526);
-  static const graphite100 = Color(0xFFE6E8EB);
-  static const graphite200 = Color(0xFF30353D);
-  static const graphite300 = Color(0xFF262A30);
-  static const graphite400 = Color(0xFF1A1D21);
-  static const graphite500 = Color(0xFF101214);
-  static const neutralAlpha30 = Color.fromRGBO(14, 21, 38, 0.3);
-  static const neutralAlpha40 = Color.fromRGBO(14, 21, 38, 0.4);
-  static const neutralAlpha60 = Color.fromRGBO(14, 21, 38, 0.6);
-  static const brand100 = Color(0xFFFFD15C);
-  static const brand200 = Color(0xFFFFC42E);
-  static const brand300 = Color(0xFF14213D);
+  static const white = Color(0xFFFFFFFF);
+  static const stone100 = Color(0xFFFCFCFA);
+  static const stone200 = Color(0xFFF0F0EC);
+  static const stone300 = Color(0xFFEDEDEA);
+  static const stone400 = Color(0xFFE4E3E0);
+  static const stone500 = Color(0xFFDBDBD6);
+  static const stone550 = Color(0xFFD6D6D0);
+  static const stone600 = Color(0xFFCBCBC5);
+  static const stone800 = Color(0xFF5E5E5B);
+  static const stone1000 = Color(0xFF171614);
+  static const ink100 = Color(0xFFF1F1F3);
+  static const ink200 = Color(0xFFC9CBD2);
+  static const ink300 = Color(0xFFA3A6AF);
+  static const ink500 = Color(0xFF474A54);
+  static const ink600 = Color(0xFF3A3D47);
+  static const ink650 = Color(0xFF3A3D45);
+  static const ink700 = Color(0xFF33363E);
+  static const ink750 = Color(0xFF2A2C32);
+  static const ink800 = Color(0xFF24262C);
+  static const ink900 = Color(0xFF1C1D21);
+  static const ink1000 = Color(0xFF141518);
+  static const stoneAlpha30 = Color.fromRGBO(18, 18, 16, 0.3);
+  static const stoneAlpha40 = Color.fromRGBO(18, 18, 16, 0.4);
+  static const stoneAlpha60 = Color.fromRGBO(18, 18, 16, 0.6);
+  static const flame200 = Color(0xFFE8693F);
   static const error100 = Color(0xFFFF8FA3);
   static const error200 = Color(0xFFA8182A);
-  static const park100 = Color(0xFFB7E3A8);
-  static const park200 = Color(0xFF1F4D3B);
-  static const water100 = Color(0xFF8CC8F5);
-  static const water200 = Color(0xFF17477A);
-  static const sun100 = Color(0xFFFFE7A3);
-  static const sun200 = Color(0xFF5A5536);
-  static const slate100 = Color(0xFFD0DAF0);
-  static const slate200 = Color(0xFFA3B6DF);
-  static const slate300 = Color(0xFF1D2A4A);
-  static const slate400 = Color(0xFF2C3F6E);
-  static const slate500 = Color(0xFF34456F);
+  static const park100 = Color(0xFFD5E3C8);
+  static const park200 = Color(0xFF25362A);
+  static const water100 = Color(0xFFC9DDE6);
+  static const water200 = Color(0xFF1F3A4D);
 }
 
 const _lightColors = AppColorsTheme(
-  background: _Palette.neutral100,
-  surface: _Palette.neutral200,
-  surfaceMuted: _Palette.neutral300,
-  foreground: _Palette.neutral1100,
-  foregroundMuted: _Palette.neutral700,
-  border: _Palette.neutral600,
-  borderSubtle: _Palette.neutral400,
-  action: _Palette.neutral1100,
-  onAction: _Palette.neutral100,
-  accent: _Palette.brand200,
-  onAccent: _Palette.brand300,
+  background: _Palette.stone200,
+  surface: _Palette.white,
+  surfaceMuted: _Palette.stone300,
+  foreground: _Palette.stone1000,
+  foregroundMuted: _Palette.stone800,
+  border: _Palette.stone400,
+  action: _Palette.stone1000,
+  onAction: _Palette.white,
+  accent: _Palette.stone1000,
+  onAccent: _Palette.white,
   error: _Palette.error200,
-  focus: _Palette.neutral1100,
-  inverse: _Palette.neutral1000,
-  onInverse: _Palette.neutral200,
-  scrim: _Palette.neutralAlpha60,
-  onMedia: _Palette.neutral100,
-  mediaButton: _Palette.neutralAlpha30,
-  mediaLabel: _Palette.neutralAlpha40,
-  mapLand: _Palette.neutral250,
-  mapRoad: _Palette.neutral100,
+  focus: _Palette.stone1000,
+  inverse: _Palette.stone1000,
+  onInverse: _Palette.stone200,
+  scrim: _Palette.stoneAlpha60,
+  onMedia: _Palette.white,
+  mediaButton: _Palette.stoneAlpha30,
+  mediaLabel: _Palette.stoneAlpha40,
+  mapLand: _Palette.stone300,
+  mapRoad: _Palette.stone100,
   mapPark: _Palette.park100,
   mapWater: _Palette.water100,
-  mapBuilding: _Palette.slate100,
-  mapRoadMajor: _Palette.sun100,
-  mapBuildingTall: _Palette.slate200,
+  mapBuilding: _Palette.stone500,
+  mapRoadMajor: _Palette.white,
+  mapBuildingTall: _Palette.stone600,
+  navBar: _Palette.stone1000,
+  onNavBar: _Palette.stone550,
+  navBarSelected: _Palette.stone200,
+  onNavBarSelected: _Palette.stone1000,
 );
 
-// Interface en gris neutre, carte en bleu : la nuit n'est pas un camaïeu de bleus.
 const _darkColors = AppColorsTheme(
-  background: _Palette.graphite500,
-  surface: _Palette.graphite400,
-  surfaceMuted: _Palette.graphite300,
-  foreground: _Palette.neutral200,
-  foregroundMuted: _Palette.neutral500,
-  border: _Palette.neutral600,
-  borderSubtle: _Palette.graphite200,
-  action: _Palette.neutral200,
-  onAction: _Palette.graphite500,
-  accent: _Palette.brand100,
-  onAccent: _Palette.brand300,
+  background: _Palette.ink1000,
+  surface: _Palette.ink800,
+  surfaceMuted: _Palette.ink700,
+  foreground: _Palette.ink100,
+  foregroundMuted: _Palette.ink300,
+  border: _Palette.ink600,
+  action: _Palette.ink100,
+  onAction: _Palette.ink1000,
+  accent: _Palette.flame200,
+  onAccent: _Palette.white,
   error: _Palette.error100,
-  focus: _Palette.neutral200,
-  inverse: _Palette.graphite100,
-  onInverse: _Palette.graphite400,
-  scrim: _Palette.neutralAlpha60,
-  onMedia: _Palette.neutral100,
-  mediaButton: _Palette.neutralAlpha30,
-  mediaLabel: _Palette.neutralAlpha40,
-  mapLand: _Palette.neutral1200,
-  mapRoad: _Palette.slate500,
+  focus: _Palette.ink100,
+  inverse: _Palette.ink100,
+  onInverse: _Palette.ink800,
+  scrim: _Palette.stoneAlpha60,
+  onMedia: _Palette.white,
+  mediaButton: _Palette.stoneAlpha30,
+  mediaLabel: _Palette.stoneAlpha40,
+  mapLand: _Palette.ink900,
+  mapRoad: _Palette.ink750,
   mapPark: _Palette.park200,
   mapWater: _Palette.water200,
-  mapBuilding: _Palette.slate300,
-  mapRoadMajor: _Palette.sun200,
-  mapBuildingTall: _Palette.slate400,
+  mapBuilding: _Palette.ink650,
+  mapRoadMajor: _Palette.ink700,
+  mapBuildingTall: _Palette.ink500,
+  navBar: _Palette.ink600,
+  onNavBar: _Palette.ink200,
+  navBarSelected: _Palette.ink100,
+  onNavBarSelected: _Palette.ink1000,
 );
 
 const _fontFamily = 'InstrumentSans';
@@ -190,17 +192,17 @@ const _opacity = AppOpacityTheme(
 
 const _lightShadows = AppShadowsTheme(
   float: [
-    BoxShadow(color: Color(0x14000000), offset: Offset(0, 1), blurRadius: 2),
+    BoxShadow(color: Color(0x14121210), offset: Offset(0, 1), blurRadius: 2),
     BoxShadow(
-      color: Color(0x29000000),
+      color: Color(0x40121210),
       offset: Offset(0, 8),
       blurRadius: 24,
       spreadRadius: -6,
     ),
   ],
   focusRing: [
-    BoxShadow(color: _Palette.neutral1100, spreadRadius: 4),
-    BoxShadow(color: _Palette.neutral100, spreadRadius: 2),
+    BoxShadow(color: _Palette.stone1000, spreadRadius: 4),
+    BoxShadow(color: _Palette.stone200, spreadRadius: 2),
   ],
 );
 
@@ -215,8 +217,8 @@ const _darkShadows = AppShadowsTheme(
     ),
   ],
   focusRing: [
-    BoxShadow(color: _Palette.neutral200, spreadRadius: 4),
-    BoxShadow(color: _Palette.graphite500, spreadRadius: 2),
+    BoxShadow(color: _Palette.ink100, spreadRadius: 4),
+    BoxShadow(color: _Palette.ink1000, spreadRadius: 2),
   ],
 );
 
@@ -243,6 +245,9 @@ const _darkAppTheme = AppTheme(
 final lightTheme = _buildTheme(Brightness.light, _lightAppTheme);
 final darkTheme = _buildTheme(Brightness.dark, _darkAppTheme);
 
+const _controlHeight = 56.0;
+const _outlineWidth = 1.5;
+
 ThemeData _buildTheme(Brightness brightness, AppTheme appTheme) {
   final colorScheme = _colorScheme(brightness, appTheme.colors);
   return ThemeData(
@@ -253,7 +258,83 @@ ThemeData _buildTheme(Brightness brightness, AppTheme appTheme) {
       bodyColor: colorScheme.onSurface,
       displayColor: colorScheme.onSurface,
     ),
+    appBarTheme: _appBarTheme(appTheme),
+    filledButtonTheme: FilledButtonThemeData(style: _buttonStyle(appTheme)),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: _buttonStyle(appTheme).copyWith(
+        side: WidgetStateProperty.resolveWith(
+          (states) => BorderSide(
+            width: _outlineWidth,
+            color: states.contains(WidgetState.disabled)
+                ? appTheme.colors.action.withValues(
+                    alpha: appTheme.opacity.disabledContent,
+                  )
+                : appTheme.colors.action,
+          ),
+        ),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        foregroundColor: appTheme.colors.action,
+        textStyle: appTheme.textStyles.l1,
+        shape: const StadiumBorder(),
+      ),
+    ),
+    inputDecorationTheme: _inputTheme(appTheme),
     extensions: [appTheme],
+  );
+}
+
+AppBarTheme _appBarTheme(AppTheme t) => AppBarTheme(
+  centerTitle: true,
+  backgroundColor: t.colors.background,
+  foregroundColor: t.colors.foreground,
+  surfaceTintColor: Colors.transparent,
+  scrolledUnderElevation: 0,
+  // Sinon calculé depuis le fond de l'AppBar : faux pour une AppBar transparente.
+  systemOverlayStyle: t.colors.background.computeLuminance() > 0.5
+      ? SystemUiOverlayStyle.dark
+      : SystemUiOverlayStyle.light,
+  titleTextStyle: t.textStyles.h3.copyWith(color: t.colors.foreground),
+);
+
+ButtonStyle _buttonStyle(AppTheme t) => ButtonStyle(
+  minimumSize: const WidgetStatePropertyAll(
+    Size(_controlHeight, _controlHeight),
+  ),
+  padding: WidgetStatePropertyAll(
+    EdgeInsets.symmetric(horizontal: t.spacing.spacingXl),
+  ),
+  shape: const WidgetStatePropertyAll(StadiumBorder()),
+  textStyle: WidgetStatePropertyAll(
+    t.textStyles.b1.copyWith(fontWeight: FontWeight.w600),
+  ),
+);
+
+InputDecorationTheme _inputTheme(AppTheme t) {
+  OutlineInputBorder outline(Color color, double width) => OutlineInputBorder(
+    borderRadius: BorderRadius.circular(t.radius.rM),
+    borderSide: BorderSide(color: color, width: width),
+  );
+  final muted = t.colors.foregroundMuted;
+  return InputDecorationTheme(
+    filled: true,
+    fillColor: t.colors.surface,
+    contentPadding: EdgeInsets.all(t.spacing.spacingM),
+    hintStyle: t.textStyles.b1.copyWith(color: muted),
+    counterStyle: t.textStyles.b3.copyWith(color: muted),
+    prefixIconColor: muted,
+    suffixIconColor: muted,
+    border: outline(t.colors.border, t.stroke.strokeS),
+    enabledBorder: outline(t.colors.border, t.stroke.strokeS),
+    focusedBorder: outline(t.colors.foreground, _outlineWidth),
+    errorBorder: outline(t.colors.error, t.stroke.strokeS),
+    focusedErrorBorder: outline(t.colors.error, _outlineWidth),
+    disabledBorder: outline(
+      t.colors.border.withValues(alpha: t.opacity.disabledContent),
+      t.stroke.strokeS,
+    ),
   );
 }
 
@@ -277,7 +358,7 @@ ColorScheme _colorScheme(Brightness brightness, AppColorsTheme c) =>
       surfaceContainerHigh: c.surfaceMuted,
       surfaceContainerHighest: c.surfaceMuted,
       outline: c.border,
-      outlineVariant: c.borderSubtle,
+      outlineVariant: c.border,
       inverseSurface: c.inverse,
       onInverseSurface: c.onInverse,
     );

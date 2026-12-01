@@ -27,7 +27,7 @@ class SheetGrabber extends StatelessWidget {
               height: theme.spacing.spacing2xs,
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  color: theme.colors.borderSubtle,
+                  color: theme.colors.border,
                   borderRadius: BorderRadius.circular(theme.radius.full),
                 ),
               ),

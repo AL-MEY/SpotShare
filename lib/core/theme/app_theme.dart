@@ -41,7 +41,6 @@ class AppColorsTheme extends ThemeExtension<AppColorsTheme>
     required this.foreground,
     required this.foregroundMuted,
     required this.border,
-    required this.borderSubtle,
     required this.action,
     required this.onAction,
     required this.accent,
@@ -61,6 +60,10 @@ class AppColorsTheme extends ThemeExtension<AppColorsTheme>
     required this.mapBuilding,
     required this.mapRoadMajor,
     required this.mapBuildingTall,
+    required this.navBar,
+    required this.onNavBar,
+    required this.navBarSelected,
+    required this.onNavBarSelected,
   });
 
   @override
@@ -80,9 +83,6 @@ class AppColorsTheme extends ThemeExtension<AppColorsTheme>
 
   @override
   final Color border;
-
-  @override
-  final Color borderSubtle;
 
   @override
   final Color action;
@@ -140,6 +140,18 @@ class AppColorsTheme extends ThemeExtension<AppColorsTheme>
 
   @override
   final Color mapBuildingTall;
+
+  @override
+  final Color navBar;
+
+  @override
+  final Color onNavBar;
+
+  @override
+  final Color navBarSelected;
+
+  @override
+  final Color onNavBarSelected;
 }
 
 @TailorMixin(themeGetter: ThemeGetter.none)
