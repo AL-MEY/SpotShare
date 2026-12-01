@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:spotshare/core/layout/breakpoints.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
@@ -59,6 +60,8 @@ class _Stacked extends StatelessWidget {
             pinned: true,
             expandedHeight: galleryHeight,
             backgroundColor: theme.colors.inverse,
+            // Posée sur la photo : icônes claires quel que soit le thème.
+            systemOverlayStyle: SystemUiOverlayStyle.light,
             leading: Padding(
               padding: EdgeInsets.all(theme.spacing.spacingXs),
               child: const SpotBackButton(onMedia: true),

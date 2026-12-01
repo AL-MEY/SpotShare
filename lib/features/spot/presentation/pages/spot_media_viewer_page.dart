@@ -4,6 +4,7 @@ import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/core/error/failure_message.dart';
 import 'package:spotshare/core/router/app_router.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/core/widgets/status_bar_style.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_back_button.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_media_pager.dart';
@@ -25,32 +26,35 @@ class SpotMediaViewerPage extends ConsumerWidget {
     final colors = theme.colors;
     final t = context.t;
     final state = ref.watch(spotContentProvider(spotId));
-    return Scaffold(
-      backgroundColor: colors.inverse,
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          switch (state) {
-            AsyncData(:final value) when value.media.isNotEmpty =>
-              SpotMediaPager(spot: value, initialIndex: initialIndex),
-            AsyncError(:final error) => _FailureMessage(asFailure(error)),
-            // Lien direct vers un spot sans média : rien à afficher.
-            AsyncData() => const _FailureMessage(NotFoundFailure()),
-            _ => Center(
-              child: CircularProgressIndicator(color: colors.onInverse),
-            ),
-          },
-          SafeArea(
-            child: Align(
-              alignment: Alignment.topLeft,
-              child: SpotBackButton(
-                onMedia: true,
-                closeTooltip: t.spot.media.close,
-                fallbackLocation: AppRoutes.spotDetail(spotId),
+    return StatusBarStyle.forBackground(
+      colors.inverse,
+      child: Scaffold(
+        backgroundColor: colors.inverse,
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            switch (state) {
+              AsyncData(:final value) when value.media.isNotEmpty =>
+                SpotMediaPager(spot: value, initialIndex: initialIndex),
+              AsyncError(:final error) => _FailureMessage(asFailure(error)),
+              // Lien direct vers un spot sans média : rien à afficher.
+              AsyncData() => const _FailureMessage(NotFoundFailure()),
+              _ => Center(
+                child: CircularProgressIndicator(color: colors.onInverse),
+              ),
+            },
+            SafeArea(
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: SpotBackButton(
+                  onMedia: true,
+                  closeTooltip: t.spot.media.close,
+                  fallbackLocation: AppRoutes.spotDetail(spotId),
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
