@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import type { Firestore } from 'firebase-admin/firestore';
 import {
   ratingChanged,
+  ratingDistributionFrom,
   ratingStatsFrom,
   readSpotStats,
   recomputeFavoriteCount,
@@ -37,22 +38,41 @@ test('recomputeFavoriteCount écrit le nombre de favoris dans favoriteCount', as
   ]);
 });
 
-test('readSpotStats recompte les avis et les favoris, sans rien écrire', async () => {
+test('readSpotStats recompte les avis, leur répartition et les favoris, sans rien écrire', async () => {
   const paths: string[] = [];
+  const counted = (count: number) => ({ get: async () => ({ data: () => ({ count }) }) });
   const db = {
     collection: (path: string) => {
       paths.push(path);
       return {
         aggregate: () => ({ get: async () => ({ data: () => ({ count: 2, average: 4.5 }) }) }),
-        count: () => ({ get: async () => ({ data: () => ({ count: 3 }) }) }),
+        where: (_field: string, _op: string, stars: number) => ({
+          count: () => counted(stars >= 4 ? 1 : 0),
+        }),
+        count: () => counted(3),
       };
     },
   } as unknown as Firestore;
 
   const stats = await readSpotStats(db, 's1');
 
-  assert.deepEqual(stats, { ratingCount: 2, averageRating: 4.5, favoriteCount: 3 });
+  assert.deepEqual(stats, {
+    ratingCount: 2,
+    averageRating: 4.5,
+    ratingDistribution: { '1': 0, '2': 0, '3': 0, '4': 1, '5': 1 },
+    favoriteCount: 3,
+  });
   assert.deepEqual(paths.sort(), ['spots/s1/favorites', 'spots/s1/reviews']);
+});
+
+test('ratingDistributionFrom donne une clé texte par note, 0 si absente', () => {
+  assert.deepEqual(ratingDistributionFrom([1, 0, 2]), {
+    '1': 1,
+    '2': 0,
+    '3': 2,
+    '4': 0,
+    '5': 0,
+  });
 });
 
 test('ratingChanged vaut faux quand seule la note identique est réécrite', () => {
