@@ -116,16 +116,57 @@ spot:
     restaurant: Restaurant
     park: Park
     other: Other
+  separator: " · "
   noRating: No rating yet
   ratingCount:
     one: ${n} review
     other: ${n} reviews
-  by: By ${name}
+  by: by ${name}
   unknownAuthor: Unknown author
   copyAddress: Copy address
   addressCopied: Address copied
   readMore: Read more
   readLess: Show less
+  go: Go there
+  goWithTime: Go there · ${n} min
+  favorite:
+    add: Add to favorites
+    remove: Remove from favorites
+  sections:
+    overview: Overview
+    place: Place
+    reviews: Reviews
+  overview:
+    openPhotos: View photos full screen
+    mediaCount:
+      one: 1 / ${n} photo
+      other: 1 / ${n} photos
+    meta: ${category} · ${distance} · ${minutes} min
+  place:
+    title: Where it is
+    meters: ${n} m
+    kilometers: ${n} km
+    walk: ${n} min walk
+    fromYou: ${distance} from you
+    otherModes: ${bike} min by bike · ${car} min by car
+    estimate: Straight-line estimate
+    openInMaps: Open in Maps
+    mapsUnavailable: Couldn’t open the maps app.
+  highlights:
+    calm: Quiet
+    welcome: Friendly staff
+    goodValue: Good value
+    terrace: Terrace
+    goodCoffee: Great coffee
+    workFriendly: Good for working
+    goodFood: Great food
+    view: Nice view
+    sunset: Sunset
+    photogenic: Photogenic
+    nature: Nature
+    familyFriendly: Family friendly
+    original: Original
+    easyAccess: Easy to reach
   rateTooltip:
     one: Give ${n} star
     other: Give ${n} stars
@@ -141,11 +182,26 @@ spot:
       one: ${n} day ago
       other: ${n} days ago
   reviews:
-    title: Reviews (${n})
-    yourReview: Your review
-    messageHint: Add a message (optional)
-    publish: Post
-    update: Update
+    seeAll:
+      one: See the review
+      other: See all ${n} reviews
+    write: Write a review
+    editMine: Edit my review
+    you: You
+    published: Thanks, your review is live!
+    backToSpot: Back to the spot
+    openPhoto: Enlarge photo ${n}
+    distribution: "${stars} stars: ${n} reviews"
+    filters:
+      all: All
+      fiveStars: 5 ★
+      fourStars: 4 ★
+      threeOrLess: 3 ★ and below
+    sort:
+      label: Sort reviews
+      recent: Most recent
+      best: Highest rated
+    noMatch: No reviews with this rating.
     edit: Edit
     cancel: Cancel
     delete: Delete
@@ -169,14 +225,40 @@ spot:
     showMoreReplies: Show more replies
     deleteReplyTitle: Delete this reply?
     deleteReplyMessage: This can’t be undone.
+  composer:
+    title: Your review
+    close: Close without posting
+    ratingQuestion: How would you rate it?
+    ratingHint: Tap a star to rate
+    ratingLabels:
+      poor: Disappointing
+      meh: Meh
+      okay: Okay
+      good: Very good
+      excellent: Excellent
+    highlights: What you liked
+    story: Tell us about it
+    storyHint: Vibe, service, good to know…
+    counter: ${n} / ${max} · optional
+    photos: Your photos
+    addPhotos: Add photos
+    removePhoto: Remove photo
+    publish: Post my review
+    update: Save my review
+    delete: Delete my review
   media:
-    position: ${current} of ${total}
+    position: ${current} / ${total}
     play: Play video
     pause: Pause
     mute: Mute
     unmute: Unmute
     videoError: This video can’t be played.
     close: Close
+    photoBy: Photo by ${name}
+    inReview: In their review · ${time}
+    spotPhoto: Spot photo
+    seeReview: See the review
+    thumbnail: Photo ${n}
 spotEditor:
   createTitle: New spot
   editTitle: Edit spot
