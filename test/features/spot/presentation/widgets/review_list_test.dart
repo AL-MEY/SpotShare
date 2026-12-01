@@ -10,7 +10,6 @@ import 'package:spotshare/features/spot/presentation/widgets/reply_composer.dart
 import 'package:spotshare/features/spot/presentation/widgets/reply_thread.dart';
 import 'package:spotshare/features/spot/presentation/widgets/review_list.dart';
 import 'package:spotshare/features/spot/presentation/widgets/review_tile.dart';
-import 'package:spotshare/features/spot/presentation/widgets/reviews_title.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
 import '../../../../helpers/fake_auth_repository.dart';
@@ -58,12 +57,7 @@ void main() {
             locale: const Locale('fr'),
             localizationsDelegates: GlobalMaterialLocalizations.delegates,
             home: const Scaffold(
-              body: CustomScrollView(
-                slivers: [
-                  SliverToBoxAdapter(child: ReviewsTitle(spotId: spotId)),
-                  ReviewList(spotId: spotId),
-                ],
-              ),
+              body: CustomScrollView(slivers: [ReviewList(spotId: spotId)]),
             ),
           ),
         ),
@@ -208,12 +202,6 @@ void main() {
     await pumpList(tester, mine: buildReview(authorId: 'uid'));
 
     expect(find.textContaining('Aucun avis'), findsNothing);
-  });
-
-  testWidgets('le titre affiche le nombre d’avis', (tester) async {
-    await pumpList(tester, ratingCount: 27);
-
-    expect(find.text('Avis (27)'), findsOneWidget);
   });
 
   testWidgets('un avis arrivé en direct garde son fil ouvert quand la liste '

@@ -14,18 +14,15 @@ class SpotTags extends StatelessWidget {
       runSpacing: theme.spacing.spacingXs,
       children: [
         for (final tag in tags)
-          DecoratedBox(
+          Container(
+            constraints: BoxConstraints(minHeight: theme.spacing.spacing2xl),
+            alignment: Alignment.center,
+            padding: EdgeInsets.symmetric(horizontal: theme.spacing.spacingS),
             decoration: BoxDecoration(
               border: Border.all(color: theme.colors.border),
               borderRadius: BorderRadius.circular(theme.radius.full),
             ),
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: theme.spacing.spacingS,
-                vertical: theme.spacing.spacing2xs,
-              ),
-              child: Text('#$tag', style: theme.textStyles.b3),
-            ),
+            child: Text('#$tag', style: theme.textStyles.b2),
           ),
       ],
     );

@@ -42,7 +42,11 @@ class AuthorHeader extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: theme.spacing.spacingS,
       children: [
-        AuthorAvatar(avatarUrl: author?.avatarUrl, size: avatarSize),
+        AuthorAvatar(
+          avatarUrl: author?.avatarUrl,
+          size: avatarSize,
+          name: name,
+        ),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

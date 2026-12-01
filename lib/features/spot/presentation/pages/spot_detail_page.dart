@@ -1,61 +1,109 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/error/failure.dart';
+import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/core/widgets/status_bar_style.dart';
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
-import 'package:spotshare/features/spot/presentation/widgets/spot_back_button.dart';
-import 'package:spotshare/features/spot/presentation/widgets/spot_detail_layout.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_detail_skeleton.dart';
+import 'package:spotshare/features/spot/presentation/widgets/spot_detail_top_bar.dart';
+import 'package:spotshare/features/spot/presentation/widgets/spot_detail_view.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_load_error.dart';
 
-// Fabrique les actions affichées en haut de la fiche (modifier, supprimer…) pour un spot donné.
 typedef SpotActionsBuilder = Widget Function(BuildContext context, Spot spot);
 
-class SpotDetailPage extends ConsumerWidget {
+class SpotDetailPage extends ConsumerStatefulWidget {
   const SpotDetailPage({
     super.key,
     required this.spotId,
     this.initialSpot,
     this.actionsBuilder,
+    this.onSpotShown,
+    this.onClosed,
   });
 
   final String spotId;
   final Spot? initialSpot;
-  // Fourni par le routeur : la fiche affiche ces actions sans connaître la feature qui les apporte.
   final SpotActionsBuilder? actionsBuilder;
+  final ValueChanged<Spot>? onSpotShown;
+  final VoidCallback? onClosed;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(spotContentProvider(spotId));
-    final initial = initialSpot;
+  ConsumerState<SpotDetailPage> createState() => _SpotDetailPageState();
+}
+
+class _SpotDetailPageState extends ConsumerState<SpotDetailPage> {
+  bool _shown = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final initial = widget.initialSpot;
+    if (initial != null) _show(initial);
+    ref.listenManual(spotContentProvider(widget.spotId), (_, next) {
+      if (next case AsyncData(:final value)) _show(value);
+    }, fireImmediately: true);
+  }
+
+  void _show(Spot spot) {
+    if (_shown) return;
+    _shown = true;
+    final onSpotShown = widget.onSpotShown;
+    if (onSpotShown == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) => onSpotShown(spot));
+  }
+
+  @override
+  void dispose() {
+    final onClosed = widget.onClosed;
+    if (_shown && onClosed != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => onClosed());
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = ref.watch(spotContentProvider(widget.spotId));
+    final initial = widget.initialSpot;
+    final value = state.value;
     final Widget body = switch (state) {
       AsyncError(:final error) => SpotLoadError(
         failure: asFailure(error),
-        onRetry: () => ref.invalidate(spotProvider(spotId)),
+        onRetry: () => ref.invalidate(spotProvider(widget.spotId)),
       ),
-      AsyncData(:final value) => SpotDetailLayout(
-        spot: value,
-        actions: actionsBuilder?.call(context, value),
-      ),
-      // Le spot de la liste s'affiche dès la 1re frame : la transition Hero a sa cible.
-      _ when initial != null => SpotDetailLayout(
+      AsyncData(:final value) => SpotDetailView(spot: value),
+      _ when initial != null => SpotDetailView(
         spot: withoutServerFields(initial),
       ),
-      // Lien direct sans spot transmis : squelette.
       _ => const SpotDetailSkeleton(),
     };
-    // Photo en haut de la fiche. Sans fiche, l'AppBar impose le style du thème.
-    return StatusBarStyle.light(
+    return StatusBarStyle.forBackground(
+      context.appTheme.colors.background,
       child: Scaffold(
-        // Retour seulement hors fiche : la fiche a sa propre barre.
-        appBar: body is SpotDetailLayout
-            ? null
-            : AppBar(
-                backgroundColor: Colors.transparent,
-                leading: const SpotBackButton(),
+        backgroundColor: Colors.transparent,
+        body: SafeArea(
+          child: Column(
+            children: [
+              SpotDetailTopBar(
+                actions: state.hasError || value == null
+                    ? null
+                    : widget.actionsBuilder?.call(context, value),
               ),
-        body: AnimatedSwitcher(duration: kThemeAnimationDuration, child: body),
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    bottom: context.appTheme.spacing.spacingM,
+                  ),
+                  child: AnimatedSwitcher(
+                    duration: kThemeAnimationDuration,
+                    child: body,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
