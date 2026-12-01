@@ -2,22 +2,31 @@ import 'package:spotshare/core/error/firebase_failure.dart';
 import 'package:spotshare/features/spot/data/datasources/review_remote_data_source.dart';
 import 'package:spotshare/features/spot/data/mappers/review_mapper.dart';
 import 'package:spotshare/features/spot/data/mappers/review_reply_mapper.dart';
+import 'package:spotshare/features/spot/data/models/review_dto.dart';
 import 'package:spotshare/features/spot/domain/entities/rating.dart';
+import 'package:spotshare/features/spot/domain/entities/review_highlight.dart';
+import 'package:spotshare/features/spot/domain/entities/review_photo_draft.dart';
+import 'package:spotshare/features/spot/domain/entities/review_query.dart';
 import 'package:spotshare/features/spot/domain/entities/review_reply.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_review.dart';
 import 'package:spotshare/features/spot/domain/repositories/review_repository.dart';
 
 class FirebaseReviewRepository implements ReviewRepository {
-  const FirebaseReviewRepository(this._remote);
+  FirebaseReviewRepository(this._remote, {DateTime Function()? clock})
+    : _clock = clock ?? DateTime.now;
 
   final ReviewRemoteDataSource _remote;
+  final DateTime Function() _clock;
 
   @override
-  Stream<List<SpotReview>> watchReviews(String spotId, {required int limit}) =>
-      _remote
-          .watchReviews(spotId, limit)
-          .map((dtos) => dtos.map((d) => d.toEntity()).nonNulls.toList())
-          .handleError((Object e) => throw failureFrom(e));
+  Stream<List<SpotReview>> watchReviews(
+    String spotId, {
+    required int limit,
+    ReviewQuery query = const ReviewQuery(),
+  }) => _remote
+      .watchReviews(spotId, limit, query)
+      .map((dtos) => dtos.map((d) => d.toEntity()).nonNulls.toList())
+      .handleError((Object e) => throw failureFrom(e));
 
   @override
   Stream<SpotReview?> watchMyReview({
@@ -35,12 +44,33 @@ class FirebaseReviewRepository implements ReviewRepository {
     required Rating rating,
     required String text,
     required bool isNew,
+    List<ReviewHighlight> highlights = const [],
+    List<ReviewPhotoDraft> photos = const [],
   }) async {
     try {
+      final stamp = _clock().millisecondsSinceEpoch;
+      final urls = <String>[];
+      for (final (index, photo) in photos.indexed) {
+        urls.add(switch (photo) {
+          PublishedReviewPhoto(:final url) => url,
+          NewReviewPhoto(:final path) => await _remote.uploadPhoto(
+            spotId: spotId,
+            userId: userId,
+            filePath: path,
+            name: 'photo_${stamp}_$index',
+          ),
+        });
+      }
+      final content = ReviewDto.content(
+        rating: rating.value,
+        text: text,
+        highlights: [for (final h in highlights) h.name],
+        photoUrls: urls,
+      );
       if (isNew) {
-        await _remote.createReview(spotId, userId, rating.value, text);
+        await _remote.createReview(spotId, userId, content);
       } else {
-        await _remote.updateReview(spotId, userId, rating.value, text);
+        await _remote.updateReview(spotId, userId, content);
       }
     } on Object catch (e) {
       throw failureFrom(e);

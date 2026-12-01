@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/features/spot/domain/entities/rating.dart';
+import 'package:spotshare/features/spot/domain/entities/review_highlight.dart';
+import 'package:spotshare/features/spot/domain/entities/review_photo_draft.dart';
+import 'package:spotshare/features/spot/domain/entities/review_query.dart';
 import 'package:spotshare/features/spot/domain/entities/review_reply.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_review.dart';
 import 'package:spotshare/features/spot/domain/repositories/review_repository.dart';
@@ -21,11 +24,21 @@ class FakeReviewRepository implements ReviewRepository {
   bool repliesPending = false;
   // true : saveReview émet l'avis avant gate puis l'annule s'il échoue (compensation de latence).
   bool latencyCompensation = false;
-  final saved = <({int rating, String text, bool isNew})>[];
+  final saved =
+      <
+        ({
+          int rating,
+          String text,
+          bool isNew,
+          List<ReviewHighlight> highlights,
+          List<ReviewPhotoDraft> photos,
+        })
+      >[];
   final deletedReviews = <String>[];
   final addedReplies = <({String reviewId, String text})>[];
   final deletedReplies = <String>[];
   final requestedLimits = <int>[];
+  final requestedQueries = <ReviewQuery>[];
   final _reviewsController = StreamController<List<SpotReview>>.broadcast();
   final _myReviewController = StreamController<SpotReview?>.broadcast();
   final _repliesController =
@@ -62,13 +75,33 @@ class FakeReviewRepository implements ReviewRepository {
   Stream<List<SpotReview>> watchReviews(
     String spotId, {
     required int limit,
+    ReviewQuery query = const ReviewQuery(),
   }) async* {
     requestedLimits.add(limit);
+    requestedQueries.add(query);
     final failure = this.failure;
     if (failure != null) throw failure;
-    // Comme Firestore, chaque émission est tronquée à la limite demandée.
-    yield _reviews.take(limit).toList();
-    yield* _reviewsController.stream.map((r) => r.take(limit).toList());
+    yield _apply(_reviews, limit, query);
+    yield* _reviewsController.stream.map((r) => _apply(r, limit, query));
+  }
+
+  List<SpotReview> _apply(
+    List<SpotReview> reviews,
+    int limit,
+    ReviewQuery query,
+  ) {
+    final kept = reviews
+        .where((r) => query.filter.ratings.contains(r.rating.value))
+        .toList();
+    if (query.sort == ReviewSort.best) {
+      final indexed = kept.indexed.toList()
+        ..sort((a, b) {
+          final byRating = b.$2.rating.value.compareTo(a.$2.rating.value);
+          return byRating != 0 ? byRating : a.$1.compareTo(b.$1);
+        });
+      return [for (final (_, r) in indexed) r].take(limit).toList();
+    }
+    return kept.take(limit).toList();
   }
 
   @override
@@ -89,12 +122,27 @@ class FakeReviewRepository implements ReviewRepository {
     required Rating rating,
     required String text,
     required bool isNew,
+    List<ReviewHighlight> highlights = const [],
+    List<ReviewPhotoDraft> photos = const [],
   }) async {
     if (latencyCompensation) {
-      return _saveWithLatencyCompensation(userId, rating, text, isNew);
+      return _saveWithLatencyCompensation(
+        userId,
+        rating,
+        text,
+        isNew,
+        highlights,
+        photos,
+      );
     }
     await _beforeWrite();
-    saved.add((rating: rating.value, text: text, isNew: isNew));
+    saved.add((
+      rating: rating.value,
+      text: text,
+      isNew: isNew,
+      highlights: highlights,
+      photos: photos,
+    ));
   }
 
   Future<void> _saveWithLatencyCompensation(
@@ -102,6 +150,8 @@ class FakeReviewRepository implements ReviewRepository {
     Rating rating,
     String text,
     bool isNew,
+    List<ReviewHighlight> highlights,
+    List<ReviewPhotoDraft> photos,
   ) async {
     final previous = _myReview;
     final now = DateTime(2026, 11, 29);
@@ -113,6 +163,14 @@ class FakeReviewRepository implements ReviewRepository {
         createdAt: previous?.createdAt ?? now,
         updatedAt: now,
         replyCount: previous?.replyCount ?? 0,
+        highlights: highlights,
+        photos: [
+          for (final photo in photos)
+            switch (photo) {
+              PublishedReviewPhoto(:final url) => url,
+              NewReviewPhoto(:final path) => 'file://$path',
+            },
+        ],
       ),
     );
     await gate?.future;
@@ -122,7 +180,13 @@ class FakeReviewRepository implements ReviewRepository {
       emitMyReview(previous);
       throw failure;
     }
-    saved.add((rating: rating.value, text: text, isNew: isNew));
+    saved.add((
+      rating: rating.value,
+      text: text,
+      isNew: isNew,
+      highlights: highlights,
+      photos: photos,
+    ));
   }
 
   @override

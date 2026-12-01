@@ -1,13 +1,19 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/features/spot/data/datasources/review_remote_data_source.dart';
 import 'package:spotshare/features/spot/data/repositories/firebase_review_repository.dart';
 import 'package:spotshare/features/spot/domain/entities/rating.dart';
+import 'package:spotshare/features/spot/domain/entities/review_highlight.dart';
+import 'package:spotshare/features/spot/domain/entities/review_photo_draft.dart';
+import 'package:spotshare/features/spot/domain/entities/review_query.dart';
 
 class _MockRemote extends Mock implements ReviewRemoteDataSource {}
+
+class _MockStorage extends Mock implements FirebaseStorage {}
 
 void main() {
   late FakeFirebaseFirestore firestore;
@@ -15,7 +21,9 @@ void main() {
 
   setUp(() {
     firestore = FakeFirebaseFirestore();
-    repository = FirebaseReviewRepository(ReviewRemoteDataSource(firestore));
+    repository = FirebaseReviewRepository(
+      ReviewRemoteDataSource(firestore, _MockStorage()),
+    );
   });
 
   Map<String, dynamic> review(Object? rating, int day) => {
@@ -115,10 +123,10 @@ void main() {
   test('convertit les erreurs en Failure', () async {
     final remote = _MockRemote();
     final repo = FirebaseReviewRepository(remote);
-    when(() => remote.watchReviews('s1', 10)).thenAnswer(
+    when(() => remote.watchReviews('s1', 10, const ReviewQuery())).thenAnswer(
       (_) => Stream.error(FirebaseException(plugin: 'f', code: 'unavailable')),
     );
-    when(() => remote.createReview('s1', 'u1', 4, 'x'))
+    when(() => remote.createReview('s1', 'u1', any()))
         .thenThrow(FirebaseException(plugin: 'f', code: 'permission-denied'));
 
     expect(
@@ -136,4 +144,49 @@ void main() {
       throwsA(isA<PermissionFailure>()),
     );
   });
+
+  test(
+    'saveReview envoie les nouvelles photos puis écrit points forts et URL',
+    () async {
+      final remote = _MockRemote();
+      final repo = FirebaseReviewRepository(
+        remote,
+        clock: () => DateTime.fromMillisecondsSinceEpoch(42),
+      );
+      when(
+        () => remote.uploadPhoto(
+          spotId: 's1',
+          userId: 'u1',
+          filePath: '/tmp/b.jpg',
+          name: 'photo_42_1',
+        ),
+      ).thenAnswer((_) async => 'https://example.com/b.jpg');
+      when(() => remote.createReview('s1', 'u1', any()))
+          .thenAnswer((_) async {});
+
+      await repo.saveReview(
+        spotId: 's1',
+        userId: 'u1',
+        rating: Rating(5),
+        text: 'Top',
+        isNew: true,
+        highlights: const [ReviewHighlight.calm, ReviewHighlight.view],
+        photos: const [
+          PublishedReviewPhoto('https://example.com/a.jpg'),
+          NewReviewPhoto('/tmp/b.jpg'),
+        ],
+      );
+
+      final content =
+          verify(() => remote.createReview('s1', 'u1', captureAny()))
+                  .captured
+                  .single
+              as Map<String, Object>;
+      expect(content['highlights'], ['calm', 'view']);
+      expect(content['photos'], [
+        {'url': 'https://example.com/a.jpg'},
+        {'url': 'https://example.com/b.jpg'},
+      ]);
+    },
+  );
 }

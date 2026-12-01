@@ -81,7 +81,12 @@ void main() {
     await tester.tap(publish());
     await tester.pumpAndSettle();
 
-    expect(reviews.saved, [(rating: 4, text: '', isNew: true)]);
+    expect(
+      reviews.saved.map(
+        (s) => (rating: s.rating, text: s.text, isNew: s.isNew),
+      ),
+      [(rating: 4, text: '', isNew: true)],
+    );
   });
 
   testWidgets('envoie la dernière note choisie (3 puis 5)', (tester) async {
@@ -143,7 +148,12 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Mettre à jour'));
     await tester.pumpAndSettle();
 
-    expect(reviews.saved, [(rating: 3, text: 'Bof', isNew: false)]);
+    expect(
+      reviews.saved.map(
+        (s) => (rating: s.rating, text: s.text, isNew: s.isNew),
+      ),
+      [(rating: 3, text: 'Bof', isNew: false)],
+    );
   });
 
   testWidgets('mettre à jour sans changement n’écrit rien et appelle onDone', (
