@@ -53,7 +53,7 @@ final usernameAvailabilityProvider = FutureProvider.autoDispose
       ref.onDispose(timer.cancel);
       await pause.future;
       return ref.read(checkUsernameProvider)(username);
-    });
+    }, retry: (_, _) => null);
 
 final profileSetupControllerProvider =
     AsyncNotifierProvider.autoDispose<SubmitController, void>(
