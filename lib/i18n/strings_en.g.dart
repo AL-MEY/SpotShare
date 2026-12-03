@@ -278,6 +278,7 @@ class _Translations$spotEditor$en extends Translations$spotEditor$fr {
 	final TranslationsEn _root; // ignore: unused_field
 
 	// Translations
+	@override String get published => 'Spot published!';
 	@override String get createTitle => 'New spot';
 	@override String get editTitle => 'Edit spot';
 	@override String get publish => 'Publish';
@@ -1267,6 +1268,7 @@ extension on TranslationsEn {
 			'spot.media.spotPhoto' => 'Spot photo',
 			'spot.media.seeReview' => 'See the review',
 			'spot.media.thumbnail' => ({required Object n}) => 'Photo ${n}',
+			'spotEditor.published' => 'Spot published!',
 			'spotEditor.createTitle' => 'New spot',
 			'spotEditor.editTitle' => 'Edit spot',
 			'spotEditor.publish' => 'Publish',

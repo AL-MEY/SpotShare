@@ -316,6 +316,7 @@ spot:
     seeReview: Voir l’avis
     thumbnail: Photo ${n}
 spotEditor:
+  published: Spot publié !
   createTitle: Nouveau spot
   editTitle: Modifier le spot
   publish: Publier

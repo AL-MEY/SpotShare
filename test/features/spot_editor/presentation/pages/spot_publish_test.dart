@@ -17,6 +17,7 @@ import '../../../../helpers/fake_review_repository.dart';
 import '../../../../helpers/fake_spot_author_repository.dart';
 import '../../../../helpers/fake_spot_editor_repository.dart';
 import '../../../../helpers/fake_spot_repository.dart';
+import '../../../../helpers/haptics.dart';
 import '../../../../helpers/pump_editor.dart';
 import '../../../../helpers/spot_fixtures.dart';
 
@@ -76,8 +77,13 @@ void main() {
     final container = await pump(tester);
     await fillValidDraft(tester, container);
 
+    final haptics = recordHaptics(tester);
     await tapVisible(tester, find.text('Publier'));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Spot publié !'), findsOneWidget);
+    expect(haptics, contains('HapticFeedbackType.mediumImpact'));
     await tester.pumpAndSettle();
+    expect(find.text('Spot publié !'), findsNothing);
 
     final saved = editor.created.single;
     expect(saved.spotId, 'new-spot');

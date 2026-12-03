@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,6 +22,7 @@ import 'package:spotshare/features/spot_editor/presentation/providers/spot_edito
 import 'package:spotshare/features/spot_editor/presentation/widgets/discard_draft_dialog.dart';
 import 'package:spotshare/features/spot_editor/presentation/widgets/spot_editor_frame.dart';
 import 'package:spotshare/features/spot_editor/presentation/widgets/spot_editor_step_body.dart';
+import 'package:spotshare/features/spot_editor/presentation/widgets/spot_published_overlay.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
 class SpotEditorForm extends ConsumerStatefulWidget {
@@ -123,15 +126,18 @@ class _SpotEditorFormState extends ConsumerState<SpotEditorForm> {
     });
   }
 
-  void _onSaved(String spotId) {
-    if (widget.spot == null) {
-      context.pushReplacement(AppRoutes.spotDetail(spotId));
-    } else {
+  Future<void> _onSaved(String spotId) async {
+    if (widget.spot != null) {
+      unawaited(HapticFeedback.lightImpact());
       context.pop();
+      return;
     }
+    await showSpotPublished(context);
+    if (mounted) context.pushReplacement(AppRoutes.spotDetail(spotId));
   }
 
   void _onQueued() {
+    HapticFeedback.lightImpact();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(context.t.spotEditor.offline.queued)),
     );
