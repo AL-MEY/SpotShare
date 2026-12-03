@@ -19,7 +19,6 @@ import {
   setLogLevel,
   updateDoc,
   writeBatch,
-  type Firestore,
 } from 'firebase/firestore';
 import { deleteObject, getMetadata, ref, uploadBytes } from 'firebase/storage';
 
@@ -570,7 +569,7 @@ describe('users : profil et nom d\'utilisateur', () => {
     ...extra,
   });
   // Ce que fait l'app : réservation du nom et profil dans la même écriture.
-  const create = (db: Firestore, uid: string, data = profile()) => {
+  const create = (db: ReturnType<typeof asMe>, uid: string, data = profile()) => {
     const batch = writeBatch(db);
     batch.set(doc(db, 'usernames', data.username as string), { uid });
     batch.set(doc(db, 'users', uid), data);
@@ -594,9 +593,10 @@ describe('users : profil et nom d\'utilisateur', () => {
   it('refuse un nom mal formé ou une réservation au nom d\'un autre', async () => {
     await assertFails(create(asMe(), ME, profile({ username: 'Camille' })));
     await assertFails(create(asMe(), ME, profile({ username: 'ab' })));
-    const batch = writeBatch(asMe());
-    batch.set(doc(asMe(), 'usernames', 'camille.spots'), { uid: OTHER });
-    batch.set(doc(asMe(), 'users', ME), profile());
+    const db = asMe();
+    const batch = writeBatch(db);
+    batch.set(doc(db, 'usernames', 'camille.spots'), { uid: OTHER });
+    batch.set(doc(db, 'users', ME), profile());
     await assertFails(batch.commit());
   });
 
