@@ -62,7 +62,7 @@ Leur apparence vient des thèmes Material posés dans `app_theme_impl.dart` (`fi
 - `StepPageLayout` : écran d'auth ou d'onboarding sans `AppBar` (pose son `StatusBarStyle`) : en-tête `StepPageHeader` (retour en `AppIconButton`, titre centré, action à droite comme « Passer », tout facultatif), `belowHeader` (ex. stepper), `illustration` au-dessus du titre, titre `h1` + sous-titre, contenu défilant, `bottom` épinglé en bas (action principale). `centered: true` centre le titre.
 - `OnboardingStepper(current: …)` : progression Profil → Goûts → Position (`OnboardingStepperStep` : fait, en cours, à venir).
 - `AppTextField` accepte aussi `prefixText` (« @ ») et `inputFormatters`.
-- `AppNavigationBar` : barre de navigation flottante en pilule (`navBar`). Prend une liste d'`AppNavigationDestination` (icône, libellé) : la destination sélectionnée devient une pilule claire avec son libellé, les autres restent des icônes (libellé en tooltip). `isPrimary: true` : action centrale cerclée (ajouter un spot), jamais affichée comme sélectionnée.
+- `AppNavigationBar` : barre de navigation flottante en pilule (`navBar`). Prend une liste d'`AppNavigationDestination` (icône, libellé) : la destination sélectionnée devient une pilule claire avec son libellé, les autres restent des icônes (libellé en tooltip). `isPrimary: true` : action centrale cerclée (ajouter un spot), jamais affichée comme sélectionnée. Chaque destination touchée donne un léger retour haptique (`HapticFeedback.selectionClick`).
 
 ## Affichage des erreurs
 
