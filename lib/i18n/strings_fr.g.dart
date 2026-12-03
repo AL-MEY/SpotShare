@@ -311,6 +311,12 @@ class Translations$map$fr {
 	/// fr: 'Mon profil'
 	String get profile => 'Mon profil';
 
+	/// fr: 'Flux'
+	String get feed => 'Flux';
+
+	/// fr: 'Le flux arrive bientôt.'
+	String get feedSoon => 'Le flux arrive bientôt.';
+
 	/// fr: '(zero) {Aucun spot autour de toi} (one) {${n} spot autour de toi} (other) {${n} spots autour de toi}'
 	String nearbyCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
 		zero: 'Aucun spot autour de toi',
@@ -1577,6 +1583,8 @@ extension on Translations {
 			'map.switchTo2d' => 'Passer en vue 2D',
 			'map.switchTo3d' => 'Passer en vue 3D',
 			'map.profile' => 'Mon profil',
+			'map.feed' => 'Flux',
+			'map.feedSoon' => 'Le flux arrive bientôt.',
 			'map.nearbyCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, zero: 'Aucun spot autour de toi', one: '${n} spot autour de toi', other: '${n} spots autour de toi', ), 
 			'map.areaCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, zero: 'Aucun spot dans cette zone', one: '${n} spot dans cette zone', other: '${n} spots dans cette zone', ), 
 			'map.noMatch' => 'Aucun spot ne correspond à ta recherche.',

@@ -88,6 +88,8 @@ map:
   switchTo2d: Switch to 2D view
   switchTo3d: Switch to 3D view
   profile: My profile
+  feed: Feed
+  feedSoon: The feed is coming soon.
   nearbyCount:
     zero: No spots around you
     one: ${n} spot around you
