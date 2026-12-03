@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 
 enum AppButtonVariant { filled, outlined, text }
@@ -21,7 +22,12 @@ class AppButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.appTheme;
-    final onPressed = isLoading ? null : this.onPressed;
+    final onPressed = isLoading || this.onPressed == null
+        ? null
+        : () {
+            HapticFeedback.lightImpact();
+            this.onPressed!();
+          };
     final child = isLoading
         ? SizedBox.square(
             dimension: theme.spacing.spacingL,
