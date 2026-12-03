@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 
 // Champ de formulaire avec son libellé au-dessus. Bordures et remplissage : inputDecorationTheme.
@@ -8,6 +9,7 @@ class AppTextField extends StatelessWidget {
     this.controller,
     this.hint,
     this.leadingIcon,
+    this.prefixText,
     this.suffix,
     this.validator,
     this.onChanged,
@@ -17,6 +19,7 @@ class AppTextField extends StatelessWidget {
     this.textCapitalization = TextCapitalization.none,
     this.autofillHints,
     this.autocorrect = true,
+    this.inputFormatters,
     this.obscureText = false,
     this.maxLength,
     this.minLines,
@@ -29,6 +32,8 @@ class AppTextField extends StatelessWidget {
   final String? hint;
   // Icône à gauche du texte (e-mail, mot de passe, recherche).
   final IconData? leadingIcon;
+  // Texte fixe devant la saisie (« @ » d'un nom d'utilisateur).
+  final String? prefixText;
   final Widget? suffix;
   final FormFieldValidator<String>? validator;
   final ValueChanged<String>? onChanged;
@@ -38,6 +43,7 @@ class AppTextField extends StatelessWidget {
   final TextCapitalization textCapitalization;
   final Iterable<String>? autofillHints;
   final bool autocorrect;
+  final List<TextInputFormatter>? inputFormatters;
   final bool obscureText;
   final int? maxLength;
   final int? minLines;
@@ -63,6 +69,7 @@ class AppTextField extends StatelessWidget {
               prefixIcon: icon == null
                   ? null
                   : Icon(icon, size: theme.spacing.spacingL),
+              prefixText: prefixText,
               suffixIcon: suffix,
             ),
             validator: validator,
@@ -73,6 +80,7 @@ class AppTextField extends StatelessWidget {
             textCapitalization: textCapitalization,
             autofillHints: autofillHints,
             autocorrect: autocorrect,
+            inputFormatters: inputFormatters,
             obscureText: obscureText,
             maxLength: maxLength,
             minLines: minLines,

@@ -94,6 +94,9 @@ class Translations$auth$fr {
 
 	// Translations
 
+	/// fr: 'Retour'
+	String get back => 'Retour';
+
 	/// fr: 'E-mail'
 	String get email => 'E-mail';
 
@@ -189,6 +192,8 @@ class Translations$onboarding$fr {
 
 	/// fr: 'Continuer'
 	String get next => 'Continuer';
+
+	late final Translations$onboarding$steps$fr steps = Translations$onboarding$steps$fr.internal(_root);
 }
 
 // Path: profile
@@ -441,6 +446,27 @@ class Translations$spotEditor$fr {
 	late final Translations$spotEditor$menu$fr menu = Translations$spotEditor$menu$fr.internal(_root);
 	late final Translations$spotEditor$deleteDialog$fr deleteDialog = Translations$spotEditor$deleteDialog$fr.internal(_root);
 	late final Translations$spotEditor$offline$fr offline = Translations$spotEditor$offline$fr.internal(_root);
+}
+
+// Path: onboarding.steps
+class Translations$onboarding$steps$fr {
+	Translations$onboarding$steps$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Étapes'
+	String get label => 'Étapes';
+
+	/// fr: 'Profil'
+	String get profile => 'Profil';
+
+	/// fr: 'Goûts'
+	String get tastes => 'Goûts';
+
+	/// fr: 'Position'
+	String get location => 'Position';
 }
 
 // Path: errors.network
@@ -1085,6 +1111,7 @@ extension on Translations {
 			'welcome.tagline' => 'Partage tes meilleurs spots',
 			'welcome.start' => 'Commencer',
 			'welcome.alreadyHaveAccount' => 'J’ai déjà un compte',
+			'auth.back' => 'Retour',
 			'auth.email' => 'E-mail',
 			'auth.password' => 'Mot de passe',
 			'auth.showPassword' => 'Afficher le mot de passe',
@@ -1105,6 +1132,10 @@ extension on Translations {
 			'onboarding.title' => 'Trouve tes spots',
 			'onboarding.subtitle' => 'Cafés, points de vue, street art : découvre les lieux partagés près de chez toi.',
 			'onboarding.next' => 'Continuer',
+			'onboarding.steps.label' => 'Étapes',
+			'onboarding.steps.profile' => 'Profil',
+			'onboarding.steps.tastes' => 'Goûts',
+			'onboarding.steps.location' => 'Position',
 			'profile.setupTitle' => 'Ton profil',
 			'profile.setupHint' => 'Choisis comment la communauté te verra.',
 			'profile.setupSubmit' => 'C’est parti',

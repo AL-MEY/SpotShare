@@ -83,6 +83,7 @@ class _Translations$auth$en extends Translations$auth$fr {
 	final TranslationsEn _root; // ignore: unused_field
 
 	// Translations
+	@override String get back => 'Back';
 	@override String get email => 'Email';
 	@override String get password => 'Password';
 	@override String get showPassword => 'Show password';
@@ -139,6 +140,7 @@ class _Translations$onboarding$en extends Translations$onboarding$fr {
 	@override String get title => 'Find your spots';
 	@override String get subtitle => 'Cafés, viewpoints, street art: discover places shared near you.';
 	@override String get next => 'Continue';
+	@override late final _Translations$onboarding$steps$en steps = _Translations$onboarding$steps$en._(_root);
 }
 
 // Path: profile
@@ -286,6 +288,19 @@ class _Translations$spotEditor$en extends Translations$spotEditor$fr {
 	@override late final _Translations$spotEditor$menu$en menu = _Translations$spotEditor$menu$en._(_root);
 	@override late final _Translations$spotEditor$deleteDialog$en deleteDialog = _Translations$spotEditor$deleteDialog$en._(_root);
 	@override late final _Translations$spotEditor$offline$en offline = _Translations$spotEditor$offline$en._(_root);
+}
+
+// Path: onboarding.steps
+class _Translations$onboarding$steps$en extends Translations$onboarding$steps$fr {
+	_Translations$onboarding$steps$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'Steps';
+	@override String get profile => 'Profile';
+	@override String get tastes => 'Tastes';
+	@override String get location => 'Location';
 }
 
 // Path: errors.network
@@ -670,6 +685,7 @@ extension on TranslationsEn {
 			'welcome.tagline' => 'Share your best spots',
 			'welcome.start' => 'Get started',
 			'welcome.alreadyHaveAccount' => 'I already have an account',
+			'auth.back' => 'Back',
 			'auth.email' => 'Email',
 			'auth.password' => 'Password',
 			'auth.showPassword' => 'Show password',
@@ -690,6 +706,10 @@ extension on TranslationsEn {
 			'onboarding.title' => 'Find your spots',
 			'onboarding.subtitle' => 'Cafés, viewpoints, street art: discover places shared near you.',
 			'onboarding.next' => 'Continue',
+			'onboarding.steps.label' => 'Steps',
+			'onboarding.steps.profile' => 'Profile',
+			'onboarding.steps.tastes' => 'Tastes',
+			'onboarding.steps.location' => 'Location',
 			'profile.setupTitle' => 'Your profile',
 			'profile.setupHint' => 'Choose how the community will see you.',
 			'profile.setupSubmit' => 'Let’s go',
