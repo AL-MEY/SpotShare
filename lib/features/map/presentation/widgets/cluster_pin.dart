@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/features/map/domain/entities/map_marker.dart';
@@ -23,12 +24,15 @@ class ClusterPin extends ConsumerWidget {
       label: context.t.map.cluster(n: count),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: () => ref
-            .read(mapCameraProvider)
-            ?.moveTo(
-              cluster.position,
-              zoom: ref.read(mapZoomProvider) + _zoomStep,
-            ),
+        onTap: () {
+          HapticFeedback.selectionClick();
+          ref
+              .read(mapCameraProvider)
+              ?.moveTo(
+                cluster.position,
+                zoom: ref.read(mapZoomProvider) + _zoomStep,
+              );
+        },
         child: Padding(
           padding: EdgeInsets.all(theme.spacing.spacing2xs),
           child: DecoratedBox(
