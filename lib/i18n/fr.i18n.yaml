@@ -141,6 +141,8 @@ map:
   switchTo2d: Passer en vue 2D
   switchTo3d: Passer en vue 3D
   profile: Mon profil
+  feed: Flux
+  feedSoon: Le flux arrive bientôt.
   nearbyCount:
     zero: Aucun spot autour de toi
     one: ${n} spot autour de toi

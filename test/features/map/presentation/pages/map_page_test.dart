@@ -7,8 +7,10 @@ import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/core/router/app_router.dart';
 import 'package:spotshare/core/router/spot_media_transition.dart';
 import 'package:spotshare/features/map/presentation/providers/map_providers.dart';
+import 'package:spotshare/features/map/presentation/widgets/account_sheet.dart';
 import 'package:spotshare/features/map/presentation/widgets/cluster_pin.dart';
 import 'package:spotshare/features/map/presentation/widgets/map_overlay_fade.dart';
+import 'package:spotshare/features/map/presentation/widgets/map_search_bar.dart';
 import 'package:spotshare/features/map/presentation/widgets/nearby_spots_panel.dart';
 import 'package:spotshare/features/map/presentation/widgets/spot_card.dart';
 import 'package:spotshare/features/map/presentation/widgets/spot_carousel.dart';
@@ -410,5 +412,33 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(SpotEditorPage), findsOneWidget);
+  });
+
+  testWidgets('Flux annonce que le flux arrive bientôt', (tester) async {
+    await pumpMap(tester);
+
+    await tester.tap(find.byTooltip('Flux'));
+    await tester.pump();
+
+    expect(find.text('Le flux arrive bientôt.'), findsOneWidget);
+  });
+
+  testWidgets('Mon profil est dans la barre du bas, plus dans la recherche', (
+    tester,
+  ) async {
+    await pumpMap(tester);
+
+    expect(
+      find.descendant(
+        of: find.byType(MapSearchBar),
+        matching: find.byTooltip('Mon profil'),
+      ),
+      findsNothing,
+    );
+    await tester.tap(find.byTooltip('Mon profil'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AccountSheet), findsOneWidget);
+    expect(find.text('Se déconnecter'), findsOneWidget);
   });
 }
