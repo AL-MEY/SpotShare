@@ -29,11 +29,14 @@ auth:
     privacy: Politique de confidentialité
     legalSuffix: .
   passwordStep:
-    title: Ton mot de passe
-    subtitle: Connecte-toi, ou choisis-en un pour créer ton compte.
     edit: Modifier
     forgot: Mot de passe oublié ?
-    submit: Continuer
+    signInTitle: Te revoilà !
+    signInSubtitle: Entre ton mot de passe pour retrouver tes spots.
+    signIn: Se connecter
+    signUpTitle: Crée ton compte
+    signUpSubtitle: Cet e-mail est nouveau ici. Choisis un mot de passe pour commencer.
+    signUp: Créer mon compte
   requirements:
     minLength: ${min} caractères minimum
     digit: Au moins un chiffre

@@ -30,21 +30,48 @@ void main() {
     expect(find.byType(EmailPage), findsOneWidget);
   });
 
-  testWidgets('passe au mot de passe avec l’e-mail saisi, Modifier y revient', (
+  Future<void> continueWith(WidgetTester tester, String email) async {
+    await tester.enterText(find.byType(TextFormField), email);
+    await tester.tap(find.text('Continuer'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('un compte existant passe à la connexion, Modifier y revient', (
     tester,
   ) async {
     await _openEmail(tester, FakeAuthRepository());
 
-    await tester.enterText(find.byType(TextFormField), ' a@spotshare.app ');
-    await tester.tap(find.text('Continuer'));
-    await tester.pumpAndSettle();
+    await continueWith(tester, ' a@spotshare.app ');
 
     expect(find.byType(PasswordPage), findsOneWidget);
+    expect(find.text('Te revoilà !'), findsOneWidget);
     expect(find.text('a@spotshare.app'), findsOneWidget);
 
     await tester.tap(find.text('Modifier'));
     await tester.pumpAndSettle();
     expect(find.byType(EmailPage), findsOneWidget);
+  });
+
+  testWidgets('un e-mail inconnu passe à la création de compte', (
+    tester,
+  ) async {
+    await _openEmail(tester, FakeAuthRepository()..registered = false);
+
+    await continueWith(tester, 'a@spotshare.app');
+
+    expect(find.text('Crée ton compte'), findsOneWidget);
+  });
+
+  testWidgets('reste sur l’e-mail si la vérification échoue', (tester) async {
+    await _openEmail(
+      tester,
+      FakeAuthRepository()..failure = const NetworkFailure(),
+    );
+
+    await continueWith(tester, 'a@spotshare.app');
+
+    expect(find.text('Pas de connexion'), findsOneWidget);
+    expect(find.byType(PasswordPage), findsNothing);
   });
 
   testWidgets('la connexion Google mène à l’accueil', (tester) async {

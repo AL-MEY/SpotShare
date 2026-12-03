@@ -1,3 +1,4 @@
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -20,9 +21,17 @@ class _MockUserCredential extends Mock implements UserCredential {}
 
 class _MockIdTokenResult extends Mock implements IdTokenResult {}
 
+class _MockFunctions extends Mock implements FirebaseFunctions {}
+
+class _MockCallable extends Mock implements HttpsCallable {}
+
+class _MockCallableResult extends Mock
+    implements HttpsCallableResult<dynamic> {}
+
 void main() {
   late _MockFirebaseAuth auth;
   late _MockGoogleSignIn google;
+  late _MockFunctions functions;
   late FirebaseAuthRepository repository;
 
   setUpAll(() => registerFallbackValue(_FakeAuthCredential()));
@@ -31,7 +40,8 @@ void main() {
     auth = _MockFirebaseAuth();
     google = _MockGoogleSignIn();
     when(() => google.initialize()).thenAnswer((_) async {});
-    repository = FirebaseAuthRepository(auth, google);
+    functions = _MockFunctions();
+    repository = FirebaseAuthRepository(auth, google, functions);
   });
 
   void whenSignInThrows(Object error) {
@@ -165,6 +175,42 @@ void main() {
       repository.signUp(email: 'a@b.c', password: 'pw'),
       throwsA(isA<EmailAlreadyUsedFailure>()),
     );
+  });
+
+  group('isEmailRegistered', () {
+    late _MockCallable callable;
+
+    setUp(() {
+      callable = _MockCallable();
+      when(() => functions.httpsCallable('isEmailRegistered'))
+          .thenReturn(callable);
+    });
+
+    void whenFunctionAnswers(Object? registered) {
+      final result = _MockCallableResult();
+      when(() => result.data).thenReturn({'registered': registered});
+      when(() => callable.call<dynamic>({'email': 'a@b.c'}))
+          .thenAnswer((_) async => result);
+    }
+
+    test('lit la réponse de la Cloud Function', () async {
+      whenFunctionAnswers(true);
+      expect(await repository.isEmailRegistered('a@b.c'), isTrue);
+
+      whenFunctionAnswers(false);
+      expect(await repository.isEmailRegistered('a@b.c'), isFalse);
+    });
+
+    test('renvoie NetworkFailure si la function est injoignable', () {
+      when(
+        () => callable.call<dynamic>(any<dynamic>()),
+      ).thenThrow(FirebaseFunctionsException(code: 'unavailable', message: ''));
+
+      expect(
+        repository.isEmailRegistered('a@b.c'),
+        throwsA(isA<NetworkFailure>()),
+      );
+    });
   });
 
   group('isAdmin', () {

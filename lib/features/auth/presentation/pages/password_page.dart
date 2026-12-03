@@ -12,11 +12,16 @@ import 'package:spotshare/features/auth/presentation/widgets/password_field.dart
 import 'package:spotshare/features/auth/presentation/widgets/password_requirements.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
-// Connexion ou création de compte, selon ce que Firebase sait de l'e-mail (voir ContinueWithEmail).
+// Connexion ou création de compte : l'écran e-mail a déjà demandé si le compte existe.
 class PasswordPage extends ConsumerStatefulWidget {
-  const PasswordPage({required this.email, super.key});
+  const PasswordPage({
+    required this.email,
+    this.isNewAccount = false,
+    super.key,
+  });
 
   final String email;
+  final bool isNewAccount;
 
   @override
   ConsumerState<PasswordPage> createState() => _PasswordPageState();
@@ -34,41 +39,49 @@ class _PasswordPageState extends ConsumerState<PasswordPage> {
 
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
-    final continueWithEmail = ref.read(continueWithEmailProvider);
+    final email = widget.email;
+    final password = _password.text;
+    final signUp = ref.read(signUpWithEmailProvider);
+    final signIn = ref.read(signInWithEmailProvider);
     ref
         .read(passwordControllerProvider.notifier)
         .submit(
-          () =>
-              continueWithEmail(email: widget.email, password: _password.text),
+          () => widget.isNewAccount
+              ? signUp(email: email, password: password)
+              : signIn(email: email, password: password),
         );
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.t.auth.passwordStep;
+    final isNew = widget.isNewAccount;
     ref.listen(passwordControllerProvider, (_, next) {
       if (next case AsyncError(:final Failure error)) {
         showErrorBottomSheet(context, error);
       }
     });
-    final state = ref.watch(passwordControllerProvider);
     return Form(
       key: _formKey,
       child: StepPageLayout(
         onBack: context.pop,
-        title: t.title,
-        subtitle: t.subtitle,
+        title: isNew ? t.signUpTitle : t.signInTitle,
+        subtitle: isNew ? t.signUpSubtitle : t.signInSubtitle,
         bottom: AppButton(
-          label: t.submit,
-          isLoading: state.isLoading,
+          label: isNew ? t.signUp : t.signIn,
+          isLoading: ref.watch(passwordControllerProvider).isLoading,
           onPressed: _submit,
         ),
         children: [
           EmailSummaryTile(email: widget.email, onEdit: context.pop),
-          PasswordField(controller: _password, onSubmitted: _submit),
-          PasswordRequirements(controller: _password),
-          // Proposé seulement après un mot de passe refusé : le compte existe, ce n'est pas une création.
-          if (state case AsyncError(error: InvalidCredentialsFailure()))
+          PasswordField(
+            controller: _password,
+            onSubmitted: _submit,
+            isNew: isNew,
+          ),
+          if (isNew)
+            PasswordRequirements(controller: _password)
+          else
             Align(
               alignment: AlignmentDirectional.centerEnd,
               child: AppButton(

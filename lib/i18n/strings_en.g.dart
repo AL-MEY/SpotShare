@@ -306,11 +306,14 @@ class _Translations$auth$passwordStep$en extends Translations$auth$passwordStep$
 	final TranslationsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Your password';
-	@override String get subtitle => 'Sign in, or choose one to create your account.';
 	@override String get edit => 'Edit';
 	@override String get forgot => 'Forgot password?';
-	@override String get submit => 'Continue';
+	@override String get signInTitle => 'Welcome back!';
+	@override String get signInSubtitle => 'Enter your password to get back to your spots.';
+	@override String get signIn => 'Sign in';
+	@override String get signUpTitle => 'Create your account';
+	@override String get signUpSubtitle => 'This email is new here. Choose a password to get started.';
+	@override String get signUp => 'Create my account';
 }
 
 // Path: auth.requirements
@@ -785,11 +788,14 @@ extension on TranslationsEn {
 			'auth.emailStep.legalMiddle' => ' and the ',
 			'auth.emailStep.privacy' => 'Privacy policy',
 			'auth.emailStep.legalSuffix' => '.',
-			'auth.passwordStep.title' => 'Your password',
-			'auth.passwordStep.subtitle' => 'Sign in, or choose one to create your account.',
 			'auth.passwordStep.edit' => 'Edit',
 			'auth.passwordStep.forgot' => 'Forgot password?',
-			'auth.passwordStep.submit' => 'Continue',
+			'auth.passwordStep.signInTitle' => 'Welcome back!',
+			'auth.passwordStep.signInSubtitle' => 'Enter your password to get back to your spots.',
+			'auth.passwordStep.signIn' => 'Sign in',
+			'auth.passwordStep.signUpTitle' => 'Create your account',
+			'auth.passwordStep.signUpSubtitle' => 'This email is new here. Choose a password to get started.',
+			'auth.passwordStep.signUp' => 'Create my account',
 			'auth.requirements.minLength' => ({required Object min}) => 'At least ${min} characters',
 			'auth.requirements.digit' => 'At least one digit',
 			'auth.requirements.special' => 'A special character (optional)',

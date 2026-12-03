@@ -29,9 +29,19 @@ class _EmailPageState extends ConsumerState<EmailPage> {
     super.dispose();
   }
 
-  void _continue() {
+  Future<void> _continue() async {
     if (!_formKey.currentState!.validate()) return;
-    context.push(AppRoutes.authPassword, extra: _email.text.trim());
+    final email = _email.text.trim();
+    final isEmailRegistered = ref.read(isEmailRegisteredProvider);
+    var registered = false;
+    await ref
+        .read(emailControllerProvider.notifier)
+        .submit(() async => registered = await isEmailRegistered(email));
+    if (!mounted || ref.read(emailControllerProvider).hasError) return;
+    await context.push(
+      registered ? AppRoutes.authPassword : AppRoutes.authSignUp,
+      extra: email,
+    );
   }
 
   void _signInWithGoogle() {
@@ -59,7 +69,8 @@ class _EmailPageState extends ConsumerState<EmailPage> {
           EmailField(controller: _email, onSubmitted: _continue),
           AppButton(
             label: t.emailStep.submit,
-            onPressed: isLoading ? null : _continue,
+            isLoading: isLoading,
+            onPressed: _continue,
           ),
           const OrDivider(),
           AppButton(

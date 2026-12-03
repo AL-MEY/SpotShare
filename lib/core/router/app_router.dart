@@ -28,6 +28,8 @@ abstract final class AppRoutes {
   static const auth = '/auth';
   static const authPassword = '$auth/$_passwordSegment';
   static const _passwordSegment = 'password';
+  static const authSignUp = '$auth/$_signUpSegment';
+  static const _signUpSegment = 'sign-up';
   static const forgotPassword = '$authPassword/$_forgotSegment';
   static const _forgotSegment = 'forgot';
   static const profileLoading = '/loading';
@@ -56,11 +58,21 @@ abstract final class AppRoutes {
   static String spotMedia(String spotId, int index) =>
       '${spotDetail(spotId)}/media?index=$index';
 
-  static const public = {welcome, auth, authPassword, forgotPassword};
+  static const public = {
+    welcome,
+    auth,
+    authPassword,
+    authSignUp,
+    forgotPassword,
+  };
 
   // Goûts et Position restent accessibles une fois le profil créé : ce sont les étapes qui le suivent.
   static const _leaveOnceReady = {...public, profileLoading};
 }
+
+// Sans e-mail (lien direct, app relancée), retour à sa saisie.
+String? _requireEmail(BuildContext context, GoRouterState state) =>
+    state.extra is String ? null : AppRoutes.auth;
 
 // Route enfant du formulaire (création et édition) : le formulaire reste dessous, son brouillon reste vivant.
 final _annotateRoute = GoRoute(
@@ -116,9 +128,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(
             path: AppRoutes._passwordSegment,
-            // Sans e-mail (lien direct, app relancée), retour à sa saisie.
-            redirect: (context, state) =>
-                state.extra is String ? null : AppRoutes.auth,
+            redirect: _requireEmail,
             builder: (context, state) =>
                 PasswordPage(email: state.extra! as String),
             routes: [
@@ -128,6 +138,12 @@ final routerProvider = Provider<GoRouter>((ref) {
                     ForgotPasswordPage(initialEmail: state.extra! as String),
               ),
             ],
+          ),
+          GoRoute(
+            path: AppRoutes._signUpSegment,
+            redirect: _requireEmail,
+            builder: (context, state) =>
+                PasswordPage(email: state.extra! as String, isNewAccount: true),
           ),
         ],
       ),
