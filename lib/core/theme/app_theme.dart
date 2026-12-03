@@ -46,6 +46,7 @@ class AppColorsTheme extends ThemeExtension<AppColorsTheme>
     required this.accent,
     required this.onAccent,
     required this.error,
+    required this.success,
     required this.focus,
     required this.inverse,
     required this.onInverse,
@@ -98,6 +99,9 @@ class AppColorsTheme extends ThemeExtension<AppColorsTheme>
 
   @override
   final Color error;
+
+  @override
+  final Color success;
 
   @override
   final Color focus;

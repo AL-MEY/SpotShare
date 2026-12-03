@@ -101,6 +101,7 @@ mixin _$AppColorsThemeTailorMixin on ThemeExtension<AppColorsTheme> {
   Color get accent;
   Color get onAccent;
   Color get error;
+  Color get success;
   Color get focus;
   Color get inverse;
   Color get onInverse;
@@ -133,6 +134,7 @@ mixin _$AppColorsThemeTailorMixin on ThemeExtension<AppColorsTheme> {
     Color? accent,
     Color? onAccent,
     Color? error,
+    Color? success,
     Color? focus,
     Color? inverse,
     Color? onInverse,
@@ -164,6 +166,7 @@ mixin _$AppColorsThemeTailorMixin on ThemeExtension<AppColorsTheme> {
       accent: accent ?? this.accent,
       onAccent: onAccent ?? this.onAccent,
       error: error ?? this.error,
+      success: success ?? this.success,
       focus: focus ?? this.focus,
       inverse: inverse ?? this.inverse,
       onInverse: onInverse ?? this.onInverse,
@@ -203,6 +206,7 @@ mixin _$AppColorsThemeTailorMixin on ThemeExtension<AppColorsTheme> {
       accent: Color.lerp(accent, other.accent, t)!,
       onAccent: Color.lerp(onAccent, other.onAccent, t)!,
       error: Color.lerp(error, other.error, t)!,
+      success: Color.lerp(success, other.success, t)!,
       focus: Color.lerp(focus, other.focus, t)!,
       inverse: Color.lerp(inverse, other.inverse, t)!,
       onInverse: Color.lerp(onInverse, other.onInverse, t)!,
@@ -256,6 +260,7 @@ mixin _$AppColorsThemeTailorMixin on ThemeExtension<AppColorsTheme> {
             const DeepCollectionEquality().equals(accent, other.accent) &&
             const DeepCollectionEquality().equals(onAccent, other.onAccent) &&
             const DeepCollectionEquality().equals(error, other.error) &&
+            const DeepCollectionEquality().equals(success, other.success) &&
             const DeepCollectionEquality().equals(focus, other.focus) &&
             const DeepCollectionEquality().equals(inverse, other.inverse) &&
             const DeepCollectionEquality().equals(onInverse, other.onInverse) &&
@@ -312,6 +317,7 @@ mixin _$AppColorsThemeTailorMixin on ThemeExtension<AppColorsTheme> {
       const DeepCollectionEquality().hash(accent),
       const DeepCollectionEquality().hash(onAccent),
       const DeepCollectionEquality().hash(error),
+      const DeepCollectionEquality().hash(success),
       const DeepCollectionEquality().hash(focus),
       const DeepCollectionEquality().hash(inverse),
       const DeepCollectionEquality().hash(onInverse),
