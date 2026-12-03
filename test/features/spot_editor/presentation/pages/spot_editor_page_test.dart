@@ -14,6 +14,7 @@ import 'package:spotshare/features/spot_editor/presentation/widgets/spot_preview
 import '../../../../helpers/fake_location_picker.dart';
 import '../../../../helpers/fake_spot_editor_repository.dart';
 import '../../../../helpers/fake_spot_repository.dart';
+import '../../../../helpers/haptics.dart';
 import '../../../../helpers/pump_editor.dart';
 import '../../../../helpers/spot_draft_fixtures.dart';
 import '../../../../helpers/spot_fixtures.dart';
@@ -69,9 +70,11 @@ void main() {
       tester,
     ) async {
       await pumpEditor(tester);
+      final haptics = recordHaptics(tester);
 
       await tapContinue(tester);
 
+      expect(haptics, ['HapticFeedbackType.heavyImpact']);
       expect(find.text('Ajoute au moins une photo.'), findsOneWidget);
       expect(find.text('Tes photos'), findsOneWidget);
     });
@@ -95,9 +98,16 @@ void main() {
         '/tmp/a.jpg',
       ]);
       await tester.pump();
+      final haptics = recordHaptics(tester);
 
-      await tapContinue(tester);
+      await tapVisible(tester, find.text('Continuer'));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.text('Tes photos'), findsOneWidget);
       expect(find.text('Où se trouve le spot ?'), findsOneWidget);
+      await tester.pumpAndSettle();
+      expect(find.text('Tes photos'), findsNothing);
+      expect(find.text('Où se trouve le spot ?'), findsOneWidget);
+      expect(haptics, ['HapticFeedbackType.selectionClick']);
 
       await tapVisible(tester, find.text('Retour'));
       await tester.pumpAndSettle();
