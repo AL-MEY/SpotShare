@@ -30,6 +30,8 @@ abstract final class _Palette {
   static const flame200 = Color(0xFFE8693F);
   static const error100 = Color(0xFFFF8FA3);
   static const error200 = Color(0xFFA8182A);
+  static const success100 = Color(0xFF6FD39A);
+  static const success200 = Color(0xFF1F7A45);
   static const park100 = Color(0xFFD5E3C8);
   static const park200 = Color(0xFF25362A);
   static const water100 = Color(0xFFC9DDE6);
@@ -48,6 +50,7 @@ const _lightColors = AppColorsTheme(
   accent: _Palette.stone1000,
   onAccent: _Palette.white,
   error: _Palette.error200,
+  success: _Palette.success200,
   focus: _Palette.stone1000,
   inverse: _Palette.stone1000,
   onInverse: _Palette.stone200,
@@ -80,6 +83,7 @@ const _darkColors = AppColorsTheme(
   accent: _Palette.flame200,
   onAccent: _Palette.white,
   error: _Palette.error100,
+  success: _Palette.success100,
   focus: _Palette.ink100,
   inverse: _Palette.ink100,
   onInverse: _Palette.ink800,

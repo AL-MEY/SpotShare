@@ -90,10 +90,12 @@ Padding(
 
 Le design system a deux couches de couleurs :
 
-- **Primitives** (`white`, `stone*`, `ink*`, `stoneAlpha*`, `flame200`, `error100`, `error200`, `park*`, `water*`) : des gammes sans signification. Elles sont **privées**, dans la classe `_Palette` de l'impl.
+- **Primitives** (`white`, `stone*`, `ink*`, `stoneAlpha*`, `flame200`, `error100`, `error200`, `success100`, `success200`, `park*`, `water*`) : des gammes sans signification. Elles sont **privées**, dans la classe `_Palette` de l'impl.
 - **Alias fonctionnels** (`background`, `surface`, `foreground`, `action`, `accent`, `border`…) : ce qu'une couleur *veut dire*. Ce sont les seuls champs de `AppColorsTheme`, donc les seuls accessibles aux widgets.
 
 Un widget écrit `colors.foreground`, jamais « le neutre 1100 ». En sombre, `foreground` pointe vers une autre primitive : le widget n'a rien à gérer, et l'accessibilité (les contrastes) se règle à un seul endroit.
+
+`success` (vert, `success200` en clair, `success100` en sombre) signale ce qui est validé : règles de mot de passe remplies, nom d'utilisateur disponible. Pas de rôle Material correspondant.
 
 Deux alias nomment des primitives utilisées directement sur les photos : `mediaButton` (`stoneAlpha30`) et `mediaLabel` (`stoneAlpha40`).
 
