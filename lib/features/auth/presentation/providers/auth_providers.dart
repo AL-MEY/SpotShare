@@ -1,17 +1,24 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:spotshare/core/providers/firebase_functions_provider.dart';
 import 'package:spotshare/core/providers/submit_controller.dart';
 import 'package:spotshare/features/auth/data/repositories/firebase_auth_repository.dart';
 import 'package:spotshare/features/auth/domain/entities/app_user.dart';
 import 'package:spotshare/features/auth/domain/repositories/auth_repository.dart';
-import 'package:spotshare/features/auth/domain/usecases/continue_with_email.dart';
+import 'package:spotshare/features/auth/domain/usecases/is_email_registered.dart';
 import 'package:spotshare/features/auth/domain/usecases/send_password_reset_email.dart';
+import 'package:spotshare/features/auth/domain/usecases/sign_in_with_email.dart';
 import 'package:spotshare/features/auth/domain/usecases/sign_in_with_google.dart';
 import 'package:spotshare/features/auth/domain/usecases/sign_out.dart';
+import 'package:spotshare/features/auth/domain/usecases/sign_up_with_email.dart';
 
 final authRepositoryProvider = Provider<AuthRepository>(
-  (ref) => FirebaseAuthRepository(FirebaseAuth.instance, GoogleSignIn.instance),
+  (ref) => FirebaseAuthRepository(
+    FirebaseAuth.instance,
+    GoogleSignIn.instance,
+    ref.watch(firebaseFunctionsProvider),
+  ),
 );
 
 final authStateProvider = StreamProvider<AppUser?>(
@@ -29,8 +36,16 @@ final isAdminProvider = FutureProvider<bool>((ref) {
   return ref.watch(authRepositoryProvider).isAdmin();
 });
 
-final continueWithEmailProvider = Provider(
-  (ref) => ContinueWithEmail(ref.watch(authRepositoryProvider)),
+final isEmailRegisteredProvider = Provider(
+  (ref) => IsEmailRegistered(ref.watch(authRepositoryProvider)),
+);
+
+final signInWithEmailProvider = Provider(
+  (ref) => SignInWithEmail(ref.watch(authRepositoryProvider)),
+);
+
+final signUpWithEmailProvider = Provider(
+  (ref) => SignUpWithEmail(ref.watch(authRepositoryProvider)),
 );
 
 final signOutProvider = Provider(

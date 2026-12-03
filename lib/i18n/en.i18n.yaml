@@ -29,11 +29,14 @@ auth:
     privacy: Privacy policy
     legalSuffix: .
   passwordStep:
-    title: Your password
-    subtitle: Sign in, or choose one to create your account.
     edit: Edit
     forgot: Forgot password?
-    submit: Continue
+    signInTitle: Welcome back!
+    signInSubtitle: Enter your password to get back to your spots.
+    signIn: Sign in
+    signUpTitle: Create your account
+    signUpSubtitle: This email is new here. Choose a password to get started.
+    signUp: Create my account
   requirements:
     minLength: At least ${min} characters
     digit: At least one digit

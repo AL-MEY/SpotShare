@@ -1,3 +1,4 @@
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:spotshare/core/error/failure.dart';
@@ -6,10 +7,11 @@ import 'package:spotshare/features/auth/domain/entities/app_user.dart';
 import 'package:spotshare/features/auth/domain/repositories/auth_repository.dart';
 
 class FirebaseAuthRepository implements AuthRepository {
-  FirebaseAuthRepository(this._auth, this._google);
+  FirebaseAuthRepository(this._auth, this._google, this._functions);
 
   final FirebaseAuth _auth;
   final GoogleSignIn _google;
+  final FirebaseFunctions _functions;
   late final Future<void> _googleReady = _google.initialize();
 
   @override
@@ -25,6 +27,18 @@ class FirebaseAuthRepository implements AuthRepository {
     try {
       final token = await user.getIdTokenResult();
       return token.claims?['admin'] == true;
+    } catch (e) {
+      throw _authFailure(e);
+    }
+  }
+
+  @override
+  Future<bool> isEmailRegistered(String email) async {
+    try {
+      final result = await _functions
+          .httpsCallable('isEmailRegistered')
+          .call<dynamic>({'email': email});
+      return (result.data as Map<Object?, Object?>)['registered'] == true;
     } catch (e) {
       throw _authFailure(e);
     }

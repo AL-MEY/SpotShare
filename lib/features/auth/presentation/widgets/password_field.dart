@@ -4,10 +4,18 @@ import 'package:spotshare/i18n/strings.g.dart';
 
 // Sert à la connexion comme à la création : seule la présence est vérifiée ici, PasswordPolicy s'applique à la création.
 class PasswordField extends StatefulWidget {
-  const PasswordField({required this.controller, this.onSubmitted, super.key});
+  const PasswordField({
+    required this.controller,
+    this.onSubmitted,
+    this.isNew = false,
+    super.key,
+  });
 
   final TextEditingController controller;
   final VoidCallback? onSubmitted;
+
+  // Mot de passe à créer : le trousseau du téléphone propose d'en générer un.
+  final bool isNew;
 
   @override
   State<PasswordField> createState() => _PasswordFieldState();
@@ -32,7 +40,9 @@ class _PasswordFieldState extends State<PasswordField> {
         onPressed: () => setState(() => _obscured = !_obscured),
       ),
       textInputAction: TextInputAction.done,
-      autofillHints: const [AutofillHints.password],
+      autofillHints: [
+        if (widget.isNew) AutofillHints.newPassword else AutofillHints.password,
+      ],
       onFieldSubmitted: (_) => widget.onSubmitted?.call(),
       validator: (value) => (value ?? '').isEmpty ? t.passwordRequired : null,
     );

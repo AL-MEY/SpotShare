@@ -13,13 +13,13 @@
 
 | Fournisseur | État | Côté client |
 |---|---|---|
-| E-mail / mot de passe | implémenté | `firebase_auth` seul ; connexion et inscription sur le même écran (`ContinueWithEmail`, voir [architecture.md](architecture.md#authentification)) |
+| E-mail / mot de passe | implémenté | `firebase_auth` ; l'écran e-mail demande à la Function `isEmailRegistered` si le compte existe, puis ouvre la connexion ou la création (voir [architecture.md](architecture.md#authentification)) |
 | Google | implémenté | `google_sign_in` ouvre le sélecteur de compte, puis `signInWithCredential(GoogleAuthProvider.credential(idToken: …))` |
 | Apple | non prévu pour l'instant | `signInWithProvider(AppleAuthProvider())` de `firebase_auth` ; à confirmer sur appareil avant d'ajouter `sign_in_with_apple` |
 
 Politique de mot de passe : l'app exige 8 caractères dont un chiffre à la création (`PasswordPolicy`). Régler la même politique dans la console (Authentication › Paramètres › Règles de mot de passe) **des deux projets** pour que le serveur l'impose aussi ; la laisser en mode « avertir » pour ne pas bloquer la connexion des comptes créés avec l'ancien minimum de 6 caractères.
 
-La protection contre l'énumération des e-mails reste activée : l'app ne demande jamais si un e-mail a un compte.
+Énumération des e-mails : l'app demande si un e-mail a un compte, pour montrer un écran de connexion ou de création. C'est un compromis assumé : n'importe qui peut savoir si un e-mail est inscrit. La question passe par la Cloud Function `isEmailRegistered` (Admin SDK, `getUserByEmail`), car `firebase_auth` 7 n'a plus `fetchSignInMethodsForEmail` ; le réglage « Protection contre l'énumération des e-mails » de la console n'a donc pas besoin d'être modifié. Limite : un compte créé uniquement avec Google est vu comme existant et arrive sur l'écran de connexion par mot de passe (« Mot de passe oublié » lui en crée un).
 
 Réinitialisation du mot de passe : `sendPasswordResetEmail` envoie l'e-mail Firebase (modèle à personnaliser dans la console des deux projets). Un e-mail inconnu réussit en silence pour ne pas révéler l'existence d'un compte ; l'UI affiche donc toujours le même message de confirmation.
 
@@ -152,6 +152,7 @@ Code dans `functions/src` (TypeScript, 2nde génération, Node 22). Les compteur
 | `onSpotWritten` | écriture de `spots/{spotId}` | calcule `geohash` (précision 9) à partir de `location`, à la création ou quand `location` change ; à la création, pose aussi les compteurs (`ratingCount`, `averageRating`, `favoriteCount`) en les recomptant ; rien si le spot est supprimé ou si rien n'est à écrire (évite la boucle d'écriture) |
 | `searchAddress` | appel direct depuis l'app (*callable*) : `{ query, lang }` | relaie la recherche d'adresse à Geoapify et renvoie `{ suggestions: [{ label, latitude, longitude, exact }] }` (5 au plus) ; `exact` est vrai seulement si Geoapify est certain d'avoir trouvé le lieu précis demandé : `rank.confidence` égal à 1, `rank.match_type` égal à `full_match`, et `result_type` égal à `building` ou `amenity` (`isExactMatch` dans `geocoding.ts`). Faux dans le doute. L'app s'en sert pour savoir si une adresse tapée hors ligne peut être placée sans confirmation |
 | `reverseGeocode` | appel direct depuis l'app (*callable*) : `{ latitude, longitude, lang }` | relaie le géocodage inverse (position → adresse), même format de réponse (1 résultat) |
+| `isEmailRegistered` | appel direct depuis l'app (*callable*, sans connexion) : `{ email }` | renvoie `{ registered }` ; `invalid-argument` si ce n'est pas un e-mail plausible (logique dans `functions/src/accounts.ts`) |
 | `onSpotDeleted` | suppression de `spots/{spotId}` | supprime les sous-collections du spot (`recursiveDelete` : avis et leurs réponses, favoris) puis ses photos dans Storage (`spots/{authorId}/{spotId}/`) |
 
 `favoriteCount` est réservé au serveur : le client crée ou supprime seulement son document `favorites/{uid}`, jamais le compteur.

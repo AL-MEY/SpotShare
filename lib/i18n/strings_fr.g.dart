@@ -496,20 +496,29 @@ class Translations$auth$passwordStep$fr {
 
 	// Translations
 
-	/// fr: 'Ton mot de passe'
-	String get title => 'Ton mot de passe';
-
-	/// fr: 'Connecte-toi, ou choisis-en un pour créer ton compte.'
-	String get subtitle => 'Connecte-toi, ou choisis-en un pour créer ton compte.';
-
 	/// fr: 'Modifier'
 	String get edit => 'Modifier';
 
 	/// fr: 'Mot de passe oublié ?'
 	String get forgot => 'Mot de passe oublié ?';
 
-	/// fr: 'Continuer'
-	String get submit => 'Continuer';
+	/// fr: 'Te revoilà !'
+	String get signInTitle => 'Te revoilà !';
+
+	/// fr: 'Entre ton mot de passe pour retrouver tes spots.'
+	String get signInSubtitle => 'Entre ton mot de passe pour retrouver tes spots.';
+
+	/// fr: 'Se connecter'
+	String get signIn => 'Se connecter';
+
+	/// fr: 'Crée ton compte'
+	String get signUpTitle => 'Crée ton compte';
+
+	/// fr: 'Cet e-mail est nouveau ici. Choisis un mot de passe pour commencer.'
+	String get signUpSubtitle => 'Cet e-mail est nouveau ici. Choisis un mot de passe pour commencer.';
+
+	/// fr: 'Créer mon compte'
+	String get signUp => 'Créer mon compte';
 }
 
 // Path: auth.requirements
@@ -1281,11 +1290,14 @@ extension on Translations {
 			'auth.emailStep.legalMiddle' => ' et la ',
 			'auth.emailStep.privacy' => 'Politique de confidentialité',
 			'auth.emailStep.legalSuffix' => '.',
-			'auth.passwordStep.title' => 'Ton mot de passe',
-			'auth.passwordStep.subtitle' => 'Connecte-toi, ou choisis-en un pour créer ton compte.',
 			'auth.passwordStep.edit' => 'Modifier',
 			'auth.passwordStep.forgot' => 'Mot de passe oublié ?',
-			'auth.passwordStep.submit' => 'Continuer',
+			'auth.passwordStep.signInTitle' => 'Te revoilà !',
+			'auth.passwordStep.signInSubtitle' => 'Entre ton mot de passe pour retrouver tes spots.',
+			'auth.passwordStep.signIn' => 'Se connecter',
+			'auth.passwordStep.signUpTitle' => 'Crée ton compte',
+			'auth.passwordStep.signUpSubtitle' => 'Cet e-mail est nouveau ici. Choisis un mot de passe pour commencer.',
+			'auth.passwordStep.signUp' => 'Créer mon compte',
 			'auth.requirements.minLength' => ({required Object min}) => '${min} caractères minimum',
 			'auth.requirements.digit' => 'Au moins un chiffre',
 			'auth.requirements.special' => 'Un caractère spécial (optionnel)',
