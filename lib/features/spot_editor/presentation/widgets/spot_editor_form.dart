@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:spotshare/core/error/failure.dart';
@@ -40,6 +41,7 @@ class _SpotEditorFormState extends ConsumerState<SpotEditorForm> {
   late final _description = TextEditingController(text: _initial.description);
   late final _address = TextEditingController(text: _initial.address);
   var _step = EditorStep.photos;
+  var _forward = true;
   late var _reached = widget.spot == null ? _step : EditorStep.values.last;
 
   String? get _spotId => widget.spot?.id;
@@ -73,7 +75,9 @@ class _SpotEditorFormState extends ConsumerState<SpotEditorForm> {
   void _goTo(EditorStep step) {
     FocusManager.instance.primaryFocus?.unfocus();
     ref.read(draftIssuesVisibleProvider(_spotId).notifier).hide();
+    if (step != _step) HapticFeedback.selectionClick();
     setState(() {
+      _forward = step.index >= _step.index;
       _step = step;
       if (step.index > _reached.index) _reached = step;
     });
@@ -84,6 +88,7 @@ class _SpotEditorFormState extends ConsumerState<SpotEditorForm> {
 
   void _continue() {
     if (_issues().any((issue) => EditorStep.of(issue) == _step)) {
+      HapticFeedback.heavyImpact();
       _showIssues();
       return;
     }
@@ -94,6 +99,7 @@ class _SpotEditorFormState extends ConsumerState<SpotEditorForm> {
     final firstWithIssue = EditorStep.firstWithIssue(_issues());
     if (firstWithIssue != null) {
       if (firstWithIssue != _step) _goTo(firstWithIssue);
+      HapticFeedback.heavyImpact();
       _showIssues();
       return;
     }
@@ -194,6 +200,7 @@ class _SpotEditorFormState extends ConsumerState<SpotEditorForm> {
                     : AutovalidateMode.onUserInteraction,
                 child: SpotEditorStepBody(
                   step: _step,
+                  forward: _forward,
                   spotId: _spotId,
                   title: _title,
                   description: _description,
