@@ -1,4 +1,5 @@
 import { initializeApp } from 'firebase-admin/app';
+import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
 import { setGlobalOptions } from 'firebase-functions/v2';
@@ -9,6 +10,7 @@ import {
 } from 'firebase-functions/v2/firestore';
 import { type CallableRequest, HttpsError, onCall } from 'firebase-functions/v2/https';
 import { defineSecret } from 'firebase-functions/params';
+import { isRegistered, parseEmail } from './accounts.js';
 import {
   ratingChanged,
   readSpotStats,
@@ -107,3 +109,11 @@ export const reverseGeocode = onCall({ secrets: [geocodingKey] }, (request) =>
 export const onSpotDeleted = onDocumentDeleted('spots/{spotId}', (event) =>
   deleteSpotData(db, getStorage().bucket(), event.params.spotId, event.data?.data()?.authorId),
 );
+
+// Choisit l'écran connexion ou création après la saisie de l'e-mail. Ouvre volontairement
+// l'énumération des comptes (on peut savoir si un e-mail est inscrit) : compromis accepté pour l'UX.
+export const isEmailRegistered = onCall(async (request) => {
+  const email = parseEmail(request.data);
+  if (!email) throw new HttpsError('invalid-argument', 'E-mail invalide.');
+  return { registered: await isRegistered(email, (value) => getAuth().getUserByEmail(value)) };
+});
