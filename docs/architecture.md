@@ -68,7 +68,7 @@ presentation  ──►  domain  ◄──  data
 
 Tout est dans `core/error/` :
 
-- `failure.dart` : sealed class `Failure implements Exception`, Dart pur (importable depuis le domaine). Sous-types : `NetworkFailure`, `UnauthenticatedFailure`, `PermissionFailure`, `NotFoundFailure`, `UnknownFailure`, pour l'auth `InvalidCredentialsFailure`, `EmailAlreadyUsedFailure`, `WeakPasswordFailure`, et pour la position `LocationDeniedFailure` (permission refusée), `LocationUnavailableFailure` (localisation coupée ou position introuvable). La classe étant `sealed`, tout sous-type se déclare dans ce fichier. `asFailure(error)` convertit l'erreur d'un `AsyncValue` en `Failure` (`UnknownFailure` si elle n'en est pas une) avant d'afficher son message.
+- `failure.dart` : sealed class `Failure implements Exception`, Dart pur (importable depuis le domaine). Sous-types : `NetworkFailure`, `UnauthenticatedFailure`, `PermissionFailure`, `NotFoundFailure`, `UnknownFailure`, pour l'auth `InvalidCredentialsFailure`, `EmailAlreadyUsedFailure`, `WeakPasswordFailure`, pour le profil `UsernameTakenFailure`, et pour la position `LocationDeniedFailure` (permission refusée), `LocationUnavailableFailure` (localisation coupée ou position introuvable). La classe étant `sealed`, tout sous-type se déclare dans ce fichier. `asFailure(error)` convertit l'erreur d'un `AsyncValue` en `Failure` (`UnknownFailure` si elle n'en est pas une) avant d'afficher son message.
 - `firebase_failure.dart` : `failureFrom(error)` convertit une exception technique en `Failure`. Les repositories l'appellent dans leur `catch` : `catch (e) { throw failureFrom(e); }`. Les codes propres à une feature (ex. `wrong-password`) se traitent dans son repository avant de retomber sur `failureFrom`.
 - `failure_message.dart` : `failure.title(t)` et `failure.message(t)` renvoient les textes localisés (`errors.<type>.title` / `.message` dans les `.i18n.yaml`). Les `switch` sont exhaustifs : un nouveau sous-type ne compile pas sans ses textes.
 - `core/widgets/error_bottom_sheet.dart` : `showErrorBottomSheet(context, failure, onRetry: …)` affiche l'erreur à l'utilisateur (icône, titre et message selon le type de `Failure`, bouton « Réessayer » si `onRetry` est fourni). À déclencher depuis un `ref.listen`, pas depuis `build`.
@@ -90,8 +90,8 @@ Les `Failure` sont **levées** (`throw`), pas renvoyées dans un `Either`/`Resul
 - Garde dans le `redirect` du `GoRouter`, réévaluée à chaque changement de `authStateProvider` ou de `currentProfileProvider` :
   - visiteur : seulement les routes de `AppRoutes.public` (sinon retour à `welcome`). Une route accessible sans compte s'ajoute à `AppRoutes.public` ;
   - connecté, profil en chargement ou en erreur : `profileLoading` (`ProfileLoadingPage`, avec « Réessayer » en cas d'erreur) ;
-  - connecté sans profil : `profileSetup` (`ProfileSetupPage`) ;
-  - connecté avec profil : renvoyé vers `home` s'il est sur une route publique ou d'attente du profil.
+  - connecté sans profil : `onboardingProfile` (`ProfileSetupPage`, étape 1 de l'onboarding) ;
+  - connecté avec profil : de `onboardingProfile` vers `onboardingTastes` (le routeur enchaîne lui-même dès que le profil est créé), et vers `home` depuis une route publique ou d'attente du profil. `onboardingTastes` et `onboardingLocation` restent accessibles : ce sont les étapes qui suivent la création du profil.
 - `home` (`/`) affiche `MapPage`, la carte des spots autour de soi (voir « Carte »).
 - Formulaire de spot : `AppRoutes.spotCreate`, `AppRoutes.spotEdit(spotId)` et `AppRoutes.spotAnnotate(spotId, index)` (voir « Création, édition et suppression de spot »). Ces routes sont déclarées avant `/spots/:spotId`.
 
@@ -99,14 +99,24 @@ Les `Failure` sont **levées** (`throw`), pas renvoyées dans un `Either`/`Resul
 
 Feature `auth`, branchée sur Firebase Authentication (fournisseurs et configuration : [backend-firebase.md](backend-firebase.md#authentification)).
 
-- `AuthRepository` (domaine) : `currentUser`, `watchUser()`, `isAdmin()` (rôle lu dans le jeton de connexion, voir [backend-firebase.md](backend-firebase.md#rôle-administrateur)), `signIn`, `signInWithGoogle`, `signUp`, `signOut`, `sendPasswordResetEmail`. Entité `AppUser` (`id`, `email`).
+- `AuthRepository` (domaine) : `currentUser`, `watchUser()`, `isAdmin()` (rôle lu dans le jeton de connexion, voir [backend-firebase.md](backend-firebase.md#rôle-administrateur)), `signIn`, `signInWithGoogle`, `signUp`, `signOut`, `sendPasswordResetEmail`. Entité `AppUser` (`id`, `email`). `PasswordPolicy` (entité, Dart pur) : règles d'un nouveau mot de passe (8 caractères, un chiffre ; caractère spécial facultatif) et `score` de la jauge.
+- `ContinueWithEmail` (use case) : connexion et inscription unifiées. Firebase ne révèle pas si un e-mail a un compte (protection contre l'énumération) : on tente `signIn` ; sur `InvalidCredentialsFailure`, si le mot de passe respecte `PasswordPolicy`, on tente `signUp` (sinon `WeakPasswordFailure`) ; un `EmailAlreadyUsedFailure` à ce moment signifie un mauvais mot de passe et devient `InvalidCredentialsFailure`. Limite assumée : une faute de frappe d'un nouvel utilisateur crée son compte avec ce mot de passe (« Mot de passe oublié » pour le changer).
 - `FirebaseAuthRepository` (data) appelle `FirebaseAuth` directement, sans datasource intermédiaire : il n'y a ni cache local ni seconde source à orchestrer. Il convertit les codes d'erreur d'auth en `Failure` avant de retomber sur `failureFrom`.
-- `presentation/providers/auth_providers.dart` : `authRepositoryProvider`, `authStateProvider` (`StreamProvider<AppUser?>`), `isAdminProvider` (`FutureProvider<bool>`, relu à chaque changement d'utilisateur), `currentUserIdProvider` (ne notifie que si l'utilisateur change : base des providers qui dépendent de l'utilisateur connecté), un `SubmitController` par écran (`loginControllerProvider`, `signUpControllerProvider`, `passwordResetControllerProvider`, pour que l'erreur d'une page ne soit pas affichée par celle qu'elle recouvre) et un provider par use case (`signInProvider`, `signUpProvider`, `signOutProvider`, `sendPasswordResetEmailProvider`, `signInWithGoogleProvider`).
+- `presentation/providers/auth_providers.dart` : `authRepositoryProvider`, `authStateProvider` (`StreamProvider<AppUser?>`), `isAdminProvider` (`FutureProvider<bool>`, relu à chaque changement d'utilisateur), `currentUserIdProvider` (ne notifie que si l'utilisateur change : base des providers qui dépendent de l'utilisateur connecté), un `SubmitController` par écran (`emailControllerProvider`, `passwordControllerProvider`, `passwordResetControllerProvider`, pour que l'erreur d'une page ne soit pas affichée par celle qu'elle recouvre) et un provider par use case (`continueWithEmailProvider`, `signOutProvider`, `sendPasswordResetEmailProvider`, `signInWithGoogleProvider`).
 - La session est persistée par le SDK Firebase : au démarrage, `currentUser` est disponible de façon synchrone, d'où l'absence d'écran de chargement.
 - `core/providers/submit_controller.dart` : `SubmitController`, `AsyncNotifier` qui porte l'état initial / loading / data / error d'un formulaire. `submit(action)` exécute le use case passé par la page. Chaque écran déclare son propre provider `AsyncNotifierProvider.autoDispose<SubmitController, void>`.
-- Parcours visiteur : `WelcomePage` → « Commencer » → onboarding (`/onboarding`, feature `onboarding`) → `SignUpPage` en dernière étape (`/onboarding/sign-up`, route enfant de l'onboarding : le retour ramène à l'étape précédente). « J'ai déjà un compte » → `LoginPage` → `ForgotPasswordPage` (snackbar de confirmation puis retour). La création de compte ne s'atteint que par l'onboarding, la connexion n'a pas de lien vers l'inscription.
-- `SignUpPage` et `LoginPage` proposent e-mail / mot de passe et Google (Google connecte aussi un compte existant). Toutes ces routes sont dans `AppRoutes.public`.
-- `presentation/widgets/email_field.dart` et `password_field.dart` : `EmailField` et `PasswordField` (validation localisée, bouton afficher / masquer ; `isNewPassword: true` exige `minPasswordLength` = 6 caractères, le minimum de Firebase).
+- Parcours visiteur, un seul chemin pour se connecter ou créer son compte : `WelcomePage` (illustration de carte `assets/images/welcome_map_{light,dark}.png`, « Commencer ») → `EmailPage` (`/auth` : e-mail, ou « Continuer avec Google », qui connecte aussi un compte existant) → `PasswordPage` (`/auth/password`, e-mail reçu en `extra` ; sans `extra`, retour à `/auth`) → `ForgotPasswordPage` (`/auth/password/forgot`, e-mail pré-rempli, snackbar de confirmation puis retour). Routes enfants : le retour et « Modifier » font `context.pop()`. Toutes ces routes sont dans `AppRoutes.public`. Après connexion, la garde du routeur envoie vers l'onboarding (nouveau compte) ou la carte.
+- `presentation/widgets/` : `EmailField`, `PasswordField` (présence seulement : un ancien compte peut avoir un mot de passe plus court ; `PasswordPolicy` s'applique dans `ContinueWithEmail`), `PasswordRequirements` (jauge + règles, recalculées à chaque frappe par un `ValueListenableBuilder` sur le contrôleur), `EmailSummaryTile`, `OrDivider`, `LegalNotice` (liens CGU / confidentialité encore inertes), `WelcomeIllustration`, `WelcomeSpotCard`, `WelcomeSheet`.
+
+## Onboarding
+
+Trois étapes après la création du compte, avec `OnboardingStepper` (`core/widgets/`) en tête : Profil → Goûts → Position.
+
+1. `ProfileSetupPage` (feature `profile`, `/onboarding/profile`) : avatar, prénom ou pseudo, nom d'utilisateur. Le retour déconnecte (pas de profil = pas encore de compte utilisable). Une fois le profil créé, le routeur passe de lui-même à l'étape 2.
+2. `TastesPage` (feature `profile`, `/onboarding/tastes`) : au moins `UserProfile.minFavoriteCategories` (2) catégories, enregistrées dans `favoriteCategories` ; « Passer » n'enregistre rien. Les goûts n'ont pas encore d'effet sur la carte.
+3. `LocationPermissionPage` (feature `onboarding`, `/onboarding/location`) : « Activer la localisation » appelle `getCurrentPositionProvider` (lu dans `map_providers.dart`) pour déclencher la demande du système, puis ouvre la carte, que l'accès soit accordé ou non ; « Plus tard » / « Passer » ouvrent la carte directement.
+
+Une app fermée entre deux étapes rouvre sur la carte : Goûts et Position sont facultatives.
 - Ajouter un fournisseur (Apple) = une méthode sur `AuthRepository` + un use case, comme pour Google. `authStateProvider` et la garde du routeur ne changent pas.
 
 ## Profil utilisateur
@@ -114,27 +124,38 @@ Feature `auth`, branchée sur Firebase Authentication (fournisseurs et configura
 Feature `profile`, première feature à suivre l'arborescence complète : c'est le modèle à reproduire pour les spots.
 
 ```
-domain/  entities/user_profile.dart            UserProfile (id, displayName, bio, avatarUrl) + limites de longueur
-         repositories/profile_repository.dart  watchProfile(uid), saveProfile(profile, avatarPath:)
-         usecases/save_profile.dart            nettoie les champs puis délègue
+domain/  entities/user_profile.dart            UserProfile (id, displayName, bio, username, avatarUrl,
+                                               favoriteCategories) + limites et motif du nom d'utilisateur
+         repositories/profile_repository.dart  watchProfile(uid), isUsernameAvailable(name),
+                                               createProfile(profile, avatarPath:), saveProfile(…)
+         usecases/create_profile.dart          nettoie les champs (nom d'utilisateur en minuscules) puis crée
+         usecases/check_username.dart          invalid / available / taken (nom mal formé : pas de requête)
+         usecases/save_profile.dart            nettoie les champs puis met à jour (goûts)
 data/    models/user_profile_dto.dart          format du document Firestore (fromFirestore / toFirestore)
          mappers/user_profile_mapper.dart      DTO <-> entité
-         datasources/profile_remote_data_source.dart  seul fichier qui parle à Firestore et Storage
+         datasources/profile_remote_data_source.dart  seul fichier qui parle à Firestore et Storage ;
+                                               createProfile réserve usernames/{nom} et écrit
+                                               users/{uid} dans une même transaction
          repositories/firebase_profile_repository.dart orchestre upload + écriture, convertit en Failure
 presentation/
          providers/profile_providers.dart      profileRepositoryProvider, currentProfileProvider,
+                                               createProfileProvider, usernameAvailabilityProvider
+                                               (pause de 400 ms dans la frappe), selectedTastesProvider,
                                                saveProfileProvider, pickedAvatarProvider…
-         pages/profile_setup_page.dart         dernière étape de l'onboarding, après l'inscription
+         pages/profile_setup_page.dart         étape 1 de l'onboarding : avatar, nom, @nom d'utilisateur
+         pages/tastes_page.dart                étape 2 : catégories préférées
          pages/profile_loading_page.dart       attente / erreur du chargement du profil
          widgets/                              un widget par fichier : avatar_picker,
-                                               display_name_field, bio_field,
-                                               profile_load_error
+                                               display_name_field, username_field,
+                                               username_availability, tastes_grid, taste_tile,
+                                               bio_field (édition future), profile_load_error
                                                (le choix appareil photo / galerie est dans core :
                                                ImageSourceSheet et imagePickerProvider)
 ```
 
 - Le profil (`users/{uid}`) est distinct du compte (`AppUser`, Firebase Auth) : l'auth sait *qui* est connecté, le profil est ce que la communauté voit. L'e-mail n'est jamais copié dans le profil.
 - `currentProfileProvider` (`StreamProvider<UserProfile?>`) suit le document de l'utilisateur connecté en temps réel. `null` = profil pas encore créé, ce qui déclenche l'étape `ProfileSetupPage` (premier login e-mail **ou** Google).
+- Nom d'utilisateur : unique, `UserProfile.usernamePattern` (3 à 20 minuscules, chiffres, `.` ou `_`), choisi à la création et jamais modifié. L'unicité repose sur la collection `usernames` (voir [backend-firebase.md](backend-firebase.md#modèle-de-données)) : la disponibilité affichée pendant la saisie n'est qu'une indication, la transaction de `createProfile` tranche (`UsernameTakenFailure`). Les profils créés avant son ajout n'en ont pas (`username` nullable).
 - Avatar : l'image choisie (`image_picker`, redimensionnée à 512 px) reste un chemin local dans `pickedAvatarProvider` jusqu'à la soumission. `saveProfile` la téléverse puis écrit son URL dans le document. Chaque envoi a un nom unique, donc une nouvelle URL : `CachedNetworkImage` n'affiche jamais un avatar périmé.
 - Le domaine ne voit qu'un `String` de chemin local, jamais `File`, `XFile` ni `Reference` Storage.
 

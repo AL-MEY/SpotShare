@@ -2,15 +2,16 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:spotshare/core/router/not_found_page.dart';
+import 'package:spotshare/features/auth/presentation/pages/email_page.dart';
 import 'package:spotshare/features/auth/presentation/pages/forgot_password_page.dart';
-import 'package:spotshare/features/auth/presentation/pages/login_page.dart';
-import 'package:spotshare/features/auth/presentation/pages/sign_up_page.dart';
+import 'package:spotshare/features/auth/presentation/pages/password_page.dart';
 import 'package:spotshare/features/auth/presentation/pages/welcome_page.dart';
 import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
 import 'package:spotshare/features/map/presentation/pages/map_page.dart';
-import 'package:spotshare/features/onboarding/presentation/pages/onboarding_page.dart';
+import 'package:spotshare/features/onboarding/presentation/pages/location_permission_page.dart';
 import 'package:spotshare/features/profile/presentation/pages/profile_loading_page.dart';
 import 'package:spotshare/features/profile/presentation/pages/profile_setup_page.dart';
+import 'package:spotshare/features/profile/presentation/pages/tastes_page.dart';
 import 'package:spotshare/features/profile/presentation/providers/profile_providers.dart';
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
 import 'package:spotshare/features/spot/presentation/pages/spot_detail_page.dart';
@@ -23,13 +24,17 @@ import 'package:spotshare/features/spot_editor/presentation/widgets/spot_owner_m
 abstract final class AppRoutes {
   static const home = '/';
   static const welcome = '/welcome';
-  static const login = '/login';
-  static const forgotPassword = '/forgot-password';
-  static const onboarding = '/onboarding';
-  static const signUp = '$onboarding/$_signUpSegment';
-  static const _signUpSegment = 'sign-up';
+  // Les étapes suivantes reçoivent l'e-mail saisi en `extra`.
+  static const auth = '/auth';
+  static const authPassword = '$auth/$_passwordSegment';
+  static const _passwordSegment = 'password';
+  static const forgotPassword = '$authPassword/$_forgotSegment';
+  static const _forgotSegment = 'forgot';
   static const profileLoading = '/loading';
-  static const profileSetup = '/profile-setup';
+  static const _onboardingPrefix = '/onboarding';
+  static const onboardingProfile = '$_onboardingPrefix/profile';
+  static const onboardingTastes = '$_onboardingPrefix/tastes';
+  static const onboardingLocation = '$_onboardingPrefix/location';
 
   static const _spotsPrefix = '/spots';
 
@@ -51,9 +56,10 @@ abstract final class AppRoutes {
   static String spotMedia(String spotId, int index) =>
       '${spotDetail(spotId)}/media?index=$index';
 
-  static const public = {welcome, login, signUp, forgotPassword, onboarding};
+  static const public = {welcome, auth, authPassword, forgotPassword};
 
-  static const _leaveOnceReady = {...public, profileLoading, profileSetup};
+  // Goûts et Position restent accessibles une fois le profil créé : ce sont les étapes qui le suivent.
+  static const _leaveOnceReady = {...public, profileLoading};
 }
 
 // Route enfant du formulaire (création et édition) : le formulaire reste dessous, son brouillon reste vivant.
@@ -80,11 +86,15 @@ final routerProvider = Provider<GoRouter>((ref) {
         return AppRoutes.public.contains(location) ? null : AppRoutes.welcome;
       }
       final gate = switch (ref.read(currentProfileProvider)) {
-        AsyncData(value: null) => AppRoutes.profileSetup,
+        AsyncData(value: null) => AppRoutes.onboardingProfile,
         AsyncData() => null,
         _ => AppRoutes.profileLoading,
       };
       if (gate != null) return location == gate ? null : gate;
+      // Le profil vient d'être créé : le routeur enchaîne lui-même sur l'étape suivante.
+      if (location == AppRoutes.onboardingProfile) {
+        return AppRoutes.onboardingTastes;
+      }
       return AppRoutes._leaveOnceReady.contains(location)
           ? AppRoutes.home
           : null;
@@ -101,20 +111,41 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const WelcomePage(),
       ),
       GoRoute(
-        path: AppRoutes.login,
-        builder: (context, state) => const LoginPage(),
-      ),
-      GoRoute(
-        path: AppRoutes.forgotPassword,
-        builder: (context, state) => const ForgotPasswordPage(),
+        path: AppRoutes.auth,
+        builder: (context, state) => const EmailPage(),
+        routes: [
+          GoRoute(
+            path: AppRoutes._passwordSegment,
+            // Sans e-mail (lien direct, app relancée), retour à sa saisie.
+            redirect: (context, state) =>
+                state.extra is String ? null : AppRoutes.auth,
+            builder: (context, state) =>
+                PasswordPage(email: state.extra! as String),
+            routes: [
+              GoRoute(
+                path: AppRoutes._forgotSegment,
+                builder: (context, state) =>
+                    ForgotPasswordPage(initialEmail: state.extra! as String),
+              ),
+            ],
+          ),
+        ],
       ),
       GoRoute(
         path: AppRoutes.profileLoading,
         builder: (context, state) => const ProfileLoadingPage(),
       ),
       GoRoute(
-        path: AppRoutes.profileSetup,
+        path: AppRoutes.onboardingProfile,
         builder: (context, state) => const ProfileSetupPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.onboardingTastes,
+        builder: (context, state) => const TastesPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.onboardingLocation,
+        builder: (context, state) => const LocationPermissionPage(),
       ),
       // Avant « /spots/:spotId » : sinon go_router prendrait « new » pour l'id d'un spot.
       GoRoute(
@@ -154,16 +185,6 @@ final routerProvider = Provider<GoRouter>((ref) {
               transitionsBuilder: (_, animation, _, child) =>
                   FadeTransition(opacity: animation, child: child),
             ),
-          ),
-        ],
-      ),
-      GoRoute(
-        path: AppRoutes.onboarding,
-        builder: (context, state) => const OnboardingPage(),
-        routes: [
-          GoRoute(
-            path: AppRoutes._signUpSegment,
-            builder: (context, state) => const SignUpPage(),
           ),
         ],
       ),

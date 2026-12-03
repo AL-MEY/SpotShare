@@ -13,6 +13,7 @@ class DisplayNameField extends StatelessWidget {
     final t = context.t.profile;
     return AppTextField(
       label: t.displayName,
+      hint: t.displayNameHint,
       controller: controller,
       maxLength: UserProfile.displayNameMaxLength,
       textInputAction: TextInputAction.next,

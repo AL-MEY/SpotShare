@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,7 +11,10 @@ import 'package:spotshare/features/profile/data/datasources/profile_remote_data_
 import 'package:spotshare/features/profile/data/repositories/firebase_profile_repository.dart';
 import 'package:spotshare/features/profile/domain/entities/user_profile.dart';
 import 'package:spotshare/features/profile/domain/repositories/profile_repository.dart';
+import 'package:spotshare/features/profile/domain/usecases/check_username.dart';
+import 'package:spotshare/features/profile/domain/usecases/create_profile.dart';
 import 'package:spotshare/features/profile/domain/usecases/save_profile.dart';
+import 'package:spotshare/features/spot/domain/entities/spot_category.dart';
 
 final profileRepositoryProvider = Provider<ProfileRepository>(
   (ref) => FirebaseProfileRepository(
@@ -30,6 +35,25 @@ final currentProfileProvider = StreamProvider<UserProfile?>((ref) {
 final saveProfileProvider = Provider(
   (ref) => SaveProfile(ref.watch(profileRepositoryProvider)),
 );
+
+final createProfileProvider = Provider(
+  (ref) => CreateProfile(ref.watch(profileRepositoryProvider)),
+);
+
+final checkUsernameProvider = Provider(
+  (ref) => CheckUsername(ref.watch(profileRepositoryProvider)),
+);
+
+// Disponibilité du nom en cours de saisie : attend une courte pause dans la frappe avant d'interroger Firestore.
+final usernameAvailabilityProvider = FutureProvider.autoDispose
+    .family<UsernameStatus, String>((ref, username) async {
+      final pause = Completer<void>();
+      final timer = Timer(const Duration(milliseconds: 400), pause.complete);
+      // Nom remplacé par une nouvelle frappe : la requête n'est jamais envoyée.
+      ref.onDispose(timer.cancel);
+      await pause.future;
+      return ref.read(checkUsernameProvider)(username);
+    });
 
 final profileSetupControllerProvider =
     AsyncNotifierProvider.autoDispose<SubmitController, void>(
@@ -56,4 +80,23 @@ class PickedAvatar extends Notifier<String?> {
         );
     if (file != null && ref.mounted) state = file.path;
   }
+}
+
+final tastesControllerProvider =
+    AsyncNotifierProvider.autoDispose<SubmitController, void>(
+      SubmitController.new,
+    );
+
+final selectedTastesProvider =
+    NotifierProvider.autoDispose<SelectedTastes, List<SpotCategory>>(
+      SelectedTastes.new,
+    );
+
+class SelectedTastes extends Notifier<List<SpotCategory>> {
+  @override
+  List<SpotCategory> build() => const [];
+
+  void toggle(SpotCategory category) => state = state.contains(category)
+      ? [...state.where((c) => c != category)]
+      : [...state, category];
 }

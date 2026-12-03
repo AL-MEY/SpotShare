@@ -5,11 +5,10 @@ import 'package:spotshare/core/providers/submit_controller.dart';
 import 'package:spotshare/features/auth/data/repositories/firebase_auth_repository.dart';
 import 'package:spotshare/features/auth/domain/entities/app_user.dart';
 import 'package:spotshare/features/auth/domain/repositories/auth_repository.dart';
+import 'package:spotshare/features/auth/domain/usecases/continue_with_email.dart';
 import 'package:spotshare/features/auth/domain/usecases/send_password_reset_email.dart';
-import 'package:spotshare/features/auth/domain/usecases/sign_in.dart';
 import 'package:spotshare/features/auth/domain/usecases/sign_in_with_google.dart';
 import 'package:spotshare/features/auth/domain/usecases/sign_out.dart';
-import 'package:spotshare/features/auth/domain/usecases/sign_up.dart';
 
 final authRepositoryProvider = Provider<AuthRepository>(
   (ref) => FirebaseAuthRepository(FirebaseAuth.instance, GoogleSignIn.instance),
@@ -30,12 +29,8 @@ final isAdminProvider = FutureProvider<bool>((ref) {
   return ref.watch(authRepositoryProvider).isAdmin();
 });
 
-final signInProvider = Provider(
-  (ref) => SignIn(ref.watch(authRepositoryProvider)),
-);
-
-final signUpProvider = Provider(
-  (ref) => SignUp(ref.watch(authRepositoryProvider)),
+final continueWithEmailProvider = Provider(
+  (ref) => ContinueWithEmail(ref.watch(authRepositoryProvider)),
 );
 
 final signOutProvider = Provider(
@@ -50,12 +45,12 @@ final signInWithGoogleProvider = Provider(
   (ref) => SignInWithGoogle(ref.watch(authRepositoryProvider)),
 );
 
-final loginControllerProvider =
+final emailControllerProvider =
     AsyncNotifierProvider.autoDispose<SubmitController, void>(
       SubmitController.new,
     );
 
-final signUpControllerProvider =
+final passwordControllerProvider =
     AsyncNotifierProvider.autoDispose<SubmitController, void>(
       SubmitController.new,
     );

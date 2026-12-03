@@ -2,15 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:spotshare/core/error/failure.dart';
-import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/core/widgets/app_button.dart';
 import 'package:spotshare/core/widgets/error_bottom_sheet.dart';
+import 'package:spotshare/core/widgets/step_page_layout.dart';
 import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
 import 'package:spotshare/features/auth/presentation/widgets/email_field.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
 class ForgotPasswordPage extends ConsumerStatefulWidget {
-  const ForgotPasswordPage({super.key});
+  const ForgotPasswordPage({required this.initialEmail, super.key});
+
+  final String initialEmail;
 
   @override
   ConsumerState<ForgotPasswordPage> createState() => _ForgotPasswordPageState();
@@ -18,7 +20,7 @@ class ForgotPasswordPage extends ConsumerStatefulWidget {
 
 class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
   final _formKey = GlobalKey<FormState>();
-  final _email = TextEditingController();
+  late final _email = TextEditingController(text: widget.initialEmail);
 
   @override
   void dispose() {
@@ -37,7 +39,6 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
   @override
   Widget build(BuildContext context) {
     final t = context.t.forgotPassword;
-    final theme = context.appTheme;
     ref.listen(passwordResetControllerProvider, (previous, next) {
       switch (next) {
         case AsyncError(:final Failure error):
@@ -49,35 +50,18 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
         default:
       }
     });
-    return Scaffold(
-      appBar: AppBar(title: Text(t.title)),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.all(theme.spacing.spacingL),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: theme.spacing.spacingS,
-              children: [
-                Text(
-                  t.hint,
-                  style: theme.textStyles.b2.copyWith(
-                    color: theme.colors.foregroundMuted,
-                  ),
-                ),
-                EmailField(controller: _email),
-                AppButton(
-                  label: t.submit,
-                  isLoading: ref
-                      .watch(passwordResetControllerProvider)
-                      .isLoading,
-                  onPressed: _send,
-                ),
-              ],
-            ),
-          ),
+    return Form(
+      key: _formKey,
+      child: StepPageLayout(
+        onBack: context.pop,
+        title: t.title,
+        subtitle: t.hint,
+        bottom: AppButton(
+          label: t.submit,
+          isLoading: ref.watch(passwordResetControllerProvider).isLoading,
+          onPressed: _send,
         ),
+        children: [EmailField(controller: _email, onSubmitted: _send)],
       ),
     );
   }

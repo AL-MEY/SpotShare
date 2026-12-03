@@ -42,8 +42,6 @@ class TranslationsEn extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$app$en app = _Translations$app$en._(_root);
 	@override late final _Translations$welcome$en welcome = _Translations$welcome$en._(_root);
 	@override late final _Translations$auth$en auth = _Translations$auth$en._(_root);
-	@override late final _Translations$login$en login = _Translations$login$en._(_root);
-	@override late final _Translations$signUp$en signUp = _Translations$signUp$en._(_root);
 	@override late final _Translations$forgotPassword$en forgotPassword = _Translations$forgotPassword$en._(_root);
 	@override late final _Translations$onboarding$en onboarding = _Translations$onboarding$en._(_root);
 	@override late final _Translations$profile$en profile = _Translations$profile$en._(_root);
@@ -71,9 +69,12 @@ class _Translations$welcome$en extends Translations$welcome$fr {
 	final TranslationsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get tagline => 'Share your best spots';
+	@override String get title => 'The spots only locals know about.';
+	@override String get tagline => 'Discover, share and keep your favourite places on a single map.';
 	@override String get start => 'Get started';
-	@override String get alreadyHaveAccount => 'I already have an account';
+	@override String get sampleViewpoint => 'Riverside Lookout';
+	@override String get sampleCafe => 'Tanners’ Café';
+	@override String cardReviews({required Object rating, required Object n}) => '${rating} · ${n} reviews';
 }
 
 // Path: auth
@@ -85,36 +86,18 @@ class _Translations$auth$en extends Translations$auth$fr {
 	// Translations
 	@override String get back => 'Back';
 	@override String get email => 'Email';
+	@override String get emailHint => 'camille@example.com';
+	@override String get passwordHint => '••••••••';
 	@override String get password => 'Password';
 	@override String get showPassword => 'Show password';
 	@override String get hidePassword => 'Hide password';
 	@override String get invalidEmail => 'Enter a valid email.';
 	@override String get passwordRequired => 'Enter your password.';
-	@override String passwordTooShort({required Object min}) => 'At least ${min} characters.';
 	@override String get continueWithGoogle => 'Continue with Google';
-}
-
-// Path: login
-class _Translations$login$en extends Translations$login$fr {
-	_Translations$login$en._(TranslationsEn root) : this._root = root, super.internal(root);
-
-	final TranslationsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Sign in';
-	@override String get submit => 'Sign in';
-	@override String get forgotPassword => 'Forgot password?';
-}
-
-// Path: signUp
-class _Translations$signUp$en extends Translations$signUp$fr {
-	_Translations$signUp$en._(TranslationsEn root) : this._root = root, super.internal(root);
-
-	final TranslationsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Create your account';
-	@override String get submit => 'Create my account';
+	@override String get or => 'or';
+	@override late final _Translations$auth$emailStep$en emailStep = _Translations$auth$emailStep$en._(_root);
+	@override late final _Translations$auth$passwordStep$en passwordStep = _Translations$auth$passwordStep$en._(_root);
+	@override late final _Translations$auth$requirements$en requirements = _Translations$auth$requirements$en._(_root);
 }
 
 // Path: forgotPassword
@@ -137,10 +120,11 @@ class _Translations$onboarding$en extends Translations$onboarding$fr {
 	final TranslationsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Find your spots';
-	@override String get subtitle => 'Cafés, viewpoints, street art: discover places shared near you.';
-	@override String get next => 'Continue';
+	@override String get header => 'Welcome!';
+	@override String get skip => 'Skip';
 	@override late final _Translations$onboarding$steps$en steps = _Translations$onboarding$steps$en._(_root);
+	@override late final _Translations$onboarding$tastes$en tastes = _Translations$onboarding$tastes$en._(_root);
+	@override late final _Translations$onboarding$location$en location = _Translations$onboarding$location$en._(_root);
 }
 
 // Path: profile
@@ -150,14 +134,22 @@ class _Translations$profile$en extends Translations$profile$fr {
 	final TranslationsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get setupTitle => 'Your profile';
-	@override String get setupHint => 'Choose how the community will see you.';
-	@override String get setupSubmit => 'Let’s go';
-	@override String get displayName => 'Display name';
+	@override String get setupTitle => 'What should we call you?';
+	@override String get setupHint => 'This is what others will see on your spots.';
+	@override String get setupSubmit => 'Continue';
+	@override String get displayName => 'First name or nickname';
+	@override String get displayNameHint => 'Camille';
 	@override String displayNameTooShort({required Object min}) => 'At least ${min} characters.';
 	@override String tooLong({required Object max}) => '${max} characters max.';
+	@override String get username => 'Username';
+	@override String get usernameHint => 'camille.spots';
+	@override String usernameInvalid({required Object min, required Object max}) => '${min} to ${max} characters, lowercase letters, digits, dots or underscores.';
+	@override String get usernameAvailable => 'Available';
+	@override String get usernameTaken => 'Already taken';
+	@override String get usernameChecking => 'Checking…';
 	@override String get bio => 'Bio';
 	@override String get bioHint => 'A few words about you (optional)';
+	@override String get addAvatar => 'Add a photo';
 	@override String get changeAvatar => 'Change profile photo';
 	@override String get signOut => 'Sign out';
 }
@@ -290,6 +282,50 @@ class _Translations$spotEditor$en extends Translations$spotEditor$fr {
 	@override late final _Translations$spotEditor$offline$en offline = _Translations$spotEditor$offline$en._(_root);
 }
 
+// Path: auth.emailStep
+class _Translations$auth$emailStep$en extends Translations$auth$emailStep$fr {
+	_Translations$auth$emailStep$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Welcome to SpotShare';
+	@override String get subtitle => 'Enter your email to sign in or create your account.';
+	@override String get submit => 'Continue';
+	@override String get legalPrefix => 'By continuing, you accept the ';
+	@override String get terms => 'Terms of use';
+	@override String get legalMiddle => ' and the ';
+	@override String get privacy => 'Privacy policy';
+	@override String get legalSuffix => '.';
+}
+
+// Path: auth.passwordStep
+class _Translations$auth$passwordStep$en extends Translations$auth$passwordStep$fr {
+	_Translations$auth$passwordStep$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Your password';
+	@override String get subtitle => 'Sign in, or choose one to create your account.';
+	@override String get edit => 'Edit';
+	@override String get forgot => 'Forgot password?';
+	@override String get submit => 'Continue';
+}
+
+// Path: auth.requirements
+class _Translations$auth$requirements$en extends Translations$auth$requirements$fr {
+	_Translations$auth$requirements$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String minLength({required Object min}) => 'At least ${min} characters';
+	@override String get digit => 'At least one digit';
+	@override String get special => 'A special character (optional)';
+	@override late final _Translations$auth$requirements$strength$en strength = _Translations$auth$requirements$strength$en._(_root);
+}
+
 // Path: onboarding.steps
 class _Translations$onboarding$steps$en extends Translations$onboarding$steps$fr {
 	_Translations$onboarding$steps$en._(TranslationsEn root) : this._root = root, super.internal(root);
@@ -301,6 +337,36 @@ class _Translations$onboarding$steps$en extends Translations$onboarding$steps$fr
 	@override String get profile => 'Profile';
 	@override String get tastes => 'Tastes';
 	@override String get location => 'Location';
+}
+
+// Path: onboarding.tastes
+class _Translations$onboarding$tastes$en extends Translations$onboarding$tastes$fr {
+	_Translations$onboarding$tastes$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'What gets you out?';
+	@override String subtitle({required Object min}) => 'Pick at least ${min} themes, we’ll tailor the map for you.';
+	@override String get group => 'Themes';
+	@override String submit({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		zero: 'Continue',
+		one: 'Continue · ${n} theme',
+		other: 'Continue · ${n} themes',
+	);
+}
+
+// Path: onboarding.location
+class _Translations$onboarding$location$en extends Translations$onboarding$location$fr {
+	_Translations$onboarding$location$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Discover what’s around you';
+	@override String get subtitle => 'Turn on location to see spots near you and add new ones in one tap.';
+	@override String get enable => 'Turn on location';
+	@override String get later => 'Later';
 }
 
 // Path: errors.network
@@ -388,7 +454,7 @@ class _Translations$errors$weakPassword$en extends Translations$errors$weakPassw
 
 	// Translations
 	@override String get title => 'Password too weak';
-	@override String get message => 'Pick a longer password.';
+	@override String get message => 'At least 8 characters, including a digit.';
 }
 
 // Path: errors.locationDenied
@@ -673,6 +739,18 @@ class _Translations$spotEditor$offline$en extends Translations$spotEditor$offlin
 	@override String get confirmHint => 'Complete the address if needed, then pick the right place.';
 }
 
+// Path: auth.requirements.strength
+class _Translations$auth$requirements$strength$en extends Translations$auth$requirements$strength$fr {
+	_Translations$auth$requirements$strength$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get weak => 'Weak';
+	@override String get good => 'Good';
+	@override String get strong => 'Strong';
+}
+
 /// The flat map containing all translations for locale <en>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -682,42 +760,76 @@ extension on TranslationsEn {
 	dynamic _flatMapFunction(String path) {
 		return switch (path) {
 			'app.title' => 'SpotShare',
-			'welcome.tagline' => 'Share your best spots',
+			'welcome.title' => 'The spots only locals know about.',
+			'welcome.tagline' => 'Discover, share and keep your favourite places on a single map.',
 			'welcome.start' => 'Get started',
-			'welcome.alreadyHaveAccount' => 'I already have an account',
+			'welcome.sampleViewpoint' => 'Riverside Lookout',
+			'welcome.sampleCafe' => 'Tanners’ Café',
+			'welcome.cardReviews' => ({required Object rating, required Object n}) => '${rating} · ${n} reviews',
 			'auth.back' => 'Back',
 			'auth.email' => 'Email',
+			'auth.emailHint' => 'camille@example.com',
+			'auth.passwordHint' => '••••••••',
 			'auth.password' => 'Password',
 			'auth.showPassword' => 'Show password',
 			'auth.hidePassword' => 'Hide password',
 			'auth.invalidEmail' => 'Enter a valid email.',
 			'auth.passwordRequired' => 'Enter your password.',
-			'auth.passwordTooShort' => ({required Object min}) => 'At least ${min} characters.',
 			'auth.continueWithGoogle' => 'Continue with Google',
-			'login.title' => 'Sign in',
-			'login.submit' => 'Sign in',
-			'login.forgotPassword' => 'Forgot password?',
-			'signUp.title' => 'Create your account',
-			'signUp.submit' => 'Create my account',
+			'auth.or' => 'or',
+			'auth.emailStep.title' => 'Welcome to SpotShare',
+			'auth.emailStep.subtitle' => 'Enter your email to sign in or create your account.',
+			'auth.emailStep.submit' => 'Continue',
+			'auth.emailStep.legalPrefix' => 'By continuing, you accept the ',
+			'auth.emailStep.terms' => 'Terms of use',
+			'auth.emailStep.legalMiddle' => ' and the ',
+			'auth.emailStep.privacy' => 'Privacy policy',
+			'auth.emailStep.legalSuffix' => '.',
+			'auth.passwordStep.title' => 'Your password',
+			'auth.passwordStep.subtitle' => 'Sign in, or choose one to create your account.',
+			'auth.passwordStep.edit' => 'Edit',
+			'auth.passwordStep.forgot' => 'Forgot password?',
+			'auth.passwordStep.submit' => 'Continue',
+			'auth.requirements.minLength' => ({required Object min}) => 'At least ${min} characters',
+			'auth.requirements.digit' => 'At least one digit',
+			'auth.requirements.special' => 'A special character (optional)',
+			'auth.requirements.strength.weak' => 'Weak',
+			'auth.requirements.strength.good' => 'Good',
+			'auth.requirements.strength.strong' => 'Strong',
 			'forgotPassword.title' => 'Forgot password',
 			'forgotPassword.hint' => 'Enter your email and we’ll send you a link to choose a new password.',
 			'forgotPassword.submit' => 'Send the link',
 			'forgotPassword.sent' => 'If an account exists for this email, a link has just been sent.',
-			'onboarding.title' => 'Find your spots',
-			'onboarding.subtitle' => 'Cafés, viewpoints, street art: discover places shared near you.',
-			'onboarding.next' => 'Continue',
+			'onboarding.header' => 'Welcome!',
+			'onboarding.skip' => 'Skip',
 			'onboarding.steps.label' => 'Steps',
 			'onboarding.steps.profile' => 'Profile',
 			'onboarding.steps.tastes' => 'Tastes',
 			'onboarding.steps.location' => 'Location',
-			'profile.setupTitle' => 'Your profile',
-			'profile.setupHint' => 'Choose how the community will see you.',
-			'profile.setupSubmit' => 'Let’s go',
-			'profile.displayName' => 'Display name',
+			'onboarding.tastes.title' => 'What gets you out?',
+			'onboarding.tastes.subtitle' => ({required Object min}) => 'Pick at least ${min} themes, we’ll tailor the map for you.',
+			'onboarding.tastes.group' => 'Themes',
+			'onboarding.tastes.submit' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: 'Continue', one: 'Continue · ${n} theme', other: 'Continue · ${n} themes', ), 
+			'onboarding.location.title' => 'Discover what’s around you',
+			'onboarding.location.subtitle' => 'Turn on location to see spots near you and add new ones in one tap.',
+			'onboarding.location.enable' => 'Turn on location',
+			'onboarding.location.later' => 'Later',
+			'profile.setupTitle' => 'What should we call you?',
+			'profile.setupHint' => 'This is what others will see on your spots.',
+			'profile.setupSubmit' => 'Continue',
+			'profile.displayName' => 'First name or nickname',
+			'profile.displayNameHint' => 'Camille',
 			'profile.displayNameTooShort' => ({required Object min}) => 'At least ${min} characters.',
 			'profile.tooLong' => ({required Object max}) => '${max} characters max.',
+			'profile.username' => 'Username',
+			'profile.usernameHint' => 'camille.spots',
+			'profile.usernameInvalid' => ({required Object min, required Object max}) => '${min} to ${max} characters, lowercase letters, digits, dots or underscores.',
+			'profile.usernameAvailable' => 'Available',
+			'profile.usernameTaken' => 'Already taken',
+			'profile.usernameChecking' => 'Checking…',
 			'profile.bio' => 'Bio',
 			'profile.bioHint' => 'A few words about you (optional)',
+			'profile.addAvatar' => 'Add a photo',
 			'profile.changeAvatar' => 'Change profile photo',
 			'profile.signOut' => 'Sign out',
 			'common.takePhoto' => 'Take a photo',
@@ -737,7 +849,7 @@ extension on TranslationsEn {
 			'errors.usernameTaken.title' => 'Username taken',
 			'errors.usernameTaken.message' => 'Someone just picked it. Try another one.',
 			'errors.weakPassword.title' => 'Password too weak',
-			'errors.weakPassword.message' => 'Pick a longer password.',
+			'errors.weakPassword.message' => 'At least 8 characters, including a digit.',
 			'errors.locationDenied.title' => 'Location denied',
 			'errors.locationDenied.message' => 'Allow location access to see the spots around you.',
 			'errors.locationUnavailable.title' => 'Position not found',

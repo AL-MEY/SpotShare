@@ -44,8 +44,6 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$app$fr app = Translations$app$fr.internal(_root);
 	late final Translations$welcome$fr welcome = Translations$welcome$fr.internal(_root);
 	late final Translations$auth$fr auth = Translations$auth$fr.internal(_root);
-	late final Translations$login$fr login = Translations$login$fr.internal(_root);
-	late final Translations$signUp$fr signUp = Translations$signUp$fr.internal(_root);
 	late final Translations$forgotPassword$fr forgotPassword = Translations$forgotPassword$fr.internal(_root);
 	late final Translations$onboarding$fr onboarding = Translations$onboarding$fr.internal(_root);
 	late final Translations$profile$fr profile = Translations$profile$fr.internal(_root);
@@ -76,14 +74,23 @@ class Translations$welcome$fr {
 
 	// Translations
 
-	/// fr: 'Partage tes meilleurs spots'
-	String get tagline => 'Partage tes meilleurs spots';
+	/// fr: 'Les spots que seuls les locaux connaissent.'
+	String get title => 'Les spots que seuls les locaux connaissent.';
+
+	/// fr: 'Découvre, partage et garde tes adresses préférées sur une seule carte.'
+	String get tagline => 'Découvre, partage et garde tes adresses préférées sur une seule carte.';
 
 	/// fr: 'Commencer'
 	String get start => 'Commencer';
 
-	/// fr: 'J’ai déjà un compte'
-	String get alreadyHaveAccount => 'J’ai déjà un compte';
+	/// fr: 'Belvédère des Quais'
+	String get sampleViewpoint => 'Belvédère des Quais';
+
+	/// fr: 'Café des Tanneurs'
+	String get sampleCafe => 'Café des Tanneurs';
+
+	/// fr: '${rating} · ${n} avis'
+	String cardReviews({required Object rating, required Object n}) => '${rating} · ${n} avis';
 }
 
 // Path: auth
@@ -100,6 +107,12 @@ class Translations$auth$fr {
 	/// fr: 'E-mail'
 	String get email => 'E-mail';
 
+	/// fr: 'camille@exemple.fr'
+	String get emailHint => 'camille@exemple.fr';
+
+	/// fr: '••••••••'
+	String get passwordHint => '••••••••';
+
 	/// fr: 'Mot de passe'
 	String get password => 'Mot de passe';
 
@@ -115,44 +128,15 @@ class Translations$auth$fr {
 	/// fr: 'Saisis ton mot de passe.'
 	String get passwordRequired => 'Saisis ton mot de passe.';
 
-	/// fr: 'Au moins ${min} caractères.'
-	String passwordTooShort({required Object min}) => 'Au moins ${min} caractères.';
-
 	/// fr: 'Continuer avec Google'
 	String get continueWithGoogle => 'Continuer avec Google';
-}
 
-// Path: login
-class Translations$login$fr {
-	Translations$login$fr.internal(this._root);
+	/// fr: 'ou'
+	String get or => 'ou';
 
-	final Translations _root; // ignore: unused_field
-
-	// Translations
-
-	/// fr: 'Connexion'
-	String get title => 'Connexion';
-
-	/// fr: 'Se connecter'
-	String get submit => 'Se connecter';
-
-	/// fr: 'Mot de passe oublié ?'
-	String get forgotPassword => 'Mot de passe oublié ?';
-}
-
-// Path: signUp
-class Translations$signUp$fr {
-	Translations$signUp$fr.internal(this._root);
-
-	final Translations _root; // ignore: unused_field
-
-	// Translations
-
-	/// fr: 'Crée ton compte'
-	String get title => 'Crée ton compte';
-
-	/// fr: 'Créer mon compte'
-	String get submit => 'Créer mon compte';
+	late final Translations$auth$emailStep$fr emailStep = Translations$auth$emailStep$fr.internal(_root);
+	late final Translations$auth$passwordStep$fr passwordStep = Translations$auth$passwordStep$fr.internal(_root);
+	late final Translations$auth$requirements$fr requirements = Translations$auth$requirements$fr.internal(_root);
 }
 
 // Path: forgotPassword
@@ -184,16 +168,15 @@ class Translations$onboarding$fr {
 
 	// Translations
 
-	/// fr: 'Trouve tes spots'
-	String get title => 'Trouve tes spots';
+	/// fr: 'Bienvenue !'
+	String get header => 'Bienvenue !';
 
-	/// fr: 'Cafés, points de vue, street art : découvre les lieux partagés près de chez toi.'
-	String get subtitle => 'Cafés, points de vue, street art : découvre les lieux partagés près de chez toi.';
-
-	/// fr: 'Continuer'
-	String get next => 'Continuer';
+	/// fr: 'Passer'
+	String get skip => 'Passer';
 
 	late final Translations$onboarding$steps$fr steps = Translations$onboarding$steps$fr.internal(_root);
+	late final Translations$onboarding$tastes$fr tastes = Translations$onboarding$tastes$fr.internal(_root);
+	late final Translations$onboarding$location$fr location = Translations$onboarding$location$fr.internal(_root);
 }
 
 // Path: profile
@@ -204,17 +187,20 @@ class Translations$profile$fr {
 
 	// Translations
 
-	/// fr: 'Ton profil'
-	String get setupTitle => 'Ton profil';
+	/// fr: 'Comment on t’appelle ?'
+	String get setupTitle => 'Comment on t’appelle ?';
 
-	/// fr: 'Choisis comment la communauté te verra.'
-	String get setupHint => 'Choisis comment la communauté te verra.';
+	/// fr: 'C’est ce que verront les autres sur tes spots.'
+	String get setupHint => 'C’est ce que verront les autres sur tes spots.';
 
-	/// fr: 'C’est parti'
-	String get setupSubmit => 'C’est parti';
+	/// fr: 'Continuer'
+	String get setupSubmit => 'Continuer';
 
-	/// fr: 'Nom affiché'
-	String get displayName => 'Nom affiché';
+	/// fr: 'Prénom ou pseudo'
+	String get displayName => 'Prénom ou pseudo';
+
+	/// fr: 'Camille'
+	String get displayNameHint => 'Camille';
 
 	/// fr: 'Au moins ${min} caractères.'
 	String displayNameTooShort({required Object min}) => 'Au moins ${min} caractères.';
@@ -222,11 +208,32 @@ class Translations$profile$fr {
 	/// fr: '${max} caractères maximum.'
 	String tooLong({required Object max}) => '${max} caractères maximum.';
 
+	/// fr: 'Nom d’utilisateur'
+	String get username => 'Nom d’utilisateur';
+
+	/// fr: 'camille.spots'
+	String get usernameHint => 'camille.spots';
+
+	/// fr: 'De ${min} à ${max} caractères, lettres minuscules, chiffres, points ou tirets bas.'
+	String usernameInvalid({required Object min, required Object max}) => 'De ${min} à ${max} caractères, lettres minuscules, chiffres, points ou tirets bas.';
+
+	/// fr: 'Disponible'
+	String get usernameAvailable => 'Disponible';
+
+	/// fr: 'Déjà pris'
+	String get usernameTaken => 'Déjà pris';
+
+	/// fr: 'Vérification…'
+	String get usernameChecking => 'Vérification…';
+
 	/// fr: 'Bio'
 	String get bio => 'Bio';
 
 	/// fr: 'Quelques mots sur toi (facultatif)'
 	String get bioHint => 'Quelques mots sur toi (facultatif)';
+
+	/// fr: 'Ajouter une photo'
+	String get addAvatar => 'Ajouter une photo';
 
 	/// fr: 'Changer la photo de profil'
 	String get changeAvatar => 'Changer la photo de profil';
@@ -448,6 +455,83 @@ class Translations$spotEditor$fr {
 	late final Translations$spotEditor$offline$fr offline = Translations$spotEditor$offline$fr.internal(_root);
 }
 
+// Path: auth.emailStep
+class Translations$auth$emailStep$fr {
+	Translations$auth$emailStep$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Bienvenue sur SpotShare'
+	String get title => 'Bienvenue sur SpotShare';
+
+	/// fr: 'Entre ton e-mail pour te connecter ou créer ton compte.'
+	String get subtitle => 'Entre ton e-mail pour te connecter ou créer ton compte.';
+
+	/// fr: 'Continuer'
+	String get submit => 'Continuer';
+
+	/// fr: 'En continuant, tu acceptes les '
+	String get legalPrefix => 'En continuant, tu acceptes les ';
+
+	/// fr: 'Conditions d’utilisation'
+	String get terms => 'Conditions d’utilisation';
+
+	/// fr: ' et la '
+	String get legalMiddle => ' et la ';
+
+	/// fr: 'Politique de confidentialité'
+	String get privacy => 'Politique de confidentialité';
+
+	/// fr: '.'
+	String get legalSuffix => '.';
+}
+
+// Path: auth.passwordStep
+class Translations$auth$passwordStep$fr {
+	Translations$auth$passwordStep$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Ton mot de passe'
+	String get title => 'Ton mot de passe';
+
+	/// fr: 'Connecte-toi, ou choisis-en un pour créer ton compte.'
+	String get subtitle => 'Connecte-toi, ou choisis-en un pour créer ton compte.';
+
+	/// fr: 'Modifier'
+	String get edit => 'Modifier';
+
+	/// fr: 'Mot de passe oublié ?'
+	String get forgot => 'Mot de passe oublié ?';
+
+	/// fr: 'Continuer'
+	String get submit => 'Continuer';
+}
+
+// Path: auth.requirements
+class Translations$auth$requirements$fr {
+	Translations$auth$requirements$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: '${min} caractères minimum'
+	String minLength({required Object min}) => '${min} caractères minimum';
+
+	/// fr: 'Au moins un chiffre'
+	String get digit => 'Au moins un chiffre';
+
+	/// fr: 'Un caractère spécial (optionnel)'
+	String get special => 'Un caractère spécial (optionnel)';
+
+	late final Translations$auth$requirements$strength$fr strength = Translations$auth$requirements$strength$fr.internal(_root);
+}
+
 // Path: onboarding.steps
 class Translations$onboarding$steps$fr {
 	Translations$onboarding$steps$fr.internal(this._root);
@@ -467,6 +551,52 @@ class Translations$onboarding$steps$fr {
 
 	/// fr: 'Position'
 	String get location => 'Position';
+}
+
+// Path: onboarding.tastes
+class Translations$onboarding$tastes$fr {
+	Translations$onboarding$tastes$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Qu’est-ce qui te fait sortir ?'
+	String get title => 'Qu’est-ce qui te fait sortir ?';
+
+	/// fr: 'Choisis au moins ${min} thèmes, on adaptera la carte pour toi.'
+	String subtitle({required Object min}) => 'Choisis au moins ${min} thèmes, on adaptera la carte pour toi.';
+
+	/// fr: 'Thèmes'
+	String get group => 'Thèmes';
+
+	/// fr: '(zero) {Continuer} (one) {Continuer · ${n} thème} (other) {Continuer · ${n} thèmes}'
+	String submit({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		zero: 'Continuer',
+		one: 'Continuer · ${n} thème',
+		other: 'Continuer · ${n} thèmes',
+	);
+}
+
+// Path: onboarding.location
+class Translations$onboarding$location$fr {
+	Translations$onboarding$location$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Découvre ce qu’il y a autour de toi'
+	String get title => 'Découvre ce qu’il y a autour de toi';
+
+	/// fr: 'Active ta position pour voir les spots près de toi et en ajouter en un geste.'
+	String get subtitle => 'Active ta position pour voir les spots près de toi et en ajouter en un geste.';
+
+	/// fr: 'Activer la localisation'
+	String get enable => 'Activer la localisation';
+
+	/// fr: 'Plus tard'
+	String get later => 'Plus tard';
 }
 
 // Path: errors.network
@@ -585,8 +715,8 @@ class Translations$errors$weakPassword$fr {
 	/// fr: 'Mot de passe trop faible'
 	String get title => 'Mot de passe trop faible';
 
-	/// fr: 'Choisis un mot de passe plus long.'
-	String get message => 'Choisis un mot de passe plus long.';
+	/// fr: 'Au moins 8 caractères, dont un chiffre.'
+	String get message => 'Au moins 8 caractères, dont un chiffre.';
 }
 
 // Path: errors.locationDenied
@@ -1099,6 +1229,24 @@ class Translations$spotEditor$offline$fr {
 	String get confirmHint => 'Complète l’adresse si besoin, puis choisis le bon lieu.';
 }
 
+// Path: auth.requirements.strength
+class Translations$auth$requirements$strength$fr {
+	Translations$auth$requirements$strength$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Faible'
+	String get weak => 'Faible';
+
+	/// fr: 'Bon'
+	String get good => 'Bon';
+
+	/// fr: 'Fort'
+	String get strong => 'Fort';
+}
+
 /// The flat map containing all translations for locale <fr>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -1108,42 +1256,76 @@ extension on Translations {
 	dynamic _flatMapFunction(String path) {
 		return switch (path) {
 			'app.title' => 'SpotShare',
-			'welcome.tagline' => 'Partage tes meilleurs spots',
+			'welcome.title' => 'Les spots que seuls les locaux connaissent.',
+			'welcome.tagline' => 'Découvre, partage et garde tes adresses préférées sur une seule carte.',
 			'welcome.start' => 'Commencer',
-			'welcome.alreadyHaveAccount' => 'J’ai déjà un compte',
+			'welcome.sampleViewpoint' => 'Belvédère des Quais',
+			'welcome.sampleCafe' => 'Café des Tanneurs',
+			'welcome.cardReviews' => ({required Object rating, required Object n}) => '${rating} · ${n} avis',
 			'auth.back' => 'Retour',
 			'auth.email' => 'E-mail',
+			'auth.emailHint' => 'camille@exemple.fr',
+			'auth.passwordHint' => '••••••••',
 			'auth.password' => 'Mot de passe',
 			'auth.showPassword' => 'Afficher le mot de passe',
 			'auth.hidePassword' => 'Masquer le mot de passe',
 			'auth.invalidEmail' => 'Saisis un e-mail valide.',
 			'auth.passwordRequired' => 'Saisis ton mot de passe.',
-			'auth.passwordTooShort' => ({required Object min}) => 'Au moins ${min} caractères.',
 			'auth.continueWithGoogle' => 'Continuer avec Google',
-			'login.title' => 'Connexion',
-			'login.submit' => 'Se connecter',
-			'login.forgotPassword' => 'Mot de passe oublié ?',
-			'signUp.title' => 'Crée ton compte',
-			'signUp.submit' => 'Créer mon compte',
+			'auth.or' => 'ou',
+			'auth.emailStep.title' => 'Bienvenue sur SpotShare',
+			'auth.emailStep.subtitle' => 'Entre ton e-mail pour te connecter ou créer ton compte.',
+			'auth.emailStep.submit' => 'Continuer',
+			'auth.emailStep.legalPrefix' => 'En continuant, tu acceptes les ',
+			'auth.emailStep.terms' => 'Conditions d’utilisation',
+			'auth.emailStep.legalMiddle' => ' et la ',
+			'auth.emailStep.privacy' => 'Politique de confidentialité',
+			'auth.emailStep.legalSuffix' => '.',
+			'auth.passwordStep.title' => 'Ton mot de passe',
+			'auth.passwordStep.subtitle' => 'Connecte-toi, ou choisis-en un pour créer ton compte.',
+			'auth.passwordStep.edit' => 'Modifier',
+			'auth.passwordStep.forgot' => 'Mot de passe oublié ?',
+			'auth.passwordStep.submit' => 'Continuer',
+			'auth.requirements.minLength' => ({required Object min}) => '${min} caractères minimum',
+			'auth.requirements.digit' => 'Au moins un chiffre',
+			'auth.requirements.special' => 'Un caractère spécial (optionnel)',
+			'auth.requirements.strength.weak' => 'Faible',
+			'auth.requirements.strength.good' => 'Bon',
+			'auth.requirements.strength.strong' => 'Fort',
 			'forgotPassword.title' => 'Mot de passe oublié',
 			'forgotPassword.hint' => 'Saisis ton e-mail, on t’envoie un lien pour choisir un nouveau mot de passe.',
 			'forgotPassword.submit' => 'Envoyer le lien',
 			'forgotPassword.sent' => 'Si un compte existe pour cet e-mail, un lien vient de t’être envoyé.',
-			'onboarding.title' => 'Trouve tes spots',
-			'onboarding.subtitle' => 'Cafés, points de vue, street art : découvre les lieux partagés près de chez toi.',
-			'onboarding.next' => 'Continuer',
+			'onboarding.header' => 'Bienvenue !',
+			'onboarding.skip' => 'Passer',
 			'onboarding.steps.label' => 'Étapes',
 			'onboarding.steps.profile' => 'Profil',
 			'onboarding.steps.tastes' => 'Goûts',
 			'onboarding.steps.location' => 'Position',
-			'profile.setupTitle' => 'Ton profil',
-			'profile.setupHint' => 'Choisis comment la communauté te verra.',
-			'profile.setupSubmit' => 'C’est parti',
-			'profile.displayName' => 'Nom affiché',
+			'onboarding.tastes.title' => 'Qu’est-ce qui te fait sortir ?',
+			'onboarding.tastes.subtitle' => ({required Object min}) => 'Choisis au moins ${min} thèmes, on adaptera la carte pour toi.',
+			'onboarding.tastes.group' => 'Thèmes',
+			'onboarding.tastes.submit' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, zero: 'Continuer', one: 'Continuer · ${n} thème', other: 'Continuer · ${n} thèmes', ), 
+			'onboarding.location.title' => 'Découvre ce qu’il y a autour de toi',
+			'onboarding.location.subtitle' => 'Active ta position pour voir les spots près de toi et en ajouter en un geste.',
+			'onboarding.location.enable' => 'Activer la localisation',
+			'onboarding.location.later' => 'Plus tard',
+			'profile.setupTitle' => 'Comment on t’appelle ?',
+			'profile.setupHint' => 'C’est ce que verront les autres sur tes spots.',
+			'profile.setupSubmit' => 'Continuer',
+			'profile.displayName' => 'Prénom ou pseudo',
+			'profile.displayNameHint' => 'Camille',
 			'profile.displayNameTooShort' => ({required Object min}) => 'Au moins ${min} caractères.',
 			'profile.tooLong' => ({required Object max}) => '${max} caractères maximum.',
+			'profile.username' => 'Nom d’utilisateur',
+			'profile.usernameHint' => 'camille.spots',
+			'profile.usernameInvalid' => ({required Object min, required Object max}) => 'De ${min} à ${max} caractères, lettres minuscules, chiffres, points ou tirets bas.',
+			'profile.usernameAvailable' => 'Disponible',
+			'profile.usernameTaken' => 'Déjà pris',
+			'profile.usernameChecking' => 'Vérification…',
 			'profile.bio' => 'Bio',
 			'profile.bioHint' => 'Quelques mots sur toi (facultatif)',
+			'profile.addAvatar' => 'Ajouter une photo',
 			'profile.changeAvatar' => 'Changer la photo de profil',
 			'profile.signOut' => 'Se déconnecter',
 			'common.takePhoto' => 'Prendre une photo',
@@ -1163,7 +1345,7 @@ extension on Translations {
 			'errors.usernameTaken.title' => 'Nom d’utilisateur pris',
 			'errors.usernameTaken.message' => 'Quelqu’un vient de le choisir. Essaie-en un autre.',
 			'errors.weakPassword.title' => 'Mot de passe trop faible',
-			'errors.weakPassword.message' => 'Choisis un mot de passe plus long.',
+			'errors.weakPassword.message' => 'Au moins 8 caractères, dont un chiffre.',
 			'errors.locationDenied.title' => 'Localisation refusée',
 			'errors.locationDenied.message' => 'Autorise la localisation pour voir les spots autour de toi.',
 			'errors.locationUnavailable.title' => 'Position introuvable',
