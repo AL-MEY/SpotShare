@@ -40,4 +40,49 @@ void main() {
     expect(selected, [1]);
     expect(haptics, ['HapticFeedbackType.selectionClick']);
   });
+
+  testWidgets('quatre destinations tiennent dans un écran de 320 px', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(320, 640));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: lightTheme,
+        home: Scaffold(
+          body: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: AppNavigationBar(
+                selectedIndex: 0,
+                destinations: const [
+                  AppNavigationDestination(
+                    icon: Icons.map_outlined,
+                    label: 'Carte',
+                  ),
+                  AppNavigationDestination(
+                    icon: Icons.smart_display_outlined,
+                    label: 'Flux',
+                  ),
+                  AppNavigationDestination(
+                    icon: Icons.add,
+                    label: 'Ajouter',
+                    isPrimary: true,
+                  ),
+                  AppNavigationDestination(
+                    icon: Icons.person_outline,
+                    label: 'Mon profil',
+                  ),
+                ],
+                onSelected: (_) {},
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Carte'), findsOneWidget);
+  });
 }

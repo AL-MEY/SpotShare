@@ -54,9 +54,13 @@ class AppNavigationItem extends StatelessWidget {
               children: [
                 Icon(destination.icon, color: color, size: spacing.spacingL),
                 if (selected)
-                  Text(
-                    destination.label,
-                    style: theme.textStyles.l1.copyWith(color: color),
+                  Flexible(
+                    child: Text(
+                      destination.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textStyles.l1.copyWith(color: color),
+                    ),
                   ),
               ],
             ),
