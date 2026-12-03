@@ -13,6 +13,16 @@ import '../../../../helpers/pump_app.dart';
 
 class _MockImagePicker extends Mock implements ImagePicker {}
 
+FileImage? _avatarImage(WidgetTester tester) {
+  final box = tester.widget<Container>(
+    find.descendant(
+      of: find.byType(AvatarPicker),
+      matching: find.byType(Container),
+    ),
+  );
+  return (box.decoration! as BoxDecoration).image?.image as FileImage?;
+}
+
 void main() {
   late _MockImagePicker picker;
   late FakeProfileRepository profile;
@@ -63,11 +73,12 @@ void main() {
     await tester.tap(find.text('Prendre une photo'));
     await tester.pumpAndSettle();
 
-    final avatar = tester.widget<CircleAvatar>(find.byType(CircleAvatar));
-    expect((avatar.foregroundImage! as FileImage).file.path, '/tmp/avatar.jpg');
+    expect(_avatarImage(tester)?.file.path, '/tmp/avatar.jpg');
 
-    await tester.enterText(find.byType(TextFormField).first, 'Camille');
-    await tester.tap(find.text('C’est parti'));
+    await tester.enterText(find.byType(TextFormField).at(0), 'Camille');
+    await tester.enterText(find.byType(TextFormField).at(1), 'camille');
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.text('Continuer'));
     await tester.pumpAndSettle();
 
     expect(profile.savedAvatarPath, '/tmp/avatar.jpg');
@@ -83,7 +94,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(container.read(pickedAvatarProvider), isNull);
-    final avatar = tester.widget<CircleAvatar>(find.byType(CircleAvatar));
-    expect(avatar.foregroundImage, isNull);
+    expect(_avatarImage(tester), isNull);
   });
 }

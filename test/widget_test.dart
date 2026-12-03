@@ -9,13 +9,16 @@ void main() {
   testWidgets('affiche l’écran de bienvenue en français', (tester) async {
     await pumpApp(tester);
 
-    expect(find.text('Partage tes meilleurs spots'), findsOneWidget);
+    expect(
+      find.text('Les spots que seuls les locaux connaissent.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('affiche l’écran de bienvenue en anglais', (tester) async {
     await pumpApp(tester, locale: AppLocale.en);
 
-    expect(find.text('Share your best spots'), findsOneWidget);
+    expect(find.text('The spots only locals know about.'), findsOneWidget);
   });
 
   testWidgets('expose AppTheme via context.appTheme', (tester) async {

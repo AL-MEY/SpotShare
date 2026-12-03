@@ -1,49 +1,90 @@
 app:
   title: SpotShare
 welcome:
-  tagline: Partage tes meilleurs spots
+  title: Les spots que seuls les locaux connaissent.
+  tagline: Découvre, partage et garde tes adresses préférées sur une seule carte.
   start: Commencer
-  alreadyHaveAccount: J’ai déjà un compte
+  sampleViewpoint: Belvédère des Quais
+  sampleCafe: Café des Tanneurs
+  cardReviews: ${rating} · ${n} avis
 auth:
   back: Retour
   email: E-mail
+  emailHint: camille@exemple.fr
+  passwordHint: "••••••••"
   password: Mot de passe
   showPassword: Afficher le mot de passe
   hidePassword: Masquer le mot de passe
   invalidEmail: Saisis un e-mail valide.
   passwordRequired: Saisis ton mot de passe.
-  passwordTooShort: Au moins ${min} caractères.
   continueWithGoogle: Continuer avec Google
-login:
-  title: Connexion
-  submit: Se connecter
-  forgotPassword: Mot de passe oublié ?
-signUp:
-  title: Crée ton compte
-  submit: Créer mon compte
+  or: ou
+  emailStep:
+    title: Bienvenue sur SpotShare
+    subtitle: Entre ton e-mail pour te connecter ou créer ton compte.
+    submit: Continuer
+    legalPrefix: "En continuant, tu acceptes les "
+    terms: Conditions d’utilisation
+    legalMiddle: " et la "
+    privacy: Politique de confidentialité
+    legalSuffix: .
+  passwordStep:
+    title: Ton mot de passe
+    subtitle: Connecte-toi, ou choisis-en un pour créer ton compte.
+    edit: Modifier
+    forgot: Mot de passe oublié ?
+    submit: Continuer
+  requirements:
+    minLength: ${min} caractères minimum
+    digit: Au moins un chiffre
+    special: Un caractère spécial (optionnel)
+    strength:
+      weak: Faible
+      good: Bon
+      strong: Fort
 forgotPassword:
   title: Mot de passe oublié
   hint: Saisis ton e-mail, on t’envoie un lien pour choisir un nouveau mot de passe.
   submit: Envoyer le lien
   sent: Si un compte existe pour cet e-mail, un lien vient de t’être envoyé.
 onboarding:
-  title: Trouve tes spots
-  subtitle: "Cafés, points de vue, street art : découvre les lieux partagés près de chez toi."
-  next: Continuer
+  header: Bienvenue !
+  skip: Passer
   steps:
     label: Étapes
     profile: Profil
     tastes: Goûts
     location: Position
+  tastes:
+    title: Qu’est-ce qui te fait sortir ?
+    subtitle: Choisis au moins ${min} thèmes, on adaptera la carte pour toi.
+    group: Thèmes
+    submit:
+      zero: Continuer
+      one: Continuer · ${n} thème
+      other: Continuer · ${n} thèmes
+  location:
+    title: Découvre ce qu’il y a autour de toi
+    subtitle: Active ta position pour voir les spots près de toi et en ajouter en un geste.
+    enable: Activer la localisation
+    later: Plus tard
 profile:
-  setupTitle: Ton profil
-  setupHint: Choisis comment la communauté te verra.
-  setupSubmit: C’est parti
-  displayName: Nom affiché
+  setupTitle: Comment on t’appelle ?
+  setupHint: C’est ce que verront les autres sur tes spots.
+  setupSubmit: Continuer
+  displayName: Prénom ou pseudo
+  displayNameHint: Camille
   displayNameTooShort: Au moins ${min} caractères.
   tooLong: ${max} caractères maximum.
+  username: Nom d’utilisateur
+  usernameHint: camille.spots
+  usernameInvalid: De ${min} à ${max} caractères, lettres minuscules, chiffres, points ou tirets bas.
+  usernameAvailable: Disponible
+  usernameTaken: Déjà pris
+  usernameChecking: Vérification…
   bio: Bio
   bioHint: Quelques mots sur toi (facultatif)
+  addAvatar: Ajouter une photo
   changeAvatar: Changer la photo de profil
   signOut: Se déconnecter
 common:
@@ -73,7 +114,7 @@ errors:
     message: Quelqu’un vient de le choisir. Essaie-en un autre.
   weakPassword:
     title: Mot de passe trop faible
-    message: Choisis un mot de passe plus long.
+    message: Au moins 8 caractères, dont un chiffre.
   locationDenied:
     title: Localisation refusée
     message: Autorise la localisation pour voir les spots autour de toi.

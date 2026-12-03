@@ -1,49 +1,90 @@
 app:
   title: SpotShare
 welcome:
-  tagline: Share your best spots
+  title: The spots only locals know about.
+  tagline: Discover, share and keep your favourite places on a single map.
   start: Get started
-  alreadyHaveAccount: I already have an account
+  sampleViewpoint: Riverside Lookout
+  sampleCafe: Tanners’ Café
+  cardReviews: ${rating} · ${n} reviews
 auth:
   back: Back
   email: Email
+  emailHint: camille@example.com
+  passwordHint: "••••••••"
   password: Password
   showPassword: Show password
   hidePassword: Hide password
   invalidEmail: Enter a valid email.
   passwordRequired: Enter your password.
-  passwordTooShort: At least ${min} characters.
   continueWithGoogle: Continue with Google
-login:
-  title: Sign in
-  submit: Sign in
-  forgotPassword: Forgot password?
-signUp:
-  title: Create your account
-  submit: Create my account
+  or: or
+  emailStep:
+    title: Welcome to SpotShare
+    subtitle: Enter your email to sign in or create your account.
+    submit: Continue
+    legalPrefix: "By continuing, you accept the "
+    terms: Terms of use
+    legalMiddle: " and the "
+    privacy: Privacy policy
+    legalSuffix: .
+  passwordStep:
+    title: Your password
+    subtitle: Sign in, or choose one to create your account.
+    edit: Edit
+    forgot: Forgot password?
+    submit: Continue
+  requirements:
+    minLength: At least ${min} characters
+    digit: At least one digit
+    special: A special character (optional)
+    strength:
+      weak: Weak
+      good: Good
+      strong: Strong
 forgotPassword:
   title: Forgot password
   hint: Enter your email and we’ll send you a link to choose a new password.
   submit: Send the link
   sent: If an account exists for this email, a link has just been sent.
 onboarding:
-  title: Find your spots
-  subtitle: "Cafés, viewpoints, street art: discover places shared near you."
-  next: Continue
+  header: Welcome!
+  skip: Skip
   steps:
     label: Steps
     profile: Profile
     tastes: Tastes
     location: Location
+  tastes:
+    title: What gets you out?
+    subtitle: Pick at least ${min} themes, we’ll tailor the map for you.
+    group: Themes
+    submit:
+      zero: Continue
+      one: Continue · ${n} theme
+      other: Continue · ${n} themes
+  location:
+    title: Discover what’s around you
+    subtitle: Turn on location to see spots near you and add new ones in one tap.
+    enable: Turn on location
+    later: Later
 profile:
-  setupTitle: Your profile
-  setupHint: Choose how the community will see you.
-  setupSubmit: Let’s go
-  displayName: Display name
+  setupTitle: What should we call you?
+  setupHint: This is what others will see on your spots.
+  setupSubmit: Continue
+  displayName: First name or nickname
+  displayNameHint: Camille
   displayNameTooShort: At least ${min} characters.
   tooLong: ${max} characters max.
+  username: Username
+  usernameHint: camille.spots
+  usernameInvalid: ${min} to ${max} characters, lowercase letters, digits, dots or underscores.
+  usernameAvailable: Available
+  usernameTaken: Already taken
+  usernameChecking: Checking…
   bio: Bio
   bioHint: A few words about you (optional)
+  addAvatar: Add a photo
   changeAvatar: Change profile photo
   signOut: Sign out
 common:
@@ -73,7 +114,7 @@ errors:
     message: Someone just picked it. Try another one.
   weakPassword:
     title: Password too weak
-    message: Pick a longer password.
+    message: At least 8 characters, including a digit.
   locationDenied:
     title: Location denied
     message: Allow location access to see the spots around you.
