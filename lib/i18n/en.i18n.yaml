@@ -5,6 +5,7 @@ welcome:
   start: Get started
   alreadyHaveAccount: I already have an account
 auth:
+  back: Back
   email: Email
   password: Password
   showPassword: Show password
@@ -29,6 +30,11 @@ onboarding:
   title: Find your spots
   subtitle: "Cafés, viewpoints, street art: discover places shared near you."
   next: Continue
+  steps:
+    label: Steps
+    profile: Profile
+    tastes: Tastes
+    location: Location
 profile:
   setupTitle: Your profile
   setupHint: Choose how the community will see you.
