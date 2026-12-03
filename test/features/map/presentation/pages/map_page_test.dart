@@ -28,6 +28,7 @@ import '../../../../helpers/fake_review_repository.dart';
 import '../../../../helpers/fake_spot_author_repository.dart';
 import '../../../../helpers/fake_spot_map.dart';
 import '../../../../helpers/fake_spot_repository.dart';
+import '../../../../helpers/haptics.dart';
 import '../../../../helpers/pump_app.dart';
 import '../../../../helpers/spot_fixtures.dart';
 
@@ -135,11 +136,13 @@ void main() {
     'toucher un marqueur le sélectionne, recentre la carte et fait défiler les cartes',
     (tester) async {
       final (:camera, :container) = await pumpMap(tester);
+      final haptics = recordHaptics(tester);
       expect(carouselPage(tester), 0);
 
       await tester.tap(find.bySemanticsLabel('Jardin des Plantes, Parc'));
       await tester.pumpAndSettle();
 
+      expect(haptics, ['HapticFeedbackType.selectionClick']);
       expect(camera.moves.single.target, park.location);
       expect(container.read(selectedSpotIdProvider), 'b');
       expect(carouselPage(tester), 1);
@@ -170,10 +173,12 @@ void main() {
     'faire glisser les cartes sélectionne le spot et y amène la carte',
     (tester) async {
       final (:camera, :container) = await pumpMap(tester);
+      final haptics = recordHaptics(tester);
 
       await tester.drag(find.byType(PageView), const Offset(-300, 0));
       await tester.pumpAndSettle();
 
+      expect(haptics, ['HapticFeedbackType.selectionClick']);
       expect(carouselPage(tester), 1);
       expect(container.read(selectedSpotIdProvider), 'b');
       expect(camera.moves.single.target, park.location);

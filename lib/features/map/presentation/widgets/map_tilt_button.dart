@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/features/map/presentation/providers/map_providers.dart';
@@ -27,7 +28,10 @@ class MapTiltButton extends ConsumerWidget {
           shape: const CircleBorder(),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
-            onTap: ref.read(mapTiltedProvider.notifier).toggle,
+            onTap: () {
+              HapticFeedback.selectionClick();
+              ref.read(mapTiltedProvider.notifier).toggle();
+            },
             child: SizedBox.square(
               dimension: _size,
               child: Center(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 
 class MapFilterChip extends StatelessWidget {
@@ -35,7 +36,10 @@ class MapFilterChip extends StatelessWidget {
           shape: shape,
           clipBehavior: Clip.antiAlias,
           child: InkWell(
-            onTap: onTap,
+            onTap: () {
+              HapticFeedback.selectionClick();
+              onTap();
+            },
             child: SizedBox(
               height: height,
               child: Padding(
