@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:spotshare/core/providers/firebase_functions_provider.dart';
 import 'package:spotshare/core/providers/image_picker_provider.dart';
 import 'package:spotshare/core/providers/submit_controller.dart';
 import 'package:spotshare/features/spot/domain/entities/geo_position.dart';
@@ -26,9 +26,6 @@ import 'package:spotshare/features/spot_editor/domain/usecases/reverse_geocode.d
 import 'package:spotshare/features/spot_editor/domain/usecases/search_address.dart';
 import 'package:spotshare/features/spot_editor/domain/usecases/update_spot.dart';
 
-// Même région que les Cloud Functions (REGION dans functions/src/index.ts).
-const _functionsRegion = 'us-central1';
-
 final spotEditorRepositoryProvider = Provider<SpotEditorRepository>(
   (ref) => FirebaseSpotEditorRepository(
     SpotEditorRemoteDataSource(
@@ -40,9 +37,7 @@ final spotEditorRepositoryProvider = Provider<SpotEditorRepository>(
 
 final geocodingRepositoryProvider = Provider<GeocodingRepository>(
   (ref) => FirebaseGeocodingRepository(
-    GeocodingRemoteDataSource(
-      FirebaseFunctions.instanceFor(region: _functionsRegion),
-    ),
+    GeocodingRemoteDataSource(ref.watch(firebaseFunctionsProvider)),
   ),
 );
 
