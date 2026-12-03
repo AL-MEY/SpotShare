@@ -13,9 +13,13 @@
 
 | Fournisseur | État | Côté client |
 |---|---|---|
-| E-mail / mot de passe | implémenté | `firebase_auth` seul |
+| E-mail / mot de passe | implémenté | `firebase_auth` seul ; connexion et inscription sur le même écran (`ContinueWithEmail`, voir [architecture.md](architecture.md#authentification)) |
 | Google | implémenté | `google_sign_in` ouvre le sélecteur de compte, puis `signInWithCredential(GoogleAuthProvider.credential(idToken: …))` |
-| Apple | prévu | `signInWithProvider(AppleAuthProvider())` de `firebase_auth` ; à confirmer sur appareil avant d'ajouter `sign_in_with_apple` |
+| Apple | non prévu pour l'instant | `signInWithProvider(AppleAuthProvider())` de `firebase_auth` ; à confirmer sur appareil avant d'ajouter `sign_in_with_apple` |
+
+Politique de mot de passe : l'app exige 8 caractères dont un chiffre à la création (`PasswordPolicy`). Régler la même politique dans la console (Authentication › Paramètres › Règles de mot de passe) **des deux projets** pour que le serveur l'impose aussi ; la laisser en mode « avertir » pour ne pas bloquer la connexion des comptes créés avec l'ancien minimum de 6 caractères.
+
+La protection contre l'énumération des e-mails reste activée : l'app ne demande jamais si un e-mail a un compte.
 
 Réinitialisation du mot de passe : `sendPasswordResetEmail` envoie l'e-mail Firebase (modèle à personnaliser dans la console des deux projets). Un e-mail inconnu réussit en silence pour ne pas révéler l'existence d'un compte ; l'UI affiche donc toujours le même message de confirmation.
 
@@ -51,7 +55,8 @@ Un administrateur peut supprimer n'importe quel spot (modération). Le rôle est
 
 | Emplacement | Contenu | Écrit par |
 |---|---|---|
-| Firestore `users/{uid}` | `displayName` (2–30 car.), `bio` (≤ 160), `avatarUrl` (`null` ou URL de téléchargement d'un avatar de son propre dossier Storage : une URL externe est refusée), `updatedAt` (horodatage serveur) | l'utilisateur lui-même |
+| Firestore `users/{uid}` | `displayName` (2–30 car.), `bio` (≤ 160), `username` (obligatoire à la création, `[a-z0-9._]{3,20}`, réservé dans `usernames` dans la même écriture, jamais modifié), `avatarUrl` (`null` ou URL de téléchargement d'un avatar de son propre dossier Storage : une URL externe est refusée), `favoriteCategories` (≤ 6 catégories de spot connues), `updatedAt` (horodatage serveur) | l'utilisateur lui-même |
+| Firestore `usernames/{username}` | `uid` du propriétaire. Créé seulement avec le profil qui porte ce nom (vérifié par `getAfter`), jamais modifié ni supprimé ; lisible par tout connecté (vérification de disponibilité) | l'utilisateur lui-même, à la création de son profil |
 | Storage `users/{uid}/avatar_<timestamp>.<ext>` | avatar : `jpg`, `jpeg`, `png`, `webp` ou `heic`, type MIME correspondant envoyé explicitement, < 5 Mo | l'utilisateur lui-même |
 
 Le document de profil est public pour tout utilisateur connecté (auteur d'un spot, d'un avis ou d'une réponse) : il ne contient donc rien de privé. L'écriture se fait en `merge` pour ne pas écraser de futurs champs gérés côté serveur (compteurs…), qu'il faudra ajouter à la liste `hasOnly` des règles.

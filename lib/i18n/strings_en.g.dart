@@ -184,6 +184,7 @@ class _Translations$errors$en extends Translations$errors$fr {
 	@override late final _Translations$errors$notFound$en notFound = _Translations$errors$notFound$en._(_root);
 	@override late final _Translations$errors$invalidCredentials$en invalidCredentials = _Translations$errors$invalidCredentials$en._(_root);
 	@override late final _Translations$errors$emailAlreadyUsed$en emailAlreadyUsed = _Translations$errors$emailAlreadyUsed$en._(_root);
+	@override late final _Translations$errors$usernameTaken$en usernameTaken = _Translations$errors$usernameTaken$en._(_root);
 	@override late final _Translations$errors$weakPassword$en weakPassword = _Translations$errors$weakPassword$en._(_root);
 	@override late final _Translations$errors$locationDenied$en locationDenied = _Translations$errors$locationDenied$en._(_root);
 	@override late final _Translations$errors$locationUnavailable$en locationUnavailable = _Translations$errors$locationUnavailable$en._(_root);
@@ -351,6 +352,17 @@ class _Translations$errors$emailAlreadyUsed$en extends Translations$errors$email
 	// Translations
 	@override String get title => 'Email already in use';
 	@override String get message => 'An account already exists with this email. Sign in instead.';
+}
+
+// Path: errors.usernameTaken
+class _Translations$errors$usernameTaken$en extends Translations$errors$usernameTaken$fr {
+	_Translations$errors$usernameTaken$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Username taken';
+	@override String get message => 'Someone just picked it. Try another one.';
 }
 
 // Path: errors.weakPassword
@@ -702,6 +714,8 @@ extension on TranslationsEn {
 			'errors.invalidCredentials.message' => 'Check your email and password.',
 			'errors.emailAlreadyUsed.title' => 'Email already in use',
 			'errors.emailAlreadyUsed.message' => 'An account already exists with this email. Sign in instead.',
+			'errors.usernameTaken.title' => 'Username taken',
+			'errors.usernameTaken.message' => 'Someone just picked it. Try another one.',
 			'errors.weakPassword.title' => 'Password too weak',
 			'errors.weakPassword.message' => 'Pick a longer password.',
 			'errors.locationDenied.title' => 'Location denied',
