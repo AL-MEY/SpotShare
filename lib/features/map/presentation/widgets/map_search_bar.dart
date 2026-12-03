@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/features/map/presentation/providers/map_providers.dart';
-import 'package:spotshare/features/map/presentation/widgets/map_profile_button.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
 class MapSearchBar extends ConsumerWidget {
@@ -17,7 +16,7 @@ class MapSearchBar extends ConsumerWidget {
       height: _height,
       padding: EdgeInsets.only(
         left: theme.spacing.spacingM,
-        right: theme.spacing.spacing3xs,
+        right: theme.spacing.spacingM,
       ),
       decoration: ShapeDecoration(
         color: theme.colors.surface,
@@ -52,7 +51,6 @@ class MapSearchBar extends ConsumerWidget {
               ),
             ),
           ),
-          const MapProfileButton(),
         ],
       ),
     );

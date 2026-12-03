@@ -3,13 +3,21 @@ import 'package:go_router/go_router.dart';
 import 'package:spotshare/core/router/app_router.dart';
 import 'package:spotshare/core/widgets/app_navigation_bar.dart';
 import 'package:spotshare/core/widgets/app_navigation_destination.dart';
+import 'package:spotshare/features/map/presentation/widgets/account_sheet.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
-// Barre flottante en bas de la carte. Le « + » ouvre le formulaire : la carte ne connaît que la route, rien de spot_editor.
 class MapNavigationBar extends StatelessWidget {
   const MapNavigationBar({super.key});
 
-  static const _addSpotIndex = 1;
+  static const _feedIndex = 1;
+  static const _addSpotIndex = 2;
+  static const _accountIndex = 3;
+
+  void _showFeedSoon(BuildContext context) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(context.t.map.feedSoon)));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -19,13 +27,21 @@ class MapNavigationBar extends StatelessWidget {
       destinations: [
         AppNavigationDestination(icon: Icons.map_outlined, label: t.tab),
         AppNavigationDestination(
+          icon: Icons.smart_display_outlined,
+          label: t.feed,
+        ),
+        AppNavigationDestination(
           icon: Icons.add,
           label: t.addSpot,
           isPrimary: true,
         ),
+        AppNavigationDestination(icon: Icons.person_outline, label: t.profile),
       ],
-      onSelected: (index) {
-        if (index == _addSpotIndex) context.push(AppRoutes.spotCreate);
+      onSelected: (index) => switch (index) {
+        _feedIndex => _showFeedSoon(context),
+        _addSpotIndex => context.push(AppRoutes.spotCreate),
+        _accountIndex => showAccountSheet(context),
+        _ => null,
       },
     );
   }
