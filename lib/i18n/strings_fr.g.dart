@@ -363,6 +363,10 @@ class Translations$spot$fr {
 	final Translations _root; // ignore: unused_field
 
 	// Translations
+
+	/// fr: 'Retour à la carte'
+	String get backToMap => 'Retour à la carte';
+
 	late final Translations$spot$category$fr category = Translations$spot$category$fr.internal(_root);
 
 	/// fr: ' · '
@@ -1583,6 +1587,7 @@ extension on Translations {
 			'map.empty' => 'Aucun spot par ici pour l’instant. Ajoute le premier !',
 			'map.noReviews' => 'Pas encore d’avis',
 			'map.reviewCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} avis', other: '${n} avis', ), 
+			'spot.backToMap' => 'Retour à la carte',
 			'spot.category.cafe' => 'Café',
 			'spot.category.viewpoint' => 'Point de vue',
 			'spot.category.streetArt' => 'Street art',

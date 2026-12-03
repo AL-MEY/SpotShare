@@ -243,6 +243,7 @@ class _Translations$spot$en extends Translations$spot$fr {
 	final TranslationsEn _root; // ignore: unused_field
 
 	// Translations
+	@override String get backToMap => 'Back to the map';
 	@override late final _Translations$spot$category$en category = _Translations$spot$category$en._(_root);
 	@override String get separator => ' · ';
 	@override String get noRating => 'No rating yet';
@@ -988,6 +989,7 @@ extension on TranslationsEn {
 			'map.empty' => 'No spots around here yet. Add the first one!',
 			'map.noReviews' => 'No reviews yet',
 			'map.reviewCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} review', other: '${n} reviews', ), 
+			'spot.backToMap' => 'Back to the map',
 			'spot.category.cafe' => 'Café',
 			'spot.category.viewpoint' => 'Viewpoint',
 			'spot.category.streetArt' => 'Street art',
