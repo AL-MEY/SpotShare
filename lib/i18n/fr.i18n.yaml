@@ -62,6 +62,9 @@ errors:
   emailAlreadyUsed:
     title: E-mail déjà utilisé
     message: Un compte existe déjà avec cet e-mail. Connecte-toi.
+  usernameTaken:
+    title: Nom d’utilisateur pris
+    message: Quelqu’un vient de le choisir. Essaie-en un autre.
   weakPassword:
     title: Mot de passe trop faible
     message: Choisis un mot de passe plus long.

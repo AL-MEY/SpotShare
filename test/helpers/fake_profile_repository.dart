@@ -15,6 +15,7 @@ class FakeProfileRepository implements ProfileRepository {
 
   UserProfile? _profile;
   Failure? failure;
+  Set<String> takenUsernames = {'pris'};
   String? savedAvatarPath;
   final _controller = StreamController<UserProfile?>.broadcast();
 
@@ -28,6 +29,18 @@ class FakeProfileRepository implements ProfileRepository {
     if (failure != null) throw failure;
     yield _profile;
     yield* _controller.stream;
+  }
+
+  @override
+  Future<bool> isUsernameAvailable(String username) async =>
+      !takenUsernames.contains(username);
+
+  @override
+  Future<void> createProfile(UserProfile profile, {String? avatarPath}) async {
+    if (takenUsernames.contains(profile.username)) {
+      throw const UsernameTakenFailure();
+    }
+    await saveProfile(profile, avatarPath: avatarPath);
   }
 
   @override

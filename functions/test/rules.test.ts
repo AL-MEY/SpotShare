@@ -18,6 +18,8 @@ import {
   setDoc,
   setLogLevel,
   updateDoc,
+  writeBatch,
+  type Firestore,
 } from 'firebase/firestore';
 import { deleteObject, getMetadata, ref, uploadBytes } from 'firebase/storage';
 
@@ -554,6 +556,84 @@ describe('favorites', () => {
     const ref = doc(asMe(), 'spots', SPOT, 'favorites', ME);
     await assertFails(getDoc(ref));
     await assertFails(setDoc(ref, { createdAt: serverTimestamp() }));
+  });
+});
+
+describe('users : profil et nom d\'utilisateur', () => {
+  const profile = (extra: object = {}) => ({
+    displayName: 'Camille',
+    bio: '',
+    username: 'camille.spots',
+    avatarUrl: null,
+    favoriteCategories: ['cafe', 'park'],
+    updatedAt: serverTimestamp(),
+    ...extra,
+  });
+  // Ce que fait l'app : réservation du nom et profil dans la même écriture.
+  const create = (db: Firestore, uid: string, data = profile()) => {
+    const batch = writeBatch(db);
+    batch.set(doc(db, 'usernames', data.username as string), { uid });
+    batch.set(doc(db, 'users', uid), data);
+    return batch.commit();
+  };
+
+  it('crée le profil et réserve le nom d\'utilisateur ensemble', async () => {
+    await assertSucceeds(create(asMe(), ME));
+  });
+
+  it('refuse un profil sans réservation, ou une réservation sans profil', async () => {
+    await assertFails(setDoc(doc(asMe(), 'users', ME), profile()));
+    await assertFails(setDoc(doc(asMe(), 'usernames', 'camille.spots'), { uid: ME }));
+  });
+
+  it('refuse un nom déjà pris', async () => {
+    await create(env.authenticatedContext(OTHER).firestore(), OTHER);
+    await assertFails(create(asMe(), ME));
+  });
+
+  it('refuse un nom mal formé ou une réservation au nom d\'un autre', async () => {
+    await assertFails(create(asMe(), ME, profile({ username: 'Camille' })));
+    await assertFails(create(asMe(), ME, profile({ username: 'ab' })));
+    const batch = writeBatch(asMe());
+    batch.set(doc(asMe(), 'usernames', 'camille.spots'), { uid: OTHER });
+    batch.set(doc(asMe(), 'users', ME), profile());
+    await assertFails(batch.commit());
+  });
+
+  it('refuse un goût inconnu ou plus de 6 goûts', async () => {
+    await assertFails(create(asMe(), ME, profile({ favoriteCategories: ['bar'] })));
+    await assertFails(
+      create(asMe(), ME, profile({ favoriteCategories: Array(7).fill('cafe') })),
+    );
+  });
+
+  it('met à jour les goûts mais jamais le nom d\'utilisateur', async () => {
+    await create(asMe(), ME);
+    await assertSucceeds(
+      updateDoc(doc(asMe(), 'users', ME), {
+        favoriteCategories: ['viewpoint'],
+        updatedAt: serverTimestamp(),
+      }),
+    );
+    await assertFails(
+      updateDoc(doc(asMe(), 'users', ME), {
+        username: 'autre.nom',
+        updatedAt: serverTimestamp(),
+      }),
+    );
+  });
+
+  it('ne permet ni de modifier ni de libérer une réservation', async () => {
+    await create(asMe(), ME);
+    await assertFails(setDoc(doc(asMe(), 'usernames', 'camille.spots'), { uid: ME }));
+    await assertFails(deleteDoc(doc(asMe(), 'usernames', 'camille.spots')));
+  });
+
+  it('laisse un connecté vérifier qu\'un nom est pris, pas un visiteur', async () => {
+    await assertSucceeds(getDoc(doc(asMe(), 'usernames', 'camille.spots')));
+    await assertFails(
+      getDoc(doc(env.unauthenticatedContext().firestore(), 'usernames', 'camille.spots')),
+    );
   });
 });
 

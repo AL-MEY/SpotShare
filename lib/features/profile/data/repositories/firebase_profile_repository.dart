@@ -16,16 +16,38 @@ class FirebaseProfileRepository implements ProfileRepository {
       .handleError((Object e) => throw failureFrom(e));
 
   @override
+  Future<bool> isUsernameAvailable(String username) async {
+    try {
+      return await _remote.isUsernameAvailable(username);
+    } catch (e) {
+      throw failureFrom(e);
+    }
+  }
+
+  @override
+  Future<void> createProfile(UserProfile profile, {String? avatarPath}) async {
+    try {
+      final toSave = await _withAvatar(profile, avatarPath);
+      await _remote.createProfile(toSave.toDto());
+    } catch (e) {
+      throw failureFrom(e);
+    }
+  }
+
+  @override
   Future<void> saveProfile(UserProfile profile, {String? avatarPath}) async {
     try {
-      final toSave = avatarPath == null
-          ? profile
-          : profile.copyWith(
-              avatarUrl: await _remote.uploadAvatar(profile.id, avatarPath),
-            );
+      final toSave = await _withAvatar(profile, avatarPath);
       await _remote.saveProfile(toSave.toDto());
     } catch (e) {
       throw failureFrom(e);
     }
   }
+
+  Future<UserProfile> _withAvatar(UserProfile profile, String? path) async =>
+      path == null
+      ? profile
+      : profile.copyWith(
+          avatarUrl: await _remote.uploadAvatar(profile.id, path),
+        );
 }

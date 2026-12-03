@@ -62,6 +62,9 @@ errors:
   emailAlreadyUsed:
     title: Email already in use
     message: An account already exists with this email. Sign in instead.
+  usernameTaken:
+    title: Username taken
+    message: Someone just picked it. Try another one.
   weakPassword:
     title: Password too weak
     message: Pick a longer password.

@@ -258,6 +258,7 @@ class Translations$errors$fr {
 	late final Translations$errors$notFound$fr notFound = Translations$errors$notFound$fr.internal(_root);
 	late final Translations$errors$invalidCredentials$fr invalidCredentials = Translations$errors$invalidCredentials$fr.internal(_root);
 	late final Translations$errors$emailAlreadyUsed$fr emailAlreadyUsed = Translations$errors$emailAlreadyUsed$fr.internal(_root);
+	late final Translations$errors$usernameTaken$fr usernameTaken = Translations$errors$usernameTaken$fr.internal(_root);
 	late final Translations$errors$weakPassword$fr weakPassword = Translations$errors$weakPassword$fr.internal(_root);
 	late final Translations$errors$locationDenied$fr locationDenied = Translations$errors$locationDenied$fr.internal(_root);
 	late final Translations$errors$locationUnavailable$fr locationUnavailable = Translations$errors$locationUnavailable$fr.internal(_root);
@@ -530,6 +531,21 @@ class Translations$errors$emailAlreadyUsed$fr {
 
 	/// fr: 'Un compte existe déjà avec cet e-mail. Connecte-toi.'
 	String get message => 'Un compte existe déjà avec cet e-mail. Connecte-toi.';
+}
+
+// Path: errors.usernameTaken
+class Translations$errors$usernameTaken$fr {
+	Translations$errors$usernameTaken$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Nom d’utilisateur pris'
+	String get title => 'Nom d’utilisateur pris';
+
+	/// fr: 'Quelqu’un vient de le choisir. Essaie-en un autre.'
+	String get message => 'Quelqu’un vient de le choisir. Essaie-en un autre.';
 }
 
 // Path: errors.weakPassword
@@ -1113,6 +1129,8 @@ extension on Translations {
 			'errors.invalidCredentials.message' => 'Vérifie ton e-mail et ton mot de passe.',
 			'errors.emailAlreadyUsed.title' => 'E-mail déjà utilisé',
 			'errors.emailAlreadyUsed.message' => 'Un compte existe déjà avec cet e-mail. Connecte-toi.',
+			'errors.usernameTaken.title' => 'Nom d’utilisateur pris',
+			'errors.usernameTaken.message' => 'Quelqu’un vient de le choisir. Essaie-en un autre.',
 			'errors.weakPassword.title' => 'Mot de passe trop faible',
 			'errors.weakPassword.message' => 'Choisis un mot de passe plus long.',
 			'errors.locationDenied.title' => 'Localisation refusée',

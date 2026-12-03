@@ -15,7 +15,9 @@ void main() {
     when(snapshot.data).thenReturn({
       'displayName': 'Camille',
       'bio': 'Cafés',
+      'username': 'camille.spots',
       'avatarUrl': 'https://a',
+      'favoriteCategories': ['cafe', 'park'],
       'updatedAt': Timestamp.now(),
     });
 
@@ -24,7 +26,20 @@ void main() {
     expect(dto.id, 'uid');
     expect(dto.displayName, 'Camille');
     expect(dto.bio, 'Cafés');
+    expect(dto.username, 'camille.spots');
     expect(dto.avatarUrl, 'https://a');
+    expect(dto.favoriteCategories, ['cafe', 'park']);
+  });
+
+  test('lit un profil créé avant le nom d’utilisateur et les goûts', () {
+    final snapshot = _MockSnapshot();
+    when(() => snapshot.id).thenReturn('uid');
+    when(snapshot.data).thenReturn({'displayName': 'Camille', 'bio': ''});
+
+    final dto = UserProfileDto.fromFirestore(snapshot);
+
+    expect(dto.username, isNull);
+    expect(dto.favoriteCategories, isEmpty);
   });
 
   test('écrit exactement les champs autorisés par les règles', () {
@@ -32,7 +47,13 @@ void main() {
 
     final data = dto.toFirestore();
 
-    expect(data.keys, {'displayName', 'bio', 'avatarUrl', 'updatedAt'});
+    expect(data.keys, {
+      'displayName',
+      'bio',
+      'avatarUrl',
+      'favoriteCategories',
+      'updatedAt',
+    });
     expect(data['updatedAt'], isA<FieldValue>());
   });
 }
