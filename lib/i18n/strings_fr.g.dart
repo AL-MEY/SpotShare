@@ -437,6 +437,9 @@ class Translations$spotEditor$fr {
 
 	// Translations
 
+	/// fr: 'Spot publié !'
+	String get published => 'Spot publié !';
+
 	/// fr: 'Nouveau spot'
 	String get createTitle => 'Nouveau spot';
 
@@ -1717,6 +1720,7 @@ extension on Translations {
 			'spot.media.spotPhoto' => 'Photo du spot',
 			'spot.media.seeReview' => 'Voir l’avis',
 			'spot.media.thumbnail' => ({required Object n}) => 'Photo ${n}',
+			'spotEditor.published' => 'Spot publié !',
 			'spotEditor.createTitle' => 'Nouveau spot',
 			'spotEditor.editTitle' => 'Modifier le spot',
 			'spotEditor.publish' => 'Publier',

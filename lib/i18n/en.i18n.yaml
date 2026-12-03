@@ -263,6 +263,7 @@ spot:
     seeReview: See the review
     thumbnail: Photo ${n}
 spotEditor:
+  published: Spot published!
   createTitle: New spot
   editTitle: Edit spot
   publish: Publish
