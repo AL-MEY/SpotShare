@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 
 // Bouton rond des en-têtes : fermer, revenir en arrière, action secondaire.
@@ -26,7 +27,12 @@ class AppIconButton extends StatelessWidget {
     final colors = theme.colors;
     return IconButton(
       tooltip: tooltip,
-      onPressed: onPressed,
+      onPressed: onPressed == null
+          ? null
+          : () {
+              HapticFeedback.lightImpact();
+              onPressed!();
+            },
       iconSize: theme.spacing.spacingL,
       icon: Icon(icon),
       style: IconButton.styleFrom(
