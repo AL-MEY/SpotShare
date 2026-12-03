@@ -93,7 +93,7 @@ Les `Failure` sont **levées** (`throw`), pas renvoyées dans un `Either`/`Resul
   - connecté sans profil : `profileSetup` (`ProfileSetupPage`) ;
   - connecté avec profil : renvoyé vers `home` s'il est sur une route publique ou d'attente du profil.
 - `home` (`/`) affiche `MapPage`, la carte des spots autour de soi (voir « Carte »).
-- Formulaire de spot : `AppRoutes.spotCreate`, `AppRoutes.spotEdit(spotId)` et `AppRoutes.spotAnnotate(spotId, index)` (voir « Création, édition et suppression de spot »). Ces routes sont déclarées avant `/spots/:spotId`.
+- Formulaire de spot : `AppRoutes.spotCreate`, `AppRoutes.spotEdit(spotId)` et `AppRoutes.spotAnnotate(spotId, index)` (voir « Création, édition et suppression de spot »). Ces routes sont déclarées avant `/spots/:spotId`. Le formulaire monte depuis le bas de l'écran comme une feuille (`_sheetPage` du routeur), puis redescend à la fermeture.
 
 ## Authentification
 
