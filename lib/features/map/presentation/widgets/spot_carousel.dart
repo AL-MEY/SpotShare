@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/features/map/presentation/providers/map_providers.dart';
@@ -89,6 +90,7 @@ class _SpotCarouselState extends ConsumerState<SpotCarousel> {
     if (page == null || page >= widget.spots.length) return;
     final spot = widget.spots[page];
     if (ref.read(selectedSpotIdProvider) == spot.id) return;
+    HapticFeedback.selectionClick();
     ref.read(selectedSpotIdProvider.notifier).select(spot.id);
     ref.read(mapCameraProvider)?.moveTo(spot.location);
   }

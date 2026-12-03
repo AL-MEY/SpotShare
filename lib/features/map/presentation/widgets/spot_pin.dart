@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/core/widgets/spot_category_ui.dart';
@@ -36,6 +37,7 @@ class SpotPin extends ConsumerWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () {
+          HapticFeedback.selectionClick();
           ref.read(selectedSpotIdProvider.notifier).select(spot.id);
           ref.read(mapCameraProvider)?.moveTo(spot.location);
         },
