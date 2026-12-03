@@ -224,6 +224,52 @@ void main() {
     expect(bed.container.read(spotFocusProvider), isNull);
   });
 
+  group('quitter la fiche par la carte', () {
+    Future<SpotTestBed> openFromMap(WidgetTester tester) async {
+      setSurface(tester, const Size(390, 844));
+      final bed = SpotTestBed();
+      await bed.pump(tester);
+      bed.container.listen(spotFocusProvider, (_, _) {});
+      unawaited(bed.container.read(routerProvider).push(detail));
+      await tester.pumpAndSettle();
+      expect(bed.container.read(spotFocusProvider), spotId);
+      return bed;
+    }
+
+    testWidgets('toucher la carte derrière la fiche la ferme', (tester) async {
+      final bed = await openFromMap(tester);
+
+      await tester.tapAt(const Offset(195, 180));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SpotDetailPage), findsNothing);
+      expect(bed.container.read(spotFocusProvider), isNull);
+    });
+
+    testWidgets('glisser la fiche vers le bas la ferme', (tester) async {
+      final bed = await openFromMap(tester);
+
+      await tester.drag(find.byType(SpotOverviewCard), const Offset(0, 300));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SpotDetailPage), findsNothing);
+      expect(bed.container.read(spotFocusProvider), isNull);
+    });
+
+    testWidgets('un petit glissement remet la fiche en place', (tester) async {
+      await openFromMap(tester);
+
+      await tester.timedDrag(
+        find.byType(SpotOverviewCard),
+        const Offset(0, 60),
+        const Duration(seconds: 1),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SpotDetailPage), findsOneWidget);
+    });
+  });
+
   testWidgets('affiche l’erreur et réessaie au tap sur Réessayer', (
     tester,
   ) async {

@@ -162,6 +162,7 @@ map:
     one: ${n} review
     other: ${n} reviews
 spot:
+  backToMap: Back to the map
   category:
     cafe: Café
     viewpoint: Viewpoint

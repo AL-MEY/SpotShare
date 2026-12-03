@@ -162,6 +162,7 @@ map:
     one: ${n} avis
     other: ${n} avis
 spot:
+  backToMap: Retour à la carte
   category:
     cafe: Café
     viewpoint: Point de vue
