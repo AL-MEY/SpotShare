@@ -133,6 +133,23 @@ CustomTransitionPage<Object?> _overlayPage(
   },
 );
 
+CustomTransitionPage<Object?> _sheetPage(GoRouterState state, Widget child) =>
+    CustomTransitionPage(
+      key: state.pageKey,
+      child: child,
+      transitionDuration: const Duration(milliseconds: 400),
+      transitionsBuilder: (_, animation, _, child) => SlideTransition(
+        position: Tween(begin: const Offset(0, 1), end: Offset.zero).animate(
+          CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOutCubic,
+            reverseCurve: Curves.easeInCubic,
+          ),
+        ),
+        child: child,
+      ),
+    );
+
 final routerProvider = Provider<GoRouter>((ref) {
   final sessionChanges = ValueNotifier(0);
   ref.listen(authStateProvider, (_, _) => sessionChanges.value++);
@@ -172,17 +189,23 @@ final routerProvider = Provider<GoRouter>((ref) {
           // Avant « /spots/:spotId » : sinon go_router prendrait « new » pour l'id d'un spot.
           GoRoute(
             path: AppRoutes._spotCreateSegment,
-            builder: (context, state) => SpotEditorPage(
-              locationPicker: ref.read(locationPickerBuilderProvider),
+            pageBuilder: (context, state) => _sheetPage(
+              state,
+              SpotEditorPage(
+                locationPicker: ref.read(locationPickerBuilderProvider),
+              ),
             ),
             routes: [_annotateRoute],
           ),
           GoRoute(
             path:
                 '${AppRoutes._spotsSegment}/:spotId/${AppRoutes._editSegment}',
-            builder: (context, state) => SpotEditorPage(
-              spotId: state.pathParameters['spotId'],
-              locationPicker: ref.read(locationPickerBuilderProvider),
+            pageBuilder: (context, state) => _sheetPage(
+              state,
+              SpotEditorPage(
+                spotId: state.pathParameters['spotId'],
+                locationPicker: ref.read(locationPickerBuilderProvider),
+              ),
             ),
             routes: [_annotateRoute],
           ),
