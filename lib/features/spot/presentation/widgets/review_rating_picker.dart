@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/features/spot/domain/entities/rating.dart';
@@ -44,9 +45,21 @@ class ReviewRatingPicker extends ConsumerWidget {
                 isSelected: n <= rating,
                 iconSize: theme.spacing.spacing3xl - theme.spacing.spacing2xs,
                 color: theme.colors.accent,
-                onPressed: sending ? null : () => notifier.setRating(n),
-                icon: Icon(
-                  n <= rating ? Icons.star_rounded : Icons.star_border_rounded,
+                onPressed: sending
+                    ? null
+                    : () {
+                        HapticFeedback.selectionClick();
+                        notifier.setRating(n);
+                      },
+                icon: AnimatedScale(
+                  scale: n <= rating ? 1 : 0.85,
+                  duration: Durations.short4,
+                  curve: Curves.easeOutBack,
+                  child: Icon(
+                    n <= rating
+                        ? Icons.star_rounded
+                        : Icons.star_border_rounded,
+                  ),
                 ),
               ),
           ],
