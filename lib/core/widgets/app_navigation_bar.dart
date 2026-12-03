@@ -34,10 +34,12 @@ class AppNavigationBar extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
               for (final (index, destination) in destinations.indexed)
-                AppNavigationItem(
-                  destination: destination,
-                  selected: index == selectedIndex && !destination.isPrimary,
-                  onTap: () => onSelected(index),
+                Flexible(
+                  child: AppNavigationItem(
+                    destination: destination,
+                    selected: index == selectedIndex && !destination.isPrimary,
+                    onTap: () => onSelected(index),
+                  ),
                 ),
             ],
           ),
