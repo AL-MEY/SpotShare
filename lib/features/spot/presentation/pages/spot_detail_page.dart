@@ -5,6 +5,8 @@ import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/core/widgets/status_bar_style.dart';
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
+import 'package:spotshare/features/spot/presentation/widgets/spot_detail_backdrop.dart';
+import 'package:spotshare/features/spot/presentation/widgets/spot_detail_dismissible.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_detail_skeleton.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_detail_top_bar.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_detail_view.dart';
@@ -82,23 +84,31 @@ class _SpotDetailPageState extends ConsumerState<SpotDetailPage> {
       context.appTheme.colors.background,
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        body: SafeArea(
-          child: Column(
+        body: SpotDetailDismissible(
+          child: Stack(
+            fit: StackFit.expand,
             children: [
-              SpotDetailTopBar(
-                actions: state.hasError || value == null
-                    ? null
-                    : widget.actionsBuilder?.call(context, value),
-              ),
-              Expanded(
-                child: Padding(
-                  padding: EdgeInsets.only(
-                    bottom: context.appTheme.spacing.spacingM,
-                  ),
-                  child: AnimatedSwitcher(
-                    duration: kThemeAnimationDuration,
-                    child: body,
-                  ),
+              const SpotDetailBackdrop(),
+              SafeArea(
+                child: Column(
+                  children: [
+                    SpotDetailTopBar(
+                      actions: state.hasError || value == null
+                          ? null
+                          : widget.actionsBuilder?.call(context, value),
+                    ),
+                    Expanded(
+                      child: Padding(
+                        padding: EdgeInsets.only(
+                          bottom: context.appTheme.spacing.spacingM,
+                        ),
+                        child: AnimatedSwitcher(
+                          duration: kThemeAnimationDuration,
+                          child: body,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
