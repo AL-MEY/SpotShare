@@ -73,10 +73,26 @@ void main() {
     expect(find.text('Identifiants incorrects'), findsOneWidget);
   });
 
+  testWidgets(
+    'cache le mot de passe oublié tant qu’aucun mot de passe n’est refusé',
+    (tester) async {
+      await _openPassword(tester, FakeAuthRepository());
+
+      expect(find.text('Mot de passe oublié ?'), findsNothing);
+    },
+  );
+
   testWidgets('ouvre le mot de passe oublié avec l’e-mail pré-rempli', (
     tester,
   ) async {
-    await _openPassword(tester, FakeAuthRepository());
+    final auth = FakeAuthRepository()
+      ..failure = const InvalidCredentialsFailure();
+    await _openPassword(tester, auth);
+    await _submit(tester, 'Spots2026');
+    await tester.tap(find.text('Fermer'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Mot de passe oublié ?'));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('Mot de passe oublié ?'));
     await tester.pumpAndSettle();

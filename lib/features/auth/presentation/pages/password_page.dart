@@ -51,7 +51,7 @@ class _PasswordPageState extends ConsumerState<PasswordPage> {
         showErrorBottomSheet(context, error);
       }
     });
-    final isLoading = ref.watch(passwordControllerProvider).isLoading;
+    final state = ref.watch(passwordControllerProvider);
     return Form(
       key: _formKey,
       child: StepPageLayout(
@@ -60,21 +60,24 @@ class _PasswordPageState extends ConsumerState<PasswordPage> {
         subtitle: t.subtitle,
         bottom: AppButton(
           label: t.submit,
-          isLoading: isLoading,
+          isLoading: state.isLoading,
           onPressed: _submit,
         ),
         children: [
           EmailSummaryTile(email: widget.email, onEdit: context.pop),
           PasswordField(controller: _password, onSubmitted: _submit),
           PasswordRequirements(controller: _password),
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: TextButton(
-              onPressed: () =>
-                  context.push(AppRoutes.forgotPassword, extra: widget.email),
-              child: Text(t.forgot),
+          // Proposé seulement après un mot de passe refusé : le compte existe, ce n'est pas une création.
+          if (state case AsyncError(error: InvalidCredentialsFailure()))
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: AppButton(
+                variant: AppButtonVariant.text,
+                label: t.forgot,
+                onPressed: () =>
+                    context.push(AppRoutes.forgotPassword, extra: widget.email),
+              ),
             ),
-          ),
         ],
       ),
     );
