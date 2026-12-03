@@ -20,6 +20,7 @@ import 'package:spotshare/features/spot/presentation/widgets/spot_section_tabs.d
 
 import '../../../../helpers/fake_location_repository.dart';
 import '../../../../helpers/fake_review_repository.dart';
+import '../../../../helpers/haptics.dart';
 import '../../../../helpers/spot_fixtures.dart';
 import '../pump_spot.dart';
 
@@ -98,9 +99,11 @@ void main() {
   testWidgets('le cœur ajoute puis retire le spot des favoris', (tester) async {
     final bed = SpotTestBed();
     await bed.pump(tester, location: detail);
+    final haptics = recordHaptics(tester);
 
     await tester.tap(find.byTooltip('Ajouter aux favoris'));
     await tester.pumpAndSettle();
+    expect(haptics, ['HapticFeedbackType.lightImpact']);
     expect(bed.favorites.writes.single, (spotId: spotId, favorite: true));
     expect(find.byTooltip('Retirer des favoris'), findsOneWidget);
 

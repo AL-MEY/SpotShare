@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_overview_card.dart';
@@ -73,7 +74,10 @@ class _SpotCardsCarouselState extends State<SpotCardsCarousel> {
               builder: (context, constraints) => PageView(
                 controller: _controllerFor(constraints.maxWidth, gap),
                 clipBehavior: Clip.none,
-                onPageChanged: (i) => setState(() => _current = i),
+                onPageChanged: (i) {
+                  HapticFeedback.selectionClick();
+                  setState(() => _current = i);
+                },
                 children: [
                   for (final card in cards)
                     Padding(

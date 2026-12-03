@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/core/network/connectivity_provider.dart';
@@ -16,6 +17,7 @@ class FavoriteButton extends ConsumerWidget {
   final String spotId;
 
   void _toggle(WidgetRef ref, String userId, bool favorite) {
+    HapticFeedback.lightImpact();
     ref
         .read(favoriteControllerProvider.notifier)
         .submit(
@@ -55,7 +57,10 @@ class FavoriteButton extends ConsumerWidget {
         elevation: theme.spacing.spacing2xs,
       ),
       icon: AnimatedSwitcher(
-        duration: kThemeAnimationDuration,
+        duration: Durations.medium2,
+        switchInCurve: Curves.easeOutBack,
+        transitionBuilder: (child, animation) =>
+            ScaleTransition(scale: animation, child: child),
         child: Icon(
           favorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
           key: ValueKey(favorite),

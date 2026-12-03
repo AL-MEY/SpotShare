@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 
 class SpotChoiceChip extends StatelessWidget {
@@ -29,7 +30,12 @@ class SpotChoiceChip extends StatelessWidget {
         ),
         child: InkWell(
           customBorder: const StadiumBorder(),
-          onTap: onTap,
+          onTap: enabled
+              ? () {
+                  HapticFeedback.selectionClick();
+                  onTap?.call();
+                }
+              : null,
           child: Container(
             height: theme.spacing.spacing3xl,
             alignment: Alignment.center,

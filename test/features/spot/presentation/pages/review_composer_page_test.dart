@@ -14,6 +14,7 @@ import 'package:spotshare/features/spot/presentation/widgets/spot_reviews_card_a
 import 'package:spotshare/features/spot/presentation/widgets/spot_section_tabs.dart';
 
 import '../../../../helpers/fake_review_repository.dart';
+import '../../../../helpers/haptics.dart';
 import '../../../../helpers/spot_fixtures.dart';
 import '../pump_spot.dart';
 
@@ -99,9 +100,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ReviewDraftPhotoTile), findsOneWidget);
 
+    final haptics = recordHaptics(tester);
     await tester.tap(inComposer(find.text('Publier mon avis')));
     await tester.pumpAndSettle();
 
+    expect(haptics, ['HapticFeedbackType.mediumImpact']);
     final saved = bed.reviews.saved.single;
     expect(saved.rating, 4);
     expect(saved.text, 'Parfait pour lire');
