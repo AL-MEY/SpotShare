@@ -58,6 +58,12 @@ service cloud.firestore {
         && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('username', null) == username;
     }
 
+    // « Mes favoris » : collectionGroup('favorites') filtrée sur uid == moi. Chacun ne lit que les siens.
+    match /{path=**}/favorites/{userId} {
+      // Pour une requête, l'id du document n'est pas connu : la règle ne peut porter que sur uid.
+      allow read: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+
     // Le claim admin est posé par functions/scripts/set-admin.ts : personne ne peut se le donner
     function isAdmin() {
       return request.auth != null && request.auth.token.get('admin', false) == true;
@@ -133,11 +139,13 @@ service cloud.firestore {
             || (joined.matches('[^,]{1,24}(,[^,]{1,24})*') && joined.split(',') == tags));
       }
 
+      // uid répète l'id du document : la requête « mes favoris » (collectionGroup) filtre dessus
       match /favorites/{userId} {
         allow read, delete: if isOwner(userId);
         allow create, update: if isOwner(userId)
           && exists(/databases/$(database)/documents/spots/$(spotId))
-          && request.resource.data.keys().hasOnly(['createdAt'])
+          && request.resource.data.keys().hasOnly(['createdAt', 'uid'])
+          && request.resource.data.uid == userId
           && request.resource.data.createdAt == request.time;
       }
 
