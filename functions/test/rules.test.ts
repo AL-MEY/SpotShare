@@ -10,14 +10,19 @@ import {
 import {
   addDoc,
   collection,
+  collectionGroup,
   deleteDoc,
   doc,
   GeoPoint,
   getDoc,
+  getDocs,
+  orderBy,
+  query,
   serverTimestamp,
   setDoc,
   setLogLevel,
   updateDoc,
+  where,
   writeBatch,
 } from 'firebase/firestore';
 import { deleteObject, getMetadata, ref, uploadBytes } from 'firebase/storage';
@@ -553,7 +558,9 @@ describe('replies', () => {
 describe('favorites', () => {
   const favoriteRef = (db: ReturnType<typeof asMe>, uid: string, spotId = SPOT) =>
     doc(db, 'spots', spotId, 'favorites', uid);
-  const favorite = (extra: object = {}) => ({ createdAt: serverTimestamp(), ...extra });
+  const favorite = (extra: object = {}, uid = ME) => ({ createdAt: serverTimestamp(), uid, ...extra });
+  const myFavorites = (db: ReturnType<typeof asMe>, uid = ME) =>
+    query(collectionGroup(db, 'favorites'), where('uid', '==', uid), orderBy('createdAt', 'desc'));
 
   it('autorise à mettre un spot en favori, à le relire et à le retirer', async () => {
     await assertSucceeds(setDoc(favoriteRef(asMe(), ME), favorite()));
@@ -562,7 +569,7 @@ describe('favorites', () => {
   });
 
   it('refuse le favori d\'un autre, en lecture comme en écriture', async () => {
-    await assertFails(setDoc(favoriteRef(asMe(), OTHER), favorite()));
+    await assertFails(setDoc(favoriteRef(asMe(), OTHER), favorite({}, OTHER)));
     await assertFails(getDoc(favoriteRef(asMe(), OTHER)));
     await assertFails(deleteDoc(favoriteRef(asMe(), OTHER)));
   });
@@ -572,7 +579,19 @@ describe('favorites', () => {
     await assertFails(setDoc(favoriteRef(visitor, ME), favorite()));
     await assertFails(setDoc(favoriteRef(asMe(), ME, 'ghost'), favorite()));
     await assertFails(setDoc(favoriteRef(asMe(), ME), favorite({ extra: 1 })));
-    await assertFails(setDoc(favoriteRef(asMe(), ME), { createdAt: new Date(0) }));
+    await assertFails(setDoc(favoriteRef(asMe(), ME), { createdAt: new Date(0), uid: ME }));
+  });
+
+  it('refuse un favori sans uid ou dont le uid n\'est pas le mien', async () => {
+    await assertFails(setDoc(favoriteRef(asMe(), ME), { createdAt: serverTimestamp() }));
+    await assertFails(setDoc(favoriteRef(asMe(), ME), favorite({}, OTHER)));
+  });
+
+  it('autorise à lister mes favoris, tous spots confondus, et pas ceux des autres', async () => {
+    await assertSucceeds(setDoc(favoriteRef(asMe(), ME), favorite()));
+    await assertSucceeds(getDocs(myFavorites(asMe())));
+    await assertFails(getDocs(myFavorites(asMe(), OTHER)));
+    await assertFails(getDocs(collectionGroup(asMe(), 'favorites')));
   });
 });
 
