@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/core/widgets/author_avatar.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
-import 'package:spotshare/features/spot/presentation/widgets/author_avatar.dart';
 import 'package:spotshare/features/spot/presentation/widgets/author_header.dart';
+import 'package:spotshare/features/spot/presentation/widgets/author_profile_link.dart';
 import 'package:spotshare/features/spot/presentation/widgets/relative_time.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
@@ -44,39 +45,51 @@ class ReviewAuthorRow extends ConsumerWidget {
     return Row(
       spacing: theme.spacing.spacingXs,
       children: [
-        AuthorAvatar(
-          avatarUrl: isMine ? null : author?.avatarUrl,
-          size: avatarSize,
-          name: displayed,
-          highlighted: isMine,
-        ),
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                displayed,
-                style: theme.textStyles.l1,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              Row(
-                spacing: theme.spacing.spacing2xs,
-                children: [
-                  ?dateLeading,
-                  Flexible(
-                    child: Text(
-                      edited ? '$relative ${t.spot.reviews.edited}' : relative,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textStyles.b3.copyWith(
-                        color: theme.colors.foregroundMuted,
+          child: AuthorProfileLink(
+            authorId: authorId,
+            child: Row(
+              spacing: theme.spacing.spacingXs,
+              children: [
+                AuthorAvatar(
+                  avatarUrl: isMine ? null : author?.avatarUrl,
+                  size: avatarSize,
+                  name: displayed,
+                  highlighted: isMine,
+                ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        displayed,
+                        style: theme.textStyles.l1,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                    ),
+                      Row(
+                        spacing: theme.spacing.spacing2xs,
+                        children: [
+                          ?dateLeading,
+                          Flexible(
+                            child: Text(
+                              edited
+                                  ? '$relative ${t.spot.reviews.edited}'
+                                  : relative,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textStyles.b3.copyWith(
+                                color: theme.colors.foregroundMuted,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            ],
+                ),
+              ],
+            ),
           ),
         ),
         ?trailing,

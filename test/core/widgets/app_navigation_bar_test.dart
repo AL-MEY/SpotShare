@@ -71,7 +71,7 @@ void main() {
                   ),
                   AppNavigationDestination(
                     icon: Icons.person_outline,
-                    label: 'Mon profil',
+                    label: 'Profil',
                   ),
                 ],
                 onSelected: (_) {},

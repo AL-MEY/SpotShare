@@ -71,7 +71,7 @@ Le document de profil est public pour tout utilisateur connecté (auteur d'un sp
 | Firestore `spots/{spotId}/reviews/{uid}` | `rating` (entier 1–5), `text` (0–500, vide = avis sans message), `highlights` (facultatif, 0–6 ids de « Ce que tu as aimé » sans doublon, liste fermée = `ReviewHighlight`), `photos` (facultatif, 0–4 éléments `{url}` pointant dans `review_photos/{spotId}/{uid}/`), `createdAt` (première publication, jamais modifié ensuite), `updatedAt` (dernière modification) ; `replyCount` en plus, absent tant qu'aucune réponse | l'utilisateur `uid` (`replyCount` : Cloud Functions uniquement) |
 | Storage `review_photos/{spotId}/{uid}/photo_<horodatage>_<n>.<ext>` | photo d'un avis : `jpg`, `jpeg`, `png`, `webp` ou `heic`, type MIME correspondant, < 10 Mo | l'auteur de l'avis (`uid`) |
 | Firestore `spots/{spotId}/reviews/{uid}/replies/{replyId}` | `authorId`, `text` (1–500, non vide après trim), `createdAt` (horodatage serveur) | l'auteur de la réponse |
-| Firestore `spots/{spotId}/favorites/{uid}` | `createdAt` (horodatage serveur) | le propriétaire `uid` |
+| Firestore `spots/{spotId}/favorites/{uid}` | `createdAt` (horodatage serveur), `uid` (répète l'id du document : la requête « mes favoris » filtre dessus) | le propriétaire `uid` |
 
 L'id d'un avis ou d'un favori est l'uid : un seul avis par personne par construction. Les réponses sont à un seul niveau et n'existent que sous un avis avec message. `ratingCount` est le nombre d'avis, car chaque avis porte une note. Nom et avatar des auteurs sont lus dans `users/{uid}`, jamais recopiés.
 
@@ -116,7 +116,9 @@ Déployer d'abord sur dev et vérifier sur l'app avant prod. Prérequis par proj
 ### Index composites
 
 `firestore.indexes.json` déclare les deux index des filtres et tris de la liste « Tous les avis » (collection `reviews`) : `rating` croissant + `createdAt` décroissant (une note précise ou « 3 ★ et moins » en `whereIn`, du plus récent au plus ancien) et `rating` décroissant + `createdAt` décroissant (« Mieux notés », avec ou sans `rating <= 3`). Firestore refuse une requête sans son index : déployer les index avec les règles (`./scripts/deploy-rules.sh`). La construction d'un index prend quelques minutes après le premier déploiement.
-- `spots/{spotId}/favorites/{uid}` : lecture et suppression par le propriétaire seulement ; création (et réécriture) si `uid == request.auth.uid`, le spot existe, clé unique `createdAt == request.time`. Le compteur `favoriteCount` reste écrit par les Functions.
+- `spots/{spotId}/favorites/{uid}` : lecture et suppression par le propriétaire seulement ; création (et réécriture) si `uid == request.auth.uid`, le spot existe, clés `createdAt == request.time` et `uid` égal à l'id du document. Le compteur `favoriteCount` reste écrit par les Functions.
+- « Mes favoris » (`collectionGroup('favorites')` filtrée sur `uid`, page de profil) : règle `match /{path=**}/favorites/{userId}`, lecture seulement si `resource.data.uid == request.auth.uid`. Pour une requête, l'id du document n'est pas connu : la règle porte sur le champ `uid`, donc une requête sans ce filtre (ou sur le `uid` d'un autre) est refusée.
+- Index composites (`firestore.indexes.json`) de la page de profil : `spots` (`authorId` ↑, `createdAt` ↓) pour les spots d'un auteur, `favorites` en portée *collection group* (`uid` ↑, `createdAt` ↓) pour mes favoris. À déployer avec les règles (`./scripts/deploy-rules.sh`).
 - `spots/{spotId}/reviews/{uid}` : lecture pour tout connecté.
   - Création : `uid == request.auth.uid`, le spot existe et l'utilisateur n'en est pas l'auteur (lecture du spot par `get()`), clés `rating`, `text`, `createdAt`, `updatedAt` obligatoires, `highlights` et `photos` facultatives, rien d'autre ; `rating` entier de 1 à 5, `text` de 500 caractères au plus (vide accepté), `highlights` liste de 6 ids connus au plus sans doublon, `photos` liste de 4 `{url}` au plus dont chaque URL est un fichier `photo_…` du dossier `review_photos/{spotId}/{uid}/` (une URL externe ou d'un autre auteur est refusée), `createdAt == updatedAt == request.time`.
   - Modification : propriétaire, mêmes contrôles sur `rating` et `text`, `createdAt` inchangé, `updatedAt == request.time`, `replyCount` inchangé (réservé aux Functions).
@@ -199,16 +201,18 @@ La prod est une étape de livraison : vérifier d'abord que le projet prod est e
 
 ## Données de démo
 
-Script : `functions/scripts/seed.ts` (données dans `seed_data.ts`, testées par `npm test` : types de média reconnus par l'app) (`npm --prefix functions run seed -- --project spotshare-dev-b6185`, identifiants `gcloud auth application-default login`). Il écrit avec l'Admin SDK, donc sans passer par les règles.
+Script : `functions/scripts/seed.ts` (données dans `seed_data.ts`, testées par `npm test` : types de média reconnus par l'app, ids uniques, spots au même endroit, favoris) (`npm --prefix functions run seed -- --project spotshare-dev-b6185`, identifiants `gcloud auth application-default login`). Il écrit avec l'Admin SDK, donc sans passer par les règles.
 
 | Données | Contenu |
 |---|---|
 | `users/seed-user-{1..24}` | profils sans avatar |
 | `spots/seed-spot-{1..6}` | une catégorie chacun, adresses réelles à Paris ; `seed-spot-1` et `seed-spot-6` appartiennent à `seed-user-1` ; 3 spots avec une vidéo (clips libres de droits de 5 à 10 s, dont Big Buck Bunny en CC-BY (Blender Foundation) ; vignette = image extraite du clip, versionnée dans `functions/scripts/seed_assets/` et envoyée par le seed dans Storage sous `seed/thumbnails/`) |
-| `reviews/{uid}` | de 3 à 23 avis par spot (`seed-spot-1` : 23, pour la pagination), jamais de l'auteur du spot ; un sur trois sans message |
+| `spots/seed-spot-{7..11}` | 5 spots à la même adresse et à la même position (stands d'un marché couvert, 39 rue de Bretagne) : sur la carte, un seul groupe que zoomer ne sépare pas, dont le toucher ouvre la liste des spots (tri, recherche à partir de 5). De 0 à 14 favoris chacun, pour le tri « Plus aimés » |
+| `favorites/{uid}` | sur `seed-spot-{7..11}` seulement : les derniers profils du seed (jamais l'auteur du spot), autant que le champ `favorites` du spot ; `createdAt` et `uid`, comme ceux de l'app |
+| `reviews/{uid}` | de 0 à 23 avis par spot (`seed-spot-1` : 23, pour la pagination), jamais de l'auteur du spot ; un sur trois sans message |
 | `reviews/{uid}/replies/seed-reply-<spot>-<n>` | 1 ou 2 réponses sous les premiers avis avec message, dont une de l'auteur du spot |
 
-Les compteurs `averageRating`, `ratingCount` et `ratingDistribution` sont calculés dans le script avec `ratingStatsFrom` et `ratingDistributionFrom` (les mêmes calculs que les Functions), `replyCount` est écrit sur chaque avis, `favoriteCount` vaut 0 et `geohash` est calculé avec `geohashFor` (comme la Function). Les ids étant fixes, un second lancement réécrit les mêmes documents. Le script écrit avec un `BulkWriter` (un `batch` est limité à 500 opérations). Les avis ou réponses d'un lancement précédent qui n'existent plus dans le script ne sont pas supprimés.
+Les compteurs `averageRating`, `ratingCount` et `ratingDistribution` sont calculés dans le script avec `ratingStatsFrom` et `ratingDistributionFrom` (les mêmes calculs que les Functions), `replyCount` est écrit sur chaque avis, `favoriteCount` est le nombre de favoris écrits par le script et `geohash` est calculé avec `geohashFor` (comme la Function). Les ids étant fixes, un second lancement réécrit les mêmes documents. Le script écrit avec un `BulkWriter` (un `batch` est limité à 500 opérations). Les avis ou réponses d'un lancement précédent qui n'existent plus dans le script ne sont pas supprimés.
 
 Le script ne s'exécute que pour `spotshare-dev-b6185`. Pour le tester sans toucher au projet réel, le lancer dans l'émulateur Firestore (la variable `FIRESTORE_EMULATOR_HOST` est alors prise en compte par `firebase-admin`). Avec le binaire `firebase` autonome, appeler `node` explicitement :
 

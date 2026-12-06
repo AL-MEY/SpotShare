@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/features/map/domain/entities/map_marker.dart';
+import 'package:spotshare/features/map/domain/entities/place_spots_sort.dart';
 import 'package:spotshare/features/map/presentation/providers/map_providers.dart';
 import 'package:spotshare/features/spot/domain/entities/geo_position.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_category.dart';
@@ -259,4 +260,36 @@ void main() {
     container.read(mapZoomProvider.notifier).update(15.8);
     expect(container.read(mapZoomProvider), 16);
   });
+
+  test(
+    'la liste d’un même endroit : ses spots seulement, triés et filtrés',
+    () async {
+      final older = buildSpot(
+        id: 'c',
+        title: 'Bar voisin',
+        createdAt: DateTime(2026),
+        favoriteCount: 7,
+      );
+      spots = FakeSpotRepository(nearby: [cafe, park, older]);
+      addTearDown(spots.dispose);
+      final container = createContainer();
+      final place = ClusterMarker(
+        spots: [cafe, older],
+        position: cafe.location,
+      );
+      container.listen(placeSpotsProvider(place), (_, _) {});
+      await container.read(nearbySpotsProvider.future);
+
+      // Plus récents par défaut ; le parc, hors du groupe, n'y est pas.
+      expect(container.read(placeSpotsProvider(place)), [cafe, older]);
+
+      container
+          .read(placeSpotsSortProvider.notifier)
+          .select(PlaceSpotsSort.mostLiked);
+      expect(container.read(placeSpotsProvider(place)), [older, cafe]);
+
+      container.read(placeSpotsQueryProvider.notifier).update('bar');
+      expect(container.read(placeSpotsProvider(place)), [older]);
+    },
+  );
 }

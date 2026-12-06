@@ -16,6 +16,12 @@ class FirebaseFavoriteRepository implements FavoriteRepository {
       .handleError((Object e) => throw failureFrom(e));
 
   @override
+  Stream<List<String>> watchFavoriteSpotIds(String userId, {int limit = 50}) =>
+      _remote
+          .watchFavoriteSpotIds(userId, limit)
+          .handleError((Object e) => throw failureFrom(e));
+
+  @override
   Future<void> setFavorite({
     required String spotId,
     required String userId,

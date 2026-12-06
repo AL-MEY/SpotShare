@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
+import 'package:spotshare/core/providers/external_url_provider.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
 Future<void> openExternalUrl(

@@ -90,6 +90,39 @@ profile:
   addAvatar: Ajouter une photo
   changeAvatar: Changer la photo de profil
   signOut: Se déconnecter
+  title: Profil
+  edit: Modifier le profil
+  save: Enregistrer
+  saved: Profil enregistré
+  settings: Réglages
+  back: Retour
+  stats:
+    spots(plural):
+      one: Spot
+      other: Spots
+    favorites: Favoris reçus
+    reviews: Avis reçus
+  tabs:
+    label: Contenu du profil
+    spots: Spots
+    favorites: Favoris
+  empty:
+    mySpots: Tu n’as pas encore partagé de spot. Touche + pour en ajouter un.
+    spots: Pas encore de spot partagé.
+    favorites: Touche le cœur d’un spot pour le retrouver ici.
+  spotsError: Impossible de charger les spots.
+  unavailableSpot: Spot indisponible
+settings:
+  title: Réglages
+  theme: Thème
+  themeSystem: Système
+  themeLight: Clair
+  themeDark: Sombre
+  language: Langue
+  languageSystem: Système
+  languageFrench: Français
+  languageEnglish: English
+  account: Compte
 common:
   takePhoto: Prendre une photo
   chooseFromGallery: Choisir dans la galerie
@@ -140,9 +173,8 @@ map:
   view3d: 3D
   switchTo2d: Passer en vue 2D
   switchTo3d: Passer en vue 3D
-  profile: Mon profil
+  profile: Profil
   feed: Flux
-  feedSoon: Le flux arrive bientôt.
   nearbyCount:
     zero: Aucun spot autour de toi
     one: ${n} spot autour de toi
@@ -155,6 +187,18 @@ map:
   cluster:
     one: ${n} spot regroupé
     other: ${n} spots regroupés
+  place:
+    title:
+      one: ${n} spot à cet endroit
+      other: ${n} spots à cet endroit
+    sort: Trier les spots
+    sortRecent: Plus récents
+    sortLiked: Plus aimés
+    search: Rechercher dans ces spots
+    favorites:
+      zero: Aucun favori
+      one: ${n} favori
+      other: ${n} favoris
   meters: ${n} m
   kilometers: ${n} km
   defaultCenter: Carte centrée sur Paris en attendant ta position.
@@ -163,6 +207,44 @@ map:
   reviewCount:
     one: ${n} avis
     other: ${n} avis
+feed:
+  title: Flux
+  tabs:
+    forYou: Pour toi
+    nearby: À proximité
+  zone:
+    aroundMe: Autour de moi
+    chosenPlace: Point choisi
+    label: ${place} · ${radius}
+    edit: Changer la zone du flux
+    title: Zone du flux
+    center: Centre de la zone
+    radius: Rayon
+    pickHint: Fais glisser la carte pour placer le centre.
+    done: Voir les spots
+  actions:
+    favoriteAdd: Ajouter aux favoris
+    favoriteRemove: Retirer des favoris
+    rate: Noter
+    reviews: Voir les avis
+    go: Y aller
+    mute: Couper le son
+    unmute: Activer le son
+    openSpot: Voir le spot ${title}
+    expandDescription: Afficher toute la description
+    collapseDescription: Réduire la description
+  video:
+    play: Lire la vidéo
+    pause: Mettre la vidéo en pause
+    error: Cette vidéo ne peut pas être lue.
+  media:
+    position: Média ${n} sur ${total}
+  away: à ${distance}
+  empty:
+    forYou: Aucun spot pour l’instant. Ajoute le premier !
+    nearby: Aucun spot dans cette zone. Agrandis le rayon ou choisis un autre point.
+    category: Aucun spot de cette catégorie ici.
+  choosePlace: Choisir un point sur la carte
 spot:
   backToMap: Retour à la carte
   category:
@@ -181,8 +263,7 @@ spot:
   unknownAuthor: Auteur inconnu
   copyAddress: Copier l’adresse
   addressCopied: Adresse copiée
-  readMore: Lire la suite
-  readLess: Réduire
+  openPost: Voir le post en plein écran
   go: Y aller
   goWithTime: Y aller · ${n} min
   favorite:

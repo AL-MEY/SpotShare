@@ -44,7 +44,7 @@ Aucune clé d'API n'est dans le code ni dans git. Le seul secret du projet est c
 
 ## Données de démo
 
-Un script remplit le projet **dev** (`spotshare-dev-b6185`) avec 24 profils, 6 spots à Paris (les 6 catégories, dont 3 avec vidéo), des avis avec ou sans message et des réponses (un spot compte 23 avis, pour la pagination). `seed-user-1` est l'auteur de deux spots.
+Un script remplit le projet **dev** (`spotshare-dev-b6185`) avec 24 profils, 11 spots à Paris (les 6 catégories, dont 3 avec vidéo ; 5 d'entre eux à la même adresse, pour la liste d'un même endroit sur la carte), des avis avec ou sans message, des réponses (un spot compte 23 avis, pour la pagination) et des favoris. `seed-user-1` est l'auteur de plusieurs spots (page de profil).
 
 Prérequis : Node 22, `npm --prefix functions ci`, et des identifiants Google locaux : `gcloud auth application-default login` avec un compte ayant accès au projet dev.
 
@@ -74,7 +74,7 @@ Détails : [docs/backend-firebase.md](docs/backend-firebase.md#données-de-démo
 | `url_launcher` | Ouvrir l'itinéraire ou le lieu d'un spot dans l'application de cartes (Google Maps, Apple Plans) par un lien https : plugin officiel de l'équipe Flutter, déjà présent indirectement (via `maplibre`), aucune clé d'API. Sur Android 11+, la requête d'intent `VIEW https` est déclarée dans `AndroidManifest.xml` |
 | `geolocator` | Position de l'utilisateur et demande de permission, pour centrer la carte et chercher les spots proches |
 | `connectivity_plus` | Détection du réseau pour le mode hors-ligne et la synchronisation différée |
-| `shared_preferences` | Persistance locale des préférences (langue choisie) |
+| `shared_preferences` | Persistance locale des réglages (thème et langue choisis, page Réglages) |
 | `path_provider` | Dossier « documents » de l'app, pour garder les spots créés hors ligne et une copie de leurs photos jusqu'à leur publication : le cache où `image_picker` range les photos peut être vidé par le système. Plugin officiel de l'équipe Flutter, déjà présent indirectement (via `cached_network_image`) |
 | `slang`, `slang_flutter`, `intl`, `flutter_localizations` | Traductions FR/EN typées, générées depuis des fichiers YAML |
 | `theme_tailor_annotation` | Tokens de thème typés (espacements, rayons, couleurs hors Material) via `ThemeExtension` |

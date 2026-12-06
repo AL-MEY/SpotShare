@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spotshare/core/geo/external_map_urls.dart';
+import 'package:spotshare/core/widgets/open_external_url.dart';
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
-import 'package:spotshare/features/spot/presentation/external_map_urls.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_distance_providers.dart';
 import 'package:spotshare/features/spot/presentation/travel_estimate.dart';
-import 'package:spotshare/features/spot/presentation/widgets/open_external_url.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
 class SpotGoButton extends ConsumerWidget {

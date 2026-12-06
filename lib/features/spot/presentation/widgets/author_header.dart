@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/core/widgets/author_avatar.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_author.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
-import 'package:spotshare/features/spot/presentation/widgets/author_avatar.dart';
+import 'package:spotshare/features/spot/presentation/widgets/author_profile_link.dart';
 import 'package:spotshare/features/spot/presentation/widgets/relative_time.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
@@ -42,22 +43,28 @@ class AuthorHeader extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: theme.spacing.spacingS,
       children: [
-        AuthorAvatar(
-          avatarUrl: author?.avatarUrl,
-          size: avatarSize,
-          name: name,
+        AuthorProfileLink(
+          authorId: authorId,
+          child: AuthorAvatar(
+            avatarUrl: author?.avatarUrl,
+            size: avatarSize,
+            name: name,
+          ),
         ),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                name.isEmpty && !isAuthorPending(authorState)
-                    ? t.spot.unknownAuthor
-                    : name,
-                style: theme.textStyles.b2,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              AuthorProfileLink(
+                authorId: authorId,
+                child: Text(
+                  name.isEmpty && !isAuthorPending(authorState)
+                      ? t.spot.unknownAuthor
+                      : name,
+                  style: theme.textStyles.b2,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
               Text(
                 edited ? '$relative ${t.spot.reviews.edited}' : relative,

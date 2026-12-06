@@ -28,7 +28,8 @@ void main() {
     await repository.setFavorite(spotId: 's1', userId: 'u1', favorite: true);
 
     final doc = await firestore.doc('spots/s1/favorites/u1').get();
-    expect(doc.data()!.keys, ['createdAt']);
+    expect(doc.data()!.keys, unorderedEquals(['createdAt', 'uid']));
+    expect(doc.data()!['uid'], 'u1');
     expect(
       await repository.watchIsFavorite(spotId: 's1', userId: 'u1').first,
       isTrue,
@@ -41,6 +42,22 @@ void main() {
       isFalse,
     );
   });
+
+  test(
+    'liste mes favoris, tous spots confondus, du plus récent au plus ancien',
+    () async {
+      Future<void> addFavorite(String spotId, String uid, int day) =>
+          firestore.doc('spots/$spotId/favorites/$uid').set({
+            'createdAt': Timestamp.fromDate(DateTime(2026, 1, day)),
+            'uid': uid,
+          });
+      await addFavorite('old', 'u1', 1);
+      await addFavorite('new', 'u1', 5);
+      await addFavorite('other', 'u2', 3);
+
+      expect(await repository.watchFavoriteSpotIds('u1').first, ['new', 'old']);
+    },
+  );
 
   test('convertit les erreurs en Failure', () async {
     final remote = _MockRemote();

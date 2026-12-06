@@ -26,6 +26,19 @@ class FakeFavoriteRepository implements FavoriteRepository {
     yield* _changes.stream.map((_) => favorites.contains(spotId));
   }
 
+  // Les favoris, du plus récent au plus ancien : le dernier ajouté en tête.
+  @override
+  Stream<List<String>> watchFavoriteSpotIds(
+    String userId, {
+    int limit = 50,
+  }) async* {
+    final failure = this.failure;
+    if (failure != null) throw failure;
+    List<String> newestFirst() => favorites.toList().reversed.toList();
+    yield newestFirst();
+    yield* _changes.stream.map((_) => newestFirst());
+  }
+
   @override
   Future<void> setFavorite({
     required String spotId,

@@ -90,6 +90,39 @@ profile:
   addAvatar: Add a photo
   changeAvatar: Change profile photo
   signOut: Sign out
+  title: Profile
+  edit: Edit profile
+  save: Save
+  saved: Profile saved
+  settings: Settings
+  back: Back
+  stats:
+    spots(plural):
+      one: Spot
+      other: Spots
+    favorites: Favorites received
+    reviews: Reviews received
+  tabs:
+    label: Profile content
+    spots: Spots
+    favorites: Favorites
+  empty:
+    mySpots: You haven’t shared a spot yet. Tap + to add one.
+    spots: No spot shared yet.
+    favorites: Tap the heart on a spot to find it here.
+  spotsError: Couldn’t load the spots.
+  unavailableSpot: Spot unavailable
+settings:
+  title: Settings
+  theme: Theme
+  themeSystem: System
+  themeLight: Light
+  themeDark: Dark
+  language: Language
+  languageSystem: System
+  languageFrench: Français
+  languageEnglish: English
+  account: Account
 common:
   takePhoto: Take a photo
   chooseFromGallery: Choose from gallery
@@ -140,9 +173,8 @@ map:
   view3d: 3D
   switchTo2d: Switch to 2D view
   switchTo3d: Switch to 3D view
-  profile: My profile
+  profile: Profile
   feed: Feed
-  feedSoon: The feed is coming soon.
   nearbyCount:
     zero: No spots around you
     one: ${n} spot around you
@@ -155,6 +187,18 @@ map:
   cluster:
     one: ${n} grouped spot
     other: ${n} grouped spots
+  place:
+    title:
+      one: ${n} spot at this place
+      other: ${n} spots at this place
+    sort: Sort the spots
+    sortRecent: Most recent
+    sortLiked: Most liked
+    search: Search these spots
+    favorites:
+      zero: No favorites
+      one: ${n} favorite
+      other: ${n} favorites
   meters: ${n} m
   kilometers: ${n} km
   defaultCenter: Map centred on Paris until we get your position.
@@ -163,6 +207,44 @@ map:
   reviewCount:
     one: ${n} review
     other: ${n} reviews
+feed:
+  title: Feed
+  tabs:
+    forYou: For you
+    nearby: Nearby
+  zone:
+    aroundMe: Around me
+    chosenPlace: Chosen place
+    label: ${place} · ${radius}
+    edit: Change the feed area
+    title: Feed area
+    center: Area center
+    radius: Radius
+    pickHint: Drag the map to place the center.
+    done: Show spots
+  actions:
+    favoriteAdd: Add to favorites
+    favoriteRemove: Remove from favorites
+    rate: Rate
+    reviews: See reviews
+    go: Go
+    mute: Mute
+    unmute: Unmute
+    openSpot: Open spot ${title}
+    expandDescription: Show the full description
+    collapseDescription: Collapse the description
+  video:
+    play: Play the video
+    pause: Pause the video
+    error: This video can’t be played.
+  media:
+    position: Media ${n} of ${total}
+  away: ${distance} away
+  empty:
+    forYou: No spots yet. Add the first one!
+    nearby: No spots in this area. Widen the radius or pick another place.
+    category: No spots of this category here.
+  choosePlace: Pick a place on the map
 spot:
   backToMap: Back to the map
   category:
@@ -181,8 +263,7 @@ spot:
   unknownAuthor: Unknown author
   copyAddress: Copy address
   addressCopied: Address copied
-  readMore: Read more
-  readLess: Show less
+  openPost: Open the full-screen post
   go: Go there
   goWithTime: Go there · ${n} min
   favorite:

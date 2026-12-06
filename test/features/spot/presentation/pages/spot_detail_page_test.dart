@@ -5,12 +5,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/core/router/app_router.dart';
 import 'package:spotshare/core/router/not_found_page.dart';
+import 'package:spotshare/features/feed/presentation/pages/feed_spot_post_page.dart';
 import 'package:spotshare/features/map/presentation/providers/map_providers.dart';
 import 'package:spotshare/features/spot/domain/entities/geo_position.dart';
 import 'package:spotshare/features/spot/domain/entities/rating_distribution.dart';
+import 'package:spotshare/features/spot/domain/entities/spot_author.dart';
 import 'package:spotshare/features/spot/presentation/pages/spot_detail_page.dart';
 import 'package:spotshare/features/spot/presentation/pages/spot_reviews_page.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_back_button.dart';
+import 'package:spotshare/features/spot/presentation/widgets/spot_cover_photo.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_detail_skeleton.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_detail_view.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_overview_card.dart';
@@ -252,7 +255,8 @@ void main() {
     testWidgets('glisser la fiche vers le bas la ferme', (tester) async {
       final bed = await openFromMap(tester);
 
-      await tester.drag(find.byType(SpotOverviewCard), const Offset(0, 300));
+      // Sur la photo : le texte de la carte défile quand il dépasse, il garde le geste.
+      await tester.drag(find.byType(SpotCoverPhoto), const Offset(0, 300));
       await tester.pumpAndSettle();
 
       expect(find.byType(SpotDetailPage), findsNothing);
@@ -337,6 +341,51 @@ void main() {
     expect(find.byType(SpotSectionTabs), findsNothing);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'l’aperçu résume, et un tap sur son texte ouvre le post en plein écran',
+    (tester) async {
+      setSurface(tester, const Size(390, 844));
+      final longText = List.filled(
+        12,
+        'Une très longue description du lieu.',
+      ).join(' ');
+      final spot = buildSpot(
+        description: longText,
+        averageRating: 4,
+        ratingCount: 3,
+      );
+      final bed = SpotTestBed(spot: spot);
+      bed.authors.emit(
+        const SpotAuthor(
+          id: 'author',
+          displayName: 'Léa Martin-Dubois de la Fontaine',
+        ),
+      );
+      await bed.pump(tester, location: detail);
+
+      // Le nom complet de l'auteur passe à la ligne ; la description est résumée.
+      final author = tester.widget<Text>(
+        find.textContaining('par Léa Martin-Dubois de la Fontaine'),
+      );
+      expect(author.maxLines, isNull);
+      expect(tester.widget<Text>(find.text(longText)).maxLines, 3);
+
+      await tester.tap(inPage<SpotOverviewCard>(find.text(longText)));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(FeedSpotPostPage), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      // Le titre du post ramène à la fiche.
+      await tester.tap(
+        inPage<FeedSpotPostPage>(find.text(spot.title)).hitTestable(),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(FeedSpotPostPage), findsNothing);
+      expect(find.byType(SpotDetailPage), findsOneWidget);
+    },
+  );
 
   for (final size in const [Size(320, 640), Size(390, 844), Size(700, 900)]) {
     testWidgets('à ${size.width.toInt()} px : carrousel sans débordement', (

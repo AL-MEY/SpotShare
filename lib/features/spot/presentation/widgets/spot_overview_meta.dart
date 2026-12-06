@@ -26,10 +26,9 @@ class SpotOverviewMeta extends ConsumerWidget {
             distance: formatDistance(t, distance),
             minutes: travelMinutes(distance, TravelMode.walking),
           );
+    // Pas de limite de lignes : rien n'est coupé, la ligne passe à la suivante.
     return Text(
       label,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
       style: theme.textStyles.b3.copyWith(color: theme.colors.foregroundMuted),
     );
   }
