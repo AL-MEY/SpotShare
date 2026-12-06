@@ -428,6 +428,22 @@ void main() {
     expect(find.text('Le flux arrive bientôt.'), findsOneWidget);
   });
 
+  testWidgets('le texte de la recherche est centré dans sa barre', (
+    tester,
+  ) async {
+    await pumpMap(tester);
+
+    final bar = tester.getRect(find.byType(MapSearchBar));
+    final text = tester.getRect(
+      find.descendant(
+        of: find.byType(MapSearchBar),
+        matching: find.byType(EditableText),
+      ),
+    );
+
+    expect(text.center.dy, closeTo(bar.center.dy, 0.5));
+  });
+
   testWidgets('Mon profil est dans la barre du bas, plus dans la recherche', (
     tester,
   ) async {
