@@ -48,6 +48,8 @@ class MapSearchBar extends ConsumerWidget {
                 focusedBorder: InputBorder.none,
                 filled: false,
                 isCollapsed: true,
+                // Sinon la marge intérieure du thème s'applique et décale le texte vers le haut.
+                contentPadding: EdgeInsets.zero,
               ),
             ),
           ),
