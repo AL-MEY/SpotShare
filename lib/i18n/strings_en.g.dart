@@ -45,9 +45,11 @@ class TranslationsEn extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$forgotPassword$en forgotPassword = _Translations$forgotPassword$en._(_root);
 	@override late final _Translations$onboarding$en onboarding = _Translations$onboarding$en._(_root);
 	@override late final _Translations$profile$en profile = _Translations$profile$en._(_root);
+	@override late final _Translations$settings$en settings = _Translations$settings$en._(_root);
 	@override late final _Translations$common$en common = _Translations$common$en._(_root);
 	@override late final _Translations$errors$en errors = _Translations$errors$en._(_root);
 	@override late final _Translations$map$en map = _Translations$map$en._(_root);
+	@override late final _Translations$feed$en feed = _Translations$feed$en._(_root);
 	@override late final _Translations$spot$en spot = _Translations$spot$en._(_root);
 	@override late final _Translations$spotEditor$en spotEditor = _Translations$spotEditor$en._(_root);
 }
@@ -152,6 +154,36 @@ class _Translations$profile$en extends Translations$profile$fr {
 	@override String get addAvatar => 'Add a photo';
 	@override String get changeAvatar => 'Change profile photo';
 	@override String get signOut => 'Sign out';
+	@override String get title => 'Profile';
+	@override String get edit => 'Edit profile';
+	@override String get save => 'Save';
+	@override String get saved => 'Profile saved';
+	@override String get settings => 'Settings';
+	@override String get back => 'Back';
+	@override late final _Translations$profile$stats$en stats = _Translations$profile$stats$en._(_root);
+	@override late final _Translations$profile$tabs$en tabs = _Translations$profile$tabs$en._(_root);
+	@override late final _Translations$profile$empty$en empty = _Translations$profile$empty$en._(_root);
+	@override String get spotsError => 'Couldn’t load the spots.';
+	@override String get unavailableSpot => 'Spot unavailable';
+}
+
+// Path: settings
+class _Translations$settings$en extends Translations$settings$fr {
+	_Translations$settings$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Settings';
+	@override String get theme => 'Theme';
+	@override String get themeSystem => 'System';
+	@override String get themeLight => 'Light';
+	@override String get themeDark => 'Dark';
+	@override String get language => 'Language';
+	@override String get languageSystem => 'System';
+	@override String get languageFrench => 'Français';
+	@override String get languageEnglish => 'English';
+	@override String get account => 'Account';
 }
 
 // Path: common
@@ -204,9 +236,8 @@ class _Translations$map$en extends Translations$map$fr {
 	@override String get view3d => '3D';
 	@override String get switchTo2d => 'Switch to 2D view';
 	@override String get switchTo3d => 'Switch to 3D view';
-	@override String get profile => 'My profile';
+	@override String get profile => 'Profile';
 	@override String get feed => 'Feed';
-	@override String get feedSoon => 'The feed is coming soon.';
 	@override String nearbyCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		zero: 'No spots around you',
 		one: '${n} spot around you',
@@ -222,6 +253,7 @@ class _Translations$map$en extends Translations$map$fr {
 		one: '${n} grouped spot',
 		other: '${n} grouped spots',
 	);
+	@override late final _Translations$map$place$en place = _Translations$map$place$en._(_root);
 	@override String meters({required Object n}) => '${n} m';
 	@override String kilometers({required Object n}) => '${n} km';
 	@override String get defaultCenter => 'Map centred on Paris until we get your position.';
@@ -231,6 +263,24 @@ class _Translations$map$en extends Translations$map$fr {
 		one: '${n} review',
 		other: '${n} reviews',
 	);
+}
+
+// Path: feed
+class _Translations$feed$en extends Translations$feed$fr {
+	_Translations$feed$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Feed';
+	@override late final _Translations$feed$tabs$en tabs = _Translations$feed$tabs$en._(_root);
+	@override late final _Translations$feed$zone$en zone = _Translations$feed$zone$en._(_root);
+	@override late final _Translations$feed$actions$en actions = _Translations$feed$actions$en._(_root);
+	@override late final _Translations$feed$video$en video = _Translations$feed$video$en._(_root);
+	@override late final _Translations$feed$media$en media = _Translations$feed$media$en._(_root);
+	@override String away({required Object distance}) => '${distance} away';
+	@override late final _Translations$feed$empty$en empty = _Translations$feed$empty$en._(_root);
+	@override String get choosePlace => 'Pick a place on the map';
 }
 
 // Path: spot
@@ -252,8 +302,7 @@ class _Translations$spot$en extends Translations$spot$fr {
 	@override String get unknownAuthor => 'Unknown author';
 	@override String get copyAddress => 'Copy address';
 	@override String get addressCopied => 'Address copied';
-	@override String get readMore => 'Read more';
-	@override String get readLess => 'Show less';
+	@override String get openPost => 'Open the full-screen post';
 	@override String get go => 'Go there';
 	@override String goWithTime({required Object n}) => 'Go there · ${n} min';
 	@override late final _Translations$spot$favorite$en favorite = _Translations$spot$favorite$en._(_root);
@@ -394,6 +443,45 @@ class _Translations$onboarding$location$en extends Translations$onboarding$locat
 	@override String get later => 'Later';
 }
 
+// Path: profile.stats
+class _Translations$profile$stats$en extends Translations$profile$stats$fr {
+	_Translations$profile$stats$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String spots({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Spot',
+		other: 'Spots',
+	);
+	@override String get favorites => 'Favorites received';
+	@override String get reviews => 'Reviews received';
+}
+
+// Path: profile.tabs
+class _Translations$profile$tabs$en extends Translations$profile$tabs$fr {
+	_Translations$profile$tabs$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'Profile content';
+	@override String get spots => 'Spots';
+	@override String get favorites => 'Favorites';
+}
+
+// Path: profile.empty
+class _Translations$profile$empty$en extends Translations$profile$empty$fr {
+	_Translations$profile$empty$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get mySpots => 'You haven’t shared a spot yet. Tap + to add one.';
+	@override String get spots => 'No spot shared yet.';
+	@override String get favorites => 'Tap the heart on a spot to find it here.';
+}
+
 // Path: errors.network
 class _Translations$errors$network$en extends Translations$errors$network$fr {
 	_Translations$errors$network$en._(TranslationsEn root) : this._root = root, super.internal(root);
@@ -513,6 +601,110 @@ class _Translations$errors$unknown$en extends Translations$errors$unknown$fr {
 	// Translations
 	@override String get title => 'Oops';
 	@override String get message => 'Something went wrong. Try again.';
+}
+
+// Path: map.place
+class _Translations$map$place$en extends Translations$map$place$fr {
+	_Translations$map$place$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String title({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} spot at this place',
+		other: '${n} spots at this place',
+	);
+	@override String get sort => 'Sort the spots';
+	@override String get sortRecent => 'Most recent';
+	@override String get sortLiked => 'Most liked';
+	@override String get search => 'Search these spots';
+	@override String favorites({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		zero: 'No favorites',
+		one: '${n} favorite',
+		other: '${n} favorites',
+	);
+}
+
+// Path: feed.tabs
+class _Translations$feed$tabs$en extends Translations$feed$tabs$fr {
+	_Translations$feed$tabs$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get forYou => 'For you';
+	@override String get nearby => 'Nearby';
+}
+
+// Path: feed.zone
+class _Translations$feed$zone$en extends Translations$feed$zone$fr {
+	_Translations$feed$zone$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get aroundMe => 'Around me';
+	@override String get chosenPlace => 'Chosen place';
+	@override String label({required Object place, required Object radius}) => '${place} · ${radius}';
+	@override String get edit => 'Change the feed area';
+	@override String get title => 'Feed area';
+	@override String get center => 'Area center';
+	@override String get radius => 'Radius';
+	@override String get pickHint => 'Drag the map to place the center.';
+	@override String get done => 'Show spots';
+}
+
+// Path: feed.actions
+class _Translations$feed$actions$en extends Translations$feed$actions$fr {
+	_Translations$feed$actions$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get favoriteAdd => 'Add to favorites';
+	@override String get favoriteRemove => 'Remove from favorites';
+	@override String get rate => 'Rate';
+	@override String get reviews => 'See reviews';
+	@override String get go => 'Go';
+	@override String get mute => 'Mute';
+	@override String get unmute => 'Unmute';
+	@override String openSpot({required Object title}) => 'Open spot ${title}';
+	@override String get expandDescription => 'Show the full description';
+	@override String get collapseDescription => 'Collapse the description';
+}
+
+// Path: feed.video
+class _Translations$feed$video$en extends Translations$feed$video$fr {
+	_Translations$feed$video$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get play => 'Play the video';
+	@override String get pause => 'Pause the video';
+	@override String get error => 'This video can’t be played.';
+}
+
+// Path: feed.media
+class _Translations$feed$media$en extends Translations$feed$media$fr {
+	_Translations$feed$media$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String position({required Object n, required Object total}) => 'Media ${n} of ${total}';
+}
+
+// Path: feed.empty
+class _Translations$feed$empty$en extends Translations$feed$empty$fr {
+	_Translations$feed$empty$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get forYou => 'No spots yet. Add the first one!';
+	@override String get nearby => 'No spots in this area. Widen the radius or pick another place.';
+	@override String get category => 'No spots of this category here.';
 }
 
 // Path: spot.category
@@ -1097,6 +1289,33 @@ extension on TranslationsEn {
 			'profile.addAvatar' => 'Add a photo',
 			'profile.changeAvatar' => 'Change profile photo',
 			'profile.signOut' => 'Sign out',
+			'profile.title' => 'Profile',
+			'profile.edit' => 'Edit profile',
+			'profile.save' => 'Save',
+			'profile.saved' => 'Profile saved',
+			'profile.settings' => 'Settings',
+			'profile.back' => 'Back',
+			'profile.stats.spots' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Spot', other: 'Spots', ), 
+			'profile.stats.favorites' => 'Favorites received',
+			'profile.stats.reviews' => 'Reviews received',
+			'profile.tabs.label' => 'Profile content',
+			'profile.tabs.spots' => 'Spots',
+			'profile.tabs.favorites' => 'Favorites',
+			'profile.empty.mySpots' => 'You haven’t shared a spot yet. Tap + to add one.',
+			'profile.empty.spots' => 'No spot shared yet.',
+			'profile.empty.favorites' => 'Tap the heart on a spot to find it here.',
+			'profile.spotsError' => 'Couldn’t load the spots.',
+			'profile.unavailableSpot' => 'Spot unavailable',
+			'settings.title' => 'Settings',
+			'settings.theme' => 'Theme',
+			'settings.themeSystem' => 'System',
+			'settings.themeLight' => 'Light',
+			'settings.themeDark' => 'Dark',
+			'settings.language' => 'Language',
+			'settings.languageSystem' => 'System',
+			'settings.languageFrench' => 'Français',
+			'settings.languageEnglish' => 'English',
+			'settings.account' => 'Account',
 			'common.takePhoto' => 'Take a photo',
 			'common.chooseFromGallery' => 'Choose from gallery',
 			'errors.network.title' => 'No connection',
@@ -1133,19 +1352,55 @@ extension on TranslationsEn {
 			'map.view3d' => '3D',
 			'map.switchTo2d' => 'Switch to 2D view',
 			'map.switchTo3d' => 'Switch to 3D view',
-			'map.profile' => 'My profile',
+			'map.profile' => 'Profile',
 			'map.feed' => 'Feed',
-			'map.feedSoon' => 'The feed is coming soon.',
 			'map.nearbyCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: 'No spots around you', one: '${n} spot around you', other: '${n} spots around you', ), 
 			'map.areaCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: 'No spots in this area', one: '${n} spot in this area', other: '${n} spots in this area', ), 
 			'map.noMatch' => 'No spot matches your search.',
 			'map.cluster' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} grouped spot', other: '${n} grouped spots', ), 
+			'map.place.title' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} spot at this place', other: '${n} spots at this place', ), 
+			'map.place.sort' => 'Sort the spots',
+			'map.place.sortRecent' => 'Most recent',
+			'map.place.sortLiked' => 'Most liked',
+			'map.place.search' => 'Search these spots',
+			'map.place.favorites' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: 'No favorites', one: '${n} favorite', other: '${n} favorites', ), 
 			'map.meters' => ({required Object n}) => '${n} m',
 			'map.kilometers' => ({required Object n}) => '${n} km',
 			'map.defaultCenter' => 'Map centred on Paris until we get your position.',
 			'map.empty' => 'No spots around here yet. Add the first one!',
 			'map.noReviews' => 'No reviews yet',
 			'map.reviewCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} review', other: '${n} reviews', ), 
+			'feed.title' => 'Feed',
+			'feed.tabs.forYou' => 'For you',
+			'feed.tabs.nearby' => 'Nearby',
+			'feed.zone.aroundMe' => 'Around me',
+			'feed.zone.chosenPlace' => 'Chosen place',
+			'feed.zone.label' => ({required Object place, required Object radius}) => '${place} · ${radius}',
+			'feed.zone.edit' => 'Change the feed area',
+			'feed.zone.title' => 'Feed area',
+			'feed.zone.center' => 'Area center',
+			'feed.zone.radius' => 'Radius',
+			'feed.zone.pickHint' => 'Drag the map to place the center.',
+			'feed.zone.done' => 'Show spots',
+			'feed.actions.favoriteAdd' => 'Add to favorites',
+			'feed.actions.favoriteRemove' => 'Remove from favorites',
+			'feed.actions.rate' => 'Rate',
+			'feed.actions.reviews' => 'See reviews',
+			'feed.actions.go' => 'Go',
+			'feed.actions.mute' => 'Mute',
+			'feed.actions.unmute' => 'Unmute',
+			'feed.actions.openSpot' => ({required Object title}) => 'Open spot ${title}',
+			'feed.actions.expandDescription' => 'Show the full description',
+			'feed.actions.collapseDescription' => 'Collapse the description',
+			'feed.video.play' => 'Play the video',
+			'feed.video.pause' => 'Pause the video',
+			'feed.video.error' => 'This video can’t be played.',
+			'feed.media.position' => ({required Object n, required Object total}) => 'Media ${n} of ${total}',
+			'feed.away' => ({required Object distance}) => '${distance} away',
+			'feed.empty.forYou' => 'No spots yet. Add the first one!',
+			'feed.empty.nearby' => 'No spots in this area. Widen the radius or pick another place.',
+			'feed.empty.category' => 'No spots of this category here.',
+			'feed.choosePlace' => 'Pick a place on the map',
 			'spot.backToMap' => 'Back to the map',
 			'spot.category.cafe' => 'Café',
 			'spot.category.viewpoint' => 'Viewpoint',
@@ -1160,8 +1415,7 @@ extension on TranslationsEn {
 			'spot.unknownAuthor' => 'Unknown author',
 			'spot.copyAddress' => 'Copy address',
 			'spot.addressCopied' => 'Address copied',
-			'spot.readMore' => 'Read more',
-			'spot.readLess' => 'Show less',
+			'spot.openPost' => 'Open the full-screen post',
 			'spot.go' => 'Go there',
 			'spot.goWithTime' => ({required Object n}) => 'Go there · ${n} min',
 			'spot.favorite.add' => 'Add to favorites',

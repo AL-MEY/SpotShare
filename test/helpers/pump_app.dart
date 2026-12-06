@@ -7,6 +7,7 @@ import 'package:spotshare/features/auth/presentation/providers/auth_providers.da
 import 'package:spotshare/features/map/presentation/location_picker.dart';
 import 'package:spotshare/features/map/presentation/providers/map_providers.dart';
 import 'package:spotshare/features/profile/presentation/providers/profile_providers.dart';
+import 'package:spotshare/features/settings/presentation/providers/settings_providers.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
 import 'package:spotshare/features/spot_editor/presentation/providers/pending_spot_providers.dart';
 import 'package:spotshare/features/spot_editor/presentation/providers/spot_editor_providers.dart';
@@ -19,6 +20,7 @@ import 'fake_geocoding_repository.dart';
 import 'fake_location_picker.dart';
 import 'fake_location_repository.dart';
 import 'fake_pending_spot_repository.dart';
+import 'fake_preferences_repository.dart';
 import 'fake_profile_repository.dart';
 import 'fake_spot_editor_repository.dart';
 import 'fake_spot_map.dart';
@@ -36,6 +38,7 @@ Future<ProviderContainer> pumpApp(
   FakePendingSpotRepository? pending,
   FakeConnectivity? connectivity,
   FakeFavoriteRepository? favorites,
+  FakePreferencesRepository? preferences,
   bool online = true,
   List<Override> overrides = const [],
 }) async {
@@ -76,6 +79,11 @@ Future<ProviderContainer> pumpApp(
         ),
         pendingSpotRepositoryProvider.overrideWithValue(pendingRepository),
         favoriteRepositoryProvider.overrideWithValue(favoriteRepository),
+        preferencesRepositoryProvider.overrideWithValue(
+          preferences ?? FakePreferencesRepository(),
+        ),
+        // La langue du test est fixée plus haut (locale) : les réglages ne la changent pas.
+        languageApplierProvider.overrideWithValue(applyTestLanguage),
         ...overrides,
       ],
       child: TranslationProvider(child: const SpotShareApp()),

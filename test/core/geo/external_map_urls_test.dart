@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:spotshare/core/geo/external_map_urls.dart';
 import 'package:spotshare/features/spot/domain/entities/geo_position.dart';
-import 'package:spotshare/features/spot/presentation/external_map_urls.dart';
 
 void main() {
   const spot = GeoPosition(latitude: 48.8566, longitude: 2.3522);

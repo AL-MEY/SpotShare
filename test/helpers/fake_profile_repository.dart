@@ -14,6 +14,8 @@ class FakeProfileRepository implements ProfileRepository {
   );
 
   UserProfile? _profile;
+  // Profils des autres utilisateurs, par id (page de profil d'un auteur).
+  final others = <String, UserProfile>{};
   Failure? failure;
   Set<String> takenUsernames = {'pris'};
   String? savedAvatarPath;
@@ -27,6 +29,10 @@ class FakeProfileRepository implements ProfileRepository {
   Stream<UserProfile?> watchProfile(String userId) async* {
     final failure = this.failure;
     if (failure != null) throw failure;
+    if (others[userId] case final other?) {
+      yield other;
+      return;
+    }
     yield _profile;
     yield* _controller.stream;
   }

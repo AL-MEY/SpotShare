@@ -33,8 +33,6 @@ import 'package:spotshare/features/spot/domain/usecases/set_favorite.dart';
 import 'package:spotshare/features/spot/presentation/providers/review_draft.dart';
 import 'package:spotshare/features/spot/presentation/providers/review_page.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_gallery_item.dart';
-import 'package:url_launcher/url_launcher.dart';
-import 'package:video_player/video_player.dart';
 
 final spotRepositoryProvider = Provider<SpotRepository>(
   (ref) =>
@@ -64,17 +62,6 @@ final spotAuthorRepositoryProvider = Provider<SpotAuthorRepository>(
   (ref) => FirebaseSpotAuthorRepository(
     SpotAuthorRemoteDataSource(FirebaseFirestore.instance),
   ),
-);
-
-// Fabrique du lecteur vidéo, surchargée en test (pas de lecteur natif sous flutter test).
-final videoControllerFactoryProvider =
-    Provider<VideoPlayerController Function(Uri url)>(
-      (ref) => VideoPlayerController.networkUrl,
-    );
-
-final externalUrlLauncherProvider = Provider<Future<bool> Function(Uri url)>(
-  (ref) =>
-      (url) => launchUrl(url, mode: LaunchMode.externalApplication),
 );
 
 final saveReviewProvider = Provider(

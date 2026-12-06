@@ -30,4 +30,8 @@ class FakeVideoPlayerController extends VideoPlayerController {
   @override
   Future<void> setVolume(double volume) async =>
       value = value.copyWith(volume: volume);
+
+  @override
+  Future<void> setLooping(bool looping) async =>
+      value = value.copyWith(isLooping: looping);
 }

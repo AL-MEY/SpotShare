@@ -4,12 +4,15 @@ import 'package:geolocator/geolocator.dart';
 import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/features/map/data/repositories/geolocator_location_repository.dart';
 import 'package:spotshare/features/map/domain/entities/map_marker.dart';
+import 'package:spotshare/features/map/domain/entities/place_spots_sort.dart';
 import 'package:spotshare/features/map/domain/entities/search_area.dart';
 import 'package:spotshare/features/map/domain/repositories/location_repository.dart';
+import 'package:spotshare/features/map/domain/usecases/choose_cluster_tap.dart';
 import 'package:spotshare/features/map/domain/usecases/cluster_spots.dart';
 import 'package:spotshare/features/map/domain/usecases/filter_spots.dart';
 import 'package:spotshare/features/map/domain/usecases/get_current_position.dart';
 import 'package:spotshare/features/map/domain/usecases/search_area_for.dart';
+import 'package:spotshare/features/map/domain/usecases/sort_spots.dart';
 import 'package:spotshare/features/map/presentation/widgets/spot_map.dart';
 import 'package:spotshare/features/spot/domain/entities/geo_position.dart';
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
@@ -34,6 +37,10 @@ final clusterSpotsProvider = Provider((ref) => const ClusterSpots());
 final filterSpotsProvider = Provider((ref) => const FilterSpots());
 
 final searchAreaForProvider = Provider((ref) => const SearchAreaFor());
+
+final chooseClusterTapProvider = Provider((ref) => const ChooseClusterTap());
+
+final sortSpotsProvider = Provider((ref) => const SortSpots());
 
 // Position de l'utilisateur ; en erreur si la localisation est refusée ou coupée.
 final userPositionProvider = FutureProvider.autoDispose<GeoPosition>(
@@ -250,3 +257,48 @@ final spotMapBuilderProvider = Provider<SpotMapBuilder>(
       (context, center, bottomInset) =>
           SpotMap(center: center, bottomInset: bottomInset),
 );
+
+// --- Liste des spots d'un même endroit --------------------------------------
+// Ouverte en touchant un groupe que zoomer ne séparerait pas (ChooseClusterTap).
+// Tri et recherche sont remis à zéro à la fermeture de la liste (autoDispose).
+
+final placeSpotsSortProvider =
+    NotifierProvider.autoDispose<PlaceSpotsSortController, PlaceSpotsSort>(
+      PlaceSpotsSortController.new,
+    );
+
+class PlaceSpotsSortController extends Notifier<PlaceSpotsSort> {
+  @override
+  PlaceSpotsSort build() => PlaceSpotsSort.recent;
+
+  void select(PlaceSpotsSort sort) => state = sort;
+}
+
+final placeSpotsQueryProvider =
+    NotifierProvider.autoDispose<PlaceSpotsQuery, String>(PlaceSpotsQuery.new);
+
+class PlaceSpotsQuery extends Notifier<String> {
+  @override
+  String build() => '';
+
+  void update(String query) => state = query;
+}
+
+// Les spots du groupe touché, triés et filtrés par la recherche.
+// Relus dans visibleSpotsProvider : un compteur qui change (favori, avis) est à jour
+// dans la liste, et un spot supprimé en disparaît.
+final placeSpotsProvider = Provider.autoDispose
+    .family<List<Spot>, ClusterMarker>((ref, cluster) {
+      final ids = {for (final spot in cluster.spots) spot.id};
+      final visible = ref.watch(visibleSpotsProvider).value ?? cluster.spots;
+      final spots = [
+        for (final spot in visible)
+          if (ids.contains(spot.id)) spot,
+      ];
+      final query = ref.watch(placeSpotsQueryProvider);
+      final filtered = ref.watch(filterSpotsProvider)(spots, query: query);
+      return ref.watch(sortSpotsProvider)(
+        filtered,
+        ref.watch(placeSpotsSortProvider),
+      );
+    });

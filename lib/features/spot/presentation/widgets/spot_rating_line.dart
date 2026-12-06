@@ -5,6 +5,7 @@ import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/core/widgets/rating_stars.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
 import 'package:spotshare/features/spot/presentation/widgets/author_header.dart';
+import 'package:spotshare/features/spot/presentation/widgets/author_profile_link.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
 class SpotRatingLine extends ConsumerWidget {
@@ -36,25 +37,32 @@ class SpotRatingLine extends ConsumerWidget {
     final muted = theme.textStyles.b2.copyWith(
       color: theme.colors.foregroundMuted,
     );
-    final details = [
-      if (count == 0) t.spot.noRating else t.spot.ratingCount(n: count),
-      ?author,
-    ].join(t.spot.separator);
-    return Row(
-      spacing: theme.spacing.spacingXs,
+    final ratings = count == 0 ? t.spot.noRating : t.spot.ratingCount(n: count);
+    final gap = EdgeInsetsDirectional.only(end: theme.spacing.spacingXs);
+    // Wrap plutôt que Row : l'auteur passe à la ligne au lieu d'être coupé.
+    // Pas d'espacement entre les textes : le séparateur « · » porte ses espaces.
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         if (count > 0) ...[
-          RatingStars(value: average, size: theme.spacing.spacingM),
-          Text(formatOneDecimal(t, average), style: theme.textStyles.l1),
-        ],
-        Expanded(
-          child: Text(
-            count > 0 ? '${t.spot.separator}$details' : details,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: muted,
+          Padding(
+            padding: gap,
+            child: RatingStars(value: average, size: theme.spacing.spacingM),
           ),
-        ),
+          Padding(
+            padding: gap,
+            child: Text(
+              formatOneDecimal(t, average),
+              style: theme.textStyles.l1,
+            ),
+          ),
+        ],
+        Text(count > 0 ? '${t.spot.separator}$ratings' : ratings, style: muted),
+        if (author != null)
+          AuthorProfileLink(
+            authorId: authorId,
+            child: Text('${t.spot.separator}$author', style: muted),
+          ),
       ],
     );
   }

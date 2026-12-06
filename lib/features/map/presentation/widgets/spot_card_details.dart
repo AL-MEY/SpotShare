@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spotshare/core/format/distance_label.dart';
 import 'package:spotshare/core/geo/geo_distance.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/core/widgets/spot_category_ui.dart';
-import 'package:spotshare/features/map/presentation/distance_label.dart';
 import 'package:spotshare/features/map/presentation/providers/map_providers.dart';
 import 'package:spotshare/features/map/presentation/widgets/spot_rating_label.dart';
 import 'package:spotshare/features/spot/domain/entities/spot.dart';

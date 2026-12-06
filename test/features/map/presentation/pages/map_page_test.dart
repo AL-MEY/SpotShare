@@ -6,16 +6,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/core/router/app_router.dart';
 import 'package:spotshare/core/router/spot_media_transition.dart';
+import 'package:spotshare/features/feed/presentation/pages/feed_page.dart';
 import 'package:spotshare/features/map/presentation/providers/map_providers.dart';
-import 'package:spotshare/features/map/presentation/widgets/account_sheet.dart';
 import 'package:spotshare/features/map/presentation/widgets/cluster_pin.dart';
 import 'package:spotshare/features/map/presentation/widgets/map_overlay_fade.dart';
 import 'package:spotshare/features/map/presentation/widgets/map_search_bar.dart';
 import 'package:spotshare/features/map/presentation/widgets/nearby_spots_panel.dart';
+import 'package:spotshare/features/map/presentation/widgets/place_spot_tile.dart';
+import 'package:spotshare/features/map/presentation/widgets/place_spots_sheet.dart';
 import 'package:spotshare/features/map/presentation/widgets/spot_card.dart';
 import 'package:spotshare/features/map/presentation/widgets/spot_carousel.dart';
 import 'package:spotshare/features/map/presentation/widgets/spot_pin.dart';
 import 'package:spotshare/features/map/presentation/widgets/spot_pin_label.dart';
+import 'package:spotshare/features/profile/presentation/pages/profile_page.dart';
 import 'package:spotshare/features/spot/domain/entities/geo_position.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_category.dart';
 import 'package:spotshare/features/spot/presentation/pages/spot_detail_page.dart';
@@ -186,17 +189,21 @@ void main() {
     },
   );
 
-  testWidgets('des spots au même endroit forment un groupe qui zoome au tap', (
+  testWidgets('des spots proches forment un groupe qui zoome au tap', (
     tester,
   ) async {
-    final twin = buildSpot(
+    // À une trentaine de mètres à l’est du café : regroupé au zoom de départ, séparable en zoomant.
+    final neighbour = buildSpot(
       id: 'c',
       title: 'Bar voisin',
-      location: cafe.location,
+      location: GeoPosition(
+        latitude: cafe.location.latitude,
+        longitude: cafe.location.longitude + 0.00045,
+      ),
     );
     final (:camera, container: _) = await pumpMap(
       tester,
-      spots: FakeSpotRepository(nearby: [cafe, twin]),
+      spots: FakeSpotRepository(nearby: [cafe, neighbour]),
     );
 
     expect(find.byType(SpotPin), findsNothing);
@@ -205,8 +212,104 @@ void main() {
     await tester.tap(find.byType(ClusterPin));
     await tester.pump();
 
-    expect(camera.moves.single.target, cafe.location);
+    expect(find.byType(PlaceSpotsSheet), findsNothing);
     expect(camera.moves.single.zoom, greaterThan(initialMapZoom));
+  });
+
+  group('plusieurs spots au même endroit', () {
+    final older = buildSpot(
+      id: 'c',
+      title: 'Bar voisin',
+      location: cafe.location,
+      createdAt: DateTime(2026),
+      favoriteCount: 12,
+    );
+    final newer = buildSpot(
+      id: 'd',
+      title: 'Librairie du coin',
+      location: cafe.location,
+      createdAt: DateTime(2026, 12),
+      favoriteCount: 1,
+    );
+
+    Future<FakeMapCamera> openList(WidgetTester tester) async {
+      final (:camera, container: _) = await pumpMap(
+        tester,
+        spots: FakeSpotRepository(nearby: [older, newer]),
+      );
+      await tester.tap(find.byType(ClusterPin));
+      await tester.pumpAndSettle();
+      return camera;
+    }
+
+    List<String> listedTitles(WidgetTester tester) => [
+      for (final tile in tester.widgetList<PlaceSpotTile>(
+        find.byType(PlaceSpotTile),
+      ))
+        tile.spot.title,
+    ];
+
+    testWidgets('toucher le groupe ouvre leur liste, sans zoomer', (
+      tester,
+    ) async {
+      final camera = await openList(tester);
+
+      expect(camera.moves, isEmpty);
+      expect(find.text('2 spots à cet endroit'), findsOneWidget);
+      // Plus récents d'abord.
+      expect(listedTitles(tester), ['Librairie du coin', 'Bar voisin']);
+      // Peu de spots : pas de recherche.
+      expect(find.text('Rechercher dans ces spots'), findsNothing);
+    });
+
+    testWidgets('« Plus aimés » trie par nombre de favoris', (tester) async {
+      await openList(tester);
+
+      await tester.tap(find.text('Plus aimés'));
+      await tester.pumpAndSettle();
+
+      expect(listedTitles(tester), ['Bar voisin', 'Librairie du coin']);
+      expect(find.bySemanticsLabel(RegExp('12 favoris')), findsOneWidget);
+    });
+
+    testWidgets('choisir un spot ferme la liste et ouvre sa fiche', (
+      tester,
+    ) async {
+      await openList(tester);
+
+      await tester.tap(find.text('Bar voisin').last);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PlaceSpotsSheet), findsNothing);
+      expect(find.byType(SpotDetailPage), findsOneWidget);
+    });
+
+    testWidgets('au-delà de quelques spots, une recherche filtre la liste', (
+      tester,
+    ) async {
+      final crowd = [
+        for (var i = 0; i < PlaceSpotsSheet.searchThreshold; i++)
+          buildSpot(
+            id: 'p$i',
+            title: i == 0 ? 'Galerie Nord' : 'Atelier $i',
+            location: cafe.location,
+          ),
+      ];
+      await pumpMap(tester, spots: FakeSpotRepository(nearby: crowd));
+      await tester.tap(find.byType(ClusterPin));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.descendant(
+          of: find.byType(PlaceSpotsSheet),
+          matching: find.byType(TextField),
+        ),
+        'galerie',
+      );
+      await tester.pumpAndSettle();
+
+      expect(listedTitles(tester), ['Galerie Nord']);
+    });
   });
 
   testWidgets('toucher une carte ouvre la fiche, avec le Hero de la vignette', (
@@ -419,13 +522,14 @@ void main() {
     expect(find.byType(SpotEditorPage), findsOneWidget);
   });
 
-  testWidgets('Flux annonce que le flux arrive bientôt', (tester) async {
-    await pumpMap(tester);
+  testWidgets('Flux ouvre le feed', (tester) async {
+    final (:container, camera: _) = await pumpMap(tester);
 
     await tester.tap(find.byTooltip('Flux'));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
-    expect(find.text('Le flux arrive bientôt.'), findsOneWidget);
+    expect(currentPath(container), AppRoutes.feed);
+    expect(find.byType(FeedPage), findsOneWidget);
   });
 
   testWidgets('le texte de la recherche est centré dans sa barre', (
@@ -452,14 +556,13 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(MapSearchBar),
-        matching: find.byTooltip('Mon profil'),
+        matching: find.byTooltip('Profil'),
       ),
       findsNothing,
     );
-    await tester.tap(find.byTooltip('Mon profil'));
+    await tester.tap(find.byTooltip('Profil'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(AccountSheet), findsOneWidget);
-    expect(find.text('Se déconnecter'), findsOneWidget);
+    expect(find.byType(ProfilePage), findsOneWidget);
   });
 }

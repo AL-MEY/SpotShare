@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
@@ -9,7 +10,10 @@ import 'package:spotshare/features/profile/presentation/providers/profile_provid
 import 'package:spotshare/i18n/strings.g.dart';
 
 class AvatarPicker extends ConsumerWidget {
-  const AvatarPicker({super.key});
+  const AvatarPicker({super.key, this.currentUrl});
+
+  // Photo actuelle (modification du profil), remplacée à l'écran par la photo choisie.
+  final String? currentUrl;
 
   static const _size = 112.0;
 
@@ -19,6 +23,12 @@ class AvatarPicker extends ConsumerWidget {
     final colors = theme.colors;
     final t = context.t.profile;
     final picked = ref.watch(pickedAvatarProvider);
+    final currentUrl = this.currentUrl;
+    final ImageProvider? image = picked != null
+        ? FileImage(File(picked))
+        : currentUrl != null
+        ? CachedNetworkImageProvider(currentUrl)
+        : null;
     return Center(
       child: Semantics(
         button: true,
@@ -36,14 +46,11 @@ class AvatarPicker extends ConsumerWidget {
                 color: colors.foregroundMuted,
                 width: theme.stroke.strokeS,
               ),
-              image: picked == null
+              image: image == null
                   ? null
-                  : DecorationImage(
-                      image: FileImage(File(picked)),
-                      fit: BoxFit.cover,
-                    ),
+                  : DecorationImage(image: image, fit: BoxFit.cover),
             ),
-            child: picked != null
+            child: image != null
                 ? null
                 : ExcludeSemantics(
                     child: Column(

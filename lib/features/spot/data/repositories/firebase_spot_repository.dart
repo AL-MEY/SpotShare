@@ -35,6 +35,13 @@ class FirebaseSpotRepository implements SpotRepository {
       .handleError((Object e) => throw failureFrom(e));
 
   @override
+  Stream<List<Spot>> watchSpotsByAuthor(String authorId, {int limit = 50}) =>
+      _remote
+          .watchSpotsByAuthor(authorId, limit)
+          .map((dtos) => dtos.map((d) => d.toEntity()).nonNulls.toList())
+          .handleError((Object e) => throw failureFrom(e));
+
+  @override
   Stream<List<Spot>> watchNearbySpots(
     GeoPosition center, {
     double radiusInMeters = SpotRepository.defaultNearbyRadiusInMeters,

@@ -32,6 +32,14 @@ class SpotRemoteDataSource {
       .snapshots()
       .map((q) => q.docs.map(SpotDto.fromFirestore).toList());
 
+  // Index authorId + createdAt.
+  Stream<List<SpotDto>> watchSpotsByAuthor(String authorId, int limit) => _spots
+      .where('authorId', isEqualTo: authorId)
+      .orderBy('createdAt', descending: true)
+      .limit(limit)
+      .snapshots()
+      .map((q) => q.docs.map(SpotDto.fromFirestore).toList());
+
   // Une requête par cellule de geohash (Firestore ne sait pas faire de OU sur des plages), fusionnées en une liste.
   Stream<List<SpotDto>> watchSpotsByGeohash(Set<String> prefixes) =>
       _combineLatest([
