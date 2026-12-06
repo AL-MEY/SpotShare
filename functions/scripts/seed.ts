@@ -6,6 +6,7 @@ import { STARS, ratingDistributionFrom, ratingStatsFrom } from '../src/aggregate
 import { geohashFor } from '../src/geohash.js';
 import {
   BASE_DATE,
+  buildSeedFavorites,
   buildSeedReviews,
   HOUR_MS,
   SEED_ASSETS_DIR,
@@ -79,6 +80,14 @@ async function main() {
   spots.forEach((spot, s) => {
     const spotTime = BASE_DATE + s * 24 * HOUR_MS;
     const { reviews, replies } = buildSeedReviews(spot, s, userIds);
+    const favorites = buildSeedFavorites(spot, userIds);
+
+    favorites.forEach((uid, f) => {
+      void writer.set(db.doc(`spots/${spot.id}/favorites/${uid}`), {
+        createdAt: Timestamp.fromMillis(spotTime + (f + 1) * HOUR_MS),
+        uid,
+      });
+    });
 
     reviews.forEach((review, r) => {
       const createdAt = Timestamp.fromMillis(spotTime + (r + 1) * HOUR_MS);
@@ -115,7 +124,7 @@ async function main() {
       createdAt: Timestamp.fromMillis(spotTime),
       ...ratingStatsFrom(values.length, average),
       ratingDistribution: ratingDistributionFrom(STARS.map((stars) => values.filter((v) => v === stars).length)),
-      favoriteCount: 0,
+      favoriteCount: favorites.length,
       geohash: geohashFor(spot.lat, spot.lng),
     });
   });
