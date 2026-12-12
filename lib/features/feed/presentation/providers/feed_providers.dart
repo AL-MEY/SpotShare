@@ -2,7 +2,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/collection/list_equals.dart';
 import 'package:spotshare/core/providers/submit_controller.dart';
-import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
 import 'package:spotshare/features/feed/domain/entities/feed_tab.dart';
 import 'package:spotshare/features/feed/domain/entities/feed_zone.dart';
 import 'package:spotshare/features/feed/domain/usecases/rank_for_you.dart';
@@ -182,41 +181,11 @@ void retryFeed(WidgetRef ref) {
 
 // --- Favori -----------------------------------------------------------------
 
-final feedIsFavoriteProvider = StreamProvider.autoDispose.family<bool, String>((
-  ref,
-  spotId,
-) {
-  final userId = ref.watch(currentUserIdProvider);
-  if (userId == null) return Stream.value(false);
-  return ref
-      .watch(favoriteRepositoryProvider)
-      .watchIsFavorite(spotId: spotId, userId: userId);
-}, retry: (_, _) => null);
-
+// Contrôleur propre au feed : la fiche, posée par-dessus, a le sien (favoriteControllerProvider).
 final feedFavoriteControllerProvider =
     AsyncNotifierProvider.autoDispose<SubmitController, void>(
       SubmitController.new,
     );
-
-// Ajoute ou retire un spot des favoris. L'erreur éventuelle arrive dans
-// feedFavoriteControllerProvider, que le feed écoute pour l'afficher.
-void setFeedFavorite(
-  WidgetRef ref, {
-  required String spotId,
-  required bool favorite,
-}) {
-  final userId = ref.read(currentUserIdProvider);
-  if (userId == null) return;
-  ref
-      .read(feedFavoriteControllerProvider.notifier)
-      .submit(
-        () => ref.read(setFavoriteProvider)(
-          spotId: spotId,
-          userId: userId,
-          favorite: favorite,
-        ),
-      );
-}
 
 // Liste d'ids comparée par valeur : deux émissions avec les mêmes spots ne notifient pas.
 class SpotIds {
