@@ -6,6 +6,7 @@ import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/network/connectivity_provider.dart';
 import 'package:spotshare/core/router/app_router.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/core/widgets/confirm_dialog.dart';
 import 'package:spotshare/core/widgets/error_bottom_sheet.dart';
 import 'package:spotshare/core/widgets/location_picker.dart';
 import 'package:spotshare/core/widgets/status_bar_style.dart';
@@ -17,7 +18,6 @@ import 'package:spotshare/features/spot_editor/domain/entities/spot_draft_rules.
 import 'package:spotshare/features/spot_editor/presentation/editor_step.dart';
 import 'package:spotshare/features/spot_editor/presentation/providers/pending_spot_providers.dart';
 import 'package:spotshare/features/spot_editor/presentation/providers/spot_editor_providers.dart';
-import 'package:spotshare/features/spot_editor/presentation/widgets/discard_draft_dialog.dart';
 import 'package:spotshare/features/spot_editor/presentation/widgets/spot_editor_frame.dart';
 import 'package:spotshare/features/spot_editor/presentation/widgets/spot_editor_step_body.dart';
 import 'package:spotshare/features/spot_editor/presentation/widgets/spot_published_overlay.dart';
@@ -144,7 +144,17 @@ class _SpotEditorFormState extends ConsumerState<SpotEditorForm> {
 
   Future<void> _close() async {
     final isDirty = _currentDraft() != _initial;
-    if (isDirty && !await showDiscardDraftDialog(context)) return;
+    final t = context.t.spotEditor.discard;
+    if (isDirty &&
+        !await showConfirmDialog(
+          context,
+          title: t.title,
+          message: t.message,
+          cancelLabel: t.cancel,
+          confirmLabel: t.confirm,
+        )) {
+      return;
+    }
     if (mounted) context.pop();
   }
 

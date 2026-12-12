@@ -4,11 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/network/connectivity_provider.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/core/widgets/confirm_dialog.dart';
 import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
 import 'package:spotshare/features/spot/domain/entities/review_reply.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
 import 'package:spotshare/features/spot/presentation/widgets/author_header.dart';
-import 'package:spotshare/features/spot/presentation/widgets/confirm_delete_dialog.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
 class ReplyTile extends ConsumerWidget {
@@ -53,10 +53,12 @@ class _DeleteButton extends ConsumerWidget {
 
   Future<void> _delete(BuildContext context, WidgetRef ref) async {
     final t = context.t.spot.reviews;
-    final confirmed = await showConfirmDeleteDialog(
+    final confirmed = await showConfirmDialog(
       context,
       title: t.deleteReplyTitle,
       message: t.deleteReplyMessage,
+      cancelLabel: t.cancel,
+      confirmLabel: t.delete,
     );
     if (!confirmed || !context.mounted) return;
     unawaited(

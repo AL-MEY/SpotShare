@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/network/connectivity_provider.dart';
-import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/core/widgets/app_button.dart';
+import 'package:spotshare/core/widgets/confirm_dialog.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
-import 'package:spotshare/features/spot/presentation/widgets/confirm_delete_dialog.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
 class DeleteMyReviewButton extends ConsumerWidget {
@@ -20,10 +20,12 @@ class DeleteMyReviewButton extends ConsumerWidget {
     final t = context.t.spot.reviews;
     final controller = ref.read(deleteReviewControllerProvider.notifier);
     final deleteReview = ref.read(deleteReviewProvider);
-    final confirmed = await showConfirmDeleteDialog(
+    final confirmed = await showConfirmDialog(
       context,
       title: t.deleteTitle,
       message: t.deleteMessage,
+      cancelLabel: t.cancel,
+      confirmLabel: t.delete,
     );
     if (!confirmed) return;
     await controller.submit(() => deleteReview(spotId: spotId, userId: userId));
@@ -35,13 +37,12 @@ class DeleteMyReviewButton extends ConsumerWidget {
     final busy =
         ref.watch(deleteReviewControllerProvider).isLoading ||
         ref.watch(saveReviewControllerProvider).isLoading;
-    return TextButton.icon(
+    return AppButton(
+      label: context.t.spot.composer.delete,
+      icon: Icons.delete_outline_rounded,
+      variant: AppButtonVariant.danger,
+      size: AppButtonSize.small,
       onPressed: online && !busy ? () => _delete(context, ref) : null,
-      style: TextButton.styleFrom(
-        foregroundColor: context.appTheme.colors.error,
-      ),
-      icon: const Icon(Icons.delete_outline_rounded),
-      label: Text(context.t.spot.composer.delete),
     );
   }
 }
