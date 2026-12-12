@@ -291,6 +291,7 @@ ThemeData _buildTheme(Brightness brightness, AppTheme appTheme) {
         shape: const StadiumBorder(),
       ),
     ),
+    segmentedButtonTheme: _segmentedButtonTheme(appTheme),
     inputDecorationTheme: _inputTheme(appTheme),
     extensions: [appTheme],
   );
@@ -321,6 +322,28 @@ ButtonStyle _buttonStyle(AppTheme t) => ButtonStyle(
     t.textStyles.b1.copyWith(fontWeight: FontWeight.w600),
   ),
 );
+
+// Segment choisi en `action` (comme une pastille choisie), les autres sur `surface`.
+SegmentedButtonThemeData _segmentedButtonTheme(AppTheme t) =>
+    SegmentedButtonThemeData(
+      style: ButtonStyle(
+        minimumSize: const WidgetStatePropertyAll(Size(0, 44)),
+        textStyle: WidgetStatePropertyAll(t.textStyles.l1),
+        backgroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? t.colors.action
+              : t.colors.surface,
+        ),
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? t.colors.onAction
+              : t.colors.foreground,
+        ),
+        side: WidgetStatePropertyAll(
+          BorderSide(color: t.colors.border, width: t.stroke.strokeS),
+        ),
+      ),
+    );
 
 InputDecorationTheme _inputTheme(AppTheme t) {
   OutlineInputBorder outline(Color color, double width) => OutlineInputBorder(

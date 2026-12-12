@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spotshare/core/widgets/app_segmented_control.dart';
 import 'package:spotshare/features/feed/domain/entities/feed_zone.dart';
 import 'package:spotshare/features/feed/presentation/providers/feed_providers.dart';
 import 'package:spotshare/features/map/presentation/providers/map_providers.dart';
@@ -11,7 +11,6 @@ class FeedZoneModeSwitch extends ConsumerWidget {
   const FeedZoneModeSwitch({super.key});
 
   void _select(WidgetRef ref, bool chosen) {
-    HapticFeedback.selectionClick();
     final zone = ref.read(feedZoneProvider.notifier);
     if (!chosen) return zone.aroundMe();
     // Premier point proposé : ma position si elle est connue, sinon le centre par défaut de la carte.
@@ -25,8 +24,7 @@ class FeedZoneModeSwitch extends ConsumerWidget {
     final chosen = ref.watch(
       feedZoneProvider.select((zone) => zone.center is ChosenPlace),
     );
-    return SegmentedButton<bool>(
-      showSelectedIcon: false,
+    return AppSegmentedControl(
       segments: [
         ButtonSegment(
           value: false,
@@ -39,8 +37,8 @@ class FeedZoneModeSwitch extends ConsumerWidget {
           icon: const Icon(Icons.place_rounded),
         ),
       ],
-      selected: {chosen},
-      onSelectionChanged: (selection) => _select(ref, selection.single),
+      selected: chosen,
+      onChanged: (value) => _select(ref, value),
     );
   }
 }
