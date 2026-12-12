@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spotshare/core/widgets/app_message.dart';
 import 'package:spotshare/features/feed/domain/entities/feed_tab.dart';
 import 'package:spotshare/features/feed/presentation/providers/feed_providers.dart';
-import 'package:spotshare/features/feed/presentation/widgets/feed_message.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
 // Feed vide : le message dit quoi faire selon la cause (filtre, zone ou aucun spot du tout).
@@ -19,6 +19,10 @@ class FeedEmptyMessage extends ConsumerWidget {
       (false, FeedTab.nearby) => t.nearby,
       (false, FeedTab.forYou) => t.forYou,
     };
-    return FeedMessage(icon: Icons.travel_explore_rounded, message: message);
+    return AppMessage(
+      onMedia: true,
+      icon: Icons.travel_explore_rounded,
+      message: message,
+    );
   }
 }

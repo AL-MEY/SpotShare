@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/core/widgets/app_button.dart';
+import 'package:spotshare/core/widgets/app_message.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
 // À la place de la grille : chargement, liste vide ou erreur avec « Réessayer » (sliver).
@@ -25,16 +26,9 @@ class ProfileMessage extends StatelessWidget {
         child: Center(
           child: message == null
               ? const CircularProgressIndicator()
-              : Column(
-                  spacing: theme.spacing.spacingS,
-                  children: [
-                    Text(
-                      message,
-                      textAlign: TextAlign.center,
-                      style: theme.textStyles.b2.copyWith(
-                        color: theme.colors.foregroundMuted,
-                      ),
-                    ),
+              : AppMessage(
+                  message: message,
+                  actions: [
                     if (onRetry != null)
                       AppButton(
                         label: context.t.errors.retry,

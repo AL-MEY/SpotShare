@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/core/error/failure_message.dart';
 import 'package:spotshare/core/widgets/app_button.dart';
+import 'package:spotshare/core/widgets/app_message.dart';
 import 'package:spotshare/core/widgets/location_picker.dart';
 import 'package:spotshare/features/feed/presentation/providers/feed_providers.dart';
-import 'package:spotshare/features/feed/presentation/widgets/feed_message.dart';
 import 'package:spotshare/features/feed/presentation/widgets/feed_zone_sheet.dart';
 import 'package:spotshare/features/map/presentation/providers/map_providers.dart';
 import 'package:spotshare/i18n/strings.g.dart';
@@ -33,7 +33,8 @@ class FeedLoadError extends ConsumerWidget {
       LocationDeniedFailure() || LocationUnavailableFailure() => true,
       _ => false,
     };
-    return FeedMessage(
+    return AppMessage(
+      onMedia: true,
       icon: noPosition ? Icons.location_off_rounded : Icons.cloud_off_rounded,
       title: failure.title(t),
       message: failure.message(t),
