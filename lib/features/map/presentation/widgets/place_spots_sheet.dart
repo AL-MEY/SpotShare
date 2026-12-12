@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/core/widgets/app_message.dart';
 import 'package:spotshare/core/widgets/app_text_field.dart';
 import 'package:spotshare/features/map/domain/entities/map_marker.dart';
 import 'package:spotshare/features/map/presentation/providers/map_providers.dart';
-import 'package:spotshare/features/map/presentation/widgets/map_message.dart';
 import 'package:spotshare/features/map/presentation/widgets/place_spot_tile.dart';
 import 'package:spotshare/features/map/presentation/widgets/place_spots_sort_switch.dart';
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
@@ -82,7 +82,7 @@ class PlaceSpotsSheet extends ConsumerWidget {
               SizedBox(height: spacing.spacingM),
               Flexible(
                 child: spots.isEmpty
-                    ? MapMessage(icon: Icons.search_off, message: t.map.noMatch)
+                    ? AppMessage(icon: Icons.search_off, message: t.map.noMatch)
                     : ListView.separated(
                         shrinkWrap: true,
                         padding: EdgeInsets.fromLTRB(

@@ -6,8 +6,8 @@ import 'package:spotshare/core/error/failure_message.dart';
 import 'package:spotshare/core/router/app_router.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/core/widgets/app_button.dart';
+import 'package:spotshare/core/widgets/app_message.dart';
 import 'package:spotshare/core/widgets/status_bar_style.dart';
-import 'package:spotshare/features/feed/presentation/widgets/feed_message.dart';
 import 'package:spotshare/features/feed/presentation/widgets/feed_spot_view.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_back_button.dart';
@@ -41,7 +41,8 @@ class FeedSpotPostPage extends ConsumerWidget {
                     ? context.pop()
                     : context.go(AppRoutes.spotDetail(spotId)),
               ),
-              AsyncError(:final Failure error) => FeedMessage(
+              AsyncError(:final Failure error) => AppMessage(
+                onMedia: true,
                 icon: Icons.cloud_off_rounded,
                 title: error.title(t),
                 message: error.message(t),

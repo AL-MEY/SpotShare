@@ -3,8 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/core/error/failure_message.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/core/widgets/app_button.dart';
+import 'package:spotshare/core/widgets/app_message.dart';
 import 'package:spotshare/features/map/presentation/providers/map_providers.dart';
-import 'package:spotshare/features/map/presentation/widgets/map_message.dart';
 import 'package:spotshare/features/map/presentation/widgets/spot_card.dart';
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
 import 'package:spotshare/i18n/strings.g.dart';
@@ -33,12 +34,17 @@ class NearbySpotsList extends ConsumerWidget {
           error: (error, _) {
             final failure = asFailure(error);
             return SliverToBoxAdapter(
-              child: MapMessage(
+              child: AppMessage(
                 icon: Icons.error_outline,
                 title: failure.title(t),
                 message: failure.message(t),
-                actionLabel: t.errors.retry,
-                onAction: () => ref.invalidate(nearbySpotsProvider),
+                actions: [
+                  AppButton(
+                    label: t.errors.retry,
+                    variant: AppButtonVariant.text,
+                    onPressed: () => ref.invalidate(nearbySpotsProvider),
+                  ),
+                ],
               ),
             );
           },
@@ -46,8 +52,8 @@ class NearbySpotsList extends ConsumerWidget {
             if (spots.isEmpty) {
               return SliverToBoxAdapter(
                 child: hasHiddenSpots
-                    ? MapMessage(icon: Icons.search_off, message: t.map.noMatch)
-                    : MapMessage(
+                    ? AppMessage(icon: Icons.search_off, message: t.map.noMatch)
+                    : AppMessage(
                         icon: Icons.place_outlined,
                         message: t.map.empty,
                       ),
