@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/core/error/failure_message.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/core/widgets/app_button.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
 import 'package:spotshare/features/spot/presentation/widgets/review_list_empty.dart';
 import 'package:spotshare/features/spot/presentation/widgets/review_tile.dart';
@@ -42,11 +43,13 @@ class ReviewList extends ConsumerWidget {
             if (i == ids.length) {
               return Align(
                 alignment: Alignment.centerLeft,
-                child: TextButton(
+                child: AppButton(
+                  label: t.spot.reviews.showMore,
+                  variant: AppButtonVariant.text,
+                  size: AppButtonSize.small,
                   onPressed: ref
                       .read(reviewsLimitProvider(spotId).notifier)
                       .showMore,
-                  child: Text(t.spot.reviews.showMore),
                 ),
               );
             }

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/core/error/failure_message.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/core/widgets/app_button.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
 import 'package:spotshare/features/spot/presentation/widgets/reply_composer.dart';
 import 'package:spotshare/features/spot/presentation/widgets/reply_tile.dart';
@@ -42,11 +43,13 @@ class ReplyThread extends ConsumerWidget {
                 reply: reply,
               ),
             if (replies.length >= limit)
-              TextButton(
+              AppButton(
+                label: context.t.spot.reviews.showMoreReplies,
+                variant: AppButtonVariant.text,
+                size: AppButtonSize.small,
                 onPressed: ref
                     .read(repliesLimitProvider(reviewKey).notifier)
                     .showMore,
-                child: Text(context.t.spot.reviews.showMoreReplies),
               ),
           ],
           if (canReply) ReplyComposer(reviewKey: reviewKey),

@@ -3,12 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:spotshare/core/router/app_router.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/core/widgets/app_button.dart';
 import 'package:spotshare/core/widgets/author_avatar.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_gallery_item.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
 import 'package:spotshare/features/spot/presentation/widgets/author_header.dart';
 import 'package:spotshare/features/spot/presentation/widgets/relative_time.dart';
-import 'package:spotshare/features/spot/presentation/widgets/spot_pill_button.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
 class GalleryAuthorRow extends ConsumerWidget {
@@ -72,10 +72,10 @@ class GalleryAuthorRow extends ConsumerWidget {
             ),
           ),
           if (review != null)
-            SpotPillButton(
+            AppButton(
+              size: AppButtonSize.small,
               label: t.spot.media.seeReview,
-              variant: SpotPillVariant.onMedia,
-              small: true,
+              variant: AppButtonVariant.onMedia,
               onPressed: () => _openReview(context),
             ),
         ],

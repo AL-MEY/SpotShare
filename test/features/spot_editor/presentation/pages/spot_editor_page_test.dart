@@ -74,7 +74,11 @@ void main() {
 
       await tapContinue(tester);
 
-      expect(haptics, ['HapticFeedbackType.heavyImpact']);
+      // Le bouton touché (tap), puis l'étape refusée (error).
+      expect(haptics, [
+        'HapticFeedbackType.lightImpact',
+        'HapticFeedbackType.heavyImpact',
+      ]);
       expect(find.text('Ajoute au moins une photo.'), findsOneWidget);
       expect(find.text('Tes photos'), findsOneWidget);
     });
@@ -107,7 +111,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Tes photos'), findsNothing);
       expect(find.text('Où se trouve le spot ?'), findsOneWidget);
-      expect(haptics, ['HapticFeedbackType.selectionClick']);
+      // Le bouton touché (tap), puis le changement d'étape (selection).
+      expect(haptics, [
+        'HapticFeedbackType.lightImpact',
+        'HapticFeedbackType.selectionClick',
+      ]);
 
       await tapVisible(tester, find.text('Retour'));
       await tester.pumpAndSettle();

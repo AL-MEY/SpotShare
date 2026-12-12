@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/core/error/failure_message.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/core/widgets/app_button.dart';
 import 'package:spotshare/features/map/presentation/providers/map_providers.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
@@ -35,9 +36,11 @@ class LocationNotice extends ConsumerWidget {
                 style: theme.textStyles.b2,
               ),
             ),
-            TextButton(
+            AppButton(
+              label: t.errors.retry,
+              variant: AppButtonVariant.text,
+              size: AppButtonSize.small,
               onPressed: () => ref.invalidate(userPositionProvider),
-              child: Text(t.errors.retry),
             ),
           ],
         ),
