@@ -161,12 +161,10 @@ void main() {
     await tester.tap(find.text('Modifier le profil'));
     await tester.pumpAndSettle();
     expect(find.byType(ProfileEditPage), findsOneWidget);
-    expect(find.widgetWithText(TextFormField, 'Camille'), findsOneWidget);
+    final nameField = find.byType(TextFormField).first;
+    expect(tester.widget<TextFormField>(nameField).controller?.text, 'Camille');
 
-    await tester.enterText(
-      find.widgetWithText(TextFormField, 'Camille'),
-      'Camille D.',
-    );
+    await tester.enterText(nameField, 'Camille D.');
     await tester.tap(find.text('Enregistrer'));
     await tester.pumpAndSettle();
 
