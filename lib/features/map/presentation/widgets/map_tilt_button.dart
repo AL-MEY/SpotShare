@@ -9,7 +9,7 @@ import 'package:spotshare/i18n/strings.g.dart';
 class MapTiltButton extends ConsumerWidget {
   const MapTiltButton({super.key});
 
-  static const _size = 48.0;
+  static const size = 48.0;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -33,7 +33,7 @@ class MapTiltButton extends ConsumerWidget {
               ref.read(mapTiltedProvider.notifier).toggle();
             },
             child: SizedBox.square(
-              dimension: _size,
+              dimension: size,
               child: Center(
                 child: AnimatedSwitcher(
                   duration: Durations.short4,
