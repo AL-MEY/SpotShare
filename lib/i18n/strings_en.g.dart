@@ -768,8 +768,6 @@ class _Translations$spot$place$en extends Translations$spot$place$fr {
 
 	// Translations
 	@override String get title => 'Where it is';
-	@override String meters({required Object n}) => '${n} m';
-	@override String kilometers({required Object n}) => '${n} km';
 	@override String walk({required Object n}) => '${n} min walk';
 	@override String fromYou({required Object distance}) => '${distance} from you';
 	@override String otherModes({required Object bike, required Object car}) => '${bike} min by bike · ${car} min by car';
@@ -1427,8 +1425,6 @@ extension on TranslationsEn {
 			'spot.overview.mediaCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '1 / ${n} photo', other: '1 / ${n} photos', ), 
 			'spot.overview.meta' => ({required Object category, required Object distance, required Object minutes}) => '${category} · ${distance} · ${minutes} min',
 			'spot.place.title' => 'Where it is',
-			'spot.place.meters' => ({required Object n}) => '${n} m',
-			'spot.place.kilometers' => ({required Object n}) => '${n} km',
 			'spot.place.walk' => ({required Object n}) => '${n} min walk',
 			'spot.place.fromYou' => ({required Object distance}) => '${distance} from you',
 			'spot.place.otherModes' => ({required Object bike, required Object car}) => '${bike} min by bike · ${car} min by car',
