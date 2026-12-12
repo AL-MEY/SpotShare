@@ -1,10 +1,8 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:spotshare/core/error/failure.dart';
+import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/network/connectivity_provider.dart';
 import 'package:spotshare/core/router/app_router.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
@@ -78,7 +76,7 @@ class _SpotEditorFormState extends ConsumerState<SpotEditorForm> {
   void _goTo(EditorStep step) {
     FocusManager.instance.primaryFocus?.unfocus();
     ref.read(draftIssuesVisibleProvider(_spotId).notifier).hide();
-    if (step != _step) HapticFeedback.selectionClick();
+    if (step != _step) AppHaptics.selection();
     setState(() {
       _forward = step.index >= _step.index;
       _step = step;
@@ -91,7 +89,7 @@ class _SpotEditorFormState extends ConsumerState<SpotEditorForm> {
 
   void _continue() {
     if (_issues().any((issue) => EditorStep.of(issue) == _step)) {
-      HapticFeedback.heavyImpact();
+      AppHaptics.error();
       _showIssues();
       return;
     }
@@ -102,7 +100,7 @@ class _SpotEditorFormState extends ConsumerState<SpotEditorForm> {
     final firstWithIssue = EditorStep.firstWithIssue(_issues());
     if (firstWithIssue != null) {
       if (firstWithIssue != _step) _goTo(firstWithIssue);
-      HapticFeedback.heavyImpact();
+      AppHaptics.error();
       _showIssues();
       return;
     }
@@ -128,7 +126,7 @@ class _SpotEditorFormState extends ConsumerState<SpotEditorForm> {
 
   Future<void> _onSaved(String spotId) async {
     if (widget.spot != null) {
-      unawaited(HapticFeedback.lightImpact());
+      AppHaptics.success();
       context.pop();
       return;
     }
@@ -137,7 +135,7 @@ class _SpotEditorFormState extends ConsumerState<SpotEditorForm> {
   }
 
   void _onQueued() {
-    HapticFeedback.lightImpact();
+    AppHaptics.success();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(context.t.spotEditor.offline.queued)),
     );

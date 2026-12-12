@@ -1,7 +1,4 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:spotshare/core/format/one_decimal.dart';
 import 'package:spotshare/core/router/app_router.dart';
@@ -17,7 +14,6 @@ class FeedRateAction extends StatelessWidget {
   final Spot spot;
 
   Future<void> _rate(BuildContext context) async {
-    unawaited(HapticFeedback.selectionClick());
     final messenger = ScaffoldMessenger.of(context);
     final message = context.t.spot.reviews.published;
     // Le formulaire renvoie true une fois l'avis publié.

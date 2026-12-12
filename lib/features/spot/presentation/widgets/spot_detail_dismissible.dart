@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import 'package:spotshare/core/feedback/app_haptics.dart';
 
 class SpotDetailDismissible extends StatefulWidget {
   const SpotDetailDismissible({super.key, required this.child});
@@ -39,7 +39,7 @@ class _SpotDetailDismissibleState extends State<SpotDetailDismissible>
     if (_offset.value > SpotDetailDismissible.distanceToClose ||
         velocity > SpotDetailDismissible.velocityToClose) {
       _closing = true;
-      HapticFeedback.selectionClick();
+      AppHaptics.selection();
       context.pop();
       return;
     }

@@ -1,9 +1,7 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/router/app_router.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/features/map/domain/entities/map_marker.dart';
@@ -23,7 +21,7 @@ class ClusterPin extends ConsumerWidget {
   final ClusterMarker cluster;
 
   Future<void> _onTap(BuildContext context, WidgetRef ref) async {
-    unawaited(HapticFeedback.selectionClick());
+    AppHaptics.selection();
     final nextZoom = ref.read(mapZoomProvider) + _zoomStep;
     switch (ref.read(chooseClusterTapProvider)(cluster, nextZoom: nextZoom)) {
       case ClusterTap.zoomIn:

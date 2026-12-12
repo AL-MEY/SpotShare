@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/format/distance_label.dart';
 import 'package:spotshare/features/feed/domain/entities/feed_zone.dart';
 import 'package:spotshare/features/feed/presentation/providers/feed_providers.dart';
@@ -36,7 +36,7 @@ class _FeedRadiusSliderState extends ConsumerState<FeedRadiusSlider> {
       label: label,
       semanticFormatterCallback: (_) => label,
       onChanged: (value) {
-        if (value.round() != index) HapticFeedback.selectionClick();
+        if (value.round() != index) AppHaptics.selection();
         setState(() => _dragIndex = value.round());
       },
       onChangeEnd: (value) {

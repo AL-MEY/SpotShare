@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/geo/external_map_urls.dart';
 import 'package:spotshare/core/widgets/open_external_url.dart';
@@ -21,7 +20,6 @@ class FeedGoAction extends ConsumerWidget {
       label: t.go,
       icon: const Icon(Icons.near_me_rounded),
       onPressed: () {
-        HapticFeedback.selectionClick();
         openExternalUrl(
           context,
           ref,

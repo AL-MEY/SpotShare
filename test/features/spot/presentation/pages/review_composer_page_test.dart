@@ -104,7 +104,11 @@ void main() {
     await tester.tap(inComposer(find.text('Publier mon avis')));
     await tester.pumpAndSettle();
 
-    expect(haptics, ['HapticFeedbackType.mediumImpact']);
+    // Le bouton touché (tap), puis l'avis publié (success).
+    expect(haptics, [
+      'HapticFeedbackType.lightImpact',
+      'HapticFeedbackType.mediumImpact',
+    ]);
     final saved = bed.reviews.saved.single;
     expect(saved.rating, 4);
     expect(saved.text, 'Parfait pour lire');

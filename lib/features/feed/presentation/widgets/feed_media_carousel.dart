@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/router/spot_media_transition.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/core/widgets/spot_category_ui.dart';
@@ -75,7 +75,7 @@ class _FeedMediaCarouselState extends State<FeedMediaCarousel> {
           controller: _controller,
           itemCount: media.length,
           onPageChanged: (index) {
-            HapticFeedback.selectionClick();
+            AppHaptics.selection();
             setState(() => _current = index);
           },
           itemBuilder: (_, index) => _page(index, media[index]),

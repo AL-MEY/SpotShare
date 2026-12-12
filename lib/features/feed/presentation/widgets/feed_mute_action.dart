@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/features/feed/presentation/providers/feed_providers.dart';
 import 'package:spotshare/features/feed/presentation/widgets/feed_action_button.dart';
@@ -17,7 +16,6 @@ class FeedMuteAction extends ConsumerWidget {
       tooltip: muted ? t.unmute : t.mute,
       icon: Icon(muted ? Icons.volume_off_rounded : Icons.volume_up_rounded),
       onPressed: () {
-        HapticFeedback.selectionClick();
         ref.read(feedMutedProvider.notifier).toggle();
       },
     );

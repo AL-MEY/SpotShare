@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 
 // Bouton rond des en-têtes : fermer, revenir en arrière, action secondaire.
@@ -30,7 +30,7 @@ class AppIconButton extends StatelessWidget {
       onPressed: onPressed == null
           ? null
           : () {
-              HapticFeedback.lightImpact();
+              AppHaptics.tap();
               onPressed!();
             },
       iconSize: theme.spacing.spacingL,
