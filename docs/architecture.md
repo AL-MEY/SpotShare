@@ -20,7 +20,7 @@ lib/
 │   │                          # videoControllerFactoryProvider (lecteur vidéo), externalUrlLauncherProvider (lien externe)
 │   ├── router/                # go_router + routes, tag Hero et taille de vignette partagés (spot_media_transition.dart)
 │   ├── theme/                 # ThemeData clair/sombre + AppTheme (theme_tailor)
-│   └── widgets/               # widgets génériques réutilisables (AppButton, AppIconButton, AppChip, AppSegmentedControl, AppCard, FavoriteHeart, AppTextField, AppNavigationBar, ErrorBottomSheet, AuthorAvatar,
+│   └── widgets/               # widgets génériques réutilisables (AppButton, AppIconButton, AppChip, AppSegmentedControl, AppCard, AppMessage, showConfirmDialog, FavoriteHeart, AppTextField, AppNavigationBar, ErrorBottomSheet, AuthorAvatar,
 │                              # openExternalUrl : ouvre un lien externe, SnackBar en cas d'échec…)
 │                              # et spot_category_ui.dart : icône et libellé d'une catégorie (carte, fiche, formulaire)
 ├── i18n/                      # fr.i18n.yaml, en.i18n.yaml + strings*.g.dart (slang)
@@ -373,7 +373,7 @@ presentation/
                                                category_tile, spot_description_field.
                                                Étape 4 : spot_tags_step, spot_tags_field, tag_chip, tag_suggestions,
                                                spot_preview_card, spot_preview_photo, spot_preview_details.
-                                               Autres : annotation_*, spot_owner_menu, delete_spot_dialog,
+                                               Autres : annotation_*, spot_owner_menu,
                                                pending_spots_banner, pending_spots_sheet, pending_spot_tile…
 ```
 
@@ -400,7 +400,7 @@ presentation/
 - Entrées : le « + » de la barre de navigation de la carte (`MapNavigationBar`, qui ne connaît que la route) et le menu de la fiche.
 - `SpotEditorPage` : une seule page pour deux modes. En édition : indicateur pendant le chargement, `SpotEditorUnavailable` si le spot est introuvable ou n'est pas celui de l'utilisateur.
 - **Assistant en 4 étapes** (1 Photos, 2 Lieu, 3 Infos, 4 Tags) : `SpotEditorFrame` empile l'en-tête (`SpotEditorHeader` : fermer, titre), l'indicateur d'étapes (`EditorStepIndicator`), le contenu de l'étape (`SpotEditorStepBody`) et la barre du bas (`SpotEditorBottomBar` : « Retour », « Continuer », puis « Publier » / « Enregistrer » / « Enregistrer hors ligne » à la dernière étape). Colonne centrée de 600 px au plus : même rendu sur tablette. Changer d'étape fait glisser le contenu dans le sens de la navigation (`AnimatedSwitcher` de `SpotEditorStepBody`) avec un léger retour haptique ; un « Continuer » ou un envoi refusé donne un retour plus marqué (`heavyImpact`).
-- Après une création, la fiche **remplace** le formulaire (`pushReplacement`) ; après une édition, retour à la fiche déjà dessous. Le bouton fermer demande confirmation s'il y a des modifications (`DiscardDraftDialog`) ; le retour du système (`PopScope`) revient d'abord à l'étape précédente. Avant d'ouvrir la fiche d'un nouveau spot, `showSpotPublished` affiche une coche animée « Spot publié ! » environ une seconde, avec un retour haptique (`mediumImpact`) ; une modification ou une mise en attente hors ligne donne un retour plus léger (`lightImpact`).
+- Après une création, la fiche **remplace** le formulaire (`pushReplacement`) ; après une édition, retour à la fiche déjà dessous. Le bouton fermer demande confirmation s'il y a des modifications (`showConfirmDialog` de core) ; le retour du système (`PopScope`) revient d'abord à l'étape précédente. Avant d'ouvrir la fiche d'un nouveau spot, `showSpotPublished` affiche une coche animée « Spot publié ! » environ une seconde, avec un retour haptique (`mediumImpact`) ; une modification ou une mise en attente hors ligne donne un retour plus léger (`lightImpact`).
 - **Inversion de dépendance entre features** : la fiche (`spot`) et la carte (`map`) affichent des widgets de `spot_editor` sans l'importer, et inversement. `SpotDetailPage` reçoit un `actionsBuilder` et `MapPage` un `notice` ; c'est le routeur (`core`) qui y branche `SpotOwnerMenu` et `PendingSpotsBanner`. De même, `SpotEditorPage` reçoit un `locationPicker` (voir « Lieu »).
 
 ### Photos et annotation
