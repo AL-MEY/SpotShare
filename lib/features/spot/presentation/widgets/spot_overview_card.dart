@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:spotshare/core/router/app_router.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/core/widgets/app_card.dart';
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
-import 'package:spotshare/features/spot/presentation/widgets/spot_card.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_cover_photo.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_overview_meta.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_rating_line.dart';
@@ -23,7 +23,7 @@ class SpotOverviewCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = context.appTheme;
     final spacing = theme.spacing;
-    return SpotCard(
+    return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: spacing.spacingS,
