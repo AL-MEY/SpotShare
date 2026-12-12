@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 
 enum AppButtonVariant { filled, outlined, text }
@@ -25,7 +25,7 @@ class AppButton extends StatelessWidget {
     final onPressed = isLoading || this.onPressed == null
         ? null
         : () {
-            HapticFeedback.lightImpact();
+            AppHaptics.tap();
             this.onPressed!();
           };
     final child = isLoading

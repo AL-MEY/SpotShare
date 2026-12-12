@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/features/feed/presentation/providers/feed_providers.dart';
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
@@ -51,7 +51,7 @@ class FeedSpotDescription extends ConsumerWidget {
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () {
-              HapticFeedback.selectionClick();
+              AppHaptics.selection();
               ref.read(provider.notifier).toggle();
             },
             child: AnimatedSize(

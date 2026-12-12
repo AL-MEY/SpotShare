@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 
 // Bouton rond translucide de la colonne d'actions, avec un petit libellé dessous (compteur, note).
@@ -31,7 +32,12 @@ class FeedActionButton extends StatelessWidget {
       children: [
         IconButton(
           tooltip: tooltip,
-          onPressed: onPressed,
+          onPressed: onPressed == null
+              ? null
+              : () {
+                  AppHaptics.tap();
+                  onPressed!();
+                },
           icon: icon,
           iconSize: theme.spacing.spacingXl,
           style: IconButton.styleFrom(

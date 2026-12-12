@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/features/map/presentation/providers/map_providers.dart';
 import 'package:spotshare/i18n/strings.g.dart';
@@ -24,7 +24,7 @@ class MapLocateButton extends ConsumerWidget {
           tooltip: context.t.map.recenter,
           icon: Icon(Icons.my_location, color: theme.colors.foreground),
           onPressed: () {
-            HapticFeedback.selectionClick();
+            AppHaptics.selection();
             final position = ref.read(userPositionProvider).value;
             if (position == null) {
               ref.invalidate(userPositionProvider);

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:spotshare/core/router/app_router.dart';
 import 'package:spotshare/features/feed/presentation/widgets/feed_action_button.dart';
@@ -19,7 +18,6 @@ class FeedReviewsAction extends StatelessWidget {
       label: '${spot.ratingCount}',
       icon: const Icon(Icons.chat_bubble_rounded),
       onPressed: () {
-        HapticFeedback.selectionClick();
         context.push(AppRoutes.spotReviews(spot.id));
       },
     );

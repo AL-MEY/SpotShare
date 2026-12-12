@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/collection/list_equals.dart';
+import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/features/feed/presentation/feed_preload.dart';
 import 'package:spotshare/features/feed/presentation/providers/feed_providers.dart';
 import 'package:spotshare/features/feed/presentation/widgets/feed_spot_card.dart';
@@ -64,7 +64,7 @@ class _FeedSpotsPageViewState extends ConsumerState<FeedSpotsPageView> {
       allowImplicitScrolling: true,
       itemCount: widget.spotIds.length,
       onPageChanged: (index) {
-        HapticFeedback.selectionClick();
+        AppHaptics.selection();
         ref.read(feedActiveIndexProvider.notifier).show(index);
         _preload(index);
       },
