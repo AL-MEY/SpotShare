@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/core/widgets/app_chip.dart';
 import 'package:spotshare/features/spot/domain/entities/review_query.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
-import 'package:spotshare/features/spot/presentation/widgets/spot_choice_chip.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
 class ReviewFilterChips extends ConsumerWidget {
@@ -30,7 +30,7 @@ class ReviewFilterChips extends ConsumerWidget {
         spacing: theme.spacing.spacingXs,
         children: [
           for (final MapEntry(key: filter, value: label) in labels.entries)
-            SpotChoiceChip(
+            AppChip(
               label: label,
               selected: filter == current,
               onTap: () => ref

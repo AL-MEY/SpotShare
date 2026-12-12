@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/format/distance_label.dart';
+import 'package:spotshare/core/widgets/app_chip.dart';
 import 'package:spotshare/core/widgets/location_picker.dart';
 import 'package:spotshare/features/feed/domain/entities/feed_zone.dart';
 import 'package:spotshare/features/feed/presentation/providers/feed_providers.dart';
-import 'package:spotshare/features/feed/presentation/widgets/feed_media_chip.dart';
 import 'package:spotshare/features/feed/presentation/widgets/feed_zone_sheet.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
@@ -23,7 +22,8 @@ class FeedZoneChip extends ConsumerWidget {
       AroundMe() => (t.feed.zone.aroundMe, Icons.my_location_rounded),
       ChosenPlace() => (t.feed.zone.chosenPlace, Icons.place_rounded),
     };
-    return FeedMediaChip(
+    return AppChip(
+      variant: AppChipVariant.media,
       icon: icon,
       trailingIcon: Icons.tune_rounded,
       tooltip: t.feed.zone.edit,
@@ -31,10 +31,7 @@ class FeedZoneChip extends ConsumerWidget {
         place: place,
         radius: distanceLabel(t, zone.radiusInMeters),
       ),
-      onTap: () {
-        HapticFeedback.selectionClick();
-        showFeedZoneSheet(context, locationPicker: locationPicker);
-      },
+      onTap: () => showFeedZoneSheet(context, locationPicker: locationPicker),
     );
   }
 }
