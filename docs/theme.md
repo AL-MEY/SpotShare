@@ -107,7 +107,7 @@ Sept alias colorent la carte : `mapLand` (terrain), `mapRoad` (rues), `mapRoadMa
 
 ### Thèmes des widgets Material
 
-`_buildTheme` règle aussi les widgets Material utilisés par les composants de `core/widgets/` : boutons pilule de 56 px (`filledButtonTheme`, `outlinedButtonTheme` avec un contour de 1,5 px en `action`, `textButtonTheme`), champs remplis en `surface` aux coins `rM` (`inputDecorationTheme`, contour `border` puis `foreground` au focus), titre d'`AppBar` centré en `h3`. Les composants eux-mêmes sont décrits dans [ui-guidelines.md](ui-guidelines.md#composants-de-base-corewidgets).
+`_buildTheme` règle aussi les widgets Material utilisés par les composants de `core/widgets/` : boutons pilule de 56 px (`filledButtonTheme`, `outlinedButtonTheme` avec un contour de 1,5 px en `action`, `textButtonTheme`), champs remplis en `surface` aux coins `rM` (`inputDecorationTheme`, contour `border` puis `foreground` au focus), titre d'`AppBar` centré en `h3`, segments de 44 px avec le segment choisi en `action` (`segmentedButtonTheme`). Les composants eux-mêmes sont décrits dans [ui-guidelines.md](ui-guidelines.md#composants-de-base-corewidgets).
 
 ### Correspondance avec Material 3
 

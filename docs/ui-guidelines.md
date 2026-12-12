@@ -53,7 +53,7 @@
 
 ## Composants de base (`core/widgets/`)
 
-Leur apparence vient des thèmes Material posés dans `app_theme_impl.dart` (`filledButtonTheme`, `outlinedButtonTheme`, `textButtonTheme`, `inputDecorationTheme`, `appBarTheme`) : un `FilledButton` ou un `TextButton` écrit directement (dialogues) a donc le même style.
+Leur apparence vient des thèmes Material posés dans `app_theme_impl.dart` (`filledButtonTheme`, `outlinedButtonTheme`, `textButtonTheme`, `inputDecorationTheme`, `appBarTheme`, `segmentedButtonTheme`) : un `FilledButton` ou un `TextButton` écrit directement (dialogues) a donc le même style.
 
 - `AppButton` : bouton pilule de 56 px. `variant` : `filled` (action principale, par défaut), `outlined` (action secondaire), `text` (lien discret). `onPressed: null` le désactive ; `isLoading: true` le désactive et affiche un indicateur, à utiliser pour toute soumission branchée sur un `AsyncValue`. Chaque appui déclenche un retour haptique léger (comme `AppIconButton`) : préférer ces composants aux boutons Material bruts.
 - `AppIconButton` : bouton rond de 44 px sur `surface`, pour fermer un écran ou revenir en arrière (`tooltip` obligatoire). `onMedia: true` : variante translucide posée sur une photo. `SpotBackButton` s'en sert.
@@ -62,7 +62,16 @@ Leur apparence vient des thèmes Material posés dans `app_theme_impl.dart` (`fi
 - `StepPageLayout` : écran d'auth ou d'onboarding sans `AppBar` (pose son `StatusBarStyle`) : en-tête `StepPageHeader` (retour en `AppIconButton`, titre centré, action à droite comme « Passer », tout facultatif), `belowHeader` (ex. stepper), `illustration` au-dessus du titre, titre `h1` + sous-titre, contenu défilant, `bottom` épinglé en bas (action principale). `centered: true` centre le titre.
 - `OnboardingStepper(current: …)` : progression Profil → Goûts → Position (`OnboardingStepperStep` : fait, en cours, à venir).
 - `AppTextField` accepte aussi `prefixText` (« @ ») et `inputFormatters`.
-- `AppNavigationBar` : barre de navigation flottante en pilule (`navBar`). Prend une liste d'`AppNavigationDestination` (icône, libellé) : la destination sélectionnée devient une pilule claire avec son libellé, les autres restent des icônes (libellé en tooltip). `isPrimary: true` : action centrale cerclée (ajouter un spot), jamais affichée comme sélectionnée. Chaque destination touchée donne un léger retour haptique (`HapticFeedback.selectionClick`).
+- `AppChip` : pastille de filtre ou de choix de 44 px (`label`, `selected`, `icon` / `trailingIcon`, `tooltip` facultatifs ; `onTap: null` la désactive). `variant` : `surface` (sur un fond de page, par défaut), `floating` (posée sur la carte, avec ombre), `media` (translucide sur une photo, comme le feed). Choisie : fond `action` (ou blanc en `media`).
+- `AppSegmentedControl<T>` : choix exclusif entre quelques options (`segments` : des `ButtonSegment` Material, `selected`, `onChanged`). Style de `segmentedButtonTheme` : segment choisi en `action`.
+- `AppCard` : carte blanche flottante (`surface`, coins `rL`, ombre `float`), le bloc de base de la fiche spot.
+- `FavoriteHeart(favorite: …)` : cœur plein ou vide qui grossit en changeant d'état, partagé par le bouton favori de la fiche et celui du feed.
+- `AppNavigationBar` : barre de navigation flottante en pilule (`navBar`). Prend une liste d'`AppNavigationDestination` (icône, libellé) : la destination sélectionnée devient une pilule claire avec son libellé, les autres restent des icônes (libellé en tooltip). `isPrimary: true` : action centrale cerclée (ajouter un spot), jamais affichée comme sélectionnée. Chaque destination touchée donne un retour haptique (`AppHaptics.selection`).
+
+## Retours haptiques
+
+- Toujours `AppHaptics` (`core/feedback/app_haptics.dart`), jamais `HapticFeedback` directement : une même intention vibre pareil partout. `tap` (bouton touché), `selection` (choix, onglet, page, cible), `success` (publication, enregistrement, j'aime), `error` (formulaire incomplet).
+- Les composants de `core/widgets/` (`AppButton`, `AppIconButton`, `AppChip`, `AppSegmentedControl`, `AppNavigationBar`) et `FeedActionButton` le font déjà : ne pas en rajouter dans leur `onTap` / `onPressed`.
 
 ## Affichage des erreurs
 

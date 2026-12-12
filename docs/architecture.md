@@ -11,6 +11,7 @@ lib/
 ├── core/                      # transverse, sans logique métier de feature
 │   ├── collection/            # listEquals pour l'égalité des entités (Dart pur)
 │   ├── error/                 # Failure, exceptions typées
+│   ├── feedback/              # AppHaptics : intensité des retours haptiques (tap, selection, success, error)
 │   ├── format/                # formats selon la langue (nombre à une décimale, distance « 350 m » / « 1,2 km » / « 2 km »)
 │   ├── geo/                   # geohash, distance à vol d'oiseau, liens Google Maps / Apple Plans (external_map_urls.dart, Dart pur)
 │   ├── layout/                # WindowSize (breakpoints compact / medium / expanded)
@@ -19,7 +20,7 @@ lib/
 │   │                          # videoControllerFactoryProvider (lecteur vidéo), externalUrlLauncherProvider (lien externe)
 │   ├── router/                # go_router + routes, tag Hero et taille de vignette partagés (spot_media_transition.dart)
 │   ├── theme/                 # ThemeData clair/sombre + AppTheme (theme_tailor)
-│   └── widgets/               # widgets génériques réutilisables (AppButton, AppIconButton, AppTextField, AppNavigationBar, ErrorBottomSheet, AuthorAvatar,
+│   └── widgets/               # widgets génériques réutilisables (AppButton, AppIconButton, AppChip, AppSegmentedControl, AppCard, FavoriteHeart, AppTextField, AppNavigationBar, ErrorBottomSheet, AuthorAvatar,
 │                              # openExternalUrl : ouvre un lien externe, SnackBar en cas d'échec…)
 │                              # et spot_category_ui.dart : icône et libellé d'une catégorie (carte, fiche, formulaire)
 ├── i18n/                      # fr.i18n.yaml, en.i18n.yaml + strings*.g.dart (slang)
@@ -321,7 +322,7 @@ presentation/
 - **Réglages** (`Notifier`) : `feedTabProvider`, `feedCategoryProvider`, `feedZoneProvider` (`aroundMe`, `choosePlace`, `setRadius`), `feedMutedProvider` (vrai au départ), `feedActiveIndexProvider` (carte affichée, remise à 0 quand l'onglet, la catégorie ou la zone change), `feedDescriptionExpandedProvider(spotId)` (description dépliée).
 - **Spots** : `forYouSpotsProvider`, `nearbyFeedSpotsProvider` (attend le centre : `nearbyFeedCenterProvider`, lui-même sur `feedUserPositionProvider`), puis `feedSpotsProvider` (selon l'onglet, filtré). `feedSpotIdsProvider` n'en garde que les ids, comparés par valeur : un compteur qui change ne reconstruit pas le `PageView` ; chaque carte lit son spot par `feedSpotProvider(id)`.
 - **Préchargement** : `feedPhotoPreloaderProvider` (par défaut `precacheFeedPhoto`).
-- **Favori** : `feedIsFavoriteProvider(spotId)`, `feedFavoriteControllerProvider` (`SubmitController`, erreur affichée une seule fois par `FeedPager`) et `setFeedFavorite(ref, …)`.
+- **Favori** : mêmes `isFavoriteProvider(spotId)` et `submitFavorite(ref, controller: …)` que la fiche (feature `spot`), avec le contrôleur du feed `feedFavoriteControllerProvider` (`SubmitController`, erreur affichée une seule fois par `FeedPager`) : la fiche, posée sur le feed, garde le sien (`favoriteControllerProvider`) et l'erreur ne s'affiche pas deux fois.
 
 ## Création, édition et suppression de spot
 
