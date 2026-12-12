@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spotshare/core/widgets/app_segmented_control.dart';
 import 'package:spotshare/features/map/domain/entities/place_spots_sort.dart';
 import 'package:spotshare/features/map/presentation/providers/map_providers.dart';
 import 'package:spotshare/i18n/strings.g.dart';
@@ -16,8 +16,7 @@ class PlaceSpotsSortSwitch extends ConsumerWidget {
     return Semantics(
       container: true,
       label: t.sort,
-      child: SegmentedButton<PlaceSpotsSort>(
-        showSelectedIcon: false,
+      child: AppSegmentedControl(
         segments: [
           ButtonSegment(
             value: PlaceSpotsSort.recent,
@@ -30,11 +29,9 @@ class PlaceSpotsSortSwitch extends ConsumerWidget {
             icon: const Icon(Icons.favorite_rounded),
           ),
         ],
-        selected: {sort},
-        onSelectionChanged: (selection) {
-          HapticFeedback.selectionClick();
-          ref.read(placeSpotsSortProvider.notifier).select(selection.single);
-        },
+        selected: sort,
+        onChanged: (value) =>
+            ref.read(placeSpotsSortProvider.notifier).select(value),
       ),
     );
   }

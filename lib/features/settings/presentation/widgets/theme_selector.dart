@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spotshare/core/widgets/app_segmented_control.dart';
 import 'package:spotshare/features/settings/domain/entities/app_preferences.dart';
 import 'package:spotshare/features/settings/presentation/providers/settings_providers.dart';
 import 'package:spotshare/i18n/strings.g.dart';
@@ -13,8 +13,7 @@ class ThemeSelector extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.settings;
     final theme = ref.watch(appPreferencesProvider.select((p) => p.theme));
-    return SegmentedButton<ThemePreference>(
-      showSelectedIcon: false,
+    return AppSegmentedControl(
       segments: [
         ButtonSegment(
           value: ThemePreference.system,
@@ -32,11 +31,9 @@ class ThemeSelector extends ConsumerWidget {
           icon: const Icon(Icons.dark_mode_outlined),
         ),
       ],
-      selected: {theme},
-      onSelectionChanged: (selection) {
-        HapticFeedback.selectionClick();
-        ref.read(appPreferencesProvider.notifier).setTheme(selection.single);
-      },
+      selected: theme,
+      onChanged: (value) =>
+          ref.read(appPreferencesProvider.notifier).setTheme(value),
     );
   }
 }

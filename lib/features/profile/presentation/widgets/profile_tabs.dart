@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spotshare/core/widgets/app_segmented_control.dart';
 import 'package:spotshare/features/profile/domain/entities/profile_tab.dart';
 import 'package:spotshare/features/profile/presentation/providers/profile_providers.dart';
 import 'package:spotshare/i18n/strings.g.dart';
@@ -18,8 +18,7 @@ class ProfileTabs extends ConsumerWidget {
       label: t.label,
       child: SizedBox(
         width: double.infinity,
-        child: SegmentedButton<ProfileTab>(
-          showSelectedIcon: false,
+        child: AppSegmentedControl(
           segments: [
             ButtonSegment(
               value: ProfileTab.spots,
@@ -32,11 +31,9 @@ class ProfileTabs extends ConsumerWidget {
               icon: const Icon(Icons.favorite_rounded),
             ),
           ],
-          selected: {tab},
-          onSelectionChanged: (selection) {
-            HapticFeedback.selectionClick();
-            ref.read(profileTabProvider.notifier).select(selection.single);
-          },
+          selected: tab,
+          onChanged: (value) =>
+              ref.read(profileTabProvider.notifier).select(value),
         ),
       ),
     );

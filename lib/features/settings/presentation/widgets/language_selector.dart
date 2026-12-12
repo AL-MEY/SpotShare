@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spotshare/core/widgets/app_segmented_control.dart';
 import 'package:spotshare/features/settings/domain/entities/app_preferences.dart';
 import 'package:spotshare/features/settings/presentation/providers/settings_providers.dart';
 import 'package:spotshare/i18n/strings.g.dart';
@@ -15,8 +15,7 @@ class LanguageSelector extends ConsumerWidget {
     final language = ref.watch(
       appPreferencesProvider.select((p) => p.language),
     );
-    return SegmentedButton<LanguagePreference>(
-      showSelectedIcon: false,
+    return AppSegmentedControl(
       segments: [
         ButtonSegment(
           value: LanguagePreference.system,
@@ -31,11 +30,9 @@ class LanguageSelector extends ConsumerWidget {
           label: Text(t.languageEnglish),
         ),
       ],
-      selected: {language},
-      onSelectionChanged: (selection) {
-        HapticFeedback.selectionClick();
-        ref.read(appPreferencesProvider.notifier).setLanguage(selection.single);
-      },
+      selected: language,
+      onChanged: (value) =>
+          ref.read(appPreferencesProvider.notifier).setLanguage(value),
     );
   }
 }
