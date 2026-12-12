@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
-import 'package:spotshare/i18n/strings.g.dart';
 
-Future<bool> showConfirmDeleteDialog(
+// Demande de confirmation avant une action qui fait perdre quelque chose (supprimer, abandonner).
+// Vrai si l'utilisateur confirme ; le bouton de confirmation est en rouge.
+Future<bool> showConfirmDialog(
   BuildContext context, {
   required String title,
   required String message,
+  required String cancelLabel,
+  required String confirmLabel,
 }) async {
-  final t = context.t.spot.reviews;
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (dialogContext) => AlertDialog(
@@ -15,15 +17,15 @@ Future<bool> showConfirmDeleteDialog(
       content: Text(message),
       actions: [
         TextButton(
-          onPressed: () => Navigator.of(dialogContext).pop(false),
-          child: Text(t.cancel),
+          onPressed: () => Navigator.pop(dialogContext, false),
+          child: Text(cancelLabel),
         ),
         TextButton(
-          onPressed: () => Navigator.of(dialogContext).pop(true),
+          onPressed: () => Navigator.pop(dialogContext, true),
           style: TextButton.styleFrom(
             foregroundColor: dialogContext.appTheme.colors.error,
           ),
-          child: Text(t.delete),
+          child: Text(confirmLabel),
         ),
       ],
     ),
