@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:spotshare/core/router/app_router.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/core/widgets/app_button.dart';
 import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
 import 'package:spotshare/features/spot/presentation/widgets/review_navigation.dart';
@@ -44,16 +45,16 @@ class ReviewsBottomBar extends ConsumerWidget {
             theme.spacing.spacingM,
           ),
           child: canReview
-              ? FilledButton.icon(
+              ? AppButton(
+                  label: t.write,
+                  icon: Icons.star_rounded,
                   onPressed: () => openReviewComposer(context, spotId),
-                  icon: const Icon(Icons.star_rounded),
-                  label: Text(t.write),
                 )
-              : FilledButton(
+              : AppButton(
+                  label: t.backToSpot,
                   onPressed: () => context.canPop()
                       ? context.pop()
                       : context.go(AppRoutes.spotDetail(spotId)),
-                  child: Text(t.backToSpot),
                 ),
         ),
       ),

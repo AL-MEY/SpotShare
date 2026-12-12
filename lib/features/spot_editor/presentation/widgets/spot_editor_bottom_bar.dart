@@ -52,11 +52,11 @@ class SpotEditorBottomBar extends StatelessWidget {
             Expanded(
               child: step.isLast
                   ? SpotEditorSubmit(isEditing: isEditing, onSubmit: onSubmit)
-                  : FilledButton.icon(
+                  : AppButton(
+                      label: t.next,
+                      icon: Icons.arrow_forward,
+                      iconAtEnd: true,
                       onPressed: onContinue,
-                      icon: const Icon(Icons.arrow_forward),
-                      iconAlignment: IconAlignment.end,
-                      label: Text(t.next),
                     ),
             ),
           ],

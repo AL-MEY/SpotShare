@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/core/widgets/app_button.dart';
 import 'package:spotshare/core/widgets/error_bottom_sheet.dart';
 import 'package:spotshare/features/spot_editor/domain/entities/draft_media.dart';
 import 'package:spotshare/features/spot_editor/presentation/providers/annotation_providers.dart';
@@ -76,11 +77,13 @@ class PhotoAnnotationPage extends ConsumerWidget {
       appBar: AppBar(
         title: Text(t.title),
         actions: [
-          TextButton(
+          AppButton(
+            label: t.done,
+            variant: AppButtonVariant.text,
+            size: AppButtonSize.small,
             onPressed: loaded == null || !hasStrokes || isSaving
                 ? null
                 : () => _save(context, ref, media, loaded),
-            child: Text(t.done),
           ),
         ],
       ),

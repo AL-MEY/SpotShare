@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/core/widgets/app_button.dart';
 import 'package:spotshare/core/widgets/rating_stars.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_review.dart';
 import 'package:spotshare/features/spot/presentation/widgets/review_author_row.dart';
 import 'package:spotshare/features/spot/presentation/widgets/review_body.dart';
 import 'package:spotshare/features/spot/presentation/widgets/review_navigation.dart';
 import 'package:spotshare/features/spot/presentation/widgets/review_replies.dart';
-import 'package:spotshare/features/spot/presentation/widgets/spot_pill_button.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
 class MyReviewTile extends StatelessWidget {
@@ -40,10 +40,10 @@ class MyReviewTile extends StatelessWidget {
               value: review.rating.value.toDouble(),
               size: theme.spacing.spacingS,
             ),
-            trailing: SpotPillButton(
+            trailing: AppButton(
+              size: AppButtonSize.small,
               label: context.t.spot.reviews.edit,
-              variant: SpotPillVariant.muted,
-              small: true,
+              variant: AppButtonVariant.muted,
               onPressed: () => openReviewComposer(context, spotId),
             ),
           ),

@@ -3,10 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:spotshare/core/router/app_router.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/core/widgets/app_button.dart';
 import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
 import 'package:spotshare/features/spot/presentation/widgets/review_navigation.dart';
-import 'package:spotshare/features/spot/presentation/widgets/spot_pill_button.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
 class SpotReviewsCardActions extends ConsumerWidget {
@@ -35,17 +35,20 @@ class SpotReviewsCardActions extends ConsumerWidget {
       children: [
         if (count > 0)
           Expanded(
-            child: SpotPillButton(
+            child: AppButton(
+              variant: AppButtonVariant.outlined,
+              size: AppButtonSize.medium,
               label: t.seeAll(n: count),
               onPressed: () => context.push(AppRoutes.spotReviews(spotId)),
             ),
           ),
         if (canReview)
           Expanded(
-            child: SpotPillButton(
+            child: AppButton(
+              size: AppButtonSize.medium,
               label: myReview.value == null ? t.write : t.editMine,
               icon: myReview.value == null ? Icons.star_rounded : null,
-              variant: SpotPillVariant.muted,
+              variant: AppButtonVariant.muted,
               onPressed: () =>
                   openReviewComposer(context, spotId, openListAfter: true),
             ),

@@ -45,9 +45,11 @@ class TastesPage extends ConsumerWidget {
     final isLoading = ref.watch(tastesControllerProvider).isLoading;
     return StepPageLayout(
       headerTitle: t.header,
-      headerAction: TextButton(
+      headerAction: AppButton(
+        label: t.skip,
+        variant: AppButtonVariant.text,
+        size: AppButtonSize.small,
         onPressed: isLoading ? null : next,
-        child: Text(t.skip),
       ),
       belowHeader: const OnboardingStepper(current: 1),
       title: t.tastes.title,

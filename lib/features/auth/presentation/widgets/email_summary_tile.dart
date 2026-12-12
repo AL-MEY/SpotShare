@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/core/widgets/app_button.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
 // Rappel de l'e-mail saisi à l'étape précédente, avec un lien pour y revenir.
@@ -44,9 +45,11 @@ class EmailSummaryTile extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          TextButton(
+          AppButton(
+            label: context.t.auth.passwordStep.edit,
+            variant: AppButtonVariant.text,
+            size: AppButtonSize.small,
             onPressed: onEdit,
-            child: Text(context.t.auth.passwordStep.edit),
           ),
         ],
       ),
