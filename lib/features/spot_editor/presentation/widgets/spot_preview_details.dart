@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:spotshare/core/format/one_decimal.dart';
+import 'package:spotshare/core/format/distance_label.dart';
 import 'package:spotshare/core/geo/geo_distance.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/core/widgets/spot_category_ui.dart';
@@ -27,9 +27,7 @@ class SpotPreviewDetails extends ConsumerWidget {
       to.latitude,
       to.longitude,
     );
-    return meters < 1000
-        ? t.map.meters(n: (meters / 10).round() * 10)
-        : t.map.kilometers(n: formatOneDecimal(t, meters / 1000));
+    return distanceLabel(t, meters);
   }
 
   @override

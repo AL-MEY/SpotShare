@@ -281,8 +281,6 @@ spot:
     meta: ${category} · ${distance} · ${minutes} min
   place:
     title: Où c’est
-    meters: ${n} m
-    kilometers: ${n} km
     walk: ${n} min à pied
     fromYou: ${distance} de toi
     otherModes: ${bike} min à vélo · ${car} min en voiture

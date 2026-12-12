@@ -1231,12 +1231,6 @@ class Translations$spot$place$fr {
 	/// fr: 'Où c’est'
 	String get title => 'Où c’est';
 
-	/// fr: '${n} m'
-	String meters({required Object n}) => '${n} m';
-
-	/// fr: '${n} km'
-	String kilometers({required Object n}) => '${n} km';
-
 	/// fr: '${n} min à pied'
 	String walk({required Object n}) => '${n} min à pied';
 
@@ -2250,8 +2244,6 @@ extension on Translations {
 			'spot.overview.mediaCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '1 / ${n} photo', other: '1 / ${n} photos', ), 
 			'spot.overview.meta' => ({required Object category, required Object distance, required Object minutes}) => '${category} · ${distance} · ${minutes} min',
 			'spot.place.title' => 'Où c’est',
-			'spot.place.meters' => ({required Object n}) => '${n} m',
-			'spot.place.kilometers' => ({required Object n}) => '${n} km',
 			'spot.place.walk' => ({required Object n}) => '${n} min à pied',
 			'spot.place.fromYou' => ({required Object distance}) => '${distance} de toi',
 			'spot.place.otherModes' => ({required Object bike, required Object car}) => '${bike} min à vélo · ${car} min en voiture',

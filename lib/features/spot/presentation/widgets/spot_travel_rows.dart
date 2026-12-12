@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:spotshare/features/spot/presentation/distance_format.dart';
+import 'package:spotshare/core/format/distance_label.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_distance_providers.dart';
 import 'package:spotshare/features/spot/presentation/travel_estimate.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_place_row.dart';
@@ -22,7 +22,7 @@ class SpotTravelRows extends ConsumerWidget {
         SpotPlaceRow(
           icon: Icons.directions_walk_rounded,
           title: place.walk(n: travelMinutes(distance, TravelMode.walking)),
-          subtitle: place.fromYou(distance: formatDistance(t, distance)),
+          subtitle: place.fromYou(distance: distanceLabel(t, distance)),
         ),
         SpotPlaceRow(
           icon: Icons.directions_bike_rounded,

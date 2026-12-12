@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spotshare/core/format/distance_label.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/core/widgets/spot_category_ui.dart';
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
-import 'package:spotshare/features/spot/presentation/distance_format.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_distance_providers.dart';
 import 'package:spotshare/features/spot/presentation/travel_estimate.dart';
 import 'package:spotshare/i18n/strings.g.dart';
@@ -23,7 +23,7 @@ class SpotOverviewMeta extends ConsumerWidget {
         ? category
         : t.spot.overview.meta(
             category: category,
-            distance: formatDistance(t, distance),
+            distance: distanceLabel(t, distance),
             minutes: travelMinutes(distance, TravelMode.walking),
           );
     // Pas de limite de lignes : rien n'est coupé, la ligne passe à la suivante.
