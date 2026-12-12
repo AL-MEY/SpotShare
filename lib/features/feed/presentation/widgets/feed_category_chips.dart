@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/core/widgets/app_chip.dart';
 import 'package:spotshare/core/widgets/spot_category_ui.dart';
 import 'package:spotshare/features/feed/presentation/providers/feed_providers.dart';
-import 'package:spotshare/features/feed/presentation/widgets/feed_media_chip.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_category.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
@@ -19,7 +18,7 @@ class FeedCategoryChips extends ConsumerWidget {
     final selected = ref.watch(feedCategoryProvider);
     final categories = <SpotCategory?>[null, ...SpotCategory.values];
     return SizedBox(
-      height: FeedMediaChip.height,
+      height: AppChip.height,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: EdgeInsets.symmetric(horizontal: spacing.spacingL),
@@ -27,14 +26,13 @@ class FeedCategoryChips extends ConsumerWidget {
         separatorBuilder: (_, _) => SizedBox(width: spacing.spacingXs),
         itemBuilder: (context, index) {
           final category = categories[index];
-          return FeedMediaChip(
+          return AppChip(
+            variant: AppChipVariant.media,
             label: category?.label(t) ?? t.map.all,
             icon: category?.icon,
             selected: category == selected,
-            onTap: () {
-              HapticFeedback.selectionClick();
-              ref.read(feedCategoryProvider.notifier).select(category);
-            },
+            onTap: () =>
+                ref.read(feedCategoryProvider.notifier).select(category),
           );
         },
       ),
