@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/error/failure.dart';
+import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/network/connectivity_provider.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/core/widgets/error_bottom_sheet.dart';
+import 'package:spotshare/core/widgets/favorite_heart.dart';
 import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
 import 'package:spotshare/i18n/strings.g.dart';
@@ -15,19 +16,6 @@ class FavoriteButton extends ConsumerWidget {
   static const size = 56.0;
 
   final String spotId;
-
-  void _toggle(WidgetRef ref, String userId, bool favorite) {
-    HapticFeedback.lightImpact();
-    ref
-        .read(favoriteControllerProvider.notifier)
-        .submit(
-          () => ref.read(setFavoriteProvider)(
-            spotId: spotId,
-            userId: userId,
-            favorite: !favorite,
-          ),
-        );
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -47,7 +35,17 @@ class FavoriteButton extends ConsumerWidget {
     return IconButton(
       tooltip: favorite ? t.remove : t.add,
       isSelected: favorite,
-      onPressed: enabled ? () => _toggle(ref, userId, favorite) : null,
+      onPressed: enabled
+          ? () {
+              AppHaptics.tap();
+              submitFavorite(
+                ref,
+                controller: favoriteControllerProvider,
+                spotId: spotId,
+                favorite: !favorite,
+              );
+            }
+          : null,
       style: IconButton.styleFrom(
         fixedSize: const Size.square(size),
         backgroundColor: colors.surface,
@@ -56,17 +54,10 @@ class FavoriteButton extends ConsumerWidget {
         shadowColor: colors.scrim,
         elevation: theme.spacing.spacing2xs,
       ),
-      icon: AnimatedSwitcher(
-        duration: Durations.medium2,
-        switchInCurve: Curves.easeOutBack,
-        transitionBuilder: (child, animation) =>
-            ScaleTransition(scale: animation, child: child),
-        child: Icon(
-          favorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-          key: ValueKey(favorite),
-          size: theme.spacing.spacingXl,
-          color: favorite ? colors.favorite : colors.foreground,
-        ),
+      icon: FavoriteHeart(
+        favorite: favorite,
+        size: theme.spacing.spacingXl,
+        color: favorite ? colors.favorite : colors.foreground,
       ),
     );
   }

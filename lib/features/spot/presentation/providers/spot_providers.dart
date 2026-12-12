@@ -216,6 +216,27 @@ final favoriteControllerProvider =
       SubmitController.new,
     );
 
+// Ajoute ou retire un favori. [controller] reçoit chargement et erreur : chaque écran passe le sien
+// pour afficher l'erreur une seule fois, même quand la fiche est posée sur le feed.
+void submitFavorite(
+  WidgetRef ref, {
+  required AsyncNotifierProvider<SubmitController, void> controller,
+  required String spotId,
+  required bool favorite,
+}) {
+  final userId = ref.read(currentUserIdProvider);
+  if (userId == null) return;
+  ref
+      .read(controller.notifier)
+      .submit(
+        () => ref.read(setFavoriteProvider)(
+          spotId: spotId,
+          userId: userId,
+          favorite: favorite,
+        ),
+      );
+}
+
 final deleteReviewControllerProvider =
     AsyncNotifierProvider.autoDispose<SubmitController, void>(
       SubmitController.new,
