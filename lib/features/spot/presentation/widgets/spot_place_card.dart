@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/geo/external_map_urls.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/core/widgets/app_card.dart';
 import 'package:spotshare/core/widgets/open_external_url.dart';
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_address_row.dart';
-import 'package:spotshare/features/spot/presentation/widgets/spot_card.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_pill_button.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_travel_rows.dart';
 import 'package:spotshare/i18n/strings.g.dart';
@@ -20,7 +20,7 @@ class SpotPlaceCard extends ConsumerWidget {
     final theme = context.appTheme;
     final t = context.t.spot.place;
     final padding = EdgeInsets.symmetric(horizontal: theme.spacing.spacingXs);
-    return SpotCard(
+    return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: theme.spacing.spacingS,

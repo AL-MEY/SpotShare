@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 
-class SpotCard extends StatelessWidget {
-  const SpotCard({super.key, required this.child});
+// Carte blanche flottante (surface, coins rL, ombre) : les blocs de la fiche spot.
+class AppCard extends StatelessWidget {
+  const AppCard({super.key, required this.child});
 
   final Widget child;
 

@@ -3,7 +3,7 @@ import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/core/error/failure_message.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/core/widgets/app_button.dart';
-import 'package:spotshare/features/spot/presentation/widgets/spot_card.dart';
+import 'package:spotshare/core/widgets/app_card.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_cards_carousel.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
@@ -26,7 +26,7 @@ class SpotLoadError extends StatelessWidget {
         constraints: const BoxConstraints(
           maxWidth: SpotCardsCarousel.cardWidth,
         ),
-        child: SpotCard(
+        child: AppCard(
           child: Padding(
             padding: EdgeInsets.all(theme.spacing.spacingM),
             child: Column(

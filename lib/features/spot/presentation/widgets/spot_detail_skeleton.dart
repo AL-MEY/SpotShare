@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
-import 'package:spotshare/features/spot/presentation/widgets/spot_card.dart';
+import 'package:spotshare/core/widgets/app_card.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_cards_carousel.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_cover_photo.dart';
 
@@ -28,7 +28,7 @@ class SpotDetailSkeleton extends StatelessWidget {
             maxWidth: SpotCardsCarousel.cardWidth,
             maxHeight: SpotCardsCarousel.cardHeight,
           ),
-          child: SpotCard(
+          child: AppCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: spacing.spacingS,
