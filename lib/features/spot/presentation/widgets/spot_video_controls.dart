@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/core/widgets/app_icon_button.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 import 'package:video_player/video_player.dart';
 
@@ -45,19 +46,14 @@ class SpotVideoControls extends StatelessWidget {
                     ),
                   ),
                 ),
-                IconButton(
+                AppIconButton(
+                  onMedia: true,
+                  icon: value.volume == 0 ? Icons.volume_off : Icons.volume_up,
                   tooltip: value.volume == 0
                       ? t.spot.media.unmute
                       : t.spot.media.mute,
                   onPressed: () =>
                       controller.setVolume(value.volume == 0 ? 1 : 0),
-                  style: IconButton.styleFrom(
-                    backgroundColor: colors.mediaButton,
-                  ),
-                  icon: Icon(
-                    value.volume == 0 ? Icons.volume_off : Icons.volume_up,
-                    color: colors.onMedia,
-                  ),
                 ),
               ],
             ),

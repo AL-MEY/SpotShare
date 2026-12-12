@@ -8,6 +8,8 @@ class ReviewDto {
     required this.createdAt,
     required this.updatedAt,
     required this.replyCount,
+    this.highlights = const [],
+    this.photoUrls = const [],
   });
 
   factory ReviewDto.fromFirestore(
@@ -23,6 +25,11 @@ class ReviewDto {
       createdAt: (data['createdAt'] as Timestamp?)?.toDate() ?? now,
       updatedAt: (data['updatedAt'] as Timestamp?)?.toDate() ?? now,
       replyCount: data['replyCount'] as int? ?? 0,
+      highlights: _list(data['highlights']).whereType<String>().toList(),
+      photoUrls: [
+        for (final photo in _list(data['photos']))
+          if (photo is Map && photo['url'] is String) photo['url'] as String,
+      ],
     );
   }
 
@@ -32,4 +39,22 @@ class ReviewDto {
   final DateTime createdAt;
   final DateTime updatedAt;
   final int replyCount;
+  final List<String> highlights;
+  final List<String> photoUrls;
+
+  static Map<String, Object> content({
+    required int rating,
+    required String text,
+    required List<String> highlights,
+    required List<String> photoUrls,
+  }) => {
+    'rating': rating,
+    'text': text,
+    'highlights': highlights,
+    'photos': [
+      for (final url in photoUrls) {'url': url},
+    ],
+  };
 }
+
+List<Object?> _list(Object? value) => value is List ? value : const [];

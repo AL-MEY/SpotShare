@@ -5,21 +5,34 @@ import 'package:spotshare/features/map/presentation/providers/map_providers.dart
 import 'package:spotshare/features/spot/domain/entities/geo_position.dart';
 
 class MapLibreCamera implements MapCamera {
-  const MapLibreCamera(this._controller, {this.padding = EdgeInsets.zero});
+  const MapLibreCamera(
+    this._controller, {
+    this.padding = EdgeInsets.zero,
+    this.viewportHeight,
+  });
 
   static const tiltedPitch = 50.0;
   static const tiltedBearing = -20.0;
 
+  static const topFraming = 0.22;
+
   final MapController _controller;
+
   final EdgeInsets padding;
 
+  final double? viewportHeight;
+
   @override
-  void moveTo(GeoPosition target, {double? zoom}) {
+  void moveTo(
+    GeoPosition target, {
+    double? zoom,
+    MapFraming framing = MapFraming.visibleArea,
+  }) {
     _controller.animateCamera(
       CameraUpdate.position(
         center: Geographic(lon: target.longitude, lat: target.latitude),
         zoom: zoom,
-        padding: padding,
+        padding: _paddingFor(framing),
       ),
     );
   }
@@ -34,6 +47,12 @@ class MapLibreCamera implements MapCamera {
         padding: padding,
       ),
     );
+  }
+
+  EdgeInsets _paddingFor(MapFraming framing) {
+    final height = viewportHeight;
+    if (framing == MapFraming.visibleArea || height == null) return padding;
+    return EdgeInsets.only(bottom: height * (1 - 2 * topFraming));
   }
 
   // Bâtiments extrudés en 3D, simples empreintes en 2D. À rappeler après chaque chargement de style.

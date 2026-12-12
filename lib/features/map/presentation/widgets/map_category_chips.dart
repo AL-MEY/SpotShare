@@ -1,16 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/core/widgets/app_chip.dart';
 import 'package:spotshare/core/widgets/spot_category_ui.dart';
 import 'package:spotshare/features/map/presentation/providers/map_providers.dart';
-import 'package:spotshare/features/map/presentation/widgets/map_filter_chip.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_category.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
 class MapCategoryChips extends ConsumerWidget {
   const MapCategoryChips({super.key});
-
-  static const _height = 52.0;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -20,18 +18,17 @@ class MapCategoryChips extends ConsumerWidget {
     final filter = ref.read(mapCategoryFilterProvider.notifier);
     final categories = <SpotCategory?>[null, ...SpotCategory.values];
     return SizedBox(
-      height: _height,
+      height: AppChip.height,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.symmetric(
-          horizontal: theme.spacing.spacingM,
-          vertical: theme.spacing.spacing2xs,
-        ),
+        clipBehavior: Clip.none,
+        padding: EdgeInsets.symmetric(horizontal: theme.spacing.spacingL),
         itemCount: categories.length,
         separatorBuilder: (_, _) => SizedBox(width: theme.spacing.spacingXs),
         itemBuilder: (context, index) {
           final category = categories[index];
-          return MapFilterChip(
+          return AppChip(
+            variant: AppChipVariant.floating,
             label: category?.label(t) ?? t.map.all,
             selected: category == selected,
             onTap: () => filter.select(category),

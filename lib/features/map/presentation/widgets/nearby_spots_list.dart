@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/core/error/failure_message.dart';
-import 'package:spotshare/core/geo/geo_distance.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/core/widgets/app_button.dart';
+import 'package:spotshare/core/widgets/app_message.dart';
 import 'package:spotshare/features/map/presentation/providers/map_providers.dart';
-import 'package:spotshare/features/map/presentation/widgets/map_message.dart';
-import 'package:spotshare/features/map/presentation/widgets/nearby_spot_tile.dart';
+import 'package:spotshare/features/map/presentation/widgets/spot_card.dart';
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
@@ -17,8 +17,6 @@ class NearbySpotsList extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t;
     final theme = context.appTheme;
-    // Distances depuis la position réelle ; sans elle, pas de distance affichée.
-    final position = ref.watch(userPositionProvider).value;
     final selectedId = ref.watch(selectedSpotIdProvider);
     final hasHiddenSpots = ref.watch(
       nearbySpotsProvider.select((s) => s.value?.isNotEmpty ?? false),
@@ -36,23 +34,29 @@ class NearbySpotsList extends ConsumerWidget {
           error: (error, _) {
             final failure = asFailure(error);
             return SliverToBoxAdapter(
-              child: MapMessage(
+              child: AppMessage(
                 icon: Icons.error_outline,
                 title: failure.title(t),
                 message: failure.message(t),
-                actionLabel: t.errors.retry,
-                onAction: () => ref.invalidate(nearbySpotsProvider),
+                actions: [
+                  AppButton(
+                    label: t.errors.retry,
+                    variant: AppButtonVariant.text,
+                    onPressed: () => ref.invalidate(nearbySpotsProvider),
+                  ),
+                ],
               ),
             );
           },
           data: (spots) {
             if (spots.isEmpty) {
-              if (!hasHiddenSpots) return const SliverToBoxAdapter();
               return SliverToBoxAdapter(
-                child: MapMessage(
-                  icon: Icons.search_off,
-                  message: t.map.noMatch,
-                ),
+                child: hasHiddenSpots
+                    ? AppMessage(icon: Icons.search_off, message: t.map.noMatch)
+                    : AppMessage(
+                        icon: Icons.place_outlined,
+                        message: t.map.empty,
+                      ),
               );
             }
             final ordered = _selectedFirst(spots, selectedId);
@@ -61,22 +65,10 @@ class NearbySpotsList extends ConsumerWidget {
               sliver: SliverList.separated(
                 itemCount: ordered.length,
                 separatorBuilder: (_, _) =>
-                    SizedBox(height: theme.spacing.spacingXs),
+                    SizedBox(height: theme.spacing.spacingS),
                 itemBuilder: (context, index) {
                   final spot = ordered[index];
-                  return NearbySpotTile(
-                    key: ValueKey(spot.id),
-                    spot: spot,
-                    selected: spot.id == selectedId,
-                    distanceInMeters: position == null
-                        ? null
-                        : distanceInMeters(
-                            position.latitude,
-                            position.longitude,
-                            spot.location.latitude,
-                            spot.location.longitude,
-                          ),
-                  );
+                  return SpotCard(key: ValueKey(spot.id), spot: spot);
                 },
               ),
             );

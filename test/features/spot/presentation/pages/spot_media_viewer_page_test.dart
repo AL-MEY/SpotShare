@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotshare/core/error/failure.dart';
+import 'package:spotshare/core/providers/video_player_provider.dart';
 import 'package:spotshare/core/router/app_router.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_media.dart';
 import 'package:spotshare/features/spot/presentation/pages/spot_detail_page.dart';
 import 'package:spotshare/features/spot/presentation/pages/spot_media_viewer_page.dart';
+import 'package:spotshare/features/spot/presentation/pages/spot_reviews_page.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_video_player.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_video_poster.dart';
@@ -24,6 +26,7 @@ void main() {
     int index, {
     Failure? failure,
     List<SpotMedia>? media,
+    FakeReviewRepository? reviews,
   }) async {
     final spots = FakeSpotRepository(
       spot: buildSpot(
@@ -44,7 +47,9 @@ void main() {
       spots: spots,
       auth: FakeAuthRepository(FakeAuthRepository.user),
       overrides: [
-        reviewRepositoryProvider.overrideWithValue(FakeReviewRepository()),
+        reviewRepositoryProvider.overrideWithValue(
+          reviews ?? FakeReviewRepository(),
+        ),
         spotAuthorRepositoryProvider.overrideWithValue(authors),
       ],
     );
@@ -56,14 +61,60 @@ void main() {
   testWidgets('un index hors bornes ouvre le dernier média', (tester) async {
     await pumpViewer(tester, 99);
 
-    expect(find.text('2 sur 2'), findsOneWidget);
+    expect(find.text('2 / 2'), findsOneWidget);
     expect(find.byType(ZoomablePhoto), findsOneWidget);
   });
 
   testWidgets('un index valide ouvre le média demandé', (tester) async {
     await pumpViewer(tester, 0);
 
-    expect(find.text('1 sur 2'), findsOneWidget);
+    expect(find.text('1 / 2'), findsOneWidget);
+  });
+
+  testWidgets('une miniature saute directement à sa photo', (tester) async {
+    await pumpViewer(tester, 0);
+
+    await tester.tap(
+      find.byWidgetPredicate(
+        (w) => w is Semantics && w.properties.label == 'Photo 2',
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('2 / 2'), findsOneWidget);
+  });
+
+  testWidgets('une photo du spot est attribuée à son auteur', (tester) async {
+    await pumpViewer(tester, 0);
+
+    expect(find.text('Photo de Camille'), findsOneWidget);
+    expect(find.text('Photo du spot'), findsOneWidget);
+    expect(find.text('Voir l’avis'), findsNothing);
+  });
+
+  testWidgets('les photos des avis suivent celles du spot', (tester) async {
+    final reviews = FakeReviewRepository([
+      buildReview(authorId: 'a', photos: const ['https://example.com/r.jpg']),
+    ]);
+    await pumpViewer(tester, 2, reviews: reviews);
+
+    expect(find.text('3 / 3'), findsOneWidget);
+    expect(find.textContaining('Dans son avis'), findsOneWidget);
+    await tester.tap(find.text('Voir l’avis'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SpotReviewsPage), findsOneWidget);
+    expect(find.byType(SpotMediaViewerPage), findsNothing);
+  });
+
+  testWidgets('un glissement vers le bas ferme la visionneuse', (tester) async {
+    await pumpViewer(tester, 0);
+
+    await tester.fling(find.byType(PageView), const Offset(0, 400), 1500);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SpotMediaViewerPage), findsNothing);
+    expect(find.byType(SpotDetailPage), findsOneWidget);
   });
 
   testWidgets('sur iOS, le plein écran apparaît en fondu, sans glissement', (
@@ -95,7 +146,7 @@ void main() {
     await tester.fling(find.byType(PageView), const Offset(-500, 0), 1000);
     await tester.pumpAndSettle();
 
-    expect(find.text('1 sur 2'), findsOneWidget);
+    expect(find.text('1 / 2'), findsOneWidget);
   });
 
   testWidgets('le défilement revient quand la photo est dézoomée', (
@@ -113,7 +164,7 @@ void main() {
     await tester.fling(find.byType(PageView), const Offset(-500, 0), 1000);
     await tester.pumpAndSettle();
 
-    expect(find.text('2 sur 2'), findsOneWidget);
+    expect(find.text('2 / 2'), findsOneWidget);
   });
 
   testWidgets('affiche l’erreur quand le spot est introuvable', (tester) async {

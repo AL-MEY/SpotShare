@@ -23,7 +23,7 @@
 - Breakpoints centralisés dans `core/layout/breakpoints.dart` : `WindowSize.fromWidth(constraints.maxWidth)` (largeur disponible via `LayoutBuilder`), jamais de seuil en dur dans une page.
   - `compact` : largeur < 600 (téléphone)
   - `medium` : 600 ≤ largeur < 840
-  - `expanded` : largeur ≥ 840 (tablette), mise en page en deux colonnes (ex. fiche spot : galerie à gauche, infos à droite)
+  - `expanded` : largeur ≥ 840 (tablette), plus de contenu côte à côte (ex. fiche spot : les trois cartes Aperçu / Lieu / Avis en ligne au lieu du carrousel)
 - Tester au moins un écran clé en largeur tablette.
 
 ## Animations et fluidité
@@ -37,6 +37,7 @@
 - `CachedNetworkImage` pour toute image distante, avec `memCacheWidth`/`memCacheHeight` adaptés à la taille affichée et un placeholder.
 - Image d'arrivée d'un `Hero` (fiche, plein écran) : `SpotPreviewImage`, sans fondu, qui affiche d'abord la version déjà décodée par l'écran précédent (même URL et même largeur de décodage, ex. `spotListThumbnailSize`) puis la remplace par la version nette.
 - Plein écran d'un média : route en fondu (`CustomTransitionPage`), pour que seul le `Hero` bouge ; une vidéo vole sous forme d'affiche (`SpotVideoPoster`, cadrée comme le lecteur).
+- Fiche spot, liste des avis et formulaire d'avis : routes transparentes posées sur la carte (`opaque: false`, `Scaffold` au fond transparent) ; la carte reste visible et on ne quitte jamais le contexte du spot. Plein écran d'un média : fond noir dans les deux thèmes.
 
 ## Localisation FR / EN
 
@@ -52,21 +53,31 @@
 
 ## Composants de base (`core/widgets/`)
 
-Leur apparence vient des thèmes Material posés dans `app_theme_impl.dart` (`filledButtonTheme`, `outlinedButtonTheme`, `textButtonTheme`, `inputDecorationTheme`, `appBarTheme`) : un `FilledButton` ou un `TextButton` écrit directement (dialogues) a donc le même style.
+Leur apparence vient des thèmes Material posés dans `app_theme_impl.dart` (`filledButtonTheme`, `outlinedButtonTheme`, `textButtonTheme`, `inputDecorationTheme`, `appBarTheme`, `segmentedButtonTheme`) : un `FilledButton` ou un `TextButton` écrit directement (dialogues) a donc le même style.
 
-- `AppButton` : bouton pilule de 56 px. `variant` : `filled` (action principale, par défaut), `outlined` (action secondaire), `text` (lien discret). `onPressed: null` le désactive ; `isLoading: true` le désactive et affiche un indicateur, à utiliser pour toute soumission branchée sur un `AsyncValue`. Chaque appui déclenche un retour haptique léger (comme `AppIconButton`) : préférer ces composants aux boutons Material bruts.
-- `AppIconButton` : bouton rond de 44 px sur `surface`, pour fermer un écran ou revenir en arrière (`tooltip` obligatoire). `onMedia: true` : variante translucide posée sur une photo. `SpotBackButton` s'en sert.
+- `AppButton` : bouton pilule. `variant` : `filled` (action principale, par défaut), `outlined` (action secondaire), `text` (lien discret), `danger` (lien rouge : supprimer), `muted` (pilule grise), `onMedia` (pilule translucide sur une photo). `size` : `large` (56 px, par défaut), `medium` (48 px, dans une carte), `small` (32 px à l'écran, zone tactile de 48 px, à côté d'un texte). `icon` ajoute une icône avant le libellé, après avec `iconAtEnd: true`. `onPressed: null` le désactive ; `isLoading: true` le désactive et affiche un indicateur, à utiliser pour toute soumission branchée sur un `AsyncValue`. Chaque appui déclenche un retour haptique léger (comme `AppIconButton`) : préférer ces composants aux boutons Material bruts (seuls les dialogues, `PhotoSourceButton` et `MyPositionButton` en gardent un).
+- `AppIconButton` : bouton rond de 44 px sur `surface` (`size` pour un autre diamètre, ex. 48 sur la carte), pour fermer un écran ou revenir en arrière (`tooltip` obligatoire). `onMedia: true` : variante translucide posée sur une photo. `SpotBackButton` s'en sert.
 - `AppTextField` : `TextFormField` avec son libellé au-dessus (`label`), `hint`, `leadingIcon` (icône à gauche du texte), `suffix`, compteur via `maxLength`. Bordure fine au repos, plus épaisse en `foreground` au focus, `error` en erreur.
 - `StatusBarStyle` : couleur des icônes de la barre d'état. Chaque page **sans** `AppBar` s'enveloppe dans `StatusBarStyle.forBackground(couleurDuFond, child: Scaffold(…))` (icônes claires sur fond sombre, foncées sur fond clair), ou `StatusBarStyle.light` sur une photo. Une `AppBar` pose son propre style et l'emporte : le style par défaut vient de `appBarTheme.systemOverlayStyle` (d'après `background`), une `AppBar` posée sur une photo passe `systemOverlayStyle: SystemUiOverlayStyle.light`.
 - `StepPageLayout` : écran d'auth ou d'onboarding sans `AppBar` (pose son `StatusBarStyle`) : en-tête `StepPageHeader` (retour en `AppIconButton`, titre centré, action à droite comme « Passer », tout facultatif), `belowHeader` (ex. stepper), `illustration` au-dessus du titre, titre `h1` + sous-titre, contenu défilant, `bottom` épinglé en bas (action principale). `centered: true` centre le titre.
 - `OnboardingStepper(current: …)` : progression Profil → Goûts → Position (`OnboardingStepperStep` : fait, en cours, à venir).
 - `AppTextField` accepte aussi `prefixText` (« @ ») et `inputFormatters`.
-- `AppNavigationBar` : barre de navigation flottante en pilule (`navBar`). Prend une liste d'`AppNavigationDestination` (icône, libellé) : la destination sélectionnée devient une pilule claire avec son libellé, les autres restent des icônes (libellé en tooltip). `isPrimary: true` : action centrale cerclée (ajouter un spot), jamais affichée comme sélectionnée.
+- `AppChip` : pastille de filtre ou de choix de 44 px (`label`, `selected`, `icon` / `trailingIcon`, `tooltip` facultatifs ; `onTap: null` la désactive). `variant` : `surface` (sur un fond de page, par défaut), `floating` (posée sur la carte, avec ombre), `media` (translucide sur une photo, comme le feed). Choisie : fond `action` (ou blanc en `media`).
+- `AppSegmentedControl<T>` : choix exclusif entre quelques options (`segments` : des `ButtonSegment` Material, `selected`, `onChanged`). Style de `segmentedButtonTheme` : segment choisi en `action`.
+- `AppCard` : carte blanche flottante (`surface`, coins `rL`, ombre `float`), le bloc de base de la fiche spot.
+- `FavoriteHeart(favorite: …)` : cœur plein ou vide qui grossit en changeant d'état, partagé par le bouton favori de la fiche et celui du feed.
+- `AppNavigationBar` : barre de navigation flottante en pilule (`navBar`). Prend une liste d'`AppNavigationDestination` (icône, libellé) : la destination sélectionnée devient une pilule claire avec son libellé, les autres restent des icônes (libellé en tooltip). `isPrimary: true` : action centrale cerclée (ajouter un spot), jamais affichée comme sélectionnée. Chaque destination touchée donne un retour haptique (`AppHaptics.selection`).
+
+## Retours haptiques
+
+- Toujours `AppHaptics` (`core/feedback/app_haptics.dart`), jamais `HapticFeedback` directement : une même intention vibre pareil partout. `tap` (bouton touché), `selection` (choix, onglet, page, cible), `success` (publication, enregistrement, j'aime), `error` (formulaire incomplet).
+- Les composants de `core/widgets/` (`AppButton`, `AppIconButton`, `AppChip`, `AppSegmentedControl`, `AppNavigationBar`) et `FeedActionButton` le font déjà : ne pas en rajouter dans leur `onTap` / `onPressed`.
 
 ## Affichage des erreurs
 
 - Erreur suite à une action (soumission, favori, suppression…) : `showErrorBottomSheet(context, failure, onRetry: …)` (`core/widgets/error_bottom_sheet.dart`), déclenchée depuis un `ref.listen`. Icône, titre et message dépendent du type de `Failure`.
-- Erreur de chargement d'un écran : état d'erreur affiché dans la page (branche `error` du `.when`), avec `failure.title(t)` / `failure.message(t)`.
+- Erreur de chargement d'un écran : état d'erreur affiché dans la page (branche `error` du `.when`), avec `failure.title(t)` / `failure.message(t)`, toujours par `AppMessage(icon:, title:, message:, actions: [...])` (`core/widgets/app_message.dart`) ; même composant pour un état vide. `onMedia: true` sur le fond noir du feed.
+- Confirmation avant une action qui fait perdre quelque chose (supprimer, quitter sans enregistrer) : `showConfirmDialog(context, title:, message:, cancelLabel:, confirmLabel:)` (`core/widgets/confirm_dialog.dart`), vrai si l'utilisateur confirme ; bouton de confirmation en rouge.
 - Jamais de `e.toString()` ni de message Firebase affiché à l'utilisateur.
 
 ## Accessibilité

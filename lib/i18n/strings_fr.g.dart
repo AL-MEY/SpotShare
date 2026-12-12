@@ -47,9 +47,11 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$forgotPassword$fr forgotPassword = Translations$forgotPassword$fr.internal(_root);
 	late final Translations$onboarding$fr onboarding = Translations$onboarding$fr.internal(_root);
 	late final Translations$profile$fr profile = Translations$profile$fr.internal(_root);
+	late final Translations$settings$fr settings = Translations$settings$fr.internal(_root);
 	late final Translations$common$fr common = Translations$common$fr.internal(_root);
 	late final Translations$errors$fr errors = Translations$errors$fr.internal(_root);
 	late final Translations$map$fr map = Translations$map$fr.internal(_root);
+	late final Translations$feed$fr feed = Translations$feed$fr.internal(_root);
 	late final Translations$spot$fr spot = Translations$spot$fr.internal(_root);
 	late final Translations$spotEditor$fr spotEditor = Translations$spotEditor$fr.internal(_root);
 }
@@ -240,6 +242,73 @@ class Translations$profile$fr {
 
 	/// fr: 'Se déconnecter'
 	String get signOut => 'Se déconnecter';
+
+	/// fr: 'Profil'
+	String get title => 'Profil';
+
+	/// fr: 'Modifier le profil'
+	String get edit => 'Modifier le profil';
+
+	/// fr: 'Enregistrer'
+	String get save => 'Enregistrer';
+
+	/// fr: 'Profil enregistré'
+	String get saved => 'Profil enregistré';
+
+	/// fr: 'Réglages'
+	String get settings => 'Réglages';
+
+	/// fr: 'Retour'
+	String get back => 'Retour';
+
+	late final Translations$profile$stats$fr stats = Translations$profile$stats$fr.internal(_root);
+	late final Translations$profile$tabs$fr tabs = Translations$profile$tabs$fr.internal(_root);
+	late final Translations$profile$empty$fr empty = Translations$profile$empty$fr.internal(_root);
+
+	/// fr: 'Impossible de charger les spots.'
+	String get spotsError => 'Impossible de charger les spots.';
+
+	/// fr: 'Spot indisponible'
+	String get unavailableSpot => 'Spot indisponible';
+}
+
+// Path: settings
+class Translations$settings$fr {
+	Translations$settings$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Réglages'
+	String get title => 'Réglages';
+
+	/// fr: 'Thème'
+	String get theme => 'Thème';
+
+	/// fr: 'Système'
+	String get themeSystem => 'Système';
+
+	/// fr: 'Clair'
+	String get themeLight => 'Clair';
+
+	/// fr: 'Sombre'
+	String get themeDark => 'Sombre';
+
+	/// fr: 'Langue'
+	String get language => 'Langue';
+
+	/// fr: 'Système'
+	String get languageSystem => 'Système';
+
+	/// fr: 'Français'
+	String get languageFrench => 'Français';
+
+	/// fr: 'English'
+	String get languageEnglish => 'English';
+
+	/// fr: 'Compte'
+	String get account => 'Compte';
 }
 
 // Path: common
@@ -321,8 +390,11 @@ class Translations$map$fr {
 	/// fr: 'Passer en vue 3D'
 	String get switchTo3d => 'Passer en vue 3D';
 
-	/// fr: 'Mon profil'
-	String get profile => 'Mon profil';
+	/// fr: 'Profil'
+	String get profile => 'Profil';
+
+	/// fr: 'Flux'
+	String get feed => 'Flux';
 
 	/// fr: '(zero) {Aucun spot autour de toi} (one) {${n} spot autour de toi} (other) {${n} spots autour de toi}'
 	String nearbyCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
@@ -347,6 +419,8 @@ class Translations$map$fr {
 		other: '${n} spots regroupés',
 	);
 
+	late final Translations$map$place$fr place = Translations$map$place$fr.internal(_root);
+
 	/// fr: '${n} m'
 	String meters({required Object n}) => '${n} m';
 
@@ -356,11 +430,43 @@ class Translations$map$fr {
 	/// fr: 'Carte centrée sur Paris en attendant ta position.'
 	String get defaultCenter => 'Carte centrée sur Paris en attendant ta position.';
 
-	/// fr: 'Voir la liste'
-	String get expandList => 'Voir la liste';
+	/// fr: 'Aucun spot par ici pour l’instant. Ajoute le premier !'
+	String get empty => 'Aucun spot par ici pour l’instant. Ajoute le premier !';
 
-	/// fr: 'Réduire la liste'
-	String get collapseList => 'Réduire la liste';
+	/// fr: 'Pas encore d’avis'
+	String get noReviews => 'Pas encore d’avis';
+
+	/// fr: '(one) {${n} avis} (other) {${n} avis}'
+	String reviewCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} avis',
+		other: '${n} avis',
+	);
+}
+
+// Path: feed
+class Translations$feed$fr {
+	Translations$feed$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Flux'
+	String get title => 'Flux';
+
+	late final Translations$feed$tabs$fr tabs = Translations$feed$tabs$fr.internal(_root);
+	late final Translations$feed$zone$fr zone = Translations$feed$zone$fr.internal(_root);
+	late final Translations$feed$actions$fr actions = Translations$feed$actions$fr.internal(_root);
+	late final Translations$feed$video$fr video = Translations$feed$video$fr.internal(_root);
+	late final Translations$feed$media$fr media = Translations$feed$media$fr.internal(_root);
+
+	/// fr: 'à ${distance}'
+	String away({required Object distance}) => 'à ${distance}';
+
+	late final Translations$feed$empty$fr empty = Translations$feed$empty$fr.internal(_root);
+
+	/// fr: 'Choisir un point sur la carte'
+	String get choosePlace => 'Choisir un point sur la carte';
 }
 
 // Path: spot
@@ -370,7 +476,14 @@ class Translations$spot$fr {
 	final Translations _root; // ignore: unused_field
 
 	// Translations
+
+	/// fr: 'Retour à la carte'
+	String get backToMap => 'Retour à la carte';
+
 	late final Translations$spot$category$fr category = Translations$spot$category$fr.internal(_root);
+
+	/// fr: ' · '
+	String get separator => ' · ';
 
 	/// fr: 'Pas encore de note'
 	String get noRating => 'Pas encore de note';
@@ -381,8 +494,8 @@ class Translations$spot$fr {
 		other: '${n} avis',
 	);
 
-	/// fr: 'Par ${name}'
-	String by({required Object name}) => 'Par ${name}';
+	/// fr: 'par ${name}'
+	String by({required Object name}) => 'par ${name}';
 
 	/// fr: 'Auteur inconnu'
 	String get unknownAuthor => 'Auteur inconnu';
@@ -393,11 +506,20 @@ class Translations$spot$fr {
 	/// fr: 'Adresse copiée'
 	String get addressCopied => 'Adresse copiée';
 
-	/// fr: 'Lire la suite'
-	String get readMore => 'Lire la suite';
+	/// fr: 'Voir le post en plein écran'
+	String get openPost => 'Voir le post en plein écran';
 
-	/// fr: 'Réduire'
-	String get readLess => 'Réduire';
+	/// fr: 'Y aller'
+	String get go => 'Y aller';
+
+	/// fr: 'Y aller · ${n} min'
+	String goWithTime({required Object n}) => 'Y aller · ${n} min';
+
+	late final Translations$spot$favorite$fr favorite = Translations$spot$favorite$fr.internal(_root);
+	late final Translations$spot$sections$fr sections = Translations$spot$sections$fr.internal(_root);
+	late final Translations$spot$overview$fr overview = Translations$spot$overview$fr.internal(_root);
+	late final Translations$spot$place$fr place = Translations$spot$place$fr.internal(_root);
+	late final Translations$spot$highlights$fr highlights = Translations$spot$highlights$fr.internal(_root);
 
 	/// fr: '(one) {Donner ${n} étoile} (other) {Donner ${n} étoiles}'
 	String rateTooltip({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
@@ -407,6 +529,7 @@ class Translations$spot$fr {
 
 	late final Translations$spot$relativeTime$fr relativeTime = Translations$spot$relativeTime$fr.internal(_root);
 	late final Translations$spot$reviews$fr reviews = Translations$spot$reviews$fr.internal(_root);
+	late final Translations$spot$composer$fr composer = Translations$spot$composer$fr.internal(_root);
 	late final Translations$spot$media$fr media = Translations$spot$media$fr.internal(_root);
 }
 
@@ -417,6 +540,9 @@ class Translations$spotEditor$fr {
 	final Translations _root; // ignore: unused_field
 
 	// Translations
+
+	/// fr: 'Spot publié !'
+	String get published => 'Spot publié !';
 
 	/// fr: 'Nouveau spot'
 	String get createTitle => 'Nouveau spot';
@@ -430,7 +556,18 @@ class Translations$spotEditor$fr {
 	/// fr: 'Enregistrer'
 	String get save => 'Enregistrer';
 
+	/// fr: 'Fermer sans enregistrer'
+	String get close => 'Fermer sans enregistrer';
+
+	/// fr: 'Retour'
+	String get back => 'Retour';
+
+	/// fr: 'Continuer'
+	String get next => 'Continuer';
+
+	late final Translations$spotEditor$steps$fr steps = Translations$spotEditor$steps$fr.internal(_root);
 	late final Translations$spotEditor$sections$fr sections = Translations$spotEditor$sections$fr.internal(_root);
+	late final Translations$spotEditor$info$fr info = Translations$spotEditor$info$fr.internal(_root);
 
 	/// fr: 'Titre'
 	String get title => 'Titre';
@@ -608,6 +745,63 @@ class Translations$onboarding$location$fr {
 	String get later => 'Plus tard';
 }
 
+// Path: profile.stats
+class Translations$profile$stats$fr {
+	Translations$profile$stats$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: '(one) {Spot} (other) {Spots}'
+	String spots({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'Spot',
+		other: 'Spots',
+	);
+
+	/// fr: 'Favoris reçus'
+	String get favorites => 'Favoris reçus';
+
+	/// fr: 'Avis reçus'
+	String get reviews => 'Avis reçus';
+}
+
+// Path: profile.tabs
+class Translations$profile$tabs$fr {
+	Translations$profile$tabs$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Contenu du profil'
+	String get label => 'Contenu du profil';
+
+	/// fr: 'Spots'
+	String get spots => 'Spots';
+
+	/// fr: 'Favoris'
+	String get favorites => 'Favoris';
+}
+
+// Path: profile.empty
+class Translations$profile$empty$fr {
+	Translations$profile$empty$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Tu n’as pas encore partagé de spot. Touche + pour en ajouter un.'
+	String get mySpots => 'Tu n’as pas encore partagé de spot. Touche + pour en ajouter un.';
+
+	/// fr: 'Pas encore de spot partagé.'
+	String get spots => 'Pas encore de spot partagé.';
+
+	/// fr: 'Touche le cœur d’un spot pour le retrouver ici.'
+	String get favorites => 'Touche le cœur d’un spot pour le retrouver ici.';
+}
+
 // Path: errors.network
 class Translations$errors$network$fr {
 	Translations$errors$network$fr.internal(this._root);
@@ -773,6 +967,178 @@ class Translations$errors$unknown$fr {
 	String get message => 'Une erreur est survenue. Réessaie.';
 }
 
+// Path: map.place
+class Translations$map$place$fr {
+	Translations$map$place$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: '(one) {${n} spot à cet endroit} (other) {${n} spots à cet endroit}'
+	String title({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} spot à cet endroit',
+		other: '${n} spots à cet endroit',
+	);
+
+	/// fr: 'Trier les spots'
+	String get sort => 'Trier les spots';
+
+	/// fr: 'Plus récents'
+	String get sortRecent => 'Plus récents';
+
+	/// fr: 'Plus aimés'
+	String get sortLiked => 'Plus aimés';
+
+	/// fr: 'Rechercher dans ces spots'
+	String get search => 'Rechercher dans ces spots';
+
+	/// fr: '(zero) {Aucun favori} (one) {${n} favori} (other) {${n} favoris}'
+	String favorites({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		zero: 'Aucun favori',
+		one: '${n} favori',
+		other: '${n} favoris',
+	);
+}
+
+// Path: feed.tabs
+class Translations$feed$tabs$fr {
+	Translations$feed$tabs$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Pour toi'
+	String get forYou => 'Pour toi';
+
+	/// fr: 'À proximité'
+	String get nearby => 'À proximité';
+}
+
+// Path: feed.zone
+class Translations$feed$zone$fr {
+	Translations$feed$zone$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Autour de moi'
+	String get aroundMe => 'Autour de moi';
+
+	/// fr: 'Point choisi'
+	String get chosenPlace => 'Point choisi';
+
+	/// fr: '${place} · ${radius}'
+	String label({required Object place, required Object radius}) => '${place} · ${radius}';
+
+	/// fr: 'Changer la zone du flux'
+	String get edit => 'Changer la zone du flux';
+
+	/// fr: 'Zone du flux'
+	String get title => 'Zone du flux';
+
+	/// fr: 'Centre de la zone'
+	String get center => 'Centre de la zone';
+
+	/// fr: 'Rayon'
+	String get radius => 'Rayon';
+
+	/// fr: 'Fais glisser la carte pour placer le centre.'
+	String get pickHint => 'Fais glisser la carte pour placer le centre.';
+
+	/// fr: 'Voir les spots'
+	String get done => 'Voir les spots';
+}
+
+// Path: feed.actions
+class Translations$feed$actions$fr {
+	Translations$feed$actions$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Ajouter aux favoris'
+	String get favoriteAdd => 'Ajouter aux favoris';
+
+	/// fr: 'Retirer des favoris'
+	String get favoriteRemove => 'Retirer des favoris';
+
+	/// fr: 'Noter'
+	String get rate => 'Noter';
+
+	/// fr: 'Voir les avis'
+	String get reviews => 'Voir les avis';
+
+	/// fr: 'Y aller'
+	String get go => 'Y aller';
+
+	/// fr: 'Couper le son'
+	String get mute => 'Couper le son';
+
+	/// fr: 'Activer le son'
+	String get unmute => 'Activer le son';
+
+	/// fr: 'Voir le spot ${title}'
+	String openSpot({required Object title}) => 'Voir le spot ${title}';
+
+	/// fr: 'Afficher toute la description'
+	String get expandDescription => 'Afficher toute la description';
+
+	/// fr: 'Réduire la description'
+	String get collapseDescription => 'Réduire la description';
+}
+
+// Path: feed.video
+class Translations$feed$video$fr {
+	Translations$feed$video$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Lire la vidéo'
+	String get play => 'Lire la vidéo';
+
+	/// fr: 'Mettre la vidéo en pause'
+	String get pause => 'Mettre la vidéo en pause';
+
+	/// fr: 'Cette vidéo ne peut pas être lue.'
+	String get error => 'Cette vidéo ne peut pas être lue.';
+}
+
+// Path: feed.media
+class Translations$feed$media$fr {
+	Translations$feed$media$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Média ${n} sur ${total}'
+	String position({required Object n, required Object total}) => 'Média ${n} sur ${total}';
+}
+
+// Path: feed.empty
+class Translations$feed$empty$fr {
+	Translations$feed$empty$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Aucun spot pour l’instant. Ajoute le premier !'
+	String get forYou => 'Aucun spot pour l’instant. Ajoute le premier !';
+
+	/// fr: 'Aucun spot dans cette zone. Agrandis le rayon ou choisis un autre point.'
+	String get nearby => 'Aucun spot dans cette zone. Agrandis le rayon ou choisis un autre point.';
+
+	/// fr: 'Aucun spot de cette catégorie ici.'
+	String get category => 'Aucun spot de cette catégorie ici.';
+}
+
 // Path: spot.category
 class Translations$spot$category$fr {
 	Translations$spot$category$fr.internal(this._root);
@@ -798,6 +1164,141 @@ class Translations$spot$category$fr {
 
 	/// fr: 'Autre'
 	String get other => 'Autre';
+}
+
+// Path: spot.favorite
+class Translations$spot$favorite$fr {
+	Translations$spot$favorite$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Ajouter aux favoris'
+	String get add => 'Ajouter aux favoris';
+
+	/// fr: 'Retirer des favoris'
+	String get remove => 'Retirer des favoris';
+}
+
+// Path: spot.sections
+class Translations$spot$sections$fr {
+	Translations$spot$sections$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Aperçu'
+	String get overview => 'Aperçu';
+
+	/// fr: 'Lieu'
+	String get place => 'Lieu';
+
+	/// fr: 'Avis'
+	String get reviews => 'Avis';
+}
+
+// Path: spot.overview
+class Translations$spot$overview$fr {
+	Translations$spot$overview$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Voir les photos en grand'
+	String get openPhotos => 'Voir les photos en grand';
+
+	/// fr: '(one) {1 / ${n} photo} (other) {1 / ${n} photos}'
+	String mediaCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '1 / ${n} photo',
+		other: '1 / ${n} photos',
+	);
+
+	/// fr: '${category} · ${distance} · ${minutes} min'
+	String meta({required Object category, required Object distance, required Object minutes}) => '${category} · ${distance} · ${minutes} min';
+}
+
+// Path: spot.place
+class Translations$spot$place$fr {
+	Translations$spot$place$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Où c’est'
+	String get title => 'Où c’est';
+
+	/// fr: '${n} min à pied'
+	String walk({required Object n}) => '${n} min à pied';
+
+	/// fr: '${distance} de toi'
+	String fromYou({required Object distance}) => '${distance} de toi';
+
+	/// fr: '${bike} min à vélo · ${car} min en voiture'
+	String otherModes({required Object bike, required Object car}) => '${bike} min à vélo · ${car} min en voiture';
+
+	/// fr: 'Estimation à vol d’oiseau'
+	String get estimate => 'Estimation à vol d’oiseau';
+
+	/// fr: 'Ouvrir dans Plans'
+	String get openInMaps => 'Ouvrir dans Plans';
+
+	/// fr: 'Impossible d’ouvrir l’application de cartes.'
+	String get mapsUnavailable => 'Impossible d’ouvrir l’application de cartes.';
+}
+
+// Path: spot.highlights
+class Translations$spot$highlights$fr {
+	Translations$spot$highlights$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Calme'
+	String get calm => 'Calme';
+
+	/// fr: 'Accueil'
+	String get welcome => 'Accueil';
+
+	/// fr: 'Prix doux'
+	String get goodValue => 'Prix doux';
+
+	/// fr: 'Terrasse'
+	String get terrace => 'Terrasse';
+
+	/// fr: 'Bon café'
+	String get goodCoffee => 'Bon café';
+
+	/// fr: 'Pour bosser'
+	String get workFriendly => 'Pour bosser';
+
+	/// fr: 'Bonne cuisine'
+	String get goodFood => 'Bonne cuisine';
+
+	/// fr: 'Belle vue'
+	String get view => 'Belle vue';
+
+	/// fr: 'Coucher de soleil'
+	String get sunset => 'Coucher de soleil';
+
+	/// fr: 'Photogénique'
+	String get photogenic => 'Photogénique';
+
+	/// fr: 'Nature'
+	String get nature => 'Nature';
+
+	/// fr: 'En famille'
+	String get familyFriendly => 'En famille';
+
+	/// fr: 'Original'
+	String get original => 'Original';
+
+	/// fr: 'Facile d’accès'
+	String get easyAccess => 'Facile d’accès';
 }
 
 // Path: spot.relativeTime
@@ -838,20 +1339,38 @@ class Translations$spot$reviews$fr {
 
 	// Translations
 
-	/// fr: 'Avis (${n})'
-	String title({required Object n}) => 'Avis (${n})';
+	/// fr: '(one) {Voir l’avis} (other) {Voir les ${n} avis}'
+	String seeAll({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'Voir l’avis',
+		other: 'Voir les ${n} avis',
+	);
 
-	/// fr: 'Ton avis'
-	String get yourReview => 'Ton avis';
+	/// fr: 'Donner mon avis'
+	String get write => 'Donner mon avis';
 
-	/// fr: 'Ajoute un message (facultatif)'
-	String get messageHint => 'Ajoute un message (facultatif)';
+	/// fr: 'Modifier mon avis'
+	String get editMine => 'Modifier mon avis';
 
-	/// fr: 'Publier'
-	String get publish => 'Publier';
+	/// fr: 'Toi'
+	String get you => 'Toi';
 
-	/// fr: 'Mettre à jour'
-	String get update => 'Mettre à jour';
+	/// fr: 'Merci, ton avis est publié !'
+	String get published => 'Merci, ton avis est publié !';
+
+	/// fr: 'Retour à la fiche'
+	String get backToSpot => 'Retour à la fiche';
+
+	/// fr: 'Agrandir la photo ${n}'
+	String openPhoto({required Object n}) => 'Agrandir la photo ${n}';
+
+	/// fr: '${stars} étoiles : ${n} avis'
+	String distribution({required Object stars, required Object n}) => '${stars} étoiles : ${n} avis';
+
+	late final Translations$spot$reviews$filters$fr filters = Translations$spot$reviews$filters$fr.internal(_root);
+	late final Translations$spot$reviews$sort$fr sort = Translations$spot$reviews$sort$fr.internal(_root);
+
+	/// fr: 'Aucun avis avec cette note.'
+	String get noMatch => 'Aucun avis avec cette note.';
 
 	/// fr: 'Modifier'
 	String get edit => 'Modifier';
@@ -920,6 +1439,59 @@ class Translations$spot$reviews$fr {
 	String get deleteReplyMessage => 'Cette action est définitive.';
 }
 
+// Path: spot.composer
+class Translations$spot$composer$fr {
+	Translations$spot$composer$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Ton avis'
+	String get title => 'Ton avis';
+
+	/// fr: 'Fermer sans publier'
+	String get close => 'Fermer sans publier';
+
+	/// fr: 'Quelle note donnes-tu ?'
+	String get ratingQuestion => 'Quelle note donnes-tu ?';
+
+	/// fr: 'Touche une étoile pour noter'
+	String get ratingHint => 'Touche une étoile pour noter';
+
+	late final Translations$spot$composer$ratingLabels$fr ratingLabels = Translations$spot$composer$ratingLabels$fr.internal(_root);
+
+	/// fr: 'Ce que tu as aimé'
+	String get highlights => 'Ce que tu as aimé';
+
+	/// fr: 'Raconte ton expérience'
+	String get story => 'Raconte ton expérience';
+
+	/// fr: 'Ambiance, accueil, ce qu’il faut savoir…'
+	String get storyHint => 'Ambiance, accueil, ce qu’il faut savoir…';
+
+	/// fr: '${n} / ${max} · optionnel'
+	String counter({required Object n, required Object max}) => '${n} / ${max} · optionnel';
+
+	/// fr: 'Tes photos'
+	String get photos => 'Tes photos';
+
+	/// fr: 'Ajouter des photos'
+	String get addPhotos => 'Ajouter des photos';
+
+	/// fr: 'Retirer la photo'
+	String get removePhoto => 'Retirer la photo';
+
+	/// fr: 'Publier mon avis'
+	String get publish => 'Publier mon avis';
+
+	/// fr: 'Enregistrer mon avis'
+	String get update => 'Enregistrer mon avis';
+
+	/// fr: 'Supprimer mon avis'
+	String get delete => 'Supprimer mon avis';
+}
+
 // Path: spot.media
 class Translations$spot$media$fr {
 	Translations$spot$media$fr.internal(this._root);
@@ -928,8 +1500,8 @@ class Translations$spot$media$fr {
 
 	// Translations
 
-	/// fr: '${current} sur ${total}'
-	String position({required Object current, required Object total}) => '${current} sur ${total}';
+	/// fr: '${current} / ${total}'
+	String position({required Object current, required Object total}) => '${current} / ${total}';
 
 	/// fr: 'Lire la vidéo'
 	String get play => 'Lire la vidéo';
@@ -948,6 +1520,36 @@ class Translations$spot$media$fr {
 
 	/// fr: 'Fermer'
 	String get close => 'Fermer';
+
+	/// fr: 'Photo de ${name}'
+	String photoBy({required Object name}) => 'Photo de ${name}';
+
+	/// fr: 'Dans son avis · ${time}'
+	String inReview({required Object time}) => 'Dans son avis · ${time}';
+
+	/// fr: 'Photo du spot'
+	String get spotPhoto => 'Photo du spot';
+
+	/// fr: 'Voir l’avis'
+	String get seeReview => 'Voir l’avis';
+
+	/// fr: 'Photo ${n}'
+	String thumbnail({required Object n}) => 'Photo ${n}';
+}
+
+// Path: spotEditor.steps
+class Translations$spotEditor$steps$fr {
+	Translations$spotEditor$steps$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Étapes'
+	String get label => 'Étapes';
+
+	/// fr: 'Étape ${n} sur ${total} : ${name}'
+	String step({required Object n, required Object total, required Object name}) => 'Étape ${n} sur ${total} : ${name}';
 }
 
 // Path: spotEditor.sections
@@ -972,6 +1574,18 @@ class Translations$spotEditor$sections$fr {
 
 	/// fr: 'Tags'
 	String get tags => 'Tags';
+}
+
+// Path: spotEditor.info
+class Translations$spotEditor$info$fr {
+	Translations$spotEditor$info$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Parle-nous du spot'
+	String get title => 'Parle-nous du spot';
 }
 
 // Path: spotEditor.issues
@@ -1000,8 +1614,8 @@ class Translations$spotEditor$issues$fr {
 	/// fr: '${max} caractères maximum.'
 	String addressTooLong({required Object max}) => '${max} caractères maximum.';
 
-	/// fr: 'Place le spot avec ta position ou une recherche d’adresse.'
-	String get locationMissing => 'Place le spot avec ta position ou une recherche d’adresse.';
+	/// fr: 'Déplace la carte pour placer le pin, ou cherche une adresse.'
+	String get locationMissing => 'Déplace la carte pour placer le pin, ou cherche une adresse.';
 
 	/// fr: 'Ajoute au moins une photo.'
 	String get mediaMissing => 'Ajoute au moins une photo.';
@@ -1021,6 +1635,9 @@ class Translations$spotEditor$tags$fr {
 
 	// Translations
 
+	/// fr: 'Derniers détails'
+	String get title => 'Derniers détails';
+
 	/// fr: 'Ajouter un tag'
 	String get hint => 'Ajouter un tag';
 
@@ -1030,8 +1647,13 @@ class Translations$spotEditor$tags$fr {
 	/// fr: 'Retirer le tag ${tag}'
 	String remove({required Object tag}) => 'Retirer le tag ${tag}';
 
-	/// fr: '${count} sur ${max}'
-	String counter({required Object count, required Object max}) => '${count} sur ${max}';
+	/// fr: 'Suggestions'
+	String get suggestions => 'Suggestions';
+
+	/// fr: 'Aperçu sur la carte'
+	String get preview => 'Aperçu sur la carte';
+
+	late final Translations$spotEditor$tags$suggested$fr suggested = Translations$spotEditor$tags$suggested$fr.internal(_root);
 }
 
 // Path: spotEditor.discard
@@ -1063,8 +1685,35 @@ class Translations$spotEditor$photos$fr {
 
 	// Translations
 
+	/// fr: 'Tes photos'
+	String get title => 'Tes photos';
+
+	/// fr: 'La première photo sert de couverture sur la carte.'
+	String get subtitle => 'La première photo sert de couverture sur la carte.';
+
+	/// fr: 'Couverture'
+	String get cover => 'Couverture';
+
+	/// fr: 'Appareil'
+	String get camera => 'Appareil';
+
+	/// fr: 'Galerie'
+	String get gallery => 'Galerie';
+
 	/// fr: 'Ajouter une photo'
 	String get add => 'Ajouter une photo';
+
+	/// fr: 'Ajouter'
+	String get addShort => 'Ajouter';
+
+	/// fr: 'Maintiens pour réordonner'
+	String get reorderHint => 'Maintiens pour réordonner';
+
+	/// fr: 'Avancer la photo ${n}'
+	String moveEarlier({required Object n}) => 'Avancer la photo ${n}';
+
+	/// fr: 'Reculer la photo ${n}'
+	String moveLater({required Object n}) => 'Reculer la photo ${n}';
 
 	/// fr: 'Retirer la photo ${n}'
 	String remove({required Object n}) => 'Retirer la photo ${n}';
@@ -1072,8 +1721,8 @@ class Translations$spotEditor$photos$fr {
 	/// fr: 'Annoter la photo ${n}'
 	String annotate({required Object n}) => 'Annoter la photo ${n}';
 
-	/// fr: '${count} sur ${max}'
-	String counter({required Object count, required Object max}) => '${count} sur ${max}';
+	/// fr: '${count} / ${max}'
+	String counter({required Object count, required Object max}) => '${count} / ${max}';
 
 	/// fr: 'Vidéo'
 	String get video => 'Vidéo';
@@ -1120,8 +1769,14 @@ class Translations$spotEditor$location$fr {
 
 	// Translations
 
-	/// fr: 'Utiliser ma position'
-	String get useMyPosition => 'Utiliser ma position';
+	/// fr: 'Où se trouve le spot ?'
+	String get title => 'Où se trouve le spot ?';
+
+	/// fr: 'Ma position'
+	String get useMyPosition => 'Ma position';
+
+	/// fr: 'Déplace la carte pour placer le pin'
+	String get mapHint => 'Déplace la carte pour placer le pin';
 
 	/// fr: 'Adresse'
 	String get address => 'Adresse';
@@ -1138,11 +1793,14 @@ class Translations$spotEditor$location$fr {
 	/// fr: 'Recherche indisponible, saisis l’adresse à la main.'
 	String get searchUnavailable => 'Recherche indisponible, saisis l’adresse à la main.';
 
-	/// fr: 'Position enregistrée (${latitude}, ${longitude})'
-	String positioned({required Object latitude, required Object longitude}) => 'Position enregistrée (${latitude}, ${longitude})';
+	/// fr: '${latitude}, ${longitude}'
+	String positioned({required Object latitude, required Object longitude}) => '${latitude}, ${longitude}';
 
 	/// fr: 'Aucune position pour le moment'
 	String get notPositioned => 'Aucune position pour le moment';
+
+	/// fr: 'Adresse à préciser'
+	String get noAddress => 'Adresse à préciser';
 }
 
 // Path: spotEditor.menu
@@ -1256,6 +1914,114 @@ class Translations$auth$requirements$strength$fr {
 	String get strong => 'Fort';
 }
 
+// Path: spot.reviews.filters
+class Translations$spot$reviews$filters$fr {
+	Translations$spot$reviews$filters$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Tous'
+	String get all => 'Tous';
+
+	/// fr: '5 ★'
+	String get fiveStars => '5 ★';
+
+	/// fr: '4 ★'
+	String get fourStars => '4 ★';
+
+	/// fr: '3 ★ et moins'
+	String get threeOrLess => '3 ★ et moins';
+}
+
+// Path: spot.reviews.sort
+class Translations$spot$reviews$sort$fr {
+	Translations$spot$reviews$sort$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Trier les avis'
+	String get label => 'Trier les avis';
+
+	/// fr: 'Plus récents'
+	String get recent => 'Plus récents';
+
+	/// fr: 'Mieux notés'
+	String get best => 'Mieux notés';
+}
+
+// Path: spot.composer.ratingLabels
+class Translations$spot$composer$ratingLabels$fr {
+	Translations$spot$composer$ratingLabels$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Décevant'
+	String get poor => 'Décevant';
+
+	/// fr: 'Bof'
+	String get meh => 'Bof';
+
+	/// fr: 'Correct'
+	String get okay => 'Correct';
+
+	/// fr: 'Très bien'
+	String get good => 'Très bien';
+
+	/// fr: 'Excellent'
+	String get excellent => 'Excellent';
+}
+
+// Path: spotEditor.tags.suggested
+class Translations$spotEditor$tags$suggested$fr {
+	Translations$spotEditor$tags$suggested$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+	List<String> get cafe => [
+		'cosy',
+		'terrasse',
+		'brunch',
+		'wifi',
+	];
+	List<String> get viewpoint => [
+		'panorama',
+		'coucher-de-soleil',
+		'photo',
+		'balade',
+	];
+	List<String> get streetArt => [
+		'fresque',
+		'graffiti',
+		'photo',
+		'urbain',
+	];
+	List<String> get restaurant => [
+		'terrasse',
+		'en-famille',
+		'végétarien',
+		'pas-cher',
+	];
+	List<String> get park => [
+		'nature',
+		'balade',
+		'pique-nique',
+		'calme',
+	];
+	List<String> get other => [
+		'nature',
+		'balade',
+		'photo',
+		'insolite',
+	];
+}
+
 /// The flat map containing all translations for locale <fr>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -1340,6 +2106,33 @@ extension on Translations {
 			'profile.addAvatar' => 'Ajouter une photo',
 			'profile.changeAvatar' => 'Changer la photo de profil',
 			'profile.signOut' => 'Se déconnecter',
+			'profile.title' => 'Profil',
+			'profile.edit' => 'Modifier le profil',
+			'profile.save' => 'Enregistrer',
+			'profile.saved' => 'Profil enregistré',
+			'profile.settings' => 'Réglages',
+			'profile.back' => 'Retour',
+			'profile.stats.spots' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Spot', other: 'Spots', ), 
+			'profile.stats.favorites' => 'Favoris reçus',
+			'profile.stats.reviews' => 'Avis reçus',
+			'profile.tabs.label' => 'Contenu du profil',
+			'profile.tabs.spots' => 'Spots',
+			'profile.tabs.favorites' => 'Favoris',
+			'profile.empty.mySpots' => 'Tu n’as pas encore partagé de spot. Touche + pour en ajouter un.',
+			'profile.empty.spots' => 'Pas encore de spot partagé.',
+			'profile.empty.favorites' => 'Touche le cœur d’un spot pour le retrouver ici.',
+			'profile.spotsError' => 'Impossible de charger les spots.',
+			'profile.unavailableSpot' => 'Spot indisponible',
+			'settings.title' => 'Réglages',
+			'settings.theme' => 'Thème',
+			'settings.themeSystem' => 'Système',
+			'settings.themeLight' => 'Clair',
+			'settings.themeDark' => 'Sombre',
+			'settings.language' => 'Langue',
+			'settings.languageSystem' => 'Système',
+			'settings.languageFrench' => 'Français',
+			'settings.languageEnglish' => 'English',
+			'settings.account' => 'Compte',
 			'common.takePhoto' => 'Prendre une photo',
 			'common.chooseFromGallery' => 'Choisir dans la galerie',
 			'errors.network.title' => 'Pas de connexion',
@@ -1376,40 +2169,122 @@ extension on Translations {
 			'map.view3d' => '3D',
 			'map.switchTo2d' => 'Passer en vue 2D',
 			'map.switchTo3d' => 'Passer en vue 3D',
-			'map.profile' => 'Mon profil',
+			'map.profile' => 'Profil',
+			'map.feed' => 'Flux',
 			'map.nearbyCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, zero: 'Aucun spot autour de toi', one: '${n} spot autour de toi', other: '${n} spots autour de toi', ), 
 			'map.areaCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, zero: 'Aucun spot dans cette zone', one: '${n} spot dans cette zone', other: '${n} spots dans cette zone', ), 
 			'map.noMatch' => 'Aucun spot ne correspond à ta recherche.',
 			'map.cluster' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} spot regroupé', other: '${n} spots regroupés', ), 
+			'map.place.title' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} spot à cet endroit', other: '${n} spots à cet endroit', ), 
+			'map.place.sort' => 'Trier les spots',
+			'map.place.sortRecent' => 'Plus récents',
+			'map.place.sortLiked' => 'Plus aimés',
+			'map.place.search' => 'Rechercher dans ces spots',
+			'map.place.favorites' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, zero: 'Aucun favori', one: '${n} favori', other: '${n} favoris', ), 
 			'map.meters' => ({required Object n}) => '${n} m',
 			'map.kilometers' => ({required Object n}) => '${n} km',
 			'map.defaultCenter' => 'Carte centrée sur Paris en attendant ta position.',
-			'map.expandList' => 'Voir la liste',
-			'map.collapseList' => 'Réduire la liste',
+			'map.empty' => 'Aucun spot par ici pour l’instant. Ajoute le premier !',
+			'map.noReviews' => 'Pas encore d’avis',
+			'map.reviewCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} avis', other: '${n} avis', ), 
+			'feed.title' => 'Flux',
+			'feed.tabs.forYou' => 'Pour toi',
+			'feed.tabs.nearby' => 'À proximité',
+			'feed.zone.aroundMe' => 'Autour de moi',
+			'feed.zone.chosenPlace' => 'Point choisi',
+			'feed.zone.label' => ({required Object place, required Object radius}) => '${place} · ${radius}',
+			'feed.zone.edit' => 'Changer la zone du flux',
+			'feed.zone.title' => 'Zone du flux',
+			'feed.zone.center' => 'Centre de la zone',
+			'feed.zone.radius' => 'Rayon',
+			'feed.zone.pickHint' => 'Fais glisser la carte pour placer le centre.',
+			'feed.zone.done' => 'Voir les spots',
+			'feed.actions.favoriteAdd' => 'Ajouter aux favoris',
+			'feed.actions.favoriteRemove' => 'Retirer des favoris',
+			'feed.actions.rate' => 'Noter',
+			'feed.actions.reviews' => 'Voir les avis',
+			'feed.actions.go' => 'Y aller',
+			'feed.actions.mute' => 'Couper le son',
+			'feed.actions.unmute' => 'Activer le son',
+			'feed.actions.openSpot' => ({required Object title}) => 'Voir le spot ${title}',
+			'feed.actions.expandDescription' => 'Afficher toute la description',
+			'feed.actions.collapseDescription' => 'Réduire la description',
+			'feed.video.play' => 'Lire la vidéo',
+			'feed.video.pause' => 'Mettre la vidéo en pause',
+			'feed.video.error' => 'Cette vidéo ne peut pas être lue.',
+			'feed.media.position' => ({required Object n, required Object total}) => 'Média ${n} sur ${total}',
+			'feed.away' => ({required Object distance}) => 'à ${distance}',
+			'feed.empty.forYou' => 'Aucun spot pour l’instant. Ajoute le premier !',
+			'feed.empty.nearby' => 'Aucun spot dans cette zone. Agrandis le rayon ou choisis un autre point.',
+			'feed.empty.category' => 'Aucun spot de cette catégorie ici.',
+			'feed.choosePlace' => 'Choisir un point sur la carte',
+			'spot.backToMap' => 'Retour à la carte',
 			'spot.category.cafe' => 'Café',
 			'spot.category.viewpoint' => 'Point de vue',
 			'spot.category.streetArt' => 'Street art',
 			'spot.category.restaurant' => 'Restaurant',
 			'spot.category.park' => 'Parc',
 			'spot.category.other' => 'Autre',
+			'spot.separator' => ' · ',
 			'spot.noRating' => 'Pas encore de note',
 			'spot.ratingCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} avis', other: '${n} avis', ), 
-			'spot.by' => ({required Object name}) => 'Par ${name}',
+			'spot.by' => ({required Object name}) => 'par ${name}',
 			'spot.unknownAuthor' => 'Auteur inconnu',
 			'spot.copyAddress' => 'Copier l’adresse',
 			'spot.addressCopied' => 'Adresse copiée',
-			'spot.readMore' => 'Lire la suite',
-			'spot.readLess' => 'Réduire',
+			'spot.openPost' => 'Voir le post en plein écran',
+			'spot.go' => 'Y aller',
+			'spot.goWithTime' => ({required Object n}) => 'Y aller · ${n} min',
+			'spot.favorite.add' => 'Ajouter aux favoris',
+			'spot.favorite.remove' => 'Retirer des favoris',
+			'spot.sections.overview' => 'Aperçu',
+			'spot.sections.place' => 'Lieu',
+			'spot.sections.reviews' => 'Avis',
+			'spot.overview.openPhotos' => 'Voir les photos en grand',
+			'spot.overview.mediaCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '1 / ${n} photo', other: '1 / ${n} photos', ), 
+			'spot.overview.meta' => ({required Object category, required Object distance, required Object minutes}) => '${category} · ${distance} · ${minutes} min',
+			'spot.place.title' => 'Où c’est',
+			'spot.place.walk' => ({required Object n}) => '${n} min à pied',
+			'spot.place.fromYou' => ({required Object distance}) => '${distance} de toi',
+			'spot.place.otherModes' => ({required Object bike, required Object car}) => '${bike} min à vélo · ${car} min en voiture',
+			'spot.place.estimate' => 'Estimation à vol d’oiseau',
+			'spot.place.openInMaps' => 'Ouvrir dans Plans',
+			'spot.place.mapsUnavailable' => 'Impossible d’ouvrir l’application de cartes.',
+			'spot.highlights.calm' => 'Calme',
+			'spot.highlights.welcome' => 'Accueil',
+			'spot.highlights.goodValue' => 'Prix doux',
+			'spot.highlights.terrace' => 'Terrasse',
+			'spot.highlights.goodCoffee' => 'Bon café',
+			'spot.highlights.workFriendly' => 'Pour bosser',
+			'spot.highlights.goodFood' => 'Bonne cuisine',
+			'spot.highlights.view' => 'Belle vue',
+			'spot.highlights.sunset' => 'Coucher de soleil',
+			'spot.highlights.photogenic' => 'Photogénique',
+			'spot.highlights.nature' => 'Nature',
+			'spot.highlights.familyFriendly' => 'En famille',
+			'spot.highlights.original' => 'Original',
+			'spot.highlights.easyAccess' => 'Facile d’accès',
 			'spot.rateTooltip' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Donner ${n} étoile', other: 'Donner ${n} étoiles', ), 
 			'spot.relativeTime.justNow' => 'À l’instant',
 			'spot.relativeTime.minutesAgo' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Il y a ${n} minute', other: 'Il y a ${n} minutes', ), 
 			'spot.relativeTime.hoursAgo' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Il y a ${n} heure', other: 'Il y a ${n} heures', ), 
 			'spot.relativeTime.daysAgo' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Il y a ${n} jour', other: 'Il y a ${n} jours', ), 
-			'spot.reviews.title' => ({required Object n}) => 'Avis (${n})',
-			'spot.reviews.yourReview' => 'Ton avis',
-			'spot.reviews.messageHint' => 'Ajoute un message (facultatif)',
-			'spot.reviews.publish' => 'Publier',
-			'spot.reviews.update' => 'Mettre à jour',
+			'spot.reviews.seeAll' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Voir l’avis', other: 'Voir les ${n} avis', ), 
+			'spot.reviews.write' => 'Donner mon avis',
+			'spot.reviews.editMine' => 'Modifier mon avis',
+			'spot.reviews.you' => 'Toi',
+			'spot.reviews.published' => 'Merci, ton avis est publié !',
+			'spot.reviews.backToSpot' => 'Retour à la fiche',
+			'spot.reviews.openPhoto' => ({required Object n}) => 'Agrandir la photo ${n}',
+			'spot.reviews.distribution' => ({required Object stars, required Object n}) => '${stars} étoiles : ${n} avis',
+			'spot.reviews.filters.all' => 'Tous',
+			'spot.reviews.filters.fiveStars' => '5 ★',
+			'spot.reviews.filters.fourStars' => '4 ★',
+			'spot.reviews.filters.threeOrLess' => '3 ★ et moins',
+			'spot.reviews.sort.label' => 'Trier les avis',
+			'spot.reviews.sort.recent' => 'Plus récents',
+			'spot.reviews.sort.best' => 'Mieux notés',
+			'spot.reviews.noMatch' => 'Aucun avis avec cette note.',
 			'spot.reviews.edit' => 'Modifier',
 			'spot.reviews.cancel' => 'Annuler',
 			'spot.reviews.delete' => 'Supprimer',
@@ -1431,22 +2306,53 @@ extension on Translations {
 			'spot.reviews.showMoreReplies' => 'Voir plus de réponses',
 			'spot.reviews.deleteReplyTitle' => 'Supprimer la réponse ?',
 			'spot.reviews.deleteReplyMessage' => 'Cette action est définitive.',
-			'spot.media.position' => ({required Object current, required Object total}) => '${current} sur ${total}',
+			'spot.composer.title' => 'Ton avis',
+			'spot.composer.close' => 'Fermer sans publier',
+			'spot.composer.ratingQuestion' => 'Quelle note donnes-tu ?',
+			'spot.composer.ratingHint' => 'Touche une étoile pour noter',
+			'spot.composer.ratingLabels.poor' => 'Décevant',
+			'spot.composer.ratingLabels.meh' => 'Bof',
+			'spot.composer.ratingLabels.okay' => 'Correct',
+			'spot.composer.ratingLabels.good' => 'Très bien',
+			'spot.composer.ratingLabels.excellent' => 'Excellent',
+			'spot.composer.highlights' => 'Ce que tu as aimé',
+			'spot.composer.story' => 'Raconte ton expérience',
+			'spot.composer.storyHint' => 'Ambiance, accueil, ce qu’il faut savoir…',
+			'spot.composer.counter' => ({required Object n, required Object max}) => '${n} / ${max} · optionnel',
+			'spot.composer.photos' => 'Tes photos',
+			'spot.composer.addPhotos' => 'Ajouter des photos',
+			'spot.composer.removePhoto' => 'Retirer la photo',
+			'spot.composer.publish' => 'Publier mon avis',
+			'spot.composer.update' => 'Enregistrer mon avis',
+			'spot.composer.delete' => 'Supprimer mon avis',
+			'spot.media.position' => ({required Object current, required Object total}) => '${current} / ${total}',
 			'spot.media.play' => 'Lire la vidéo',
 			'spot.media.pause' => 'Mettre en pause',
 			'spot.media.mute' => 'Couper le son',
 			'spot.media.unmute' => 'Activer le son',
 			'spot.media.videoError' => 'Impossible de lire cette vidéo.',
 			'spot.media.close' => 'Fermer',
+			'spot.media.photoBy' => ({required Object name}) => 'Photo de ${name}',
+			'spot.media.inReview' => ({required Object time}) => 'Dans son avis · ${time}',
+			'spot.media.spotPhoto' => 'Photo du spot',
+			'spot.media.seeReview' => 'Voir l’avis',
+			'spot.media.thumbnail' => ({required Object n}) => 'Photo ${n}',
+			'spotEditor.published' => 'Spot publié !',
 			'spotEditor.createTitle' => 'Nouveau spot',
 			'spotEditor.editTitle' => 'Modifier le spot',
 			'spotEditor.publish' => 'Publier',
 			'spotEditor.save' => 'Enregistrer',
+			'spotEditor.close' => 'Fermer sans enregistrer',
+			'spotEditor.back' => 'Retour',
+			'spotEditor.next' => 'Continuer',
+			'spotEditor.steps.label' => 'Étapes',
+			'spotEditor.steps.step' => ({required Object n, required Object total, required Object name}) => 'Étape ${n} sur ${total} : ${name}',
 			'spotEditor.sections.photos' => 'Photos',
 			'spotEditor.sections.info' => 'Infos',
 			'spotEditor.sections.category' => 'Catégorie',
 			'spotEditor.sections.location' => 'Lieu',
 			'spotEditor.sections.tags' => 'Tags',
+			'spotEditor.info.title' => 'Parle-nous du spot',
 			'spotEditor.title' => 'Titre',
 			'spotEditor.titleHint' => 'Le nom du lieu',
 			'spotEditor.description' => 'Description',
@@ -1457,22 +2363,57 @@ extension on Translations {
 			'spotEditor.issues.categoryMissing' => 'Choisis une catégorie.',
 			'spotEditor.issues.addressMissing' => 'Indique l’adresse du lieu.',
 			'spotEditor.issues.addressTooLong' => ({required Object max}) => '${max} caractères maximum.',
-			'spotEditor.issues.locationMissing' => 'Place le spot avec ta position ou une recherche d’adresse.',
+			'spotEditor.issues.locationMissing' => 'Déplace la carte pour placer le pin, ou cherche une adresse.',
 			'spotEditor.issues.mediaMissing' => 'Ajoute au moins une photo.',
 			'spotEditor.issues.tooManyMedia' => ({required Object max}) => '${max} photos maximum.',
 			'spotEditor.issues.tooManyTags' => ({required Object max}) => '${max} tags maximum.',
+			'spotEditor.tags.title' => 'Derniers détails',
 			'spotEditor.tags.hint' => 'Ajouter un tag',
 			'spotEditor.tags.add' => 'Ajouter le tag',
 			'spotEditor.tags.remove' => ({required Object tag}) => 'Retirer le tag ${tag}',
-			'spotEditor.tags.counter' => ({required Object count, required Object max}) => '${count} sur ${max}',
+			'spotEditor.tags.suggestions' => 'Suggestions',
+			'spotEditor.tags.preview' => 'Aperçu sur la carte',
+			'spotEditor.tags.suggested.cafe.0' => 'cosy',
+			'spotEditor.tags.suggested.cafe.1' => 'terrasse',
+			'spotEditor.tags.suggested.cafe.2' => 'brunch',
+			'spotEditor.tags.suggested.cafe.3' => 'wifi',
+			'spotEditor.tags.suggested.viewpoint.0' => 'panorama',
+			'spotEditor.tags.suggested.viewpoint.1' => 'coucher-de-soleil',
+			'spotEditor.tags.suggested.viewpoint.2' => 'photo',
+			'spotEditor.tags.suggested.viewpoint.3' => 'balade',
+			'spotEditor.tags.suggested.streetArt.0' => 'fresque',
+			'spotEditor.tags.suggested.streetArt.1' => 'graffiti',
+			'spotEditor.tags.suggested.streetArt.2' => 'photo',
+			'spotEditor.tags.suggested.streetArt.3' => 'urbain',
+			'spotEditor.tags.suggested.restaurant.0' => 'terrasse',
+			'spotEditor.tags.suggested.restaurant.1' => 'en-famille',
+			'spotEditor.tags.suggested.restaurant.2' => 'végétarien',
+			'spotEditor.tags.suggested.restaurant.3' => 'pas-cher',
+			'spotEditor.tags.suggested.park.0' => 'nature',
+			'spotEditor.tags.suggested.park.1' => 'balade',
+			'spotEditor.tags.suggested.park.2' => 'pique-nique',
+			'spotEditor.tags.suggested.park.3' => 'calme',
+			'spotEditor.tags.suggested.other.0' => 'nature',
+			'spotEditor.tags.suggested.other.1' => 'balade',
+			'spotEditor.tags.suggested.other.2' => 'photo',
+			'spotEditor.tags.suggested.other.3' => 'insolite',
 			'spotEditor.discard.title' => 'Quitter sans enregistrer ?',
 			'spotEditor.discard.message' => 'Tes modifications seront perdues.',
 			'spotEditor.discard.confirm' => 'Quitter',
 			'spotEditor.discard.cancel' => 'Rester',
+			'spotEditor.photos.title' => 'Tes photos',
+			'spotEditor.photos.subtitle' => 'La première photo sert de couverture sur la carte.',
+			'spotEditor.photos.cover' => 'Couverture',
+			'spotEditor.photos.camera' => 'Appareil',
+			'spotEditor.photos.gallery' => 'Galerie',
 			'spotEditor.photos.add' => 'Ajouter une photo',
+			'spotEditor.photos.addShort' => 'Ajouter',
+			'spotEditor.photos.reorderHint' => 'Maintiens pour réordonner',
+			'spotEditor.photos.moveEarlier' => ({required Object n}) => 'Avancer la photo ${n}',
+			'spotEditor.photos.moveLater' => ({required Object n}) => 'Reculer la photo ${n}',
 			'spotEditor.photos.remove' => ({required Object n}) => 'Retirer la photo ${n}',
 			'spotEditor.photos.annotate' => ({required Object n}) => 'Annoter la photo ${n}',
-			'spotEditor.photos.counter' => ({required Object count, required Object max}) => '${count} sur ${max}',
+			'spotEditor.photos.counter' => ({required Object count, required Object max}) => '${count} / ${max}',
 			'spotEditor.photos.video' => 'Vidéo',
 			'spotEditor.photos.unreadable' => 'Aperçu indisponible',
 			'spotEditor.annotation.title' => 'Annoter',
@@ -1482,14 +2423,17 @@ extension on Translations {
 			'spotEditor.annotation.clear' => 'Tout effacer',
 			'spotEditor.annotation.color' => ({required Object n}) => 'Couleur ${n}',
 			'spotEditor.annotation.canvas' => 'Photo à annoter',
-			'spotEditor.location.useMyPosition' => 'Utiliser ma position',
+			'spotEditor.location.title' => 'Où se trouve le spot ?',
+			'spotEditor.location.useMyPosition' => 'Ma position',
+			'spotEditor.location.mapHint' => 'Déplace la carte pour placer le pin',
 			'spotEditor.location.address' => 'Adresse',
 			'spotEditor.location.addressHint' => 'Cherche une adresse ou saisis-la',
 			'spotEditor.location.searching' => 'Recherche…',
 			'spotEditor.location.noSuggestion' => 'Aucune adresse trouvée.',
 			'spotEditor.location.searchUnavailable' => 'Recherche indisponible, saisis l’adresse à la main.',
-			'spotEditor.location.positioned' => ({required Object latitude, required Object longitude}) => 'Position enregistrée (${latitude}, ${longitude})',
+			'spotEditor.location.positioned' => ({required Object latitude, required Object longitude}) => '${latitude}, ${longitude}',
 			'spotEditor.location.notPositioned' => 'Aucune position pour le moment',
+			'spotEditor.location.noAddress' => 'Adresse à préciser',
 			'spotEditor.menu.tooltip' => 'Actions sur le spot',
 			'spotEditor.menu.edit' => 'Modifier',
 			'spotEditor.menu.delete' => 'Supprimer',

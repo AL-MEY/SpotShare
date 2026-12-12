@@ -2,20 +2,32 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:spotshare/core/router/not_found_page.dart';
+import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/features/auth/presentation/pages/email_page.dart';
 import 'package:spotshare/features/auth/presentation/pages/forgot_password_page.dart';
 import 'package:spotshare/features/auth/presentation/pages/password_page.dart';
 import 'package:spotshare/features/auth/presentation/pages/welcome_page.dart';
 import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
+import 'package:spotshare/features/feed/presentation/pages/feed_page.dart';
+import 'package:spotshare/features/feed/presentation/pages/feed_spot_post_page.dart';
+import 'package:spotshare/features/map/presentation/location_picker.dart';
 import 'package:spotshare/features/map/presentation/pages/map_page.dart';
+import 'package:spotshare/features/map/presentation/providers/map_providers.dart';
+import 'package:spotshare/features/map/presentation/widgets/map_navigation_bar.dart';
 import 'package:spotshare/features/onboarding/presentation/pages/location_permission_page.dart';
+import 'package:spotshare/features/profile/domain/entities/user_profile.dart';
+import 'package:spotshare/features/profile/presentation/pages/profile_edit_page.dart';
 import 'package:spotshare/features/profile/presentation/pages/profile_loading_page.dart';
+import 'package:spotshare/features/profile/presentation/pages/profile_page.dart';
 import 'package:spotshare/features/profile/presentation/pages/profile_setup_page.dart';
 import 'package:spotshare/features/profile/presentation/pages/tastes_page.dart';
 import 'package:spotshare/features/profile/presentation/providers/profile_providers.dart';
+import 'package:spotshare/features/settings/presentation/pages/settings_page.dart';
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
+import 'package:spotshare/features/spot/presentation/pages/review_composer_page.dart';
 import 'package:spotshare/features/spot/presentation/pages/spot_detail_page.dart';
 import 'package:spotshare/features/spot/presentation/pages/spot_media_viewer_page.dart';
+import 'package:spotshare/features/spot/presentation/pages/spot_reviews_page.dart';
 import 'package:spotshare/features/spot_editor/presentation/pages/photo_annotation_page.dart';
 import 'package:spotshare/features/spot_editor/presentation/pages/spot_editor_page.dart';
 import 'package:spotshare/features/spot_editor/presentation/widgets/pending_spots_banner.dart';
@@ -23,6 +35,8 @@ import 'package:spotshare/features/spot_editor/presentation/widgets/spot_owner_m
 
 abstract final class AppRoutes {
   static const home = '/';
+  static const feed = '/$_feedSegment';
+  static const _feedSegment = 'feed';
   static const welcome = '/welcome';
   // Les étapes suivantes reçoivent l'e-mail saisi en `extra`.
   static const auth = '/auth';
@@ -38,9 +52,22 @@ abstract final class AppRoutes {
   static const onboardingTastes = '$_onboardingPrefix/tastes';
   static const onboardingLocation = '$_onboardingPrefix/location';
 
-  static const _spotsPrefix = '/spots';
+  // Mon profil (onglet de la barre), sa modification et les réglages.
+  static const profile = '/$_profileSegment';
+  static const _profileSegment = 'profile';
+  static const profileEdit = '$profile/$_editSegment';
+  static const profileSettings = '$profile/$_settingsSegment';
+  static const _settingsSegment = 'settings';
+
+  // Profil d'un autre utilisateur, ouvert depuis une fiche ou un avis.
+  static String userProfile(String userId) => '/$_usersSegment/$userId';
+  static const _usersSegment = 'users';
+
+  static const _spotsSegment = 'spots';
+  static const _spotsPrefix = '/$_spotsSegment';
 
   static const spotCreate = '$_spotsPrefix/$_newSegment';
+  static const _spotCreateSegment = '$_spotsSegment/$_newSegment';
   static const _newSegment = 'new';
   static const _editSegment = 'edit';
 
@@ -55,8 +82,29 @@ abstract final class AppRoutes {
 
   static const _annotateSegment = 'annotate';
   static String spotDetail(String spotId) => '$_spotsPrefix/$spotId';
-  static String spotMedia(String spotId, int index) =>
-      '${spotDetail(spotId)}/media?index=$index';
+  static String spotMedia(
+    String spotId,
+    int index, {
+    bool fromReviews = false,
+  }) =>
+      '${spotDetail(spotId)}/$_mediaSegment?index=$index'
+      '${fromReviews ? '&$_fromParam=$_reviewsSegment' : ''}';
+
+  // Le spot seul, en plein écran comme dans le feed.
+  static String spotPost(String spotId) =>
+      '${spotDetail(spotId)}/$_postSegment';
+
+  static String spotReviews(String spotId) =>
+      '${spotDetail(spotId)}/$_reviewsSegment';
+
+  static String spotReviewCompose(String spotId) =>
+      '${spotDetail(spotId)}/$_reviewSegment';
+
+  static const _mediaSegment = 'media';
+  static const _postSegment = 'post';
+  static const _reviewsSegment = 'reviews';
+  static const _reviewSegment = 'review';
+  static const _fromParam = 'from';
 
   static const public = {
     welcome,
@@ -83,10 +131,91 @@ final _annotateRoute = GoRoute(
   ),
 );
 
+CustomTransitionPage<Object?> _overlayPage(
+  GoRouterState state,
+  Widget child, {
+  bool slide = true,
+}) => CustomTransitionPage(
+  key: state.pageKey,
+  opaque: false,
+  child: child,
+  transitionsBuilder: (_, animation, secondaryAnimation, child) {
+    final curved = animation.drive(CurveTween(curve: Curves.easeOutCubic));
+    return FadeTransition(
+      opacity: ReverseAnimation(secondaryAnimation),
+      child: FadeTransition(
+        opacity: curved,
+        child: slide
+            ? SlideTransition(
+                position: Tween(
+                  begin: const Offset(0, 0.08),
+                  end: Offset.zero,
+                ).animate(curved),
+                child: child,
+              )
+            : child,
+      ),
+    );
+  },
+);
+
+CustomTransitionPage<Object?> _sheetPage(GoRouterState state, Widget child) =>
+    CustomTransitionPage(
+      key: state.pageKey,
+      child: child,
+      transitionDuration: const Duration(milliseconds: 400),
+      transitionsBuilder: (_, animation, _, child) => SlideTransition(
+        position: Tween(begin: const Offset(0, 1), end: Offset.zero).animate(
+          CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOutCubic,
+            reverseCurve: Curves.easeInCubic,
+          ),
+        ),
+        child: child,
+      ),
+    );
+
+// Feuille par-dessus la page courante (les avis) : elle monte du bas, la page
+// dessous s'assombrit et reste visible en haut.
+CustomTransitionPage<Object?> _bottomSheetPage(
+  BuildContext context,
+  GoRouterState state,
+  Widget child,
+) => CustomTransitionPage(
+  key: state.pageKey,
+  opaque: false,
+  barrierColor: context.appTheme.colors.scrim,
+  child: child,
+  transitionDuration: const Duration(milliseconds: 400),
+  transitionsBuilder: (_, animation, _, child) => SlideTransition(
+    position: Tween(begin: const Offset(0, 1), end: Offset.zero).animate(
+      CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutCubic,
+        reverseCurve: Curves.easeInCubic,
+      ),
+    ),
+    child: child,
+  ),
+);
+
+// Page imposée par l'état du profil : à créer, en chargement, ou aucune (prêt).
+String? _profileGate(AsyncValue<UserProfile?> profile) => switch (profile) {
+  AsyncData(value: null) => AppRoutes.onboardingProfile,
+  AsyncData() => null,
+  _ => AppRoutes.profileLoading,
+};
+
 final routerProvider = Provider<GoRouter>((ref) {
   final sessionChanges = ValueNotifier(0);
   ref.listen(authStateProvider, (_, _) => sessionChanges.value++);
-  ref.listen(currentProfileProvider, (_, _) => sessionChanges.value++);
+  // Seul le changement de page imposée relance le redirect : modifier son nom ou
+  // sa bio ne doit pas relancer la navigation (la page « Modifier le profil » se refermerait mal).
+  ref.listen(
+    currentProfileProvider.select(_profileGate),
+    (_, _) => sessionChanges.value++,
+  );
   ref.onDispose(sessionChanges.dispose);
 
   final router = GoRouter(
@@ -97,11 +226,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (ref.read(authRepositoryProvider).currentUser == null) {
         return AppRoutes.public.contains(location) ? null : AppRoutes.welcome;
       }
-      final gate = switch (ref.read(currentProfileProvider)) {
-        AsyncData(value: null) => AppRoutes.onboardingProfile,
-        AsyncData() => null,
-        _ => AppRoutes.profileLoading,
-      };
+      final gate = _profileGate(ref.read(currentProfileProvider));
       if (gate != null) return location == gate ? null : gate;
       // Le profil vient d'être créé : le routeur enchaîne lui-même sur l'étape suivante.
       if (location == AppRoutes.onboardingProfile) {
@@ -117,6 +242,157 @@ final routerProvider = Provider<GoRouter>((ref) {
         // Le bandeau des spots en attente vient de spot_editor : la carte l'affiche sans connaître cette feature.
         builder: (context, state) =>
             const MapPage(notice: PendingSpotsBanner()),
+        // Routes des spots sous l'accueil : la carte reste dessous, la fiche s'affiche par-dessus.
+        routes: [
+          // Le feed recouvre la carte (opaque). La fiche, les avis et le formulaire s'ouvrent
+          // par-dessus lui avec context.push : go_router n'empile que la page demandée.
+          GoRoute(
+            path: AppRoutes._feedSegment,
+            pageBuilder: (context, state) => CustomTransitionPage(
+              key: state.pageKey,
+              child: FeedPage(
+                navigationBar: const MapNavigationBar(
+                  selectedIndex: MapNavigationBar.feedIndex,
+                ),
+                locationPicker: ref.read(locationPickerBuilderProvider),
+              ),
+              transitionsBuilder: (_, animation, _, child) =>
+                  FadeTransition(opacity: animation, child: child),
+            ),
+          ),
+          // Mon profil, comme le feed : il recouvre la carte, la barre vient d'ici.
+          GoRoute(
+            path: AppRoutes._profileSegment,
+            pageBuilder: (context, state) => CustomTransitionPage(
+              key: state.pageKey,
+              child: ProfilePage(
+                // Le redirect garantit une session ici.
+                userId: ref.read(currentUserIdProvider) ?? '',
+                navigationBar: const MapNavigationBar(
+                  selectedIndex: MapNavigationBar.profileIndex,
+                ),
+              ),
+              transitionsBuilder: (_, animation, _, child) =>
+                  FadeTransition(opacity: animation, child: child),
+            ),
+            routes: [
+              GoRoute(
+                path: AppRoutes._editSegment,
+                builder: (context, state) => const ProfileEditPage(),
+              ),
+              GoRoute(
+                path: AppRoutes._settingsSegment,
+                builder: (context, state) => const SettingsPage(),
+              ),
+            ],
+          ),
+          GoRoute(
+            path: '${AppRoutes._usersSegment}/:userId',
+            pageBuilder: (context, state) => _overlayPage(
+              state,
+              ProfilePage(userId: state.pathParameters['userId']!),
+            ),
+          ),
+          // Avant « /spots/:spotId » : sinon go_router prendrait « new » pour l'id d'un spot.
+          GoRoute(
+            path: AppRoutes._spotCreateSegment,
+            pageBuilder: (context, state) => _sheetPage(
+              state,
+              SpotEditorPage(
+                locationPicker: ref.read(locationPickerBuilderProvider),
+              ),
+            ),
+            routes: [_annotateRoute],
+          ),
+          GoRoute(
+            path:
+                '${AppRoutes._spotsSegment}/:spotId/${AppRoutes._editSegment}',
+            pageBuilder: (context, state) => _sheetPage(
+              state,
+              SpotEditorPage(
+                spotId: state.pathParameters['spotId'],
+                locationPicker: ref.read(locationPickerBuilderProvider),
+              ),
+            ),
+            routes: [_annotateRoute],
+          ),
+          GoRoute(
+            path: '${AppRoutes._spotsSegment}/:spotId',
+            pageBuilder: (context, state) => _overlayPage(
+              state,
+              SpotDetailPage(
+                spotId: state.pathParameters['spotId']!,
+                // Spot de la liste d'origine, absent sur un lien direct.
+                initialSpot: switch (state.extra) {
+                  final Spot spot => spot,
+                  _ => null,
+                },
+                // Modifier / supprimer : apportés par spot_editor, que la fiche ne connaît pas.
+                actionsBuilder: (context, spot) => SpotOwnerMenu(spot: spot),
+                onSpotShown: (spot) {
+                  if (ref.mounted) {
+                    ref.read(spotFocusProvider.notifier).focus(spot);
+                  }
+                },
+                onClosed: () {
+                  if (ref.mounted) {
+                    ref.read(spotFocusProvider.notifier).release();
+                  }
+                },
+              ),
+            ),
+            routes: [
+              GoRoute(
+                path: AppRoutes._mediaSegment,
+                // Fondu plutôt que glissement : seule l'image en Hero bouge à l'écran.
+                pageBuilder: (context, state) => CustomTransitionPage(
+                  key: state.pageKey,
+                  child: SpotMediaViewerPage(
+                    spotId: state.pathParameters['spotId']!,
+                    initialIndex:
+                        int.tryParse(
+                          state.uri.queryParameters['index'] ?? '',
+                        ) ??
+                        0,
+                    fromReviews:
+                        state.uri.queryParameters[AppRoutes._fromParam] ==
+                        AppRoutes._reviewsSegment,
+                  ),
+                  transitionsBuilder: (_, animation, _, child) =>
+                      FadeTransition(opacity: animation, child: child),
+                ),
+              ),
+              // Fondu : la photo de l'aperçu vole jusqu'au plein écran (Hero).
+              GoRoute(
+                path: AppRoutes._postSegment,
+                pageBuilder: (context, state) => CustomTransitionPage(
+                  key: state.pageKey,
+                  child: FeedSpotPostPage(
+                    spotId: state.pathParameters['spotId']!,
+                  ),
+                  transitionsBuilder: (_, animation, _, child) =>
+                      FadeTransition(opacity: animation, child: child),
+                ),
+              ),
+              GoRoute(
+                path: AppRoutes._reviewsSegment,
+                pageBuilder: (context, state) => _bottomSheetPage(
+                  context,
+                  state,
+                  SpotReviewsPage(spotId: state.pathParameters['spotId']!),
+                ),
+              ),
+              GoRoute(
+                path: AppRoutes._reviewSegment,
+                pageBuilder: (context, state) => _overlayPage(
+                  state,
+                  ReviewComposerPage(spotId: state.pathParameters['spotId']!),
+                  slide: false,
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
       GoRoute(
         path: AppRoutes.welcome,
@@ -162,47 +438,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.onboardingLocation,
         builder: (context, state) => const LocationPermissionPage(),
-      ),
-      // Avant « /spots/:spotId » : sinon go_router prendrait « new » pour l'id d'un spot.
-      GoRoute(
-        path: AppRoutes.spotCreate,
-        builder: (context, state) => const SpotEditorPage(),
-        routes: [_annotateRoute],
-      ),
-      GoRoute(
-        path: '${AppRoutes._spotsPrefix}/:spotId/${AppRoutes._editSegment}',
-        builder: (context, state) =>
-            SpotEditorPage(spotId: state.pathParameters['spotId']),
-        routes: [_annotateRoute],
-      ),
-      GoRoute(
-        path: '${AppRoutes._spotsPrefix}/:spotId',
-        builder: (context, state) => SpotDetailPage(
-          spotId: state.pathParameters['spotId']!,
-          // Spot de la liste d'origine, absent sur un lien direct.
-          initialSpot: switch (state.extra) {
-            final Spot spot => spot,
-            _ => null,
-          },
-          // Modifier / supprimer : apportés par spot_editor, que la fiche ne connaît pas.
-          actionsBuilder: (context, spot) => SpotOwnerMenu(spot: spot),
-        ),
-        routes: [
-          GoRoute(
-            path: 'media',
-            // Fondu plutôt que glissement : seule l'image en Hero bouge à l'écran.
-            pageBuilder: (context, state) => CustomTransitionPage(
-              key: state.pageKey,
-              child: SpotMediaViewerPage(
-                spotId: state.pathParameters['spotId']!,
-                initialIndex:
-                    int.tryParse(state.uri.queryParameters['index'] ?? '') ?? 0,
-              ),
-              transitionsBuilder: (_, animation, _, child) =>
-                  FadeTransition(opacity: animation, child: child),
-            ),
-          ),
-        ],
       ),
     ],
     errorBuilder: (context, state) => const NotFoundPage(),

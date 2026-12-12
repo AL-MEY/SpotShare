@@ -17,6 +17,7 @@ import '../../../../helpers/fake_review_repository.dart';
 import '../../../../helpers/fake_spot_author_repository.dart';
 import '../../../../helpers/fake_spot_editor_repository.dart';
 import '../../../../helpers/fake_spot_repository.dart';
+import '../../../../helpers/haptics.dart';
 import '../../../../helpers/pump_editor.dart';
 import '../../../../helpers/spot_fixtures.dart';
 
@@ -53,15 +54,22 @@ void main() {
   ) async {
     container.read(spotDraftProvider(null).notifier).addPhotos(['/tmp/a.jpg']);
     await tester.pump();
-    await tapVisible(tester, find.text('Utiliser ma position'));
+    await tapContinue(tester);
+    await tapVisible(tester, find.text('Ma position'));
     await tester.pumpAndSettle();
+    await tapContinue(tester);
     await tester.enterText(
       find.widgetWithText(AppTextField, 'Titre'),
       '  Café du coin ',
     );
     await tapVisible(tester, find.text('Café'));
     await tester.pump();
+    await tapContinue(tester);
   }
+
+  final publishButton = find.byWidgetPredicate(
+    (widget) => widget is AppButton && widget.label == 'Publier',
+  );
 
   testWidgets('publie le spot puis ouvre sa fiche à la place du formulaire', (
     tester,
@@ -69,8 +77,13 @@ void main() {
     final container = await pump(tester);
     await fillValidDraft(tester, container);
 
+    final haptics = recordHaptics(tester);
     await tapVisible(tester, find.text('Publier'));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Spot publié !'), findsOneWidget);
+    expect(haptics, contains('HapticFeedbackType.mediumImpact'));
     await tester.pumpAndSettle();
+    expect(find.text('Spot publié !'), findsNothing);
 
     final saved = editor.created.single;
     expect(saved.spotId, 'new-spot');
@@ -93,8 +106,8 @@ void main() {
 
     await tapVisible(tester, find.text('Publier'));
     await tester.pump();
-    expect(tester.widget<AppButton>(find.byType(AppButton)).isLoading, isTrue);
-    await tester.tap(find.byType(AppButton), warnIfMissed: false);
+    expect(tester.widget<AppButton>(publishButton).isLoading, isTrue);
+    await tester.tap(publishButton, warnIfMissed: false);
     await tester.pump();
     editor.gate!.complete();
     await tester.pumpAndSettle();

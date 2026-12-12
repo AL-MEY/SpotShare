@@ -90,6 +90,39 @@ profile:
   addAvatar: Ajouter une photo
   changeAvatar: Changer la photo de profil
   signOut: Se déconnecter
+  title: Profil
+  edit: Modifier le profil
+  save: Enregistrer
+  saved: Profil enregistré
+  settings: Réglages
+  back: Retour
+  stats:
+    spots(plural):
+      one: Spot
+      other: Spots
+    favorites: Favoris reçus
+    reviews: Avis reçus
+  tabs:
+    label: Contenu du profil
+    spots: Spots
+    favorites: Favoris
+  empty:
+    mySpots: Tu n’as pas encore partagé de spot. Touche + pour en ajouter un.
+    spots: Pas encore de spot partagé.
+    favorites: Touche le cœur d’un spot pour le retrouver ici.
+  spotsError: Impossible de charger les spots.
+  unavailableSpot: Spot indisponible
+settings:
+  title: Réglages
+  theme: Thème
+  themeSystem: Système
+  themeLight: Clair
+  themeDark: Sombre
+  language: Langue
+  languageSystem: Système
+  languageFrench: Français
+  languageEnglish: English
+  account: Compte
 common:
   takePhoto: Prendre une photo
   chooseFromGallery: Choisir dans la galerie
@@ -140,7 +173,8 @@ map:
   view3d: 3D
   switchTo2d: Passer en vue 2D
   switchTo3d: Passer en vue 3D
-  profile: Mon profil
+  profile: Profil
+  feed: Flux
   nearbyCount:
     zero: Aucun spot autour de toi
     one: ${n} spot autour de toi
@@ -153,12 +187,66 @@ map:
   cluster:
     one: ${n} spot regroupé
     other: ${n} spots regroupés
+  place:
+    title:
+      one: ${n} spot à cet endroit
+      other: ${n} spots à cet endroit
+    sort: Trier les spots
+    sortRecent: Plus récents
+    sortLiked: Plus aimés
+    search: Rechercher dans ces spots
+    favorites:
+      zero: Aucun favori
+      one: ${n} favori
+      other: ${n} favoris
   meters: ${n} m
   kilometers: ${n} km
   defaultCenter: Carte centrée sur Paris en attendant ta position.
-  expandList: Voir la liste
-  collapseList: Réduire la liste
+  empty: Aucun spot par ici pour l’instant. Ajoute le premier !
+  noReviews: Pas encore d’avis
+  reviewCount:
+    one: ${n} avis
+    other: ${n} avis
+feed:
+  title: Flux
+  tabs:
+    forYou: Pour toi
+    nearby: À proximité
+  zone:
+    aroundMe: Autour de moi
+    chosenPlace: Point choisi
+    label: ${place} · ${radius}
+    edit: Changer la zone du flux
+    title: Zone du flux
+    center: Centre de la zone
+    radius: Rayon
+    pickHint: Fais glisser la carte pour placer le centre.
+    done: Voir les spots
+  actions:
+    favoriteAdd: Ajouter aux favoris
+    favoriteRemove: Retirer des favoris
+    rate: Noter
+    reviews: Voir les avis
+    go: Y aller
+    mute: Couper le son
+    unmute: Activer le son
+    openSpot: Voir le spot ${title}
+    expandDescription: Afficher toute la description
+    collapseDescription: Réduire la description
+  video:
+    play: Lire la vidéo
+    pause: Mettre la vidéo en pause
+    error: Cette vidéo ne peut pas être lue.
+  media:
+    position: Média ${n} sur ${total}
+  away: à ${distance}
+  empty:
+    forYou: Aucun spot pour l’instant. Ajoute le premier !
+    nearby: Aucun spot dans cette zone. Agrandis le rayon ou choisis un autre point.
+    category: Aucun spot de cette catégorie ici.
+  choosePlace: Choisir un point sur la carte
 spot:
+  backToMap: Retour à la carte
   category:
     cafe: Café
     viewpoint: Point de vue
@@ -166,16 +254,54 @@ spot:
     restaurant: Restaurant
     park: Parc
     other: Autre
+  separator: " · "
   noRating: Pas encore de note
   ratingCount:
     one: ${n} avis
     other: ${n} avis
-  by: Par ${name}
+  by: par ${name}
   unknownAuthor: Auteur inconnu
   copyAddress: Copier l’adresse
   addressCopied: Adresse copiée
-  readMore: Lire la suite
-  readLess: Réduire
+  openPost: Voir le post en plein écran
+  go: Y aller
+  goWithTime: Y aller · ${n} min
+  favorite:
+    add: Ajouter aux favoris
+    remove: Retirer des favoris
+  sections:
+    overview: Aperçu
+    place: Lieu
+    reviews: Avis
+  overview:
+    openPhotos: Voir les photos en grand
+    mediaCount:
+      one: 1 / ${n} photo
+      other: 1 / ${n} photos
+    meta: ${category} · ${distance} · ${minutes} min
+  place:
+    title: Où c’est
+    walk: ${n} min à pied
+    fromYou: ${distance} de toi
+    otherModes: ${bike} min à vélo · ${car} min en voiture
+    estimate: Estimation à vol d’oiseau
+    openInMaps: Ouvrir dans Plans
+    mapsUnavailable: Impossible d’ouvrir l’application de cartes.
+  highlights:
+    calm: Calme
+    welcome: Accueil
+    goodValue: Prix doux
+    terrace: Terrasse
+    goodCoffee: Bon café
+    workFriendly: Pour bosser
+    goodFood: Bonne cuisine
+    view: Belle vue
+    sunset: Coucher de soleil
+    photogenic: Photogénique
+    nature: Nature
+    familyFriendly: En famille
+    original: Original
+    easyAccess: Facile d’accès
   rateTooltip:
     one: Donner ${n} étoile
     other: Donner ${n} étoiles
@@ -191,11 +317,26 @@ spot:
       one: Il y a ${n} jour
       other: Il y a ${n} jours
   reviews:
-    title: Avis (${n})
-    yourReview: Ton avis
-    messageHint: Ajoute un message (facultatif)
-    publish: Publier
-    update: Mettre à jour
+    seeAll:
+      one: Voir l’avis
+      other: Voir les ${n} avis
+    write: Donner mon avis
+    editMine: Modifier mon avis
+    you: Toi
+    published: Merci, ton avis est publié !
+    backToSpot: Retour à la fiche
+    openPhoto: Agrandir la photo ${n}
+    distribution: "${stars} étoiles : ${n} avis"
+    filters:
+      all: Tous
+      fiveStars: 5 ★
+      fourStars: 4 ★
+      threeOrLess: 3 ★ et moins
+    sort:
+      label: Trier les avis
+      recent: Plus récents
+      best: Mieux notés
+    noMatch: Aucun avis avec cette note.
     edit: Modifier
     cancel: Annuler
     delete: Supprimer
@@ -219,25 +360,60 @@ spot:
     showMoreReplies: Voir plus de réponses
     deleteReplyTitle: Supprimer la réponse ?
     deleteReplyMessage: Cette action est définitive.
+  composer:
+    title: Ton avis
+    close: Fermer sans publier
+    ratingQuestion: Quelle note donnes-tu ?
+    ratingHint: Touche une étoile pour noter
+    ratingLabels:
+      poor: Décevant
+      meh: Bof
+      okay: Correct
+      good: Très bien
+      excellent: Excellent
+    highlights: Ce que tu as aimé
+    story: Raconte ton expérience
+    storyHint: Ambiance, accueil, ce qu’il faut savoir…
+    counter: ${n} / ${max} · optionnel
+    photos: Tes photos
+    addPhotos: Ajouter des photos
+    removePhoto: Retirer la photo
+    publish: Publier mon avis
+    update: Enregistrer mon avis
+    delete: Supprimer mon avis
   media:
-    position: ${current} sur ${total}
+    position: ${current} / ${total}
     play: Lire la vidéo
     pause: Mettre en pause
     mute: Couper le son
     unmute: Activer le son
     videoError: Impossible de lire cette vidéo.
     close: Fermer
+    photoBy: Photo de ${name}
+    inReview: Dans son avis · ${time}
+    spotPhoto: Photo du spot
+    seeReview: Voir l’avis
+    thumbnail: Photo ${n}
 spotEditor:
+  published: Spot publié !
   createTitle: Nouveau spot
   editTitle: Modifier le spot
   publish: Publier
   save: Enregistrer
+  close: Fermer sans enregistrer
+  back: Retour
+  next: Continuer
+  steps:
+    label: Étapes
+    step: "Étape ${n} sur ${total} : ${name}"
   sections:
     photos: Photos
     info: Infos
     category: Catégorie
     location: Lieu
     tags: Tags
+  info:
+    title: Parle-nous du spot
   title: Titre
   titleHint: Le nom du lieu
   description: Description
@@ -249,25 +425,43 @@ spotEditor:
     categoryMissing: Choisis une catégorie.
     addressMissing: Indique l’adresse du lieu.
     addressTooLong: ${max} caractères maximum.
-    locationMissing: Place le spot avec ta position ou une recherche d’adresse.
+    locationMissing: Déplace la carte pour placer le pin, ou cherche une adresse.
     mediaMissing: Ajoute au moins une photo.
     tooManyMedia: ${max} photos maximum.
     tooManyTags: ${max} tags maximum.
   tags:
+    title: Derniers détails
     hint: Ajouter un tag
     add: Ajouter le tag
     remove: Retirer le tag ${tag}
-    counter: ${count} sur ${max}
+    suggestions: Suggestions
+    preview: Aperçu sur la carte
+    suggested:
+      cafe: [cosy, terrasse, brunch, wifi]
+      viewpoint: [panorama, coucher-de-soleil, photo, balade]
+      streetArt: [fresque, graffiti, photo, urbain]
+      restaurant: [terrasse, en-famille, végétarien, pas-cher]
+      park: [nature, balade, pique-nique, calme]
+      other: [nature, balade, photo, insolite]
   discard:
     title: Quitter sans enregistrer ?
     message: Tes modifications seront perdues.
     confirm: Quitter
     cancel: Rester
   photos:
+    title: Tes photos
+    subtitle: La première photo sert de couverture sur la carte.
+    cover: Couverture
+    camera: Appareil
+    gallery: Galerie
     add: Ajouter une photo
+    addShort: Ajouter
+    reorderHint: Maintiens pour réordonner
+    moveEarlier: Avancer la photo ${n}
+    moveLater: Reculer la photo ${n}
     remove: Retirer la photo ${n}
     annotate: Annoter la photo ${n}
-    counter: ${count} sur ${max}
+    counter: ${count} / ${max}
     video: Vidéo
     unreadable: Aperçu indisponible
   annotation:
@@ -279,14 +473,17 @@ spotEditor:
     color: Couleur ${n}
     canvas: Photo à annoter
   location:
-    useMyPosition: Utiliser ma position
+    title: Où se trouve le spot ?
+    useMyPosition: Ma position
+    mapHint: Déplace la carte pour placer le pin
     address: Adresse
     addressHint: Cherche une adresse ou saisis-la
     searching: Recherche…
     noSuggestion: Aucune adresse trouvée.
     searchUnavailable: Recherche indisponible, saisis l’adresse à la main.
-    positioned: Position enregistrée (${latitude}, ${longitude})
+    positioned: ${latitude}, ${longitude}
     notPositioned: Aucune position pour le moment
+    noAddress: Adresse à préciser
   menu:
     tooltip: Actions sur le spot
     edit: Modifier

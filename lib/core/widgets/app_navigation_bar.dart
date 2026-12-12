@@ -34,10 +34,15 @@ class AppNavigationBar extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
               for (final (index, destination) in destinations.indexed)
-                AppNavigationItem(
-                  destination: destination,
-                  selected: index == selectedIndex && !destination.isPrimary,
-                  onTap: () => onSelected(index),
+                // L'onglet affiché a deux parts de largeur : son libellé tient sans « … » ;
+                // les autres n'affichent que leur icône.
+                Flexible(
+                  flex: index == selectedIndex ? 2 : 1,
+                  child: AppNavigationItem(
+                    destination: destination,
+                    selected: index == selectedIndex && !destination.isPrimary,
+                    onTap: () => onSelected(index),
+                  ),
                 ),
             ],
           ),

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spotshare/core/providers/video_player_provider.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_media.dart';
-import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_video_controls.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_video_poster.dart';
 import 'package:spotshare/i18n/strings.g.dart';

@@ -10,14 +10,19 @@ import {
 import {
   addDoc,
   collection,
+  collectionGroup,
   deleteDoc,
   doc,
   GeoPoint,
   getDoc,
+  getDocs,
+  orderBy,
+  query,
   serverTimestamp,
   setDoc,
   setLogLevel,
   updateDoc,
+  where,
   writeBatch,
 } from 'firebase/firestore';
 import { deleteObject, getMetadata, ref, uploadBytes } from 'firebase/storage';
@@ -551,10 +556,130 @@ describe('replies', () => {
 });
 
 describe('favorites', () => {
-  it('refuse lecture et écriture tant que leurs règles ne sont pas écrites', async () => {
-    const ref = doc(asMe(), 'spots', SPOT, 'favorites', ME);
-    await assertFails(getDoc(ref));
-    await assertFails(setDoc(ref, { createdAt: serverTimestamp() }));
+  const favoriteRef = (db: ReturnType<typeof asMe>, uid: string, spotId = SPOT) =>
+    doc(db, 'spots', spotId, 'favorites', uid);
+  const favorite = (extra: object = {}, uid = ME) => ({ createdAt: serverTimestamp(), uid, ...extra });
+  const myFavorites = (db: ReturnType<typeof asMe>, uid = ME) =>
+    query(collectionGroup(db, 'favorites'), where('uid', '==', uid), orderBy('createdAt', 'desc'));
+
+  it('autorise à mettre un spot en favori, à le relire et à le retirer', async () => {
+    await assertSucceeds(setDoc(favoriteRef(asMe(), ME), favorite()));
+    await assertSucceeds(getDoc(favoriteRef(asMe(), ME)));
+    await assertSucceeds(deleteDoc(favoriteRef(asMe(), ME)));
+  });
+
+  it('refuse le favori d\'un autre, en lecture comme en écriture', async () => {
+    await assertFails(setDoc(favoriteRef(asMe(), OTHER), favorite({}, OTHER)));
+    await assertFails(getDoc(favoriteRef(asMe(), OTHER)));
+    await assertFails(deleteDoc(favoriteRef(asMe(), OTHER)));
+  });
+
+  it('refuse un visiteur, un spot inexistant, une clé en trop ou une date falsifiée', async () => {
+    const visitor = env.unauthenticatedContext().firestore();
+    await assertFails(setDoc(favoriteRef(visitor, ME), favorite()));
+    await assertFails(setDoc(favoriteRef(asMe(), ME, 'ghost'), favorite()));
+    await assertFails(setDoc(favoriteRef(asMe(), ME), favorite({ extra: 1 })));
+    await assertFails(setDoc(favoriteRef(asMe(), ME), { createdAt: new Date(0), uid: ME }));
+  });
+
+  it('refuse un favori sans uid ou dont le uid n\'est pas le mien', async () => {
+    await assertFails(setDoc(favoriteRef(asMe(), ME), { createdAt: serverTimestamp() }));
+    await assertFails(setDoc(favoriteRef(asMe(), ME), favorite({}, OTHER)));
+  });
+
+  it('autorise à lister mes favoris, tous spots confondus, et pas ceux des autres', async () => {
+    await assertSucceeds(setDoc(favoriteRef(asMe(), ME), favorite()));
+    await assertSucceeds(getDocs(myFavorites(asMe())));
+    await assertFails(getDocs(myFavorites(asMe(), OTHER)));
+    await assertFails(getDocs(collectionGroup(asMe(), 'favorites')));
+  });
+});
+
+describe('reviews : points forts et photos', () => {
+  const asNewbie = () => env.authenticatedContext(NEWBIE).firestore();
+  const reviewRef = (db: ReturnType<typeof asMe>, uid: string) =>
+    doc(db, 'spots', SPOT, 'reviews', uid);
+  const reviewPhoto = (uid: string, file = 'photo_1700_0.jpg', spotId = SPOT) => ({
+    url: `https://firebasestorage.googleapis.com/v0/b/demo-spotshare.appspot.com/o/review_photos%2F${spotId}%2F${uid}%2F${file}?alt=media&token=t`,
+  });
+  const review = (extra: object) => ({
+    rating: 5,
+    text: '',
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+    ...extra,
+  });
+
+  it('autorise 6 points forts connus et 4 photos de son dossier', async () => {
+    const photos = [0, 1, 2, 3].map((n) => reviewPhoto(NEWBIE, `photo_1700_${n}.jpg`));
+    const highlights = ['calm', 'welcome', 'goodValue', 'terrace', 'goodCoffee', 'workFriendly'];
+    await assertSucceeds(setDoc(reviewRef(asNewbie(), NEWBIE), review({ highlights, photos })));
+  });
+
+  it('refuse un point fort inconnu, en double, ou plus de 6', async () => {
+    for (const highlights of [
+      ['calm', 'nope'],
+      ['calm', 'calm'],
+      ['calm', 'welcome', 'goodValue', 'terrace', 'goodCoffee', 'workFriendly', 'view'],
+      'calm',
+    ]) {
+      await assertFails(setDoc(reviewRef(asNewbie(), NEWBIE), review({ highlights })));
+    }
+  });
+
+  it('refuse 5 photos, une photo externe, d\'un autre auteur ou d\'un autre spot', async () => {
+    const five = [0, 1, 2, 3, 4].map((n) => reviewPhoto(NEWBIE, `photo_1700_${n}.jpg`));
+    for (const photos of [
+      five,
+      [{ url: 'https://example.com/p.jpg' }],
+      [reviewPhoto(OTHER)],
+      [reviewPhoto(NEWBIE, 'photo_0.jpg', 'other-spot')],
+      [{ ...reviewPhoto(NEWBIE), extra: 1 }],
+    ]) {
+      await assertFails(setDoc(reviewRef(asNewbie(), NEWBIE), review({ photos })));
+    }
+  });
+
+  it('autorise à ajouter points forts et photos en modifiant son avis', async () => {
+    await assertSucceeds(
+      updateDoc(reviewRef(asMe(), ME), {
+        rating: 5,
+        text: 'Encore mieux',
+        highlights: ['view'],
+        photos: [reviewPhoto(ME)],
+        updatedAt: serverTimestamp(),
+      }),
+    );
+  });
+});
+
+describe('storage : photos des avis', () => {
+  const JPEG = { contentType: 'image/jpeg' };
+  const MINE = `review_photos/${SPOT}/${ME}/photo_1700_0.jpg`;
+  const bytes = (size = 8) => new Uint8Array(size);
+  const mine = (path = MINE) => ref(env.authenticatedContext(ME).storage(), path);
+
+  beforeEach(async () => {
+    await env.clearStorage();
+  });
+
+  it('autorise l\'auteur à envoyer une photo dans son dossier', async () => {
+    await assertSucceeds(uploadBytes(mine(), bytes(), JPEG));
+  });
+
+  it('refuse le dossier d\'un autre, un nom non conforme, un autre type, 10 Mo', async () => {
+    await assertFails(uploadBytes(mine(`review_photos/${SPOT}/${OTHER}/photo_0.jpg`), bytes(), JPEG));
+    await assertFails(uploadBytes(mine(`review_photos/${SPOT}/${ME}/avatar.jpg`), bytes(), JPEG));
+    await assertFails(uploadBytes(mine(), bytes(), { contentType: 'application/pdf' }));
+    await assertFails(uploadBytes(mine(), bytes(10 * 1024 * 1024), JPEG));
+  });
+
+  it('autorise la lecture à un connecté, refuse la suppression', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await uploadBytes(ref(ctx.storage(), MINE), bytes(), JPEG);
+    });
+    await assertSucceeds(getMetadata(ref(env.authenticatedContext(OTHER).storage(), MINE)));
+    await assertFails(deleteObject(mine()));
   });
 });
 

@@ -1,9 +1,16 @@
 import 'package:spotshare/features/spot/domain/entities/rating.dart';
+import 'package:spotshare/features/spot/domain/entities/review_highlight.dart';
+import 'package:spotshare/features/spot/domain/entities/review_photo_draft.dart';
+import 'package:spotshare/features/spot/domain/entities/review_query.dart';
 import 'package:spotshare/features/spot/domain/entities/review_reply.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_review.dart';
 
 abstract interface class ReviewRepository {
-  Stream<List<SpotReview>> watchReviews(String spotId, {required int limit});
+  Stream<List<SpotReview>> watchReviews(
+    String spotId, {
+    required int limit,
+    ReviewQuery query = const ReviewQuery(),
+  });
 
   Stream<SpotReview?> watchMyReview({
     required String spotId,
@@ -16,6 +23,8 @@ abstract interface class ReviewRepository {
     required Rating rating,
     required String text,
     required bool isNew,
+    List<ReviewHighlight> highlights = const [],
+    List<ReviewPhotoDraft> photos = const [],
   });
 
   Future<void> deleteReview({required String spotId, required String userId});

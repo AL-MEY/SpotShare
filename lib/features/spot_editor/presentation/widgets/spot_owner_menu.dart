@@ -5,12 +5,12 @@ import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/core/network/connectivity_provider.dart';
 import 'package:spotshare/core/router/app_router.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/core/widgets/confirm_dialog.dart';
 import 'package:spotshare/core/widgets/error_bottom_sheet.dart';
 import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
 import 'package:spotshare/features/spot_editor/domain/entities/spot_permissions.dart';
 import 'package:spotshare/features/spot_editor/presentation/providers/spot_editor_providers.dart';
-import 'package:spotshare/features/spot_editor/presentation/widgets/delete_spot_dialog.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
 enum _SpotAction { edit, delete }
@@ -23,7 +23,15 @@ class SpotOwnerMenu extends ConsumerWidget {
   final Spot spot;
 
   Future<void> _delete(BuildContext context, WidgetRef ref) async {
-    if (!await showDeleteSpotDialog(context) || !context.mounted) return;
+    final t = context.t.spotEditor.deleteDialog;
+    final confirmed = await showConfirmDialog(
+      context,
+      title: t.title,
+      message: t.message,
+      cancelLabel: t.cancel,
+      confirmLabel: t.confirm,
+    );
+    if (!confirmed || !context.mounted) return;
     // Lus avant l'envoi : la fiche se vide dès que le spot disparaît, ce widget avec elle.
     final router = GoRouter.of(context);
     final deleteSpot = ref.read(deleteSpotProvider);

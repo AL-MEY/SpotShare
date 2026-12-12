@@ -45,9 +45,11 @@ class TranslationsEn extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$forgotPassword$en forgotPassword = _Translations$forgotPassword$en._(_root);
 	@override late final _Translations$onboarding$en onboarding = _Translations$onboarding$en._(_root);
 	@override late final _Translations$profile$en profile = _Translations$profile$en._(_root);
+	@override late final _Translations$settings$en settings = _Translations$settings$en._(_root);
 	@override late final _Translations$common$en common = _Translations$common$en._(_root);
 	@override late final _Translations$errors$en errors = _Translations$errors$en._(_root);
 	@override late final _Translations$map$en map = _Translations$map$en._(_root);
+	@override late final _Translations$feed$en feed = _Translations$feed$en._(_root);
 	@override late final _Translations$spot$en spot = _Translations$spot$en._(_root);
 	@override late final _Translations$spotEditor$en spotEditor = _Translations$spotEditor$en._(_root);
 }
@@ -152,6 +154,36 @@ class _Translations$profile$en extends Translations$profile$fr {
 	@override String get addAvatar => 'Add a photo';
 	@override String get changeAvatar => 'Change profile photo';
 	@override String get signOut => 'Sign out';
+	@override String get title => 'Profile';
+	@override String get edit => 'Edit profile';
+	@override String get save => 'Save';
+	@override String get saved => 'Profile saved';
+	@override String get settings => 'Settings';
+	@override String get back => 'Back';
+	@override late final _Translations$profile$stats$en stats = _Translations$profile$stats$en._(_root);
+	@override late final _Translations$profile$tabs$en tabs = _Translations$profile$tabs$en._(_root);
+	@override late final _Translations$profile$empty$en empty = _Translations$profile$empty$en._(_root);
+	@override String get spotsError => 'Couldn’t load the spots.';
+	@override String get unavailableSpot => 'Spot unavailable';
+}
+
+// Path: settings
+class _Translations$settings$en extends Translations$settings$fr {
+	_Translations$settings$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Settings';
+	@override String get theme => 'Theme';
+	@override String get themeSystem => 'System';
+	@override String get themeLight => 'Light';
+	@override String get themeDark => 'Dark';
+	@override String get language => 'Language';
+	@override String get languageSystem => 'System';
+	@override String get languageFrench => 'Français';
+	@override String get languageEnglish => 'English';
+	@override String get account => 'Account';
 }
 
 // Path: common
@@ -204,7 +236,8 @@ class _Translations$map$en extends Translations$map$fr {
 	@override String get view3d => '3D';
 	@override String get switchTo2d => 'Switch to 2D view';
 	@override String get switchTo3d => 'Switch to 3D view';
-	@override String get profile => 'My profile';
+	@override String get profile => 'Profile';
+	@override String get feed => 'Feed';
 	@override String nearbyCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		zero: 'No spots around you',
 		one: '${n} spot around you',
@@ -220,11 +253,34 @@ class _Translations$map$en extends Translations$map$fr {
 		one: '${n} grouped spot',
 		other: '${n} grouped spots',
 	);
+	@override late final _Translations$map$place$en place = _Translations$map$place$en._(_root);
 	@override String meters({required Object n}) => '${n} m';
 	@override String kilometers({required Object n}) => '${n} km';
 	@override String get defaultCenter => 'Map centred on Paris until we get your position.';
-	@override String get expandList => 'Show the list';
-	@override String get collapseList => 'Collapse the list';
+	@override String get empty => 'No spots around here yet. Add the first one!';
+	@override String get noReviews => 'No reviews yet';
+	@override String reviewCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} review',
+		other: '${n} reviews',
+	);
+}
+
+// Path: feed
+class _Translations$feed$en extends Translations$feed$fr {
+	_Translations$feed$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Feed';
+	@override late final _Translations$feed$tabs$en tabs = _Translations$feed$tabs$en._(_root);
+	@override late final _Translations$feed$zone$en zone = _Translations$feed$zone$en._(_root);
+	@override late final _Translations$feed$actions$en actions = _Translations$feed$actions$en._(_root);
+	@override late final _Translations$feed$video$en video = _Translations$feed$video$en._(_root);
+	@override late final _Translations$feed$media$en media = _Translations$feed$media$en._(_root);
+	@override String away({required Object distance}) => '${distance} away';
+	@override late final _Translations$feed$empty$en empty = _Translations$feed$empty$en._(_root);
+	@override String get choosePlace => 'Pick a place on the map';
 }
 
 // Path: spot
@@ -234,24 +290,33 @@ class _Translations$spot$en extends Translations$spot$fr {
 	final TranslationsEn _root; // ignore: unused_field
 
 	// Translations
+	@override String get backToMap => 'Back to the map';
 	@override late final _Translations$spot$category$en category = _Translations$spot$category$en._(_root);
+	@override String get separator => ' · ';
 	@override String get noRating => 'No rating yet';
 	@override String ratingCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '${n} review',
 		other: '${n} reviews',
 	);
-	@override String by({required Object name}) => 'By ${name}';
+	@override String by({required Object name}) => 'by ${name}';
 	@override String get unknownAuthor => 'Unknown author';
 	@override String get copyAddress => 'Copy address';
 	@override String get addressCopied => 'Address copied';
-	@override String get readMore => 'Read more';
-	@override String get readLess => 'Show less';
+	@override String get openPost => 'Open the full-screen post';
+	@override String get go => 'Go there';
+	@override String goWithTime({required Object n}) => 'Go there · ${n} min';
+	@override late final _Translations$spot$favorite$en favorite = _Translations$spot$favorite$en._(_root);
+	@override late final _Translations$spot$sections$en sections = _Translations$spot$sections$en._(_root);
+	@override late final _Translations$spot$overview$en overview = _Translations$spot$overview$en._(_root);
+	@override late final _Translations$spot$place$en place = _Translations$spot$place$en._(_root);
+	@override late final _Translations$spot$highlights$en highlights = _Translations$spot$highlights$en._(_root);
 	@override String rateTooltip({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: 'Give ${n} star',
 		other: 'Give ${n} stars',
 	);
 	@override late final _Translations$spot$relativeTime$en relativeTime = _Translations$spot$relativeTime$en._(_root);
 	@override late final _Translations$spot$reviews$en reviews = _Translations$spot$reviews$en._(_root);
+	@override late final _Translations$spot$composer$en composer = _Translations$spot$composer$en._(_root);
 	@override late final _Translations$spot$media$en media = _Translations$spot$media$en._(_root);
 }
 
@@ -262,11 +327,17 @@ class _Translations$spotEditor$en extends Translations$spotEditor$fr {
 	final TranslationsEn _root; // ignore: unused_field
 
 	// Translations
+	@override String get published => 'Spot published!';
 	@override String get createTitle => 'New spot';
 	@override String get editTitle => 'Edit spot';
 	@override String get publish => 'Publish';
 	@override String get save => 'Save';
+	@override String get close => 'Close without saving';
+	@override String get back => 'Back';
+	@override String get next => 'Continue';
+	@override late final _Translations$spotEditor$steps$en steps = _Translations$spotEditor$steps$en._(_root);
 	@override late final _Translations$spotEditor$sections$en sections = _Translations$spotEditor$sections$en._(_root);
+	@override late final _Translations$spotEditor$info$en info = _Translations$spotEditor$info$en._(_root);
 	@override String get title => 'Title';
 	@override String get titleHint => 'The name of the place';
 	@override String get description => 'Description';
@@ -370,6 +441,45 @@ class _Translations$onboarding$location$en extends Translations$onboarding$locat
 	@override String get subtitle => 'Turn on location to see spots near you and add new ones in one tap.';
 	@override String get enable => 'Turn on location';
 	@override String get later => 'Later';
+}
+
+// Path: profile.stats
+class _Translations$profile$stats$en extends Translations$profile$stats$fr {
+	_Translations$profile$stats$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String spots({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Spot',
+		other: 'Spots',
+	);
+	@override String get favorites => 'Favorites received';
+	@override String get reviews => 'Reviews received';
+}
+
+// Path: profile.tabs
+class _Translations$profile$tabs$en extends Translations$profile$tabs$fr {
+	_Translations$profile$tabs$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'Profile content';
+	@override String get spots => 'Spots';
+	@override String get favorites => 'Favorites';
+}
+
+// Path: profile.empty
+class _Translations$profile$empty$en extends Translations$profile$empty$fr {
+	_Translations$profile$empty$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get mySpots => 'You haven’t shared a spot yet. Tap + to add one.';
+	@override String get spots => 'No spot shared yet.';
+	@override String get favorites => 'Tap the heart on a spot to find it here.';
 }
 
 // Path: errors.network
@@ -493,6 +603,110 @@ class _Translations$errors$unknown$en extends Translations$errors$unknown$fr {
 	@override String get message => 'Something went wrong. Try again.';
 }
 
+// Path: map.place
+class _Translations$map$place$en extends Translations$map$place$fr {
+	_Translations$map$place$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String title({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} spot at this place',
+		other: '${n} spots at this place',
+	);
+	@override String get sort => 'Sort the spots';
+	@override String get sortRecent => 'Most recent';
+	@override String get sortLiked => 'Most liked';
+	@override String get search => 'Search these spots';
+	@override String favorites({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		zero: 'No favorites',
+		one: '${n} favorite',
+		other: '${n} favorites',
+	);
+}
+
+// Path: feed.tabs
+class _Translations$feed$tabs$en extends Translations$feed$tabs$fr {
+	_Translations$feed$tabs$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get forYou => 'For you';
+	@override String get nearby => 'Nearby';
+}
+
+// Path: feed.zone
+class _Translations$feed$zone$en extends Translations$feed$zone$fr {
+	_Translations$feed$zone$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get aroundMe => 'Around me';
+	@override String get chosenPlace => 'Chosen place';
+	@override String label({required Object place, required Object radius}) => '${place} · ${radius}';
+	@override String get edit => 'Change the feed area';
+	@override String get title => 'Feed area';
+	@override String get center => 'Area center';
+	@override String get radius => 'Radius';
+	@override String get pickHint => 'Drag the map to place the center.';
+	@override String get done => 'Show spots';
+}
+
+// Path: feed.actions
+class _Translations$feed$actions$en extends Translations$feed$actions$fr {
+	_Translations$feed$actions$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get favoriteAdd => 'Add to favorites';
+	@override String get favoriteRemove => 'Remove from favorites';
+	@override String get rate => 'Rate';
+	@override String get reviews => 'See reviews';
+	@override String get go => 'Go';
+	@override String get mute => 'Mute';
+	@override String get unmute => 'Unmute';
+	@override String openSpot({required Object title}) => 'Open spot ${title}';
+	@override String get expandDescription => 'Show the full description';
+	@override String get collapseDescription => 'Collapse the description';
+}
+
+// Path: feed.video
+class _Translations$feed$video$en extends Translations$feed$video$fr {
+	_Translations$feed$video$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get play => 'Play the video';
+	@override String get pause => 'Pause the video';
+	@override String get error => 'This video can’t be played.';
+}
+
+// Path: feed.media
+class _Translations$feed$media$en extends Translations$feed$media$fr {
+	_Translations$feed$media$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String position({required Object n, required Object total}) => 'Media ${n} of ${total}';
+}
+
+// Path: feed.empty
+class _Translations$feed$empty$en extends Translations$feed$empty$fr {
+	_Translations$feed$empty$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get forYou => 'No spots yet. Add the first one!';
+	@override String get nearby => 'No spots in this area. Widen the radius or pick another place.';
+	@override String get category => 'No spots of this category here.';
+}
+
 // Path: spot.category
 class _Translations$spot$category$en extends Translations$spot$category$fr {
 	_Translations$spot$category$en._(TranslationsEn root) : this._root = root, super.internal(root);
@@ -506,6 +720,83 @@ class _Translations$spot$category$en extends Translations$spot$category$fr {
 	@override String get restaurant => 'Restaurant';
 	@override String get park => 'Park';
 	@override String get other => 'Other';
+}
+
+// Path: spot.favorite
+class _Translations$spot$favorite$en extends Translations$spot$favorite$fr {
+	_Translations$spot$favorite$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get add => 'Add to favorites';
+	@override String get remove => 'Remove from favorites';
+}
+
+// Path: spot.sections
+class _Translations$spot$sections$en extends Translations$spot$sections$fr {
+	_Translations$spot$sections$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get overview => 'Overview';
+	@override String get place => 'Place';
+	@override String get reviews => 'Reviews';
+}
+
+// Path: spot.overview
+class _Translations$spot$overview$en extends Translations$spot$overview$fr {
+	_Translations$spot$overview$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get openPhotos => 'View photos full screen';
+	@override String mediaCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '1 / ${n} photo',
+		other: '1 / ${n} photos',
+	);
+	@override String meta({required Object category, required Object distance, required Object minutes}) => '${category} · ${distance} · ${minutes} min';
+}
+
+// Path: spot.place
+class _Translations$spot$place$en extends Translations$spot$place$fr {
+	_Translations$spot$place$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Where it is';
+	@override String walk({required Object n}) => '${n} min walk';
+	@override String fromYou({required Object distance}) => '${distance} from you';
+	@override String otherModes({required Object bike, required Object car}) => '${bike} min by bike · ${car} min by car';
+	@override String get estimate => 'Straight-line estimate';
+	@override String get openInMaps => 'Open in Maps';
+	@override String get mapsUnavailable => 'Couldn’t open the maps app.';
+}
+
+// Path: spot.highlights
+class _Translations$spot$highlights$en extends Translations$spot$highlights$fr {
+	_Translations$spot$highlights$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get calm => 'Quiet';
+	@override String get welcome => 'Friendly staff';
+	@override String get goodValue => 'Good value';
+	@override String get terrace => 'Terrace';
+	@override String get goodCoffee => 'Great coffee';
+	@override String get workFriendly => 'Good for working';
+	@override String get goodFood => 'Great food';
+	@override String get view => 'Nice view';
+	@override String get sunset => 'Sunset';
+	@override String get photogenic => 'Photogenic';
+	@override String get nature => 'Nature';
+	@override String get familyFriendly => 'Family friendly';
+	@override String get original => 'Original';
+	@override String get easyAccess => 'Easy to reach';
 }
 
 // Path: spot.relativeTime
@@ -537,11 +828,20 @@ class _Translations$spot$reviews$en extends Translations$spot$reviews$fr {
 	final TranslationsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String title({required Object n}) => 'Reviews (${n})';
-	@override String get yourReview => 'Your review';
-	@override String get messageHint => 'Add a message (optional)';
-	@override String get publish => 'Post';
-	@override String get update => 'Update';
+	@override String seeAll({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'See the review',
+		other: 'See all ${n} reviews',
+	);
+	@override String get write => 'Write a review';
+	@override String get editMine => 'Edit my review';
+	@override String get you => 'You';
+	@override String get published => 'Thanks, your review is live!';
+	@override String get backToSpot => 'Back to the spot';
+	@override String openPhoto({required Object n}) => 'Enlarge photo ${n}';
+	@override String distribution({required Object stars, required Object n}) => '${stars} stars: ${n} reviews';
+	@override late final _Translations$spot$reviews$filters$en filters = _Translations$spot$reviews$filters$en._(_root);
+	@override late final _Translations$spot$reviews$sort$en sort = _Translations$spot$reviews$sort$en._(_root);
+	@override String get noMatch => 'No reviews with this rating.';
 	@override String get edit => 'Edit';
 	@override String get cancel => 'Cancel';
 	@override String get delete => 'Delete';
@@ -568,6 +868,30 @@ class _Translations$spot$reviews$en extends Translations$spot$reviews$fr {
 	@override String get deleteReplyMessage => 'This can’t be undone.';
 }
 
+// Path: spot.composer
+class _Translations$spot$composer$en extends Translations$spot$composer$fr {
+	_Translations$spot$composer$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Your review';
+	@override String get close => 'Close without posting';
+	@override String get ratingQuestion => 'How would you rate it?';
+	@override String get ratingHint => 'Tap a star to rate';
+	@override late final _Translations$spot$composer$ratingLabels$en ratingLabels = _Translations$spot$composer$ratingLabels$en._(_root);
+	@override String get highlights => 'What you liked';
+	@override String get story => 'Tell us about it';
+	@override String get storyHint => 'Vibe, service, good to know…';
+	@override String counter({required Object n, required Object max}) => '${n} / ${max} · optional';
+	@override String get photos => 'Your photos';
+	@override String get addPhotos => 'Add photos';
+	@override String get removePhoto => 'Remove photo';
+	@override String get publish => 'Post my review';
+	@override String get update => 'Save my review';
+	@override String get delete => 'Delete my review';
+}
+
 // Path: spot.media
 class _Translations$spot$media$en extends Translations$spot$media$fr {
 	_Translations$spot$media$en._(TranslationsEn root) : this._root = root, super.internal(root);
@@ -575,13 +899,29 @@ class _Translations$spot$media$en extends Translations$spot$media$fr {
 	final TranslationsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String position({required Object current, required Object total}) => '${current} of ${total}';
+	@override String position({required Object current, required Object total}) => '${current} / ${total}';
 	@override String get play => 'Play video';
 	@override String get pause => 'Pause';
 	@override String get mute => 'Mute';
 	@override String get unmute => 'Unmute';
 	@override String get videoError => 'This video can’t be played.';
 	@override String get close => 'Close';
+	@override String photoBy({required Object name}) => 'Photo by ${name}';
+	@override String inReview({required Object time}) => 'In their review · ${time}';
+	@override String get spotPhoto => 'Spot photo';
+	@override String get seeReview => 'See the review';
+	@override String thumbnail({required Object n}) => 'Photo ${n}';
+}
+
+// Path: spotEditor.steps
+class _Translations$spotEditor$steps$en extends Translations$spotEditor$steps$fr {
+	_Translations$spotEditor$steps$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'Steps';
+	@override String step({required Object n, required Object total, required Object name}) => 'Step ${n} of ${total}: ${name}';
 }
 
 // Path: spotEditor.sections
@@ -598,6 +938,16 @@ class _Translations$spotEditor$sections$en extends Translations$spotEditor$secti
 	@override String get tags => 'Tags';
 }
 
+// Path: spotEditor.info
+class _Translations$spotEditor$info$en extends Translations$spotEditor$info$fr {
+	_Translations$spotEditor$info$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Tell us about the spot';
+}
+
 // Path: spotEditor.issues
 class _Translations$spotEditor$issues$en extends Translations$spotEditor$issues$fr {
 	_Translations$spotEditor$issues$en._(TranslationsEn root) : this._root = root, super.internal(root);
@@ -611,7 +961,7 @@ class _Translations$spotEditor$issues$en extends Translations$spotEditor$issues$
 	@override String get categoryMissing => 'Pick a category.';
 	@override String get addressMissing => 'Enter the address of the place.';
 	@override String addressTooLong({required Object max}) => '${max} characters maximum.';
-	@override String get locationMissing => 'Place the spot with your position or an address search.';
+	@override String get locationMissing => 'Move the map to place the pin, or search for an address.';
 	@override String get mediaMissing => 'Add at least one photo.';
 	@override String tooManyMedia({required Object max}) => '${max} photos maximum.';
 	@override String tooManyTags({required Object max}) => '${max} tags maximum.';
@@ -624,10 +974,13 @@ class _Translations$spotEditor$tags$en extends Translations$spotEditor$tags$fr {
 	final TranslationsEn _root; // ignore: unused_field
 
 	// Translations
+	@override String get title => 'Final details';
 	@override String get hint => 'Add a tag';
 	@override String get add => 'Add the tag';
 	@override String remove({required Object tag}) => 'Remove the tag ${tag}';
-	@override String counter({required Object count, required Object max}) => '${count} of ${max}';
+	@override String get suggestions => 'Suggestions';
+	@override String get preview => 'Preview on the map';
+	@override late final _Translations$spotEditor$tags$suggested$en suggested = _Translations$spotEditor$tags$suggested$en._(_root);
 }
 
 // Path: spotEditor.discard
@@ -650,10 +1003,19 @@ class _Translations$spotEditor$photos$en extends Translations$spotEditor$photos$
 	final TranslationsEn _root; // ignore: unused_field
 
 	// Translations
+	@override String get title => 'Your photos';
+	@override String get subtitle => 'The first photo is the cover on the map.';
+	@override String get cover => 'Cover';
+	@override String get camera => 'Camera';
+	@override String get gallery => 'Gallery';
 	@override String get add => 'Add a photo';
+	@override String get addShort => 'Add';
+	@override String get reorderHint => 'Hold to reorder';
+	@override String moveEarlier({required Object n}) => 'Move photo ${n} earlier';
+	@override String moveLater({required Object n}) => 'Move photo ${n} later';
 	@override String remove({required Object n}) => 'Remove photo ${n}';
 	@override String annotate({required Object n}) => 'Annotate photo ${n}';
-	@override String counter({required Object count, required Object max}) => '${count} of ${max}';
+	@override String counter({required Object count, required Object max}) => '${count} / ${max}';
 	@override String get video => 'Video';
 	@override String get unreadable => 'Preview unavailable';
 }
@@ -681,14 +1043,17 @@ class _Translations$spotEditor$location$en extends Translations$spotEditor$locat
 	final TranslationsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get useMyPosition => 'Use my position';
+	@override String get title => 'Where is the spot?';
+	@override String get useMyPosition => 'My position';
+	@override String get mapHint => 'Move the map to place the pin';
 	@override String get address => 'Address';
 	@override String get addressHint => 'Search for an address or type it';
 	@override String get searching => 'Searching…';
 	@override String get noSuggestion => 'No address found.';
 	@override String get searchUnavailable => 'Search unavailable, type the address by hand.';
-	@override String positioned({required Object latitude, required Object longitude}) => 'Position saved (${latitude}, ${longitude})';
+	@override String positioned({required Object latitude, required Object longitude}) => '${latitude}, ${longitude}';
 	@override String get notPositioned => 'No position yet';
+	@override String get noAddress => 'Address to be specified';
 }
 
 // Path: spotEditor.menu
@@ -752,6 +1117,90 @@ class _Translations$auth$requirements$strength$en extends Translations$auth$requ
 	@override String get weak => 'Weak';
 	@override String get good => 'Good';
 	@override String get strong => 'Strong';
+}
+
+// Path: spot.reviews.filters
+class _Translations$spot$reviews$filters$en extends Translations$spot$reviews$filters$fr {
+	_Translations$spot$reviews$filters$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get all => 'All';
+	@override String get fiveStars => '5 ★';
+	@override String get fourStars => '4 ★';
+	@override String get threeOrLess => '3 ★ and below';
+}
+
+// Path: spot.reviews.sort
+class _Translations$spot$reviews$sort$en extends Translations$spot$reviews$sort$fr {
+	_Translations$spot$reviews$sort$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get label => 'Sort reviews';
+	@override String get recent => 'Most recent';
+	@override String get best => 'Highest rated';
+}
+
+// Path: spot.composer.ratingLabels
+class _Translations$spot$composer$ratingLabels$en extends Translations$spot$composer$ratingLabels$fr {
+	_Translations$spot$composer$ratingLabels$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get poor => 'Disappointing';
+	@override String get meh => 'Meh';
+	@override String get okay => 'Okay';
+	@override String get good => 'Very good';
+	@override String get excellent => 'Excellent';
+}
+
+// Path: spotEditor.tags.suggested
+class _Translations$spotEditor$tags$suggested$en extends Translations$spotEditor$tags$suggested$fr {
+	_Translations$spotEditor$tags$suggested$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override List<String> get cafe => [
+		'cosy',
+		'terrace',
+		'brunch',
+		'wifi',
+	];
+	@override List<String> get viewpoint => [
+		'panorama',
+		'sunset',
+		'photo',
+		'walk',
+	];
+	@override List<String> get streetArt => [
+		'mural',
+		'graffiti',
+		'photo',
+		'urban',
+	];
+	@override List<String> get restaurant => [
+		'terrace',
+		'family',
+		'vegetarian',
+		'cheap',
+	];
+	@override List<String> get park => [
+		'nature',
+		'walk',
+		'picnic',
+		'quiet',
+	];
+	@override List<String> get other => [
+		'nature',
+		'walk',
+		'photo',
+		'unusual',
+	];
 }
 
 /// The flat map containing all translations for locale <en>.
@@ -838,6 +1287,33 @@ extension on TranslationsEn {
 			'profile.addAvatar' => 'Add a photo',
 			'profile.changeAvatar' => 'Change profile photo',
 			'profile.signOut' => 'Sign out',
+			'profile.title' => 'Profile',
+			'profile.edit' => 'Edit profile',
+			'profile.save' => 'Save',
+			'profile.saved' => 'Profile saved',
+			'profile.settings' => 'Settings',
+			'profile.back' => 'Back',
+			'profile.stats.spots' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Spot', other: 'Spots', ), 
+			'profile.stats.favorites' => 'Favorites received',
+			'profile.stats.reviews' => 'Reviews received',
+			'profile.tabs.label' => 'Profile content',
+			'profile.tabs.spots' => 'Spots',
+			'profile.tabs.favorites' => 'Favorites',
+			'profile.empty.mySpots' => 'You haven’t shared a spot yet. Tap + to add one.',
+			'profile.empty.spots' => 'No spot shared yet.',
+			'profile.empty.favorites' => 'Tap the heart on a spot to find it here.',
+			'profile.spotsError' => 'Couldn’t load the spots.',
+			'profile.unavailableSpot' => 'Spot unavailable',
+			'settings.title' => 'Settings',
+			'settings.theme' => 'Theme',
+			'settings.themeSystem' => 'System',
+			'settings.themeLight' => 'Light',
+			'settings.themeDark' => 'Dark',
+			'settings.language' => 'Language',
+			'settings.languageSystem' => 'System',
+			'settings.languageFrench' => 'Français',
+			'settings.languageEnglish' => 'English',
+			'settings.account' => 'Account',
 			'common.takePhoto' => 'Take a photo',
 			'common.chooseFromGallery' => 'Choose from gallery',
 			'errors.network.title' => 'No connection',
@@ -874,40 +1350,122 @@ extension on TranslationsEn {
 			'map.view3d' => '3D',
 			'map.switchTo2d' => 'Switch to 2D view',
 			'map.switchTo3d' => 'Switch to 3D view',
-			'map.profile' => 'My profile',
+			'map.profile' => 'Profile',
+			'map.feed' => 'Feed',
 			'map.nearbyCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: 'No spots around you', one: '${n} spot around you', other: '${n} spots around you', ), 
 			'map.areaCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: 'No spots in this area', one: '${n} spot in this area', other: '${n} spots in this area', ), 
 			'map.noMatch' => 'No spot matches your search.',
 			'map.cluster' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} grouped spot', other: '${n} grouped spots', ), 
+			'map.place.title' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} spot at this place', other: '${n} spots at this place', ), 
+			'map.place.sort' => 'Sort the spots',
+			'map.place.sortRecent' => 'Most recent',
+			'map.place.sortLiked' => 'Most liked',
+			'map.place.search' => 'Search these spots',
+			'map.place.favorites' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: 'No favorites', one: '${n} favorite', other: '${n} favorites', ), 
 			'map.meters' => ({required Object n}) => '${n} m',
 			'map.kilometers' => ({required Object n}) => '${n} km',
 			'map.defaultCenter' => 'Map centred on Paris until we get your position.',
-			'map.expandList' => 'Show the list',
-			'map.collapseList' => 'Collapse the list',
+			'map.empty' => 'No spots around here yet. Add the first one!',
+			'map.noReviews' => 'No reviews yet',
+			'map.reviewCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} review', other: '${n} reviews', ), 
+			'feed.title' => 'Feed',
+			'feed.tabs.forYou' => 'For you',
+			'feed.tabs.nearby' => 'Nearby',
+			'feed.zone.aroundMe' => 'Around me',
+			'feed.zone.chosenPlace' => 'Chosen place',
+			'feed.zone.label' => ({required Object place, required Object radius}) => '${place} · ${radius}',
+			'feed.zone.edit' => 'Change the feed area',
+			'feed.zone.title' => 'Feed area',
+			'feed.zone.center' => 'Area center',
+			'feed.zone.radius' => 'Radius',
+			'feed.zone.pickHint' => 'Drag the map to place the center.',
+			'feed.zone.done' => 'Show spots',
+			'feed.actions.favoriteAdd' => 'Add to favorites',
+			'feed.actions.favoriteRemove' => 'Remove from favorites',
+			'feed.actions.rate' => 'Rate',
+			'feed.actions.reviews' => 'See reviews',
+			'feed.actions.go' => 'Go',
+			'feed.actions.mute' => 'Mute',
+			'feed.actions.unmute' => 'Unmute',
+			'feed.actions.openSpot' => ({required Object title}) => 'Open spot ${title}',
+			'feed.actions.expandDescription' => 'Show the full description',
+			'feed.actions.collapseDescription' => 'Collapse the description',
+			'feed.video.play' => 'Play the video',
+			'feed.video.pause' => 'Pause the video',
+			'feed.video.error' => 'This video can’t be played.',
+			'feed.media.position' => ({required Object n, required Object total}) => 'Media ${n} of ${total}',
+			'feed.away' => ({required Object distance}) => '${distance} away',
+			'feed.empty.forYou' => 'No spots yet. Add the first one!',
+			'feed.empty.nearby' => 'No spots in this area. Widen the radius or pick another place.',
+			'feed.empty.category' => 'No spots of this category here.',
+			'feed.choosePlace' => 'Pick a place on the map',
+			'spot.backToMap' => 'Back to the map',
 			'spot.category.cafe' => 'Café',
 			'spot.category.viewpoint' => 'Viewpoint',
 			'spot.category.streetArt' => 'Street art',
 			'spot.category.restaurant' => 'Restaurant',
 			'spot.category.park' => 'Park',
 			'spot.category.other' => 'Other',
+			'spot.separator' => ' · ',
 			'spot.noRating' => 'No rating yet',
 			'spot.ratingCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} review', other: '${n} reviews', ), 
-			'spot.by' => ({required Object name}) => 'By ${name}',
+			'spot.by' => ({required Object name}) => 'by ${name}',
 			'spot.unknownAuthor' => 'Unknown author',
 			'spot.copyAddress' => 'Copy address',
 			'spot.addressCopied' => 'Address copied',
-			'spot.readMore' => 'Read more',
-			'spot.readLess' => 'Show less',
+			'spot.openPost' => 'Open the full-screen post',
+			'spot.go' => 'Go there',
+			'spot.goWithTime' => ({required Object n}) => 'Go there · ${n} min',
+			'spot.favorite.add' => 'Add to favorites',
+			'spot.favorite.remove' => 'Remove from favorites',
+			'spot.sections.overview' => 'Overview',
+			'spot.sections.place' => 'Place',
+			'spot.sections.reviews' => 'Reviews',
+			'spot.overview.openPhotos' => 'View photos full screen',
+			'spot.overview.mediaCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '1 / ${n} photo', other: '1 / ${n} photos', ), 
+			'spot.overview.meta' => ({required Object category, required Object distance, required Object minutes}) => '${category} · ${distance} · ${minutes} min',
+			'spot.place.title' => 'Where it is',
+			'spot.place.walk' => ({required Object n}) => '${n} min walk',
+			'spot.place.fromYou' => ({required Object distance}) => '${distance} from you',
+			'spot.place.otherModes' => ({required Object bike, required Object car}) => '${bike} min by bike · ${car} min by car',
+			'spot.place.estimate' => 'Straight-line estimate',
+			'spot.place.openInMaps' => 'Open in Maps',
+			'spot.place.mapsUnavailable' => 'Couldn’t open the maps app.',
+			'spot.highlights.calm' => 'Quiet',
+			'spot.highlights.welcome' => 'Friendly staff',
+			'spot.highlights.goodValue' => 'Good value',
+			'spot.highlights.terrace' => 'Terrace',
+			'spot.highlights.goodCoffee' => 'Great coffee',
+			'spot.highlights.workFriendly' => 'Good for working',
+			'spot.highlights.goodFood' => 'Great food',
+			'spot.highlights.view' => 'Nice view',
+			'spot.highlights.sunset' => 'Sunset',
+			'spot.highlights.photogenic' => 'Photogenic',
+			'spot.highlights.nature' => 'Nature',
+			'spot.highlights.familyFriendly' => 'Family friendly',
+			'spot.highlights.original' => 'Original',
+			'spot.highlights.easyAccess' => 'Easy to reach',
 			'spot.rateTooltip' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Give ${n} star', other: 'Give ${n} stars', ), 
 			'spot.relativeTime.justNow' => 'Just now',
 			'spot.relativeTime.minutesAgo' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} minute ago', other: '${n} minutes ago', ), 
 			'spot.relativeTime.hoursAgo' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} hour ago', other: '${n} hours ago', ), 
 			'spot.relativeTime.daysAgo' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} day ago', other: '${n} days ago', ), 
-			'spot.reviews.title' => ({required Object n}) => 'Reviews (${n})',
-			'spot.reviews.yourReview' => 'Your review',
-			'spot.reviews.messageHint' => 'Add a message (optional)',
-			'spot.reviews.publish' => 'Post',
-			'spot.reviews.update' => 'Update',
+			'spot.reviews.seeAll' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'See the review', other: 'See all ${n} reviews', ), 
+			'spot.reviews.write' => 'Write a review',
+			'spot.reviews.editMine' => 'Edit my review',
+			'spot.reviews.you' => 'You',
+			'spot.reviews.published' => 'Thanks, your review is live!',
+			'spot.reviews.backToSpot' => 'Back to the spot',
+			'spot.reviews.openPhoto' => ({required Object n}) => 'Enlarge photo ${n}',
+			'spot.reviews.distribution' => ({required Object stars, required Object n}) => '${stars} stars: ${n} reviews',
+			'spot.reviews.filters.all' => 'All',
+			'spot.reviews.filters.fiveStars' => '5 ★',
+			'spot.reviews.filters.fourStars' => '4 ★',
+			'spot.reviews.filters.threeOrLess' => '3 ★ and below',
+			'spot.reviews.sort.label' => 'Sort reviews',
+			'spot.reviews.sort.recent' => 'Most recent',
+			'spot.reviews.sort.best' => 'Highest rated',
+			'spot.reviews.noMatch' => 'No reviews with this rating.',
 			'spot.reviews.edit' => 'Edit',
 			'spot.reviews.cancel' => 'Cancel',
 			'spot.reviews.delete' => 'Delete',
@@ -929,22 +1487,53 @@ extension on TranslationsEn {
 			'spot.reviews.showMoreReplies' => 'Show more replies',
 			'spot.reviews.deleteReplyTitle' => 'Delete this reply?',
 			'spot.reviews.deleteReplyMessage' => 'This can’t be undone.',
-			'spot.media.position' => ({required Object current, required Object total}) => '${current} of ${total}',
+			'spot.composer.title' => 'Your review',
+			'spot.composer.close' => 'Close without posting',
+			'spot.composer.ratingQuestion' => 'How would you rate it?',
+			'spot.composer.ratingHint' => 'Tap a star to rate',
+			'spot.composer.ratingLabels.poor' => 'Disappointing',
+			'spot.composer.ratingLabels.meh' => 'Meh',
+			'spot.composer.ratingLabels.okay' => 'Okay',
+			'spot.composer.ratingLabels.good' => 'Very good',
+			'spot.composer.ratingLabels.excellent' => 'Excellent',
+			'spot.composer.highlights' => 'What you liked',
+			'spot.composer.story' => 'Tell us about it',
+			'spot.composer.storyHint' => 'Vibe, service, good to know…',
+			'spot.composer.counter' => ({required Object n, required Object max}) => '${n} / ${max} · optional',
+			'spot.composer.photos' => 'Your photos',
+			'spot.composer.addPhotos' => 'Add photos',
+			'spot.composer.removePhoto' => 'Remove photo',
+			'spot.composer.publish' => 'Post my review',
+			'spot.composer.update' => 'Save my review',
+			'spot.composer.delete' => 'Delete my review',
+			'spot.media.position' => ({required Object current, required Object total}) => '${current} / ${total}',
 			'spot.media.play' => 'Play video',
 			'spot.media.pause' => 'Pause',
 			'spot.media.mute' => 'Mute',
 			'spot.media.unmute' => 'Unmute',
 			'spot.media.videoError' => 'This video can’t be played.',
 			'spot.media.close' => 'Close',
+			'spot.media.photoBy' => ({required Object name}) => 'Photo by ${name}',
+			'spot.media.inReview' => ({required Object time}) => 'In their review · ${time}',
+			'spot.media.spotPhoto' => 'Spot photo',
+			'spot.media.seeReview' => 'See the review',
+			'spot.media.thumbnail' => ({required Object n}) => 'Photo ${n}',
+			'spotEditor.published' => 'Spot published!',
 			'spotEditor.createTitle' => 'New spot',
 			'spotEditor.editTitle' => 'Edit spot',
 			'spotEditor.publish' => 'Publish',
 			'spotEditor.save' => 'Save',
+			'spotEditor.close' => 'Close without saving',
+			'spotEditor.back' => 'Back',
+			'spotEditor.next' => 'Continue',
+			'spotEditor.steps.label' => 'Steps',
+			'spotEditor.steps.step' => ({required Object n, required Object total, required Object name}) => 'Step ${n} of ${total}: ${name}',
 			'spotEditor.sections.photos' => 'Photos',
 			'spotEditor.sections.info' => 'Info',
 			'spotEditor.sections.category' => 'Category',
 			'spotEditor.sections.location' => 'Location',
 			'spotEditor.sections.tags' => 'Tags',
+			'spotEditor.info.title' => 'Tell us about the spot',
 			'spotEditor.title' => 'Title',
 			'spotEditor.titleHint' => 'The name of the place',
 			'spotEditor.description' => 'Description',
@@ -955,22 +1544,57 @@ extension on TranslationsEn {
 			'spotEditor.issues.categoryMissing' => 'Pick a category.',
 			'spotEditor.issues.addressMissing' => 'Enter the address of the place.',
 			'spotEditor.issues.addressTooLong' => ({required Object max}) => '${max} characters maximum.',
-			'spotEditor.issues.locationMissing' => 'Place the spot with your position or an address search.',
+			'spotEditor.issues.locationMissing' => 'Move the map to place the pin, or search for an address.',
 			'spotEditor.issues.mediaMissing' => 'Add at least one photo.',
 			'spotEditor.issues.tooManyMedia' => ({required Object max}) => '${max} photos maximum.',
 			'spotEditor.issues.tooManyTags' => ({required Object max}) => '${max} tags maximum.',
+			'spotEditor.tags.title' => 'Final details',
 			'spotEditor.tags.hint' => 'Add a tag',
 			'spotEditor.tags.add' => 'Add the tag',
 			'spotEditor.tags.remove' => ({required Object tag}) => 'Remove the tag ${tag}',
-			'spotEditor.tags.counter' => ({required Object count, required Object max}) => '${count} of ${max}',
+			'spotEditor.tags.suggestions' => 'Suggestions',
+			'spotEditor.tags.preview' => 'Preview on the map',
+			'spotEditor.tags.suggested.cafe.0' => 'cosy',
+			'spotEditor.tags.suggested.cafe.1' => 'terrace',
+			'spotEditor.tags.suggested.cafe.2' => 'brunch',
+			'spotEditor.tags.suggested.cafe.3' => 'wifi',
+			'spotEditor.tags.suggested.viewpoint.0' => 'panorama',
+			'spotEditor.tags.suggested.viewpoint.1' => 'sunset',
+			'spotEditor.tags.suggested.viewpoint.2' => 'photo',
+			'spotEditor.tags.suggested.viewpoint.3' => 'walk',
+			'spotEditor.tags.suggested.streetArt.0' => 'mural',
+			'spotEditor.tags.suggested.streetArt.1' => 'graffiti',
+			'spotEditor.tags.suggested.streetArt.2' => 'photo',
+			'spotEditor.tags.suggested.streetArt.3' => 'urban',
+			'spotEditor.tags.suggested.restaurant.0' => 'terrace',
+			'spotEditor.tags.suggested.restaurant.1' => 'family',
+			'spotEditor.tags.suggested.restaurant.2' => 'vegetarian',
+			'spotEditor.tags.suggested.restaurant.3' => 'cheap',
+			'spotEditor.tags.suggested.park.0' => 'nature',
+			'spotEditor.tags.suggested.park.1' => 'walk',
+			'spotEditor.tags.suggested.park.2' => 'picnic',
+			'spotEditor.tags.suggested.park.3' => 'quiet',
+			'spotEditor.tags.suggested.other.0' => 'nature',
+			'spotEditor.tags.suggested.other.1' => 'walk',
+			'spotEditor.tags.suggested.other.2' => 'photo',
+			'spotEditor.tags.suggested.other.3' => 'unusual',
 			'spotEditor.discard.title' => 'Leave without saving?',
 			'spotEditor.discard.message' => 'Your changes will be lost.',
 			'spotEditor.discard.confirm' => 'Leave',
 			'spotEditor.discard.cancel' => 'Stay',
+			'spotEditor.photos.title' => 'Your photos',
+			'spotEditor.photos.subtitle' => 'The first photo is the cover on the map.',
+			'spotEditor.photos.cover' => 'Cover',
+			'spotEditor.photos.camera' => 'Camera',
+			'spotEditor.photos.gallery' => 'Gallery',
 			'spotEditor.photos.add' => 'Add a photo',
+			'spotEditor.photos.addShort' => 'Add',
+			'spotEditor.photos.reorderHint' => 'Hold to reorder',
+			'spotEditor.photos.moveEarlier' => ({required Object n}) => 'Move photo ${n} earlier',
+			'spotEditor.photos.moveLater' => ({required Object n}) => 'Move photo ${n} later',
 			'spotEditor.photos.remove' => ({required Object n}) => 'Remove photo ${n}',
 			'spotEditor.photos.annotate' => ({required Object n}) => 'Annotate photo ${n}',
-			'spotEditor.photos.counter' => ({required Object count, required Object max}) => '${count} of ${max}',
+			'spotEditor.photos.counter' => ({required Object count, required Object max}) => '${count} / ${max}',
 			'spotEditor.photos.video' => 'Video',
 			'spotEditor.photos.unreadable' => 'Preview unavailable',
 			'spotEditor.annotation.title' => 'Annotate',
@@ -980,14 +1604,17 @@ extension on TranslationsEn {
 			'spotEditor.annotation.clear' => 'Clear all',
 			'spotEditor.annotation.color' => ({required Object n}) => 'Color ${n}',
 			'spotEditor.annotation.canvas' => 'Photo to annotate',
-			'spotEditor.location.useMyPosition' => 'Use my position',
+			'spotEditor.location.title' => 'Where is the spot?',
+			'spotEditor.location.useMyPosition' => 'My position',
+			'spotEditor.location.mapHint' => 'Move the map to place the pin',
 			'spotEditor.location.address' => 'Address',
 			'spotEditor.location.addressHint' => 'Search for an address or type it',
 			'spotEditor.location.searching' => 'Searching…',
 			'spotEditor.location.noSuggestion' => 'No address found.',
 			'spotEditor.location.searchUnavailable' => 'Search unavailable, type the address by hand.',
-			'spotEditor.location.positioned' => ({required Object latitude, required Object longitude}) => 'Position saved (${latitude}, ${longitude})',
+			'spotEditor.location.positioned' => ({required Object latitude, required Object longitude}) => '${latitude}, ${longitude}',
 			'spotEditor.location.notPositioned' => 'No position yet',
+			'spotEditor.location.noAddress' => 'Address to be specified',
 			'spotEditor.menu.tooltip' => 'Spot actions',
 			'spotEditor.menu.edit' => 'Edit',
 			'spotEditor.menu.delete' => 'Delete',

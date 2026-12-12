@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/core/widgets/app_navigation_destination.dart';
 
@@ -36,7 +37,10 @@ class AppNavigationItem extends StatelessWidget {
       shape: border,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: onTap,
+        onTap: () {
+          AppHaptics.selection();
+          onTap();
+        },
         child: SizedBox(
           height: _size,
           child: Padding(
@@ -50,9 +54,13 @@ class AppNavigationItem extends StatelessWidget {
               children: [
                 Icon(destination.icon, color: color, size: spacing.spacingL),
                 if (selected)
-                  Text(
-                    destination.label,
-                    style: theme.textStyles.l1.copyWith(color: color),
+                  Flexible(
+                    child: Text(
+                      destination.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textStyles.l1.copyWith(color: color),
+                    ),
                   ),
               ],
             ),

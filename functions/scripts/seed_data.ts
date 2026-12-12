@@ -18,6 +18,8 @@ type SeedSpot = {
   tags: string[];
   media: SeedMedia[];
   reviewers: number;
+  // Nombre d'utilisateurs qui ont mis le spot en favori (0 si absent).
+  favorites?: number;
 };
 
 // Clips libres : MDN en CC0, Big Buck Bunny en CC-BY (Blender Foundation) ; durées mesurées avec ffprobe.
@@ -140,7 +142,80 @@ export const seedSpots: SeedSpot[] = [
     media: [photo(1067), photo(1070)],
     reviewers: 3,
   },
+  // Cinq spots à la même adresse (un marché couvert) : sur la carte, un seul groupe que
+  // zoomer ne sépare pas. Le toucher ouvre leur liste (tri « Plus récents » / « Plus aimés »,
+  // recherche à partir de 5 spots). Favoris différents pour voir le tri.
+  ...sameAddressSpots(),
 ];
+
+function sameAddressSpots(): SeedSpot[] {
+  const place = {
+    address: '39 Rue de Bretagne, 75003 Paris',
+    lat: 48.8627,
+    lng: 2.3622,
+  };
+  return [
+    {
+      id: 'seed-spot-7',
+      title: 'Stand de couscous du marché',
+      description: 'Couscous généreux servi au comptoir, au cœur du marché couvert. Peu de places assises : venir avant midi.',
+      category: 'restaurant',
+      authorId: 'seed-user-3',
+      tags: ['marché', 'couscous', 'midi'],
+      media: [photo(292)],
+      reviewers: 4,
+      favorites: 9,
+      ...place,
+    },
+    {
+      id: 'seed-spot-8',
+      title: 'Comptoir à café du marché',
+      description: 'Petit comptoir de torréfacteur à l’entrée du marché : expresso, filtre et grains à emporter.',
+      category: 'cafe',
+      authorId: 'seed-user-1',
+      tags: ['marché', 'café', 'torréfaction'],
+      media: [photo(425)],
+      reviewers: 2,
+      favorites: 3,
+      ...place,
+    },
+    {
+      id: 'seed-spot-9',
+      title: 'Bentos du marché couvert',
+      description: 'Bentos préparés devant vous, à manger sur les tables communes du marché.',
+      category: 'restaurant',
+      authorId: 'seed-user-2',
+      tags: ['marché', 'japonais', 'à emporter'],
+      media: [photo(493)],
+      reviewers: 5,
+      favorites: 14,
+      ...place,
+    },
+    {
+      id: 'seed-spot-10',
+      title: 'Primeur bio du marché',
+      description: 'Fruits et légumes de saison de petits producteurs, avec de bons conseils.',
+      category: 'other',
+      authorId: 'seed-user-3',
+      tags: ['marché', 'bio', 'producteurs'],
+      media: [photo(1080)],
+      reviewers: 1,
+      favorites: 1,
+      ...place,
+    },
+    {
+      id: 'seed-spot-11',
+      title: 'Tables couvertes du marché',
+      description: 'Les grandes tables en bois sous la verrière : un coin abrité pour déjeuner avec ce qu’on a acheté.',
+      category: 'other',
+      authorId: 'seed-user-1',
+      tags: ['marché', 'pique-nique', 'abrité'],
+      media: [photo(1084)],
+      reviewers: 0,
+      ...place,
+    },
+  ];
+}
 
 const reviewTextPool = [
   'Super endroit, je recommande vivement !',
@@ -194,6 +269,14 @@ export function buildSeedReviews(
     text: replyTextPool[(spotIndex + n) % replyTextPool.length],
   }));
   return { reviews, replies };
+}
+
+// Utilisateurs qui ont mis le spot en favori : jamais son auteur, pris en fin de liste
+// (les premiers sont les auteurs des avis).
+export function buildSeedFavorites(spot: SeedSpot, userIds: string[]): string[] {
+  const count = spot.favorites ?? 0;
+  if (count === 0) return [];
+  return userIds.filter((id) => id !== spot.authorId).slice(-count);
 }
 
 export const BASE_DATE = Date.UTC(2026, 9, 1, 10, 0, 0);

@@ -2,10 +2,11 @@ import { randomUUID } from 'node:crypto';
 import { initializeApp } from 'firebase-admin/app';
 import { GeoPoint, getFirestore, Timestamp } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
-import { ratingStatsFrom } from '../src/aggregates.js';
+import { STARS, ratingDistributionFrom, ratingStatsFrom } from '../src/aggregates.js';
 import { geohashFor } from '../src/geohash.js';
 import {
   BASE_DATE,
+  buildSeedFavorites,
   buildSeedReviews,
   HOUR_MS,
   SEED_ASSETS_DIR,
@@ -79,6 +80,14 @@ async function main() {
   spots.forEach((spot, s) => {
     const spotTime = BASE_DATE + s * 24 * HOUR_MS;
     const { reviews, replies } = buildSeedReviews(spot, s, userIds);
+    const favorites = buildSeedFavorites(spot, userIds);
+
+    favorites.forEach((uid, f) => {
+      void writer.set(db.doc(`spots/${spot.id}/favorites/${uid}`), {
+        createdAt: Timestamp.fromMillis(spotTime + (f + 1) * HOUR_MS),
+        uid,
+      });
+    });
 
     reviews.forEach((review, r) => {
       const createdAt = Timestamp.fromMillis(spotTime + (r + 1) * HOUR_MS);
@@ -114,7 +123,8 @@ async function main() {
       authorId: spot.authorId,
       createdAt: Timestamp.fromMillis(spotTime),
       ...ratingStatsFrom(values.length, average),
-      favoriteCount: 0,
+      ratingDistribution: ratingDistributionFrom(STARS.map((stars) => values.filter((v) => v === stars).length)),
+      favoriteCount: favorites.length,
       geohash: geohashFor(spot.lat, spot.lng),
     });
   });

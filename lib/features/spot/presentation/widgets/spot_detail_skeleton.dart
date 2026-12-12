@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/core/widgets/app_card.dart';
+import 'package:spotshare/features/spot/presentation/widgets/spot_cards_carousel.dart';
+import 'package:spotshare/features/spot/presentation/widgets/spot_cover_photo.dart';
 
 class SpotDetailSkeleton extends StatelessWidget {
   const SpotDetailSkeleton({super.key});
-
-  static const _galleryHeight = 240.0;
 
   @override
   Widget build(BuildContext context) {
@@ -20,20 +21,25 @@ class SpotDetailSkeleton extends StatelessWidget {
       ),
     );
     return ExcludeSemantics(
-      child: SafeArea(
-        child: SingleChildScrollView(
-          physics: const NeverScrollableScrollPhysics(),
-          padding: EdgeInsets.all(spacing.spacingM),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: spacing.spacingM,
-            children: [
-              block(_galleryHeight),
-              block(spacing.spacingXl, spacing.spacing4xl * 4),
-              block(spacing.spacingM, spacing.spacing4xl * 3),
-              block(spacing.spacingM),
-              block(spacing.spacingM),
-            ],
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            maxWidth: SpotCardsCarousel.cardWidth,
+            maxHeight: SpotCardsCarousel.cardHeight,
+          ),
+          child: AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: spacing.spacingS,
+              children: [
+                block(SpotCoverPhoto.height),
+                block(spacing.spacingS, spacing.spacing4xl * 3),
+                block(spacing.spacingXl, spacing.spacing4xl * 4),
+                block(spacing.spacingS),
+                block(spacing.spacingS),
+              ],
+            ),
           ),
         ),
       ),

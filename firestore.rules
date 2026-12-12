@@ -58,6 +58,12 @@ service cloud.firestore {
         && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('username', null) == username;
     }
 
+    // « Mes favoris » : collectionGroup('favorites') filtrée sur uid == moi. Chacun ne lit que les siens.
+    match /{path=**}/favorites/{userId} {
+      // Pour une requête, l'id du document n'est pas connu : la règle ne peut porter que sur uid.
+      allow read: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+
     // Le claim admin est posé par functions/scripts/set-admin.ts : personne ne peut se le donner
     function isAdmin() {
       return request.auth != null && request.auth.token.get('admin', false) == true;
@@ -133,21 +139,30 @@ service cloud.firestore {
             || (joined.matches('[^,]{1,24}(,[^,]{1,24})*') && joined.split(',') == tags));
       }
 
+      // uid répète l'id du document : la requête « mes favoris » (collectionGroup) filtre dessus
+      match /favorites/{userId} {
+        allow read, delete: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && exists(/databases/$(database)/documents/spots/$(spotId))
+          && request.resource.data.keys().hasOnly(['createdAt', 'uid'])
+          && request.resource.data.uid == userId
+          && request.resource.data.createdAt == request.time;
+      }
+
       match /reviews/{reviewId} {
         allow read: if request.auth != null;
         // Un avis par personne (id = uid) ; l'auteur du spot ne peut pas se noter
         allow create: if isOwner(reviewId)
           && exists(/databases/$(database)/documents/spots/$(spotId))
           && get(/databases/$(database)/documents/spots/$(spotId)).data.authorId != request.auth.uid
-          // hasOnly + hasAll : exactement ces champs, ni plus ni moins.
-          && request.resource.data.keys().hasOnly(['rating', 'text', 'createdAt', 'updatedAt'])
+          && request.resource.data.keys().hasOnly(['rating', 'text', 'highlights', 'photos', 'createdAt', 'updatedAt'])
           && request.resource.data.keys().hasAll(['rating', 'text', 'createdAt', 'updatedAt'])
           && isValidReviewContent(request.resource.data)
           && request.resource.data.createdAt == request.time
           && request.resource.data.updatedAt == request.time;
         // replyCount est écrit par les Cloud Functions : le client ne peut pas le changer
         allow update: if isOwner(reviewId)
-          && request.resource.data.keys().hasOnly(['rating', 'text', 'createdAt', 'updatedAt', 'replyCount'])
+          && request.resource.data.keys().hasOnly(['rating', 'text', 'highlights', 'photos', 'createdAt', 'updatedAt', 'replyCount'])
           && request.resource.data.keys().hasAll(['rating', 'text', 'createdAt', 'updatedAt'])
           && isValidReviewContent(request.resource.data)
           && request.resource.data.createdAt == resource.data.createdAt
@@ -156,11 +171,31 @@ service cloud.firestore {
         allow delete: if isOwner(reviewId);
 
         function isValidReviewContent(data) {
+          let highlights = data.get('highlights', []);
+          let photos = data.get('photos', []);
           return data.rating is int
             && data.rating >= 1
             && data.rating <= 5
             && data.text is string
-            && data.text.size() <= 500;
+            && data.text.size() <= 500
+            && highlights is list
+            && highlights.size() <= 6
+            && highlights.toSet().size() == highlights.size()
+            && highlights.toSet().hasOnly(['calm', 'welcome', 'goodValue', 'terrace', 'goodCoffee', 'workFriendly',
+              'goodFood', 'view', 'sunset', 'photogenic', 'nature', 'familyFriendly', 'original', 'easyAccess'])
+            && photos is list
+            && photos.size() <= 4
+            && (photos.size() < 1 || isOwnReviewPhoto(photos[0]))
+            && (photos.size() < 2 || isOwnReviewPhoto(photos[1]))
+            && (photos.size() < 3 || isOwnReviewPhoto(photos[2]))
+            && (photos.size() < 4 || isOwnReviewPhoto(photos[3]));
+        }
+
+        function isOwnReviewPhoto(photo) {
+          return photo is map
+            && photo.keys().hasOnly(['url'])
+            && photo.url is string
+            && photo.url.matches('https://firebasestorage[.]googleapis[.]com/v0/b/[^/]+/o/review_photos%2F' + spotId + '%2F' + reviewId + '%2Fphoto_[0-9]+(_[0-9]+)?[.](jpg|jpeg|png|webp|heic)[?].*');
         }
 
         match /replies/{replyId} {

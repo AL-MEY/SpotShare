@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/core/widgets/app_button.dart';
 import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_review.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
@@ -42,16 +43,20 @@ class _ReviewRepliesState extends ConsumerState<ReviewReplies> {
           child: Wrap(
             children: [
               if (canReply)
-                TextButton(
+                AppButton(
+                  label: t.reply,
+                  variant: AppButtonVariant.text,
+                  size: AppButtonSize.small,
                   onPressed: () => setState(() => _expanded = true),
-                  child: Text(t.reply),
                 ),
               if (replyCount > 0 || _expanded)
-                TextButton(
+                AppButton(
+                  label: _expanded
+                      ? t.hideReplies
+                      : t.showReplies(n: replyCount),
+                  variant: AppButtonVariant.text,
+                  size: AppButtonSize.small,
                   onPressed: () => setState(() => _expanded = !_expanded),
-                  child: Text(
-                    _expanded ? t.hideReplies : t.showReplies(n: replyCount),
-                  ),
                 ),
             ],
           ),

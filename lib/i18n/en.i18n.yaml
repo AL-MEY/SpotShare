@@ -90,6 +90,39 @@ profile:
   addAvatar: Add a photo
   changeAvatar: Change profile photo
   signOut: Sign out
+  title: Profile
+  edit: Edit profile
+  save: Save
+  saved: Profile saved
+  settings: Settings
+  back: Back
+  stats:
+    spots(plural):
+      one: Spot
+      other: Spots
+    favorites: Favorites received
+    reviews: Reviews received
+  tabs:
+    label: Profile content
+    spots: Spots
+    favorites: Favorites
+  empty:
+    mySpots: You haven’t shared a spot yet. Tap + to add one.
+    spots: No spot shared yet.
+    favorites: Tap the heart on a spot to find it here.
+  spotsError: Couldn’t load the spots.
+  unavailableSpot: Spot unavailable
+settings:
+  title: Settings
+  theme: Theme
+  themeSystem: System
+  themeLight: Light
+  themeDark: Dark
+  language: Language
+  languageSystem: System
+  languageFrench: Français
+  languageEnglish: English
+  account: Account
 common:
   takePhoto: Take a photo
   chooseFromGallery: Choose from gallery
@@ -140,7 +173,8 @@ map:
   view3d: 3D
   switchTo2d: Switch to 2D view
   switchTo3d: Switch to 3D view
-  profile: My profile
+  profile: Profile
+  feed: Feed
   nearbyCount:
     zero: No spots around you
     one: ${n} spot around you
@@ -153,12 +187,66 @@ map:
   cluster:
     one: ${n} grouped spot
     other: ${n} grouped spots
+  place:
+    title:
+      one: ${n} spot at this place
+      other: ${n} spots at this place
+    sort: Sort the spots
+    sortRecent: Most recent
+    sortLiked: Most liked
+    search: Search these spots
+    favorites:
+      zero: No favorites
+      one: ${n} favorite
+      other: ${n} favorites
   meters: ${n} m
   kilometers: ${n} km
   defaultCenter: Map centred on Paris until we get your position.
-  expandList: Show the list
-  collapseList: Collapse the list
+  empty: No spots around here yet. Add the first one!
+  noReviews: No reviews yet
+  reviewCount:
+    one: ${n} review
+    other: ${n} reviews
+feed:
+  title: Feed
+  tabs:
+    forYou: For you
+    nearby: Nearby
+  zone:
+    aroundMe: Around me
+    chosenPlace: Chosen place
+    label: ${place} · ${radius}
+    edit: Change the feed area
+    title: Feed area
+    center: Area center
+    radius: Radius
+    pickHint: Drag the map to place the center.
+    done: Show spots
+  actions:
+    favoriteAdd: Add to favorites
+    favoriteRemove: Remove from favorites
+    rate: Rate
+    reviews: See reviews
+    go: Go
+    mute: Mute
+    unmute: Unmute
+    openSpot: Open spot ${title}
+    expandDescription: Show the full description
+    collapseDescription: Collapse the description
+  video:
+    play: Play the video
+    pause: Pause the video
+    error: This video can’t be played.
+  media:
+    position: Media ${n} of ${total}
+  away: ${distance} away
+  empty:
+    forYou: No spots yet. Add the first one!
+    nearby: No spots in this area. Widen the radius or pick another place.
+    category: No spots of this category here.
+  choosePlace: Pick a place on the map
 spot:
+  backToMap: Back to the map
   category:
     cafe: Café
     viewpoint: Viewpoint
@@ -166,16 +254,54 @@ spot:
     restaurant: Restaurant
     park: Park
     other: Other
+  separator: " · "
   noRating: No rating yet
   ratingCount:
     one: ${n} review
     other: ${n} reviews
-  by: By ${name}
+  by: by ${name}
   unknownAuthor: Unknown author
   copyAddress: Copy address
   addressCopied: Address copied
-  readMore: Read more
-  readLess: Show less
+  openPost: Open the full-screen post
+  go: Go there
+  goWithTime: Go there · ${n} min
+  favorite:
+    add: Add to favorites
+    remove: Remove from favorites
+  sections:
+    overview: Overview
+    place: Place
+    reviews: Reviews
+  overview:
+    openPhotos: View photos full screen
+    mediaCount:
+      one: 1 / ${n} photo
+      other: 1 / ${n} photos
+    meta: ${category} · ${distance} · ${minutes} min
+  place:
+    title: Where it is
+    walk: ${n} min walk
+    fromYou: ${distance} from you
+    otherModes: ${bike} min by bike · ${car} min by car
+    estimate: Straight-line estimate
+    openInMaps: Open in Maps
+    mapsUnavailable: Couldn’t open the maps app.
+  highlights:
+    calm: Quiet
+    welcome: Friendly staff
+    goodValue: Good value
+    terrace: Terrace
+    goodCoffee: Great coffee
+    workFriendly: Good for working
+    goodFood: Great food
+    view: Nice view
+    sunset: Sunset
+    photogenic: Photogenic
+    nature: Nature
+    familyFriendly: Family friendly
+    original: Original
+    easyAccess: Easy to reach
   rateTooltip:
     one: Give ${n} star
     other: Give ${n} stars
@@ -191,11 +317,26 @@ spot:
       one: ${n} day ago
       other: ${n} days ago
   reviews:
-    title: Reviews (${n})
-    yourReview: Your review
-    messageHint: Add a message (optional)
-    publish: Post
-    update: Update
+    seeAll:
+      one: See the review
+      other: See all ${n} reviews
+    write: Write a review
+    editMine: Edit my review
+    you: You
+    published: Thanks, your review is live!
+    backToSpot: Back to the spot
+    openPhoto: Enlarge photo ${n}
+    distribution: "${stars} stars: ${n} reviews"
+    filters:
+      all: All
+      fiveStars: 5 ★
+      fourStars: 4 ★
+      threeOrLess: 3 ★ and below
+    sort:
+      label: Sort reviews
+      recent: Most recent
+      best: Highest rated
+    noMatch: No reviews with this rating.
     edit: Edit
     cancel: Cancel
     delete: Delete
@@ -219,25 +360,60 @@ spot:
     showMoreReplies: Show more replies
     deleteReplyTitle: Delete this reply?
     deleteReplyMessage: This can’t be undone.
+  composer:
+    title: Your review
+    close: Close without posting
+    ratingQuestion: How would you rate it?
+    ratingHint: Tap a star to rate
+    ratingLabels:
+      poor: Disappointing
+      meh: Meh
+      okay: Okay
+      good: Very good
+      excellent: Excellent
+    highlights: What you liked
+    story: Tell us about it
+    storyHint: Vibe, service, good to know…
+    counter: ${n} / ${max} · optional
+    photos: Your photos
+    addPhotos: Add photos
+    removePhoto: Remove photo
+    publish: Post my review
+    update: Save my review
+    delete: Delete my review
   media:
-    position: ${current} of ${total}
+    position: ${current} / ${total}
     play: Play video
     pause: Pause
     mute: Mute
     unmute: Unmute
     videoError: This video can’t be played.
     close: Close
+    photoBy: Photo by ${name}
+    inReview: In their review · ${time}
+    spotPhoto: Spot photo
+    seeReview: See the review
+    thumbnail: Photo ${n}
 spotEditor:
+  published: Spot published!
   createTitle: New spot
   editTitle: Edit spot
   publish: Publish
   save: Save
+  close: Close without saving
+  back: Back
+  next: Continue
+  steps:
+    label: Steps
+    step: "Step ${n} of ${total}: ${name}"
   sections:
     photos: Photos
     info: Info
     category: Category
     location: Location
     tags: Tags
+  info:
+    title: Tell us about the spot
   title: Title
   titleHint: The name of the place
   description: Description
@@ -249,25 +425,43 @@ spotEditor:
     categoryMissing: Pick a category.
     addressMissing: Enter the address of the place.
     addressTooLong: ${max} characters maximum.
-    locationMissing: Place the spot with your position or an address search.
+    locationMissing: Move the map to place the pin, or search for an address.
     mediaMissing: Add at least one photo.
     tooManyMedia: ${max} photos maximum.
     tooManyTags: ${max} tags maximum.
   tags:
+    title: Final details
     hint: Add a tag
     add: Add the tag
     remove: Remove the tag ${tag}
-    counter: ${count} of ${max}
+    suggestions: Suggestions
+    preview: Preview on the map
+    suggested:
+      cafe: [cosy, terrace, brunch, wifi]
+      viewpoint: [panorama, sunset, photo, walk]
+      streetArt: [mural, graffiti, photo, urban]
+      restaurant: [terrace, family, vegetarian, cheap]
+      park: [nature, walk, picnic, quiet]
+      other: [nature, walk, photo, unusual]
   discard:
     title: Leave without saving?
     message: Your changes will be lost.
     confirm: Leave
     cancel: Stay
   photos:
+    title: Your photos
+    subtitle: The first photo is the cover on the map.
+    cover: Cover
+    camera: Camera
+    gallery: Gallery
     add: Add a photo
+    addShort: Add
+    reorderHint: Hold to reorder
+    moveEarlier: Move photo ${n} earlier
+    moveLater: Move photo ${n} later
     remove: Remove photo ${n}
     annotate: Annotate photo ${n}
-    counter: ${count} of ${max}
+    counter: ${count} / ${max}
     video: Video
     unreadable: Preview unavailable
   annotation:
@@ -279,14 +473,17 @@ spotEditor:
     color: Color ${n}
     canvas: Photo to annotate
   location:
-    useMyPosition: Use my position
+    title: Where is the spot?
+    useMyPosition: My position
+    mapHint: Move the map to place the pin
     address: Address
     addressHint: Search for an address or type it
     searching: Searching…
     noSuggestion: No address found.
     searchUnavailable: Search unavailable, type the address by hand.
-    positioned: Position saved (${latitude}, ${longitude})
+    positioned: ${latitude}, ${longitude}
     notPositioned: No position yet
+    noAddress: Address to be specified
   menu:
     tooltip: Spot actions
     edit: Edit

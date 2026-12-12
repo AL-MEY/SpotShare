@@ -3,6 +3,8 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/router/app_router.dart';
 import 'package:spotshare/core/theme/app_theme_impl.dart';
+import 'package:spotshare/features/settings/presentation/apply_language.dart';
+import 'package:spotshare/features/settings/presentation/providers/settings_providers.dart';
 import 'package:spotshare/features/spot_editor/presentation/providers/pending_spot_providers.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
@@ -22,6 +24,9 @@ class SpotShareApp extends ConsumerWidget {
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       theme: lightTheme,
       darkTheme: darkTheme,
+      themeMode: ref
+          .watch(appPreferencesProvider.select((p) => p.theme))
+          .themeMode,
     );
   }
 }

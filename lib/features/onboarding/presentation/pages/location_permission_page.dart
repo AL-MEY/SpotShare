@@ -30,7 +30,12 @@ class LocationPermissionPage extends ConsumerWidget {
     void skip() => context.go(AppRoutes.home);
     return StepPageLayout(
       headerTitle: t.header,
-      headerAction: TextButton(onPressed: skip, child: Text(t.skip)),
+      headerAction: AppButton(
+        label: t.skip,
+        variant: AppButtonVariant.text,
+        size: AppButtonSize.small,
+        onPressed: skip,
+      ),
       belowHeader: const OnboardingStepper(current: 2),
       illustration: const LocationIllustration(),
       centered: true,
