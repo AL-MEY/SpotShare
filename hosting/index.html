@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SpotShare</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; box-sizing: border-box; text-align: center; }
+    a { display: block; width: 100%; max-width: 320px; padding: 14px; border-radius: 12px; text-decoration: none; font-weight: 600; border: 1px solid #222; color: #222; }
+    a.primary { background: #222; color: #fff; }
+    [hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <h1>SpotShare</h1>
+  <p id="text"></p>
+  <a id="open" class="primary" hidden></a>
+  <a id="play" hidden>Google Play</a>
+  <a id="appstore" hidden>App Store</a>
+  <script>
+    const packages = {
+      'spotshare-dev-b6185.web.app': 'com.almey.spotshare.dev',
+      'spotshare-b7f94.web.app': 'com.almey.spotshare',
+    };
+    const appStoreUrl = 'https://apps.apple.com/';
+    const fr = navigator.language.startsWith('fr');
+    const pkg = packages[location.hostname] || 'com.almey.spotshare';
+    const playUrl = 'https://play.google.com/store/apps/details?id=' + pkg;
+    const isAndroid = /android/i.test(navigator.userAgent);
+    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+    document.getElementById('text').textContent = fr
+      ? 'Ce lien s’ouvre dans l’application SpotShare.'
+      : 'This link opens in the SpotShare app.';
+
+    const open = document.getElementById('open');
+    open.textContent = fr ? 'Ouvrir dans SpotShare' : 'Open in SpotShare';
+    open.href = 'intent://' + location.host + location.pathname +
+      '#Intent;scheme=https;package=' + pkg +
+      ';S.browser_fallback_url=' + encodeURIComponent(playUrl) + ';end';
+    open.hidden = !isAndroid;
+
+    const play = document.getElementById('play');
+    play.href = playUrl;
+    play.hidden = isIos;
+
+    const appstore = document.getElementById('appstore');
+    appstore.href = appStoreUrl;
+    appstore.hidden = isAndroid;
+  </script>
+</body>
+</html>

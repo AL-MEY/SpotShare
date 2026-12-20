@@ -87,6 +87,46 @@
       "npm --prefix \"$RESOURCE_DIR\" run build"
     ]
   },
+  "hosting": [
+    {
+      "target": "dev",
+      "public": "hosting",
+      "appAssociation": "NONE",
+      "rewrites": [
+        {
+          "source": "/.well-known/assetlinks.json",
+          "destination": "/well-known/dev/assetlinks.json"
+        },
+        {
+          "source": "/.well-known/apple-app-site-association",
+          "destination": "/well-known/dev/apple-app-site-association.json"
+        },
+        {
+          "source": "**",
+          "destination": "/index.html"
+        }
+      ]
+    },
+    {
+      "target": "prod",
+      "public": "hosting",
+      "appAssociation": "NONE",
+      "rewrites": [
+        {
+          "source": "/.well-known/assetlinks.json",
+          "destination": "/well-known/prod/assetlinks.json"
+        },
+        {
+          "source": "/.well-known/apple-app-site-association",
+          "destination": "/well-known/prod/apple-app-site-association.json"
+        },
+        {
+          "source": "**",
+          "destination": "/index.html"
+        }
+      ]
+    }
+  ],
   "emulators": {
     "firestore": {
       "port": 8080

@@ -8,6 +8,7 @@
 | Cloud Firestore | spots, avis, réponses, favoris, profils (temps réel) |
 | Cloud Storage | photos des spots et avatars |
 | Cloud Functions | logique serveur critique + proxy des API tierces (cartographie, géocodage) |
+| Firebase Hosting | domaine des liens partagés : page web « Ouvrir dans SpotShare » et fichiers `.well-known` |
 
 ## Authentification
 
@@ -198,6 +199,34 @@ Au déploiement des Functions, la CLI demande de confirmer la suppression de `on
 Vérification manuelle sur dev : publier un avis depuis l'app, puis dans la Console (Firestore → `spots/{id}`) contrôler que `ratingCount` et `averageRating` sont à jour ; répondre à un avis et contrôler `replyCount` sur l'avis ; supprimer l'avis et contrôler que ses réponses ont disparu et que `ratingCount` a baissé.
 
 La prod est une étape de livraison : vérifier d'abord que le projet prod est en plan Blaze, puis `./scripts/deploy-rules.sh prod` et `./scripts/deploy-functions.sh prod`.
+
+## Hosting : liens https qui ouvrent l'app
+
+Chaque projet a son site Hosting par défaut, qui sert de domaine aux liens partagés : `spotshare-dev-b6185.web.app` (dev) et `spotshare-b7f94.web.app` (prod). Un lien `https://<domaine>/spots/<id>` ou `/users/<id>` ouvre l'app si elle est installée (côté app : [flavors.md](flavors.md#liens-https-app-links--universal-links)), sinon la page web.
+
+Tout est dans `hosting/`, partagé par les deux sites :
+
+| Fichier | Rôle |
+|---|---|
+| `index.html` | page servie pour toute URL : « Ouvrir dans SpotShare » (Android) + liens vers les stores |
+| `well-known/<flavor>/assetlinks.json` | Android : package du flavor + empreintes SHA-256 autorisées |
+| `well-known/<flavor>/apple-app-site-association.json` | iOS : `<TeamID>.<bundle id>` + chemins `/spots/*` et `/users/*` |
+
+Dans `firebase.json`, deux entrées `hosting` (cibles `dev` et `prod`, rattachées à leur site dans `.firebaserc`) ne diffèrent que par leurs `rewrites` : `/.well-known/…` renvoie vers le fichier du bon flavor. Les deux sites servent donc la même page, mais chacun ses propres `.well-known`.
+
+`"appAssociation": "NONE"` est indispensable : par défaut (`AUTO`), Firebase Hosting génère lui-même `assetlinks.json` et `apple-app-site-association` à partir des apps déclarées dans la console, et ces fichiers passent avant nos rewrites (le fichier iOS généré est vide tant que la console n'a pas de Team ID).
+
+```bash
+./scripts/deploy-hosting.sh dev            # ou prod, ou all pour les deux
+```
+
+Vérification : `curl https://spotshare-dev-b6185.web.app/.well-known/assetlinks.json` et `…/.well-known/apple-app-site-association` renvoient le JSON du flavor.
+
+À mettre à jour dans les `.well-known` :
+
+- **Empreintes Android** : chaque machine a sa clé de debug (`keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android`). Ajouter celle de chaque membre de l'équipe dans `well-known/dev/assetlinks.json`, sinon les liens ouvrent le navigateur sur sa machine. En prod, ajouter l'empreinte de la clé de release (ou de Play App Signing) quand elle existera : pour l'instant la release est signée avec la clé de debug.
+- **Team ID Apple** (`DZM5ST9WRH`) : celui du compte Apple Developer payant qui signe l'app. Associated Domains ne marche pas avec un compte gratuit (« Personal Team ») : un build signé autrement ouvre la page web.
+- **Lien App Store** : `appStoreUrl` dans `index.html`, à remplacer par la fiche de l'app quand elle sera publiée.
 
 ## Données de démo
 

@@ -1,0 +1,10 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["DZM5ST9WRH.com.almey.spotshare"],
+        "components": [{ "/": "/spots/*" }, { "/": "/users/*" }]
+      }
+    ]
+  }
+}
