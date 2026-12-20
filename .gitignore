@@ -56,3 +56,6 @@ env/*.json
 
 # FVM (lien local vers le SDK, version figée dans .fvmrc)
 .fvm/
+
+# Cache de déploiement Firebase Hosting
+.firebase/

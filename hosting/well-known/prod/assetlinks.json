@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.almey.spotshare",
+      "sha256_cert_fingerprints": [
+        "B6:95:0D:20:D4:E5:7A:1E:18:66:C6:05:B4:43:EE:BA:DB:70:59:9C:70:49:32:C5:67:55:F5:23:39:FA:0E:15"
+      ]
+    }
+  }
+]

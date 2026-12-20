@@ -17,6 +17,7 @@ dart format .
 ./scripts/deploy-rules.sh dev|prod|all [--dry-run]  # après modif de firestore.rules / firestore.indexes.json / storage.rules
 (cd functions && npm run build && npm test)  # tests unitaires des Cloud Functions
 ./scripts/deploy-functions.sh dev|prod|all [--dry-run]  # après modif de functions/src
+./scripts/deploy-hosting.sh dev|prod|all [--dry-run]  # après modif de hosting/ (page web des liens, .well-known)
 flutter run --flavor dev -t lib/main_dev.dart   # toujours un flavor (dev | prod), voir docs/flavors.md
 ```
 

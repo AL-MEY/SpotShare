@@ -2,5 +2,21 @@
   "projects": {
     "dev": "spotshare-dev-b6185",
     "prod": "spotshare-b7f94"
+  },
+  "targets": {
+    "spotshare-dev-b6185": {
+      "hosting": {
+        "dev": [
+          "spotshare-dev-b6185"
+        ]
+      }
+    },
+    "spotshare-b7f94": {
+      "hosting": {
+        "prod": [
+          "spotshare-b7f94"
+        ]
+      }
+    }
   }
 }
