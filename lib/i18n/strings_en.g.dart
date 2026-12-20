@@ -52,6 +52,7 @@ class TranslationsEn extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$feed$en feed = _Translations$feed$en._(_root);
 	@override late final _Translations$spot$en spot = _Translations$spot$en._(_root);
 	@override late final _Translations$spotEditor$en spotEditor = _Translations$spotEditor$en._(_root);
+	@override late final _Translations$share$en share = _Translations$share$en._(_root);
 }
 
 // Path: app
@@ -351,6 +352,19 @@ class _Translations$spotEditor$en extends Translations$spotEditor$fr {
 	@override late final _Translations$spotEditor$menu$en menu = _Translations$spotEditor$menu$en._(_root);
 	@override late final _Translations$spotEditor$deleteDialog$en deleteDialog = _Translations$spotEditor$deleteDialog$en._(_root);
 	@override late final _Translations$spotEditor$offline$en offline = _Translations$spotEditor$offline$en._(_root);
+}
+
+// Path: share
+class _Translations$share$en extends Translations$share$fr {
+	_Translations$share$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get tooltip => 'Share';
+	@override String spot({required Object title, required Object url}) => 'Check out ${title} on SpotShare: ${url}';
+	@override String profile({required Object name, required Object url}) => 'Check out ${name}\'s profile on SpotShare: ${url}';
+	@override String profileUnnamed({required Object url}) => 'Check out this profile on SpotShare: ${url}';
 }
 
 // Path: auth.emailStep
@@ -1636,6 +1650,10 @@ extension on TranslationsEn {
 			'spotEditor.offline.confirm' => ({required Object title}) => 'Confirm the address of ${title}',
 			'spotEditor.offline.confirmTitle' => ({required Object title}) => 'Where is ${title}?',
 			'spotEditor.offline.confirmHint' => 'Complete the address if needed, then pick the right place.',
+			'share.tooltip' => 'Share',
+			'share.spot' => ({required Object title, required Object url}) => 'Check out ${title} on SpotShare: ${url}',
+			'share.profile' => ({required Object name, required Object url}) => 'Check out ${name}\'s profile on SpotShare: ${url}',
+			'share.profileUnnamed' => ({required Object url}) => 'Check out this profile on SpotShare: ${url}',
 			_ => null,
 		};
 	}

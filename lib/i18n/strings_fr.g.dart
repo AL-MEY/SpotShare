@@ -54,6 +54,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$feed$fr feed = Translations$feed$fr.internal(_root);
 	late final Translations$spot$fr spot = Translations$spot$fr.internal(_root);
 	late final Translations$spotEditor$fr spotEditor = Translations$spotEditor$fr.internal(_root);
+	late final Translations$share$fr share = Translations$share$fr.internal(_root);
 }
 
 // Path: app
@@ -590,6 +591,27 @@ class Translations$spotEditor$fr {
 	late final Translations$spotEditor$menu$fr menu = Translations$spotEditor$menu$fr.internal(_root);
 	late final Translations$spotEditor$deleteDialog$fr deleteDialog = Translations$spotEditor$deleteDialog$fr.internal(_root);
 	late final Translations$spotEditor$offline$fr offline = Translations$spotEditor$offline$fr.internal(_root);
+}
+
+// Path: share
+class Translations$share$fr {
+	Translations$share$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Partager'
+	String get tooltip => 'Partager';
+
+	/// fr: 'Découvre ${title} sur SpotShare : ${url}'
+	String spot({required Object title, required Object url}) => 'Découvre ${title} sur SpotShare : ${url}';
+
+	/// fr: 'Découvre le profil de ${name} sur SpotShare : ${url}'
+	String profile({required Object name, required Object url}) => 'Découvre le profil de ${name} sur SpotShare : ${url}';
+
+	/// fr: 'Découvre ce profil sur SpotShare : ${url}'
+	String profileUnnamed({required Object url}) => 'Découvre ce profil sur SpotShare : ${url}';
 }
 
 // Path: auth.emailStep
@@ -2455,6 +2477,10 @@ extension on Translations {
 			'spotEditor.offline.confirm' => ({required Object title}) => 'Confirmer l’adresse de ${title}',
 			'spotEditor.offline.confirmTitle' => ({required Object title}) => 'Où se trouve ${title} ?',
 			'spotEditor.offline.confirmHint' => 'Complète l’adresse si besoin, puis choisis le bon lieu.',
+			'share.tooltip' => 'Partager',
+			'share.spot' => ({required Object title, required Object url}) => 'Découvre ${title} sur SpotShare : ${url}',
+			'share.profile' => ({required Object name, required Object url}) => 'Découvre le profil de ${name} sur SpotShare : ${url}',
+			'share.profileUnnamed' => ({required Object url}) => 'Découvre ce profil sur SpotShare : ${url}',
 			_ => null,
 		};
 	}
