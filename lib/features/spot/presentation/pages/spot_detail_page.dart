@@ -93,6 +93,7 @@ class _SpotDetailPageState extends ConsumerState<SpotDetailPage> {
                 child: Column(
                   children: [
                     SpotDetailTopBar(
+                      spot: state.hasError ? null : value,
                       actions: state.hasError || value == null
                           ? null
                           : widget.actionsBuilder?.call(context, value),
