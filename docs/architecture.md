@@ -17,10 +17,11 @@ lib/
 │   ├── layout/                # WindowSize (breakpoints compact / medium / expanded)
 │   ├── network/               # connectivityProvider, isOnlineProvider, isOnlineNowProvider
 │   ├── providers/             # notifiers génériques (SubmitController), imagePickerProvider,
-│   │                          # videoControllerFactoryProvider (lecteur vidéo), externalUrlLauncherProvider (lien externe)
-│   ├── router/                # go_router + routes, tag Hero et taille de vignette partagés (spot_media_transition.dart)
+│   │                          # videoControllerFactoryProvider (lecteur vidéo), externalUrlLauncherProvider (lien externe),
+│   │                          # firebaseProjectIdProvider et shareTextProvider (partage, surchargés en test)
+│   ├── router/                # go_router + routes, appLink (lien https partageable, Dart pur), tag Hero et taille de vignette partagés (spot_media_transition.dart)
 │   ├── theme/                 # ThemeData clair/sombre + AppTheme (theme_tailor)
-│   └── widgets/               # widgets génériques réutilisables (AppButton, AppIconButton, AppChip, AppSegmentedControl, AppCard, AppMessage, showConfirmDialog, FavoriteHeart, AppTextField, AppNavigationBar, ErrorBottomSheet, AuthorAvatar,
+│   └── widgets/               # widgets génériques réutilisables (AppButton, AppIconButton, ShareLinkButton, AppChip, AppSegmentedControl, AppCard, AppMessage, showConfirmDialog, FavoriteHeart, AppTextField, AppNavigationBar, ErrorBottomSheet, AuthorAvatar,
 │                              # openExternalUrl : ouvre un lien externe, SnackBar en cas d'échec…)
 │                              # et spot_category_ui.dart : icône et libellé d'une catégorie (carte, fiche, formulaire)
 ├── i18n/                      # fr.i18n.yaml, en.i18n.yaml + strings*.g.dart (slang)
@@ -96,6 +97,7 @@ Les `Failure` sont **levées** (`throw`), pas renvoyées dans un `Either`/`Resul
   - connecté sans profil : `onboardingProfile` (`ProfileSetupPage`, étape 1 de l'onboarding) ;
   - connecté avec profil : de `onboardingProfile` vers `onboardingTastes` (le routeur enchaîne lui-même dès que le profil est créé), et vers `home` depuis une route publique ou d'attente du profil. `onboardingTastes` et `onboardingLocation` restent accessibles : ce sont les étapes qui suivent la création du profil.
   - lien ouvert avant d'être prêt (visiteur, ou profil en chargement au démarrage à froid) : la page demandée (avec sa query) est retenue en mémoire, puis ouverte à la place de `home` une fois connecté et l'onboarding fini (`LocationPermissionPage` va vers `home`, le redirect y substitue le lien). Seule une page nouvellement demandée est retenue, pas celle déjà affichée : se déconnecter depuis les réglages n'y ramène pas à la reconnexion. Perdue si l'app est tuée entre-temps.
+- Partage : `ShareLinkButton` (`core/widgets`) partage `appLink(projectId, path)`, soit `https://<projectId>.web.app` + une route de `AppRoutes` : le projet Firebase du flavor lancé donne le domaine des App Links, sans config par flavor côté Dart. Le texte vient de `t.share` (FR/EN), la feuille native de `share_plus` via `shareTextProvider`. Posé dans `SpotDetailTopBar` (une fois le spot chargé) et en haut à droite de `ProfilePage` (`ProfileShareButton`, avec le nom s'il est chargé).
 - `home` (`/`) affiche `MapPage`, la carte des spots autour de soi (voir « Carte »).
 - Feed : `AppRoutes.feed` (`/feed`, `FeedPage`), enfant de `home`, en fondu. Le routeur lui passe la barre de navigation (`MapNavigationBar(selectedIndex: feedIndex)`) et le sélecteur de lieu (`locationPickerBuilderProvider`) : `feed` n'importe aucun widget d'une autre feature. La fiche s'ouvre depuis le feed par `context.push(AppRoutes.spotDetail(id), extra: spot)` : go_router ne construit alors que la page de la fiche, posée sur le feed (et non sur la carte), et le retour ramène au feed.
 - Profil : `AppRoutes.profile` (`/profile`, `ProfilePage` de l'utilisateur connecté), enfant de `home`, en fondu, avec la barre de navigation passée par le routeur comme pour le feed (`MapNavigationBar(selectedIndex: profileIndex)`). Routes enfants : `AppRoutes.profileEdit` (`edit`, `ProfileEditPage`) et `AppRoutes.profileSettings` (`settings`, `SettingsPage` de la feature `settings`). Le profil d'un autre : `AppRoutes.userProfile(userId)` (`/users/:userId`, page transparente `_overlayPage`, bouton retour, sans barre), ouvert par `context.push` depuis le nom d'un auteur (`AuthorProfileLink` de `spot`).
