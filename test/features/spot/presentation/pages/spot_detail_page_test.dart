@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotshare/core/error/failure.dart';
+import 'package:spotshare/core/providers/share_provider.dart';
 import 'package:spotshare/core/router/app_router.dart';
 import 'package:spotshare/core/router/not_found_page.dart';
+import 'package:spotshare/core/widgets/share_link_button.dart';
 import 'package:spotshare/features/feed/presentation/pages/feed_spot_post_page.dart';
 import 'package:spotshare/features/map/presentation/providers/map_providers.dart';
 import 'package:spotshare/features/spot/domain/entities/geo_position.dart';
@@ -386,6 +388,28 @@ void main() {
       expect(find.byType(SpotDetailPage), findsOneWidget);
     },
   );
+
+  testWidgets('partage le lien https du spot avec son titre', (tester) async {
+    recordHaptics(tester);
+    final shared = <String>[];
+    await SpotTestBed().pump(
+      tester,
+      location: detail,
+      overrides: [
+        firebaseProjectIdProvider.overrideWithValue('spotshare-dev-b6185'),
+        shareTextProvider.overrideWithValue(
+          (text, _) async => shared.add(text),
+        ),
+      ],
+    );
+
+    await tester.tap(inPage<SpotDetailPage>(find.byType(ShareLinkButton)));
+
+    expect(shared, [
+      'Découvre Café du coin sur SpotShare : '
+          'https://spotshare-dev-b6185.web.app/spots/$spotId',
+    ]);
+  });
 
   for (final size in const [Size(320, 640), Size(390, 844), Size(700, 900)]) {
     testWidgets('à ${size.width.toInt()} px : carrousel sans débordement', (
