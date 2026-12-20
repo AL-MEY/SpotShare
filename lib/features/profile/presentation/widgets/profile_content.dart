@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spotshare/core/error/failure.dart';
+import 'package:spotshare/core/error/failure_message.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/core/widgets/app_message.dart';
 import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
 import 'package:spotshare/features/profile/domain/entities/profile_tab.dart';
 import 'package:spotshare/features/profile/presentation/providers/profile_providers.dart';
@@ -9,6 +12,7 @@ import 'package:spotshare/features/profile/presentation/widgets/favorite_spots_g
 import 'package:spotshare/features/profile/presentation/widgets/profile_header.dart';
 import 'package:spotshare/features/profile/presentation/widgets/profile_stats_row.dart';
 import 'package:spotshare/features/profile/presentation/widgets/profile_tabs.dart';
+import 'package:spotshare/i18n/strings.g.dart';
 
 // En-tête, chiffres, onglets puis grille : un seul défilement.
 class ProfileContent extends ConsumerWidget {
@@ -29,6 +33,17 @@ class ProfileContent extends ConsumerWidget {
     final isMe = ref.watch(currentUserIdProvider) == userId;
     // Les favoris sont privés : seul mon profil a l'onglet.
     final tab = isMe ? ref.watch(profileTabProvider) : ProfileTab.spots;
+    final missing = ref.watch(
+      userProfileProvider(userId).select((s) => s.hasValue && s.value == null),
+    );
+    if (missing) {
+      const failure = NotFoundFailure();
+      return AppMessage(
+        icon: Icons.person_off_outlined,
+        title: failure.title(context.t),
+        message: failure.message(context.t),
+      );
+    }
     return CustomScrollView(
       slivers: [
         SliverSafeArea(
