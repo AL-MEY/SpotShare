@@ -510,3 +510,8 @@ spotEditor:
     confirm: Confirm the address of ${title}
     confirmTitle: Where is ${title}?
     confirmHint: Complete the address if needed, then pick the right place.
+share:
+  tooltip: Share
+  spot: "Check out ${title} on SpotShare: ${url}"
+  profile: "Check out ${name}'s profile on SpotShare: ${url}"
+  profileUnnamed: "Check out this profile on SpotShare: ${url}"
