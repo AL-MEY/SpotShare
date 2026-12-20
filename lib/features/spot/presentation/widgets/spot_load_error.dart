@@ -29,7 +29,10 @@ class SpotLoadError extends StatelessWidget {
           child: AppMessage(
             title: failure.title(t),
             message: failure.message(t),
-            actions: [AppButton(label: t.errors.retry, onPressed: onRetry)],
+            actions: [
+              if (failure is! NotFoundFailure)
+                AppButton(label: t.errors.retry, onPressed: onRetry),
+            ],
           ),
         ),
       ),
