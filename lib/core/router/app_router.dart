@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:spotshare/core/router/app_redirect.dart';
 import 'package:spotshare/core/router/not_found_page.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/features/auth/presentation/pages/email_page.dart';
@@ -113,9 +114,6 @@ abstract final class AppRoutes {
     authSignUp,
     forgotPassword,
   };
-
-  // Goûts et Position restent accessibles une fois le profil créé : ce sont les étapes qui le suivent.
-  static const _leaveOnceReady = {...public, profileLoading};
 }
 
 // Sans e-mail (lien direct, app relancée), retour à sa saisie.
@@ -217,25 +215,16 @@ final routerProvider = Provider<GoRouter>((ref) {
     (_, _) => sessionChanges.value++,
   );
   ref.onDispose(sessionChanges.dispose);
+  final appRedirect = AppRedirect();
 
   final router = GoRouter(
     initialLocation: AppRoutes.home,
     refreshListenable: sessionChanges,
-    redirect: (context, state) {
-      final location = state.matchedLocation;
-      if (ref.read(authRepositoryProvider).currentUser == null) {
-        return AppRoutes.public.contains(location) ? null : AppRoutes.welcome;
-      }
-      final gate = _profileGate(ref.read(currentProfileProvider));
-      if (gate != null) return location == gate ? null : gate;
-      // Le profil vient d'être créé : le routeur enchaîne lui-même sur l'étape suivante.
-      if (location == AppRoutes.onboardingProfile) {
-        return AppRoutes.onboardingTastes;
-      }
-      return AppRoutes._leaveOnceReady.contains(location)
-          ? AppRoutes.home
-          : null;
-    },
+    redirect: (context, state) => appRedirect(
+      signedIn: ref.read(authRepositoryProvider).currentUser != null,
+      gate: _profileGate(ref.read(currentProfileProvider)),
+      uri: state.uri,
+    ),
     routes: [
       GoRoute(
         path: AppRoutes.home,
