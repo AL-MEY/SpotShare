@@ -61,13 +61,33 @@ Le SDK Firebase natif cherche aussi un `GoogleService-Info.plist` dans l'app : s
 
 Ces fichiers contiennent des identifiants publics : ils sont versionnés. Ne jamais les éditer à la main, relancer le script.
 
+### Liens https (App Links / Universal Links)
+
+Chaque flavor a son domaine de liens, le site Hosting par défaut de son projet Firebase (voir [backend-firebase.md](backend-firebase.md#hosting--liens-https-qui-ouvrent-lapp)). Un lien `https://<domaine>/spots/<id>` ou `/users/<id>` ouvre l'app, et go_router affiche la route du même chemin : aucun package de deep link, Flutter transmet l'URL au routeur.
+
+| Flavor | Domaine |
+|---|---|
+| `dev` | `spotshare-dev-b6185.web.app` |
+| `prod` | `spotshare-b7f94.web.app` |
+
+- Android : la placeholder `appLinkHost` de chaque flavor (`android/app/build.gradle.kts`) est utilisée par l'`intent-filter` `autoVerify` de `AndroidManifest.xml`, limité à `/spots/` et `/users/`.
+- iOS : chaque `ios/Flutter/<Build>-<flavor>.xcconfig` définit `APP_LINK_HOST` et `CODE_SIGN_ENTITLEMENTS`. `ios/Runner/Runner.entitlements` déclare `applinks:$(APP_LINK_HOST)`. Il faut un compte Apple Developer payant : Xcode ajoute la capacité Associated Domains à l'App ID au premier build signé.
+
+Tester sans partager de lien :
+
+```bash
+adb shell am start -a android.intent.action.VIEW -d https://spotshare-dev-b6185.web.app/spots/<id>
+xcrun simctl openurl booted https://spotshare-dev-b6185.web.app/spots/<id>
+adb shell pm get-app-links com.almey.spotshare.dev   # « verified » attendu pour le domaine
+```
+
 ## Règles
 
 - Tout run, build ou configuration d'IDE précise `--flavor` et le `-t` correspondant.
 - Le flavor ne se choisit qu'à deux endroits : `--flavor` pour le natif, `main_<flavor>.dart` pour le Dart. Aucun `if (prod)` dispersé dans le code.
 - Les développements et tests manuels se font en `dev`. `prod` ne sert qu'aux builds de livraison.
 - Toute config Firebase côté console (fournisseurs d'auth, règles, index) se fait **dans les deux projets**. Les réglages liés à l'identifiant se font pour chaque bundle id : empreintes SHA Android, URL scheme Google sur iOS, App ID Apple pour `.dev`.
-- Modifier un identifiant, un nom ou un projet Firebase impose de mettre à jour ce tableau, `scripts/flutterfire-config.sh`, puis de relancer le script.
+- Modifier un identifiant, un nom ou un projet Firebase impose de mettre à jour ce tableau, `scripts/flutterfire-config.sh`, puis de relancer le script. Un identifiant ou un domaine de liens modifié impose aussi de mettre à jour `hosting/well-known/` et le domaine du flavor (Android et iOS).
 
 ## Prérequis machine
 
@@ -102,4 +122,5 @@ Le projet ne fixe aucune équipe de signature : chacun signe avec la sienne, san
 2. iOS : les 3 configurations `<Build>-preprod` (dupliquées depuis `-dev`), leurs xcconfig, le scheme `preprod`, le bundle id et `APP_DISPLAY_NAME`.
 3. Dart : `lib/main_preprod.dart`.
 4. Firebase : un bloc dans `scripts/flutterfire-config.sh`, puis lancer le script.
-5. Mettre à jour cette doc et le README.
+5. Liens : un domaine (`appLinkHost`, `APP_LINK_HOST`), une cible `hosting` dans `firebase.json` et `.firebaserc`, et ses fichiers `hosting/well-known/preprod/`.
+6. Mettre à jour cette doc et le README.

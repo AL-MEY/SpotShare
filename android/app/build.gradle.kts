@@ -37,15 +37,18 @@ android {
 
     // Un flavor par point d'entrée Dart (lib/main_<flavor>.dart).
     // `app_name` est une ressource string utilisée par le label du manifest.
+    // `appLinkHost` est le domaine des liens https qui ouvrent l'app (docs/flavors.md).
     productFlavors {
         create("dev") {
             dimension = "default"
             applicationIdSuffix = ".dev"
             resValue("string", "app_name", "SpotShare Dev")
+            manifestPlaceholders["appLinkHost"] = "spotshare-dev-b6185.web.app"
         }
         create("prod") {
             dimension = "default"
             resValue("string", "app_name", "SpotShare")
+            manifestPlaceholders["appLinkHost"] = "spotshare-b7f94.web.app"
         }
     }
 
