@@ -4,6 +4,7 @@ import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/core/widgets/app_icon_button.dart';
 import 'package:spotshare/core/widgets/app_navigation_bar.dart';
 import 'package:spotshare/features/profile/presentation/widgets/profile_content.dart';
+import 'package:spotshare/features/profile/presentation/widgets/profile_share_button.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
 // Profil d'un utilisateur. Avec [navigationBar] : mon onglet Profil (la barre vient du routeur,
@@ -26,6 +27,15 @@ class ProfilePage extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           ProfileContent(userId: userId, bottomInset: bottomInset),
+          Align(
+            alignment: Alignment.topRight,
+            child: SafeArea(
+              child: Padding(
+                padding: EdgeInsets.all(spacing.spacingS),
+                child: ProfileShareButton(userId: userId),
+              ),
+            ),
+          ),
           if (navigationBar == null)
             Align(
               alignment: Alignment.topLeft,
