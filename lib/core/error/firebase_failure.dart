@@ -3,6 +3,8 @@ import 'dart:developer';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:spotshare/core/error/failure.dart';
 
+void Function(Object error, StackTrace stack)? onUnknownFailure;
+
 Failure failureFrom(Object error) => switch (error) {
   Failure() => error,
   FirebaseException(
@@ -19,5 +21,11 @@ Failure failureFrom(Object error) => switch (error) {
 
 UnknownFailure _unknown(Object error) {
   log('Unhandled error', name: 'failure', error: error);
+  final stack = switch (error) {
+    Error(:final stackTrace?) => stackTrace,
+    FirebaseException(:final stackTrace?) => stackTrace,
+    _ => StackTrace.current,
+  };
+  onUnknownFailure?.call(error, stack);
   return UnknownFailure(error);
 }

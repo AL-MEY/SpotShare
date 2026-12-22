@@ -38,4 +38,30 @@ void main() {
     expect(failure, isA<UnknownFailure>());
     expect((failure as UnknownFailure).cause, same(error));
   });
+
+  test('signale les erreurs inconnues, pas les erreurs attendues', () {
+    final reported = <Object>[];
+    onUnknownFailure = (error, _) => reported.add(error);
+    addTearDown(() => onUnknownFailure = null);
+    final error = StateError('boom');
+
+    failureFrom(_firebase('unavailable'));
+    failureFrom(const NotFoundFailure());
+    failureFrom(error);
+
+    expect(reported, [same(error)]);
+  });
+
+  test("transmet la pile d'origine d'une erreur inconnue", () {
+    StackTrace? reported;
+    onUnknownFailure = (_, stack) => reported = stack;
+    addTearDown(() => onUnknownFailure = null);
+    final origin = StackTrace.fromString('origine');
+
+    failureFrom(
+      FirebaseException(plugin: 'test', code: 'internal', stackTrace: origin),
+    );
+
+    expect(reported, same(origin));
+  });
 }
