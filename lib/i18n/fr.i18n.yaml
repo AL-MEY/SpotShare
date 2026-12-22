@@ -123,6 +123,9 @@ settings:
   languageFrench: Français
   languageEnglish: English
   account: Compte
+  debug: Debug
+  crashTest: Déclencher une erreur de test
+  crashTestDone: Erreur de test déclenchée. Relance l’app si le rapport n’apparaît pas dans Crashlytics.
 common:
   takePhoto: Prendre une photo
   chooseFromGallery: Choisir dans la galerie

@@ -123,6 +123,9 @@ settings:
   languageFrench: Français
   languageEnglish: English
   account: Account
+  debug: Debug
+  crashTest: Trigger a test error
+  crashTestDone: Test error triggered. Restart the app if the report doesn’t show up in Crashlytics.
 common:
   takePhoto: Take a photo
   chooseFromGallery: Choose from gallery

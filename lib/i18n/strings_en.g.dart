@@ -185,6 +185,9 @@ class _Translations$settings$en extends Translations$settings$fr {
 	@override String get languageFrench => 'Français';
 	@override String get languageEnglish => 'English';
 	@override String get account => 'Account';
+	@override String get debug => 'Debug';
+	@override String get crashTest => 'Trigger a test error';
+	@override String get crashTestDone => 'Test error triggered. Restart the app if the report doesn’t show up in Crashlytics.';
 }
 
 // Path: common
@@ -1328,6 +1331,9 @@ extension on TranslationsEn {
 			'settings.languageFrench' => 'Français',
 			'settings.languageEnglish' => 'English',
 			'settings.account' => 'Account',
+			'settings.debug' => 'Debug',
+			'settings.crashTest' => 'Trigger a test error',
+			'settings.crashTestDone' => 'Test error triggered. Restart the app if the report doesn’t show up in Crashlytics.',
 			'common.takePhoto' => 'Take a photo',
 			'common.chooseFromGallery' => 'Choose from gallery',
 			'errors.network.title' => 'No connection',

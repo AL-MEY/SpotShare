@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/core/widgets/app_button.dart';
 import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
+import 'package:spotshare/features/settings/presentation/providers/settings_providers.dart';
+import 'package:spotshare/features/settings/presentation/widgets/crash_test_button.dart';
 import 'package:spotshare/features/settings/presentation/widgets/language_selector.dart';
 import 'package:spotshare/features/settings/presentation/widgets/settings_section.dart';
 import 'package:spotshare/features/settings/presentation/widgets/theme_selector.dart';
@@ -39,6 +41,11 @@ class SettingsPage extends ConsumerWidget {
                 onPressed: () => ref.read(signOutProvider)(),
               ),
             ),
+            if (ref.watch(showDebugToolsProvider))
+              SettingsSection(
+                title: t.settings.debug,
+                child: const CrashTestButton(),
+              ),
           ],
         ),
       ),
