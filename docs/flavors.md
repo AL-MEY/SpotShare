@@ -26,7 +26,8 @@ Quand des valeurs par environnement apparaîtront, elles iront dans `env/<flavor
 ### Dart
 
 - `lib/main.dart` contient `runMainApp(FirebaseOptions)` : le démarrage commun (Firebase, langue, `ProviderScope`, `runApp`). Il n'a pas de `main()`.
-- `lib/main_<flavor>.dart` n'a qu'une ligne : il appelle `runMainApp` avec le `DefaultFirebaseOptions` de son fichier `lib/firebase_options_<flavor>.dart`. C'est le seul endroit où le flavor est choisi côté Dart.
+- `lib/main_<flavor>.dart` n'a qu'une instruction : il appelle `runMainApp` avec le `DefaultFirebaseOptions` de son fichier `lib/firebase_options_<flavor>.dart`. C'est le seul endroit où le flavor est choisi côté Dart.
+- `main_dev.dart` passe aussi `showDebugTools: true`, qui affiche la section Debug des réglages (erreur de test Crashlytics).
 - Pour connaître le flavor au runtime, la constante `appFlavor` de `package:flutter/services.dart` vaut `'dev'` ou `'prod'`. Ne pas s'en servir pour brancher de la logique métier : une différence de comportement entre environnements passe par la config (`env/<flavor>.json`).
 
 ### Android
@@ -46,7 +47,7 @@ iOS ne connaît pas les flavors : Flutter les associe à un **scheme** et à des
 - Les plugins passent par Swift Package Manager (pas de `Podfile`). La version iOS minimale est 15.0, imposée par Firebase.
 - Chaque xcconfig exclut les architectures Intel du simulateur (`EXCLUDED_ARCHS[sdk=iphonesimulator*] = i386 x86_64`) : le moteur de carte (`maplibre_native`) n'est publié que pour le simulateur arm64. Conséquence : le simulateur iOS ne fonctionne que sur un Mac Apple Silicon ; sur un Mac Intel, utiliser un iPhone ou l'émulateur Android.
 
-Le SDK Firebase natif cherche aussi un `GoogleService-Info.plist` dans l'app : sans lui, certains cas échouent, comme le démarrage à froid depuis une notification. La build phase `FlutterFire: "flutterfire bundle-service-file"` copie le bon fichier (`ios/flavors/<flavor>/`) dans l'app à chaque build, d'après l'entrée de la configuration courante dans `firebase.json`.
+Le SDK Firebase natif cherche aussi un `GoogleService-Info.plist` dans l'app : sans lui, certains cas échouent, comme le démarrage à froid depuis une notification. La build phase `FlutterFire: "flutterfire bundle-service-file"` copie le bon fichier (`ios/flavors/<flavor>/`) dans l'app à chaque build, d'après l'entrée de la configuration courante dans `firebase.json`. La phase suivante, `FlutterFire: "flutterfire upload-crashlytics-symbols"`, envoie les dSYM à Crashlytics en Release (voir [backend-firebase.md](backend-firebase.md#crashlytics)).
 
 ### Firebase
 
@@ -111,6 +112,7 @@ Le projet ne fixe aucune équipe de signature : chacun signe avec la sienne, san
 | `Product Flavor dev contains custom resource values, but the feature is disabled` | AGP 9 : il manque `buildFeatures { resValues = true }`. |
 | `Invalid manifest` sur `firebase-ios-sdk` | Xcode trop ancien : passer en 26.2 ou plus. |
 | `no versions of 'firebase-ios-sdk' match the requirement …` alors que la version existe | Cache Swift Package Manager périmé : `git -C ~/Library/Caches/org.swift.swiftpm/repositories/firebase-ios-sdk-<hash> fetch --tags`, puis relancer le build. |
+| `'firebase_xxx' depends on 'firebase-ios-sdk' …` incompatible avec un autre plugin | Chaque plugin Firebase fige une version du SDK iOS, et `pub get` ne vérifie pas qu'elles concordent. Mettre à jour tous les plugins Firebase ensemble, jamais un seul (la version est dans le `Package.swift` de chaque plugin). |
 | `Requested entity already exists` pendant le script, alors que la console ne liste aucune app | Une app avec ce bundle id a été supprimée il y a moins de 30 jours. La restaurer dans Paramètres du projet → apps supprimées. |
 | `429 RESOURCE_EXHAUSTED` pendant le script | Quota de création d'apps Firebase dépassé : attendre une minute et relancer. |
 | `could not find a valid GoogleService-Info.plist` dans les logs Xcode | La configuration buildée n'a pas d'entrée dans `firebase.json` : relancer `scripts/flutterfire-config.sh <flavor>`. |

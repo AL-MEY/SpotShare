@@ -6,7 +6,7 @@ Clean Architecture découpée par feature. Exigence de la grille : séparation s
 
 ```
 lib/
-├── main.dart                  # bootstrap : Firebase.initializeApp, ProviderScope, runApp
+├── main.dart                  # bootstrap : Firebase.initializeApp, Crashlytics, ProviderScope, runApp
 ├── app.dart                   # MaterialApp.router, thèmes, localisation
 ├── core/                      # transverse, sans logique métier de feature
 │   ├── collection/            # listEquals pour l'égalité des entités (Dart pur)
@@ -73,7 +73,7 @@ presentation  ──►  domain  ◄──  data
 Tout est dans `core/error/` :
 
 - `failure.dart` : sealed class `Failure implements Exception`, Dart pur (importable depuis le domaine). Sous-types : `NetworkFailure`, `UnauthenticatedFailure`, `PermissionFailure`, `NotFoundFailure`, `UnknownFailure`, pour l'auth `InvalidCredentialsFailure`, `EmailAlreadyUsedFailure`, `WeakPasswordFailure`, pour le profil `UsernameTakenFailure`, et pour la position `LocationDeniedFailure` (permission refusée), `LocationUnavailableFailure` (localisation coupée ou position introuvable). La classe étant `sealed`, tout sous-type se déclare dans ce fichier. `asFailure(error)` convertit l'erreur d'un `AsyncValue` en `Failure` (`UnknownFailure` si elle n'en est pas une) avant d'afficher son message.
-- `firebase_failure.dart` : `failureFrom(error)` convertit une exception technique en `Failure`. Les repositories l'appellent dans leur `catch` : `catch (e) { throw failureFrom(e); }`. Les codes propres à une feature (ex. `wrong-password`) se traitent dans son repository avant de retomber sur `failureFrom`.
+- `firebase_failure.dart` : `failureFrom(error)` convertit une exception technique en `Failure`. Les repositories l'appellent dans leur `catch` : `catch (e) { throw failureFrom(e); }`. Les codes propres à une feature (ex. `wrong-password`) se traitent dans son repository avant de retomber sur `failureFrom`. Une erreur non reconnue est aussi transmise à `onUnknownFailure`, que `main.dart` branche sur Crashlytics (voir [backend-firebase.md](backend-firebase.md#crashlytics)) ; les erreurs attendues (réseau, droits…) ne sont pas envoyées.
 - `failure_message.dart` : `failure.title(t)` et `failure.message(t)` renvoient les textes localisés (`errors.<type>.title` / `.message` dans les `.i18n.yaml`). Les `switch` sont exhaustifs : un nouveau sous-type ne compile pas sans ses textes.
 - `core/widgets/error_bottom_sheet.dart` : `showErrorBottomSheet(context, failure, onRetry: …)` affiche l'erreur à l'utilisateur (icône, titre et message selon le type de `Failure`, bouton « Réessayer » si `onRetry` est fourni). À déclencher depuis un `ref.listen`, pas depuis `build`.
 
@@ -199,9 +199,12 @@ presentation/
          apply_language.dart                   applyLanguage (LocaleSettings de slang),
                                                ThemePreference.themeMode (ThemeMode de Flutter)
          providers/settings_providers.dart     preferencesRepositoryProvider (remplacé dans main.dart),
-                                               languageApplierProvider, appPreferencesProvider
-         pages/settings_page.dart              thème, langue, « Se déconnecter »
-         widgets/                              settings_section, theme_selector, language_selector
+                                               languageApplierProvider, appPreferencesProvider,
+                                               showDebugToolsProvider (vrai en flavor dev)
+         pages/settings_page.dart              thème, langue, « Se déconnecter », section Debug
+                                               (flavor dev uniquement)
+         widgets/                              settings_section, theme_selector, language_selector,
+                                               crash_test_button (erreur de test Crashlytics)
 ```
 
 - `main.dart` ouvre `SharedPreferences` avant `runApp`, applique la langue enregistrée puis remplace `preferencesRepositoryProvider` : thème et langue sont les bons dès le premier écran, d'où un `load()` synchrone.

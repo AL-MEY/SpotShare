@@ -8,6 +8,7 @@
 | Cloud Firestore | spots, avis, réponses, favoris, profils (temps réel) |
 | Cloud Storage | photos des spots et avatars |
 | Cloud Functions | logique serveur critique + proxy des API tierces (cartographie, géocodage) |
+| Firebase Crashlytics | rapports de plantage et d'erreurs inattendues de l'app |
 | Firebase Hosting | domaine des liens partagés : page web « Ouvrir dans SpotShare » et fichiers `.well-known` |
 
 ## Authentification
@@ -26,7 +27,7 @@ Réinitialisation du mot de passe : `sendPasswordResetEmail` envoie l'e-mail Fir
 
 Chaque fournisseur s'active dans la console **des deux projets** (dev et prod). Pour Google sur Android : `google_sign_in` lit le client web dans `google-services.json`, et le projet Firebase doit connaître les empreintes SHA-1/SHA-256 de chaque flavor (un `oauth_client` de `client_type` 1 apparaît alors dans le fichier). Ajouter les empreintes dans la console, puis régénérer la config avec `scripts/flutterfire-config.sh <flavor>`. Côté iOS, le client OAuth et l'URL scheme sont déjà branchés par configuration de build (voir [flavors.md](flavors.md#ios)). Pour Apple : capability « Sign in with Apple » sur les deux bundle ids ; côté Android, Service ID et clé Apple renseignés dans la console Firebase. Apple impose de proposer « Sign in with Apple » dès qu'une app iOS propose une connexion tierce comme Google.
 
-L'annulation par l'utilisateur n'est pas une erreur : `signInWithGoogle` se termine sans rien faire. Une erreur non reconnue devient `UnknownFailure` et sa cause est écrite dans la console de debug (`failureFrom`). Cas restant à traiter : `account-exists-with-different-credential` (même e-mail déjà utilisé par un autre fournisseur), e-mail masqué par Apple.
+L'annulation par l'utilisateur n'est pas une erreur : `signInWithGoogle` se termine sans rien faire. Une erreur non reconnue devient `UnknownFailure` et sa cause est écrite dans la console de debug et envoyée à Crashlytics (`failureFrom`). Cas restant à traiter : `account-exists-with-different-credential` (même e-mail déjà utilisé par un autre fournisseur), e-mail masqué par Apple.
 
 Architecture côté app : [architecture.md](architecture.md#authentification).
 
@@ -250,6 +251,29 @@ cd functions
 firebase emulators:exec --only firestore --project spotshare-dev-b6185 \
   "$(which node) node_modules/tsx/dist/cli.mjs scripts/seed.ts --project spotshare-dev-b6185"
 ```
+
+## Crashlytics
+
+Tout est branché dans `_sendErrorsToCrashlytics` (`lib/main.dart`), juste après `Firebase.initializeApp` :
+
+| Source | Point d'entrée | Type dans la console |
+|---|---|---|
+| Framework Flutter (build, layout, gestes) | `FlutterError.onError` | plantage |
+| Erreur asynchrone non interceptée | `PlatformDispatcher.instance.onError` | plantage |
+| Erreur Firebase non reconnue par `failureFrom` | `onUnknownFailure` | non fatale |
+| Crash natif (Kotlin, Swift, moteur) | SDK natif, sans code | plantage |
+
+- Une erreur Dart classée « plantage » ne ferme pas forcément l'app : Flutter continue de tourner.
+- Les erreurs Flutter `silent` (image réseau introuvable, par exemple hors ligne) ne sont pas envoyées.
+- Chaque flavor envoie à son projet Firebase. La collecte est active dans tous les modes de build, y compris debug : les erreurs de développement arrivent dans le projet dev.
+- Aucun e-mail, nom ni uid n'est ajouté aux rapports. Le SDK collecte le modèle, l'OS et un identifiant d'installation : à déclarer dans la politique de confidentialité si l'app est publiée.
+- Symboles : Android envoie son fichier de mapping par le plugin Gradle `com.google.firebase.crashlytics`, iOS ses dSYM par la build phase `FlutterFire: "flutterfire upload-crashlytics-symbols"`. L'envoi n'a lieu qu'en Release (`uploadDebugSymbols` dans `firebase.json` pour iOS) et demande le réseau.
+
+### Démonstration
+
+1. Lancer le flavor dev, puis Réglages › Debug › « Déclencher une erreur de test ». Le bouton lève une vraie erreur non interceptée ; il n'existe pas en prod (`showDebugTools` n'est passé que par `main_dev.dart`).
+2. Fermer et relancer l'app si le rapport n'apparaît pas : les rapports en attente partent au démarrage.
+3. Ouvrir la console Firebase du projet `spotshare-dev-b6185` › Crashlytics. Le tout premier rapport peut prendre quelques minutes : en envoyer un avant la soutenance.
 
 ## Secrets et variables d'environnement
 
