@@ -10,6 +10,9 @@ final preferencesRepositoryProvider = Provider<PreferencesRepository>(
   ),
 );
 
+// Vrai seulement dans le flavor dev (main_dev.dart).
+final showDebugToolsProvider = Provider<bool>((ref) => false);
+
 typedef LanguageApplier = Future<void> Function(LanguagePreference language);
 
 // Remplaçable dans les tests.

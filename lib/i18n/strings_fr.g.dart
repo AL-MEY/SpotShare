@@ -310,6 +310,15 @@ class Translations$settings$fr {
 
 	/// fr: 'Compte'
 	String get account => 'Compte';
+
+	/// fr: 'Debug'
+	String get debug => 'Debug';
+
+	/// fr: 'Déclencher une erreur de test'
+	String get crashTest => 'Déclencher une erreur de test';
+
+	/// fr: 'Erreur de test déclenchée. Relance l’app si le rapport n’apparaît pas dans Crashlytics.'
+	String get crashTestDone => 'Erreur de test déclenchée. Relance l’app si le rapport n’apparaît pas dans Crashlytics.';
 }
 
 // Path: common
@@ -2155,6 +2164,9 @@ extension on Translations {
 			'settings.languageFrench' => 'Français',
 			'settings.languageEnglish' => 'English',
 			'settings.account' => 'Compte',
+			'settings.debug' => 'Debug',
+			'settings.crashTest' => 'Déclencher une erreur de test',
+			'settings.crashTestDone' => 'Erreur de test déclenchée. Relance l’app si le rapport n’apparaît pas dans Crashlytics.',
 			'common.takePhoto' => 'Prendre une photo',
 			'common.chooseFromGallery' => 'Choisir dans la galerie',
 			'errors.network.title' => 'Pas de connexion',

@@ -12,7 +12,10 @@ import 'package:spotshare/features/settings/presentation/apply_language.dart';
 import 'package:spotshare/features/settings/presentation/providers/settings_providers.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
-Future<void> runMainApp(FirebaseOptions firebaseOptions) async {
+Future<void> runMainApp(
+  FirebaseOptions firebaseOptions, {
+  bool showDebugTools = false,
+}) async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: firebaseOptions);
   _sendErrorsToCrashlytics();
@@ -23,7 +26,10 @@ Future<void> runMainApp(FirebaseOptions firebaseOptions) async {
   await applyLanguage(preferences.load().language);
   runApp(
     ProviderScope(
-      overrides: [preferencesRepositoryProvider.overrideWithValue(preferences)],
+      overrides: [
+        preferencesRepositoryProvider.overrideWithValue(preferences),
+        showDebugToolsProvider.overrideWithValue(showDebugTools),
+      ],
       child: TranslationProvider(child: const SpotShareApp()),
     ),
   );
