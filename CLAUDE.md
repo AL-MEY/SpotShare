@@ -2,7 +2,7 @@
 
 App sociale Flutter (Android + iOS) de partage de spots (cafés, points de vue, street art…). Projet de cours noté : tout code doit pouvoir être expliqué et modifié par l'équipe en soutenance.
 
-Stack : Flutter / Dart 3 · Riverpod · Firebase (Auth, Firestore, Cloud Functions) · Clean Architecture feature-first.
+Stack : Flutter / Dart 3 · Riverpod · Firebase (Auth, Firestore, Cloud Functions, Crashlytics) · Clean Architecture feature-first.
 
 ## Commandes
 
