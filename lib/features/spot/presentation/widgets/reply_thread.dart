@@ -45,9 +45,12 @@ class ReplyThread extends ConsumerWidget {
             _RepliesStatus(error: state.error)
           else ...[
             if (notLoaded)
-              Text(
-                context.t.spot.reviews.offline.repliesNotLoaded,
-                style: theme.textStyles.b2,
+              Padding(
+                padding: EdgeInsets.only(bottom: theme.spacing.spacingS),
+                child: Text(
+                  context.t.spot.reviews.offline.repliesNotLoaded,
+                  style: theme.textStyles.b2,
+                ),
               ),
             for (final reply in replies)
               ReplyTile(
