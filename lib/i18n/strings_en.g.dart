@@ -209,6 +209,7 @@ class _Translations$errors$en extends Translations$errors$fr {
 
 	// Translations
 	@override late final _Translations$errors$network$en network = _Translations$errors$network$en._(_root);
+	@override late final _Translations$errors$notLoaded$en notLoaded = _Translations$errors$notLoaded$en._(_root);
 	@override late final _Translations$errors$unauthenticated$en unauthenticated = _Translations$errors$unauthenticated$en._(_root);
 	@override late final _Translations$errors$permissionDenied$en permissionDenied = _Translations$errors$permissionDenied$en._(_root);
 	@override late final _Translations$errors$notFound$en notFound = _Translations$errors$notFound$en._(_root);
@@ -508,6 +509,18 @@ class _Translations$errors$network$en extends Translations$errors$network$fr {
 	// Translations
 	@override String get title => 'No connection';
 	@override String get message => 'Can’t connect. Check your network.';
+}
+
+// Path: errors.notLoaded
+class _Translations$errors$notLoaded$en extends Translations$errors$notLoaded$fr {
+	_Translations$errors$notLoaded$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get area => 'You’re offline and this area hasn’t been loaded yet.';
+	@override String get spots => 'You’re offline and these spots haven’t been loaded yet.';
+	@override String get spot => 'Spot not loaded yet, you’re offline';
 }
 
 // Path: errors.unauthenticated
@@ -1338,6 +1351,9 @@ extension on TranslationsEn {
 			'common.chooseFromGallery' => 'Choose from gallery',
 			'errors.network.title' => 'No connection',
 			'errors.network.message' => 'Can’t connect. Check your network.',
+			'errors.notLoaded.area' => 'You’re offline and this area hasn’t been loaded yet.',
+			'errors.notLoaded.spots' => 'You’re offline and these spots haven’t been loaded yet.',
+			'errors.notLoaded.spot' => 'Spot not loaded yet, you’re offline',
 			'errors.unauthenticated.title' => 'Sign-in required',
 			'errors.unauthenticated.message' => 'Sign in to continue.',
 			'errors.permissionDenied.title' => 'Not allowed',

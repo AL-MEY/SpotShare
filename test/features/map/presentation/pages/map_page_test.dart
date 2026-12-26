@@ -451,6 +451,10 @@ void main() {
     await pumpMap(tester, spots: spots);
 
     expect(find.text('Pas de connexion'), findsOneWidget);
+    expect(
+      find.text('Tu es hors ligne et cette zone n’a pas encore été chargée.'),
+      findsOneWidget,
+    );
     expect(find.byType(SpotCard), findsNothing);
 
     spots.failure = null;

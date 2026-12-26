@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/features/profile/presentation/providers/profile_providers.dart';
 import 'package:spotshare/features/profile/presentation/widgets/profile_message.dart';
 import 'package:spotshare/features/profile/presentation/widgets/profile_spot_grid.dart';
@@ -23,8 +24,10 @@ class AuthorSpotsGrid extends ConsumerWidget {
       AsyncValue(value: final spots?) => ProfileSpotGrid(
         children: [for (final spot in spots) ProfileSpotTile(spot: spot)],
       ),
-      AsyncError() => ProfileMessage(
-        t.spotsError,
+      AsyncError(:final error) => ProfileMessage(
+        error is NetworkFailure
+            ? context.t.errors.notLoaded.spots
+            : t.spotsError,
         onRetry: () => ref.invalidate(authorSpotsProvider(userId)),
       ),
       _ => const ProfileMessage.loading(),

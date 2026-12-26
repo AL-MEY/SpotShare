@@ -344,6 +344,7 @@ class Translations$errors$fr {
 
 	// Translations
 	late final Translations$errors$network$fr network = Translations$errors$network$fr.internal(_root);
+	late final Translations$errors$notLoaded$fr notLoaded = Translations$errors$notLoaded$fr.internal(_root);
 	late final Translations$errors$unauthenticated$fr unauthenticated = Translations$errors$unauthenticated$fr.internal(_root);
 	late final Translations$errors$permissionDenied$fr permissionDenied = Translations$errors$permissionDenied$fr.internal(_root);
 	late final Translations$errors$notFound$fr notFound = Translations$errors$notFound$fr.internal(_root);
@@ -846,6 +847,24 @@ class Translations$errors$network$fr {
 
 	/// fr: 'Connexion impossible. Vérifie ton réseau.'
 	String get message => 'Connexion impossible. Vérifie ton réseau.';
+}
+
+// Path: errors.notLoaded
+class Translations$errors$notLoaded$fr {
+	Translations$errors$notLoaded$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Tu es hors ligne et cette zone n’a pas encore été chargée.'
+	String get area => 'Tu es hors ligne et cette zone n’a pas encore été chargée.';
+
+	/// fr: 'Tu es hors ligne et ces spots n’ont pas encore été chargés.'
+	String get spots => 'Tu es hors ligne et ces spots n’ont pas encore été chargés.';
+
+	/// fr: 'Spot pas encore chargé, tu es hors ligne'
+	String get spot => 'Spot pas encore chargé, tu es hors ligne';
 }
 
 // Path: errors.unauthenticated
@@ -2171,6 +2190,9 @@ extension on Translations {
 			'common.chooseFromGallery' => 'Choisir dans la galerie',
 			'errors.network.title' => 'Pas de connexion',
 			'errors.network.message' => 'Connexion impossible. Vérifie ton réseau.',
+			'errors.notLoaded.area' => 'Tu es hors ligne et cette zone n’a pas encore été chargée.',
+			'errors.notLoaded.spots' => 'Tu es hors ligne et ces spots n’ont pas encore été chargés.',
+			'errors.notLoaded.spot' => 'Spot pas encore chargé, tu es hors ligne',
 			'errors.unauthenticated.title' => 'Connexion requise',
 			'errors.unauthenticated.message' => 'Connecte-toi pour continuer.',
 			'errors.permissionDenied.title' => 'Action non autorisée',

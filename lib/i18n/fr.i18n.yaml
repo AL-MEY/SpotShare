@@ -133,6 +133,10 @@ errors:
   network:
     title: Pas de connexion
     message: Connexion impossible. Vérifie ton réseau.
+  notLoaded:
+    area: Tu es hors ligne et cette zone n’a pas encore été chargée.
+    spots: Tu es hors ligne et ces spots n’ont pas encore été chargés.
+    spot: Spot pas encore chargé, tu es hors ligne
   unauthenticated:
     title: Connexion requise
     message: Connecte-toi pour continuer.

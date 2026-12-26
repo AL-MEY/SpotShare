@@ -401,6 +401,23 @@ void main() {
     );
   });
 
+  testWidgets(
+    'hors ligne et jamais chargé : le dit, sans parler de flux vide',
+    (tester) async {
+      await pumpFeed(
+        tester,
+        spots: FakeSpotRepository()..failure = const NetworkFailure(),
+      );
+
+      expect(
+        find.text(
+          'Tu es hors ligne et ces spots n’ont pas encore été chargés.',
+        ),
+        findsOneWidget,
+      );
+    },
+  );
+
   group('À proximité', () {
     testWidgets('cherche autour de ma position, sur 2 km par défaut', (
       tester,

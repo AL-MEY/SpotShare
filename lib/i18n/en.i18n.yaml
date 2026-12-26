@@ -133,6 +133,10 @@ errors:
   network:
     title: No connection
     message: Can’t connect. Check your network.
+  notLoaded:
+    area: You’re offline and this area hasn’t been loaded yet.
+    spots: You’re offline and these spots haven’t been loaded yet.
+    spot: Spot not loaded yet, you’re offline
   unauthenticated:
     title: Sign-in required
     message: Sign in to continue.
