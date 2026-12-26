@@ -32,14 +32,14 @@ void main() {
 
     final doc = await dataSource.watchSpot('s1').first;
 
-    expect(doc.dto?.id, 's1');
-    expect(doc.dto?.title, 'Café');
+    expect(doc.data?.id, 's1');
+    expect(doc.data?.title, 'Café');
   });
 
   test('émet un document vide quand le spot n’existe pas', () async {
     final doc = await dataSource.watchSpot('absent').first;
 
-    expect(doc.dto, isNull);
+    expect(doc.data, isNull);
   });
 
   test(
@@ -54,7 +54,7 @@ void main() {
 
       final spots = await dataSource.watchRecentSpots(2).first;
 
-      expect(spots.map((s) => s.id), ['b', 'c']);
+      expect(spots.data.map((s) => s.id), ['b', 'c']);
     },
   );
 
@@ -76,7 +76,9 @@ void main() {
           'u09wj',
         }).first;
 
-        expect(spots.map((s) => s.id), unorderedEquals(['paris', 'voisin']));
+        expect([
+          for (final cell in spots.values) ...cell.data.map((s) => s.id),
+        ], unorderedEquals(['paris', 'voisin']));
       },
     );
 
@@ -84,7 +86,11 @@ void main() {
       final emissions = <List<String>>[];
       final subscription = dataSource
           .watchSpotsByGeohash({'u09tv', 'u05kq'})
-          .listen((spots) => emissions.add([for (final s in spots) s.id]));
+          .listen(
+            (cells) => emissions.add([
+              for (final cell in cells.values) ...cell.data.map((s) => s.id),
+            ]),
+          );
       addTearDown(subscription.cancel);
       await pumpEventQueue();
 

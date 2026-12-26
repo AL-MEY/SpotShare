@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:spotshare/core/database/local_first_stream.dart';
 import 'package:spotshare/features/spot/data/models/spot_dto.dart';
 
-typedef SpotDocument = ({SpotDto? dto, bool isFromCache});
-
+// includeMetadataChanges partout : Firestore prévient aussi quand le serveur confirme ce que le cache disait déjà.
 class SpotRemoteDataSource {
   SpotRemoteDataSource(this._firestore);
 
@@ -16,42 +16,54 @@ class SpotRemoteDataSource {
   CollectionReference<Map<String, dynamic>> get _spots =>
       _firestore.collection('spots');
 
-  Stream<SpotDocument> watchSpot(String spotId) => _spots
+  Stream<RemoteAnswer<SpotDto?>> watchSpot(String spotId) => _spots
       .doc(spotId)
-      .snapshots()
+      .snapshots(includeMetadataChanges: true)
       .map(
         (s) => (
-          dto: s.exists ? SpotDto.fromFirestore(s) : null,
+          data: s.exists ? SpotDto.fromFirestore(s) : null,
           isFromCache: s.metadata.isFromCache,
         ),
       );
 
-  Stream<List<SpotDto>> watchRecentSpots(int limit) => _spots
-      .orderBy('createdAt', descending: true)
-      .limit(limit)
-      .snapshots()
-      .map((q) => q.docs.map(SpotDto.fromFirestore).toList());
+  Stream<RemoteAnswer<List<SpotDto>>> watchRecentSpots(int limit) =>
+      _watch(_spots.orderBy('createdAt', descending: true).limit(limit));
 
   // Index authorId + createdAt.
-  Stream<List<SpotDto>> watchSpotsByAuthor(String authorId, int limit) => _spots
-      .where('authorId', isEqualTo: authorId)
-      .orderBy('createdAt', descending: true)
-      .limit(limit)
-      .snapshots()
-      .map((q) => q.docs.map(SpotDto.fromFirestore).toList());
+  Stream<RemoteAnswer<List<SpotDto>>> watchSpotsByAuthor(
+    String authorId,
+    int limit,
+  ) => _watch(
+    _spots
+        .where('authorId', isEqualTo: authorId)
+        .orderBy('createdAt', descending: true)
+        .limit(limit),
+  );
 
-  // Une requête par cellule de geohash (Firestore ne sait pas faire de OU sur des plages), fusionnées en une liste.
-  Stream<List<SpotDto>> watchSpotsByGeohash(Set<String> prefixes) =>
-      _combineLatest([
-        for (final prefix in prefixes)
-          _spots
-              .orderBy('geohash')
-              .startAt([prefix])
-              .endAt(['$prefix\uf8ff'])
-              .limit(maxSpotsPerCell)
-              .snapshots()
-              .map((q) => q.docs.map(SpotDto.fromFirestore).toList()),
-      ]).map((lists) => [for (final list in lists) ...list]);
+  // Une requête par cellule de geohash (Firestore ne sait pas faire de OU sur des plages), rangées par cellule.
+  Stream<Map<String, RemoteAnswer<List<SpotDto>>>> watchSpotsByGeohash(
+    Set<String> prefixes,
+  ) => _combineLatest([
+    for (final prefix in prefixes)
+      _watch(
+        _spots
+            .orderBy('geohash')
+            .startAt([prefix])
+            .endAt(['$prefix\uf8ff'])
+            .limit(maxSpotsPerCell),
+      ),
+  ]).map((cells) => Map.fromIterables(prefixes, cells));
+
+  Stream<RemoteAnswer<List<SpotDto>>> _watch(
+    Query<Map<String, dynamic>> query,
+  ) => query
+      .snapshots(includeMetadataChanges: true)
+      .map(
+        (q) => (
+          data: q.docs.map(SpotDto.fromFirestore).toList(),
+          isFromCache: q.metadata.isFromCache,
+        ),
+      );
 }
 
 // Émet la dernière valeur de chaque flux dès que tous ont émis une fois.

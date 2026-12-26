@@ -1,8 +1,11 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:drift/native.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:spotshare/core/database/app_database.dart';
 import 'package:spotshare/core/error/failure.dart';
+import 'package:spotshare/features/spot/data/datasources/favorite_local_data_source.dart';
 import 'package:spotshare/features/spot/data/datasources/favorite_remote_data_source.dart';
 import 'package:spotshare/features/spot/data/repositories/firebase_favorite_repository.dart';
 
@@ -11,11 +14,16 @@ class _MockRemote extends Mock implements FavoriteRemoteDataSource {}
 void main() {
   late FakeFirebaseFirestore firestore;
   late FirebaseFavoriteRepository repository;
+  late FavoriteLocalDataSource local;
 
   setUp(() {
     firestore = FakeFirebaseFirestore();
+    final database = AppDatabase(NativeDatabase.memory());
+    addTearDown(database.close);
+    local = FavoriteLocalDataSource(database);
     repository = FirebaseFavoriteRepository(
       FavoriteRemoteDataSource(firestore),
+      local,
     );
   });
 
@@ -59,10 +67,31 @@ void main() {
     },
   );
 
+  test('un favori retiré depuis un autre appareil disparaît', () async {
+    await repository.setFavorite(spotId: 's1', userId: 'u1', favorite: true);
+    await firestore.doc('spots/s1/favorites/u1').delete();
+
+    expect(repository.watchFavoriteSpotIds('u1'), emitsThrough(isEmpty));
+  });
+
+  test('un favori refusé par le serveur est annulé sur l\'appareil', () async {
+    final remote = _MockRemote();
+    final repo = FirebaseFavoriteRepository(remote, local);
+    when(() => remote.addFavorite('s1', 'u1'))
+        .thenThrow(FirebaseException(plugin: 'f', code: 'permission-denied'));
+
+    await expectLater(
+      repo.setFavorite(spotId: 's1', userId: 'u1', favorite: true),
+      throwsA(isA<PermissionFailure>()),
+    );
+
+    expect(await local.favorite('s1', 'u1').get(), isEmpty);
+  });
+
   test('convertit les erreurs en Failure', () async {
     final remote = _MockRemote();
-    final repo = FirebaseFavoriteRepository(remote);
-    when(() => remote.watchIsFavorite('s1', 'u1')).thenAnswer(
+    final repo = FirebaseFavoriteRepository(remote, local);
+    when(() => remote.watchFavorite('s1', 'u1')).thenAnswer(
       (_) => Stream.error(FirebaseException(plugin: 'f', code: 'unavailable')),
     );
     when(() => remote.addFavorite('s1', 'u1'))

@@ -1,13 +1,17 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:spotshare/core/providers/app_database_provider.dart';
 import 'package:spotshare/core/providers/firebase_storage_provider.dart';
 import 'package:spotshare/core/providers/image_picker_provider.dart';
 import 'package:spotshare/core/providers/submit_controller.dart';
 import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
+import 'package:spotshare/features/spot/data/datasources/favorite_local_data_source.dart';
 import 'package:spotshare/features/spot/data/datasources/favorite_remote_data_source.dart';
 import 'package:spotshare/features/spot/data/datasources/review_remote_data_source.dart';
+import 'package:spotshare/features/spot/data/datasources/spot_author_local_data_source.dart';
 import 'package:spotshare/features/spot/data/datasources/spot_author_remote_data_source.dart';
+import 'package:spotshare/features/spot/data/datasources/spot_local_data_source.dart';
 import 'package:spotshare/features/spot/data/datasources/spot_remote_data_source.dart';
 import 'package:spotshare/features/spot/data/repositories/firebase_favorite_repository.dart';
 import 'package:spotshare/features/spot/data/repositories/firebase_review_repository.dart';
@@ -35,8 +39,10 @@ import 'package:spotshare/features/spot/presentation/providers/review_page.dart'
 import 'package:spotshare/features/spot/presentation/providers/spot_gallery_item.dart';
 
 final spotRepositoryProvider = Provider<SpotRepository>(
-  (ref) =>
-      FirebaseSpotRepository(SpotRemoteDataSource(FirebaseFirestore.instance)),
+  (ref) => FirebaseSpotRepository(
+    SpotRemoteDataSource(FirebaseFirestore.instance),
+    SpotLocalDataSource(ref.watch(appDatabaseProvider)),
+  ),
 );
 
 final reviewRepositoryProvider = Provider<ReviewRepository>(
@@ -51,6 +57,7 @@ final reviewRepositoryProvider = Provider<ReviewRepository>(
 final favoriteRepositoryProvider = Provider<FavoriteRepository>(
   (ref) => FirebaseFavoriteRepository(
     FavoriteRemoteDataSource(FirebaseFirestore.instance),
+    FavoriteLocalDataSource(ref.watch(appDatabaseProvider)),
   ),
 );
 
@@ -61,6 +68,7 @@ final setFavoriteProvider = Provider(
 final spotAuthorRepositoryProvider = Provider<SpotAuthorRepository>(
   (ref) => FirebaseSpotAuthorRepository(
     SpotAuthorRemoteDataSource(FirebaseFirestore.instance),
+    SpotAuthorLocalDataSource(ref.watch(appDatabaseProvider)),
   ),
 );
 

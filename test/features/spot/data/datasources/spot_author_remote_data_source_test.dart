@@ -19,11 +19,13 @@ void main() {
 
     final dto = await dataSource.watchAuthor('u1').first;
 
-    expect(dto?.displayName, 'Alice');
-    expect(dto?.avatarUrl, 'https://example.com/a.jpg');
+    expect(dto.data?.displayName, 'Alice');
+    expect(dto.data?.avatarUrl, 'https://example.com/a.jpg');
   });
 
   test('émet null quand l’auteur n’a pas de profil', () async {
-    expect(await dataSource.watchAuthor('absent').first, isNull);
+    final answer = await dataSource.watchAuthor('absent').first;
+
+    expect(answer.data, isNull);
   });
 }

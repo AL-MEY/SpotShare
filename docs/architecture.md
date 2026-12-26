@@ -10,7 +10,7 @@ lib/
 ├── app.dart                   # MaterialApp.router, thèmes, localisation
 ├── core/                      # transverse, sans logique métier de feature
 │   ├── collection/            # listEquals pour l'égalité des entités (Dart pur)
-│   ├── database/              # AppDatabase (Drift / SQLite), ses tables et leurs convertisseurs
+│   ├── database/              # AppDatabase (Drift / SQLite), ses tables, LocalFirstStream (lire Drift, mettre à jour depuis Firestore)
 │   ├── error/                 # Failure, exceptions typées
 │   ├── feedback/              # AppHaptics : intensité des retours haptiques (tap, selection, success, error)
 │   ├── format/                # formats selon la langue (nombre à une décimale, distance « 350 m » / « 1,2 km » / « 2 km »)
@@ -230,10 +230,12 @@ domain/  entities/spot.dart                    Spot (titre, catégorie, position
                                                watchReplies(spotId, reviewId, limit:), addReply, deleteReply
          repositories/spot_author_repository.dart  watchAuthor(userId)
          usecases/                             save_review et add_reply (trim du texte), delete_review, delete_reply
-data/    models/                               spot_dto, review_dto, review_reply_dto, spot_author_dto (format Firestore)
-         mappers/                              DTO -> entité ; spot_mapper ignore les médias mal formés et renvoie null pour un spot incomplet, review_mapper et review_reply_mapper les avis et réponses mal formés
-         datasources/                          un fichier par source : spot, review (avis et réponses), spot_author
-         repositories/firebase_*_repository.dart  orchestrent la source et convertissent en Failure
+data/    models/                               spot_dto, review_dto, review_reply_dto, spot_author_dto, favorite_dto (format Firestore)
+         mappers/                              DTO -> entité ; spot_mapper ignore les médias mal formés et renvoie null pour un spot incomplet, review_mapper et review_reply_mapper les avis et réponses mal formés ;
+                                               spot_row_mapper, spot_author_mapper, favorite_mapper : vers et depuis les lignes Drift
+         datasources/*_remote_data_source.dart  Firestore : spot, review (avis et réponses), spot_author, favorite
+         datasources/*_local_data_source.dart  Drift : spot, spot_author, favorite
+         repositories/firebase_*_repository.dart  orchestrent les sources et convertissent en Failure
 presentation/
          providers/spot_providers.dart         tous les providers de la feature (voir ci-dessous)
          providers/spot_distance_providers.dart  position de l'utilisateur et distance au spot (lit getCurrentPositionProvider de map)
@@ -252,13 +254,13 @@ presentation/
                                                spot_media_pager, gallery_thumbnail_strip, reply_thread…
 ```
 
-- Lecture directe sur Firestore, avec son cache natif hors-ligne : les spots ne sont pas encore dans la base locale (Drift) : le repository masque la source, elle pourra s'y brancher sans toucher la fiche. Toutes les lectures sont exposées en `Stream` (les écritures sont des `Future`).
+- Spots, auteurs et favoris : l'écran lit Drift, Firestore met Drift à jour (`LocalFirstStream`, voir « Lecture locale d'abord »). Avis et réponses : lecture directe sur Firestore, avec son cache natif hors-ligne. Toutes les lectures sont exposées en `Stream` (les écritures sont des `Future`).
 - Spot absent : `NotFoundFailure` si la réponse vient du serveur, `NetworkFailure` si elle vient du cache (on ne sait pas encore s'il existe).
 - Spot mal formé (champ requis absent ou mal typé) : écarté des listes ; `watchSpot` le traite comme introuvable (`NotFoundFailure`).
 - Média sans `type` ou sans champ requis : ignoré par le mapper, le reste du spot s'affiche. Catégorie inconnue : `SpotCategory.other`.
 - Avis : `spots/{id}/reviews/{uid}` (note 1 à 5 et message facultatif), l'id du document est l'uid, donc un seul avis par utilisateur par construction ; du plus récent au plus ancien. Réponses : `spots/{id}/reviews/{uid}/replies/{id}`, à un seul niveau, du plus ancien au plus récent ; l'avis porte `replyCount`.
-- Auteur : lu dans `users/{uid}` par la source de données propre à `spot` (`SpotAuthorRemoteDataSource`), sans importer `profile`. Un profil absent du cache est ignoré jusqu'à la réponse du serveur. « par Nom » sur la fiche, la photo et le nom d'un avis ou d'une réponse ouvrent le profil de l'auteur (`AuthorProfileLink` → `AppRoutes.userProfile`). La photo ronde d'un auteur (`AuthorAvatar`) est dans `core/widgets`, partagée avec le profil.
-- `averageRating`, `ratingCount` (le nombre d'avis), `favoriteCount` et `replyCount` (sur l'avis) sont écrits côté serveur par les Cloud Functions (recomptage des avis, réponses et favoris) : le client ne les modifie jamais. Le `geohash` (calculé depuis `location`) n'existe que dans Firestore : ni l'entité ni le DTO ne le portent, seule la requête de zone le lit. Voir [backend-firebase.md](backend-firebase.md#cloud-functions).
+- Auteur : lu dans `users/{uid}` par la source de données propre à `spot` (`SpotAuthorRemoteDataSource`), sans importer `profile`. Un auteur jamais chargé reste en attente jusqu'à la réponse du serveur, sans message d'erreur. « par Nom » sur la fiche, la photo et le nom d'un avis ou d'une réponse ouvrent le profil de l'auteur (`AuthorProfileLink` → `AppRoutes.userProfile`). La photo ronde d'un auteur (`AuthorAvatar`) est dans `core/widgets`, partagée avec le profil.
+- `averageRating`, `ratingCount` (le nombre d'avis), `favoriteCount` et `replyCount` (sur l'avis) sont écrits côté serveur par les Cloud Functions (recomptage des avis, réponses et favoris) : le client ne les modifie jamais. Le `geohash` (calculé depuis `location`) n'est pas dans l'entité : le DTO et la table Drift le gardent pour chercher les spots d'une zone. Voir [backend-firebase.md](backend-firebase.md#cloud-functions).
 
 ### Écrans
 
@@ -498,7 +500,7 @@ Rebuilds : `SpotMap` ne dépend que du thème. Seul `SpotMarkersLayer` se recons
 
 Exigence : consultation hors-ligne des spots déjà chargés, navigation continue sans réseau, capture photo offline avec synchronisation différée.
 
-1. **Lecture** : la feature `spot` s'appuie sur le cache natif de Firestore (voir la section Spot). La base locale retenue est Drift (voir ci-dessous) ; elle ne contient pour l'instant que la file d'attente.
+1. **Lecture** : spots, auteurs et favoris sont lus dans la base locale Drift, que Firestore met à jour (*stale-while-revalidate*, ci-dessous). Les avis et réponses s'appuient sur le cache natif de Firestore.
 2. **Images** : `CachedNetworkImage` pour le cache disque des images distantes.
 3. **Création hors-ligne** : implémentée par la file d'attente ci-dessous. L'édition et la suppression exigent le réseau (bouton désactivé).
 
@@ -508,6 +510,17 @@ Exigence : consultation hors-ligne des spots déjà chargés, navigation continu
 - `appDatabaseProvider` ouvre l'unique connexion. Seules les sources de données (`data/datasources/`) s'en servent.
 - Une requête `.watch()` émet à nouveau à chaque écriture dans la table : pas de `StreamController` à tenir à jour.
 - **Changer une table** : modifier la classe, augmenter `schemaVersion`, écrire la migration (`MigrationStrategy.onUpgrade`), puis lancer `./scripts/generate_theme_and_i18n.sh`. Sans migration, l'app plante sur un téléphone qui a déjà l'ancienne table. `app_database.g.dart` est généré et versionné.
+
+### Lecture locale d'abord
+
+`LocalFirstStream` (`core/database/local_first_stream.dart`) relie une requête Drift et un flux Firestore. L'écran n'écoute que Drift : les données connues s'affichent tout de suite, puis se mettent à jour quand Firestore écrit dans Drift.
+
+- **Enregistrer** : chaque réponse de Firestore est écrite dans Drift ; les spots identiques ne sont pas réécrits, pour ne pas faire relire tous les écrans ouverts.
+- **Supprimer** : seulement sur une réponse confirmée par le serveur (`isFromCache` faux), et seulement dans la partie que cette réponse décrit en entier : la période couverte par une page de spots récents, ou une cellule de geohash complète. Un spot absent parce que la limite de la requête l'a écarté est gardé.
+- **Résultat vide** (`EmptyMeaning`) : confirmé par le serveur, la liste est vraiment vide ; venu du cache, on n'en sait rien, donc `NetworkFailure` après 2 s (le temps que le serveur réponde). L'écran dit alors « pas encore chargé » (`errors.notLoaded`, `failure.loadMessage`) au lieu de « Aucun spot » ou « Spot indisponible ».
+- **Erreur du serveur** : ignorée à l'écran si des données locales sont affichées.
+- **Favori** : `setFavorite` écrit d'abord dans Drift, puis dans Firestore, et revient en arrière si le serveur refuse.
+- `includeMetadataChanges: true` est nécessaire sur les flux Firestore : sans lui, une réponse identique au cache ne prévient pas que le serveur l'a confirmée.
 
 ### File d'attente des spots créés hors ligne
 
