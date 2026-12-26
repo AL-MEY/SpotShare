@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spotshare/core/format/distance_label.dart';
 import 'package:spotshare/core/network/connectivity_provider.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/core/widgets/app_button.dart';
 import 'package:spotshare/core/widgets/app_text_field.dart';
+import 'package:spotshare/core/widgets/radius_slider.dart';
+import 'package:spotshare/features/map/domain/entities/map_zone_radius.dart';
 import 'package:spotshare/features/map/presentation/providers/map_zone_providers.dart';
 import 'package:spotshare/features/settings/domain/entities/app_preferences.dart';
 import 'package:spotshare/features/settings/presentation/providers/settings_providers.dart';
@@ -19,7 +22,7 @@ Future<bool> showDownloadZoneSheet(BuildContext context) async =>
     ) ??
     false;
 
-// Demande l'accord avant de télécharger la zone affichée, avec un nom pour la retrouver.
+// Demande l'accord avant de télécharger la zone affichée, avec un rayon et un nom pour la retrouver.
 class DownloadZoneSheet extends ConsumerStatefulWidget {
   const DownloadZoneSheet({super.key});
 
@@ -31,6 +34,7 @@ class _DownloadZoneSheetState extends ConsumerState<DownloadZoneSheet> {
   static const _maxNameLength = 40;
 
   final _name = TextEditingController();
+  var _radius = MapZoneRadius.initial;
 
   @override
   void dispose() {
@@ -44,7 +48,11 @@ class _DownloadZoneSheetState extends ConsumerState<DownloadZoneSheet> {
     final name = _name.text.trim();
     ref
         .read(mapZoneDownloadProvider.notifier)
-        .start(name: name.isEmpty ? defaultName : name, center: center);
+        .start(
+          name: name.isEmpty ? defaultName : name,
+          center: center,
+          radiusInMeters: _radius.meters,
+        );
     Navigator.pop(context, true);
   }
 
@@ -57,6 +65,7 @@ class _DownloadZoneSheetState extends ConsumerState<DownloadZoneSheet> {
     );
     final onWifi = ref.watch(isOnWifiProvider).value ?? false;
     final count = ref.watch(mapZonesProvider).value?.length ?? 0;
+    final radius = distanceLabel(context.t, _radius.meters);
     final defaultName = t.defaultName(n: count + 1);
     return SafeArea(
       child: SingleChildScrollView(
@@ -72,8 +81,18 @@ class _DownloadZoneSheetState extends ConsumerState<DownloadZoneSheet> {
           spacing: theme.spacing.spacingM,
           children: [
             Text(t.sheetTitle, style: theme.textStyles.h3),
-            Text(t.sheetHint, style: muted),
+            Text(
+              t.sheetHint(radius: radius, size: _radius.bigCityMegabytes),
+              style: muted,
+            ),
             if (!onWifi) Text(t.mobileData, style: theme.textStyles.b2),
+            Text(t.radius(radius: radius), style: theme.textStyles.l1),
+            RadiusSlider(
+              radiiInMeters: [for (final r in MapZoneRadius.values) r.meters],
+              index: _radius.index,
+              onChanged: (index) =>
+                  setState(() => _radius = MapZoneRadius.values[index]),
+            ),
             AppTextField(
               label: t.name,
               controller: _name,

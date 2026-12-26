@@ -1076,11 +1076,14 @@ class Translations$map$zones$fr {
 	/// fr: 'Télécharger cette zone ?'
 	String get sheetTitle => 'Télécharger cette zone ?';
 
-	/// fr: 'La carte restera visible sans réseau jusqu’à 5 km autour du point affiché. Compte environ 25 Mo dans une grande ville, moins ailleurs.'
-	String get sheetHint => 'La carte restera visible sans réseau jusqu’à 5 km autour du point affiché. Compte environ 25 Mo dans une grande ville, moins ailleurs.';
+	/// fr: 'La carte restera visible sans réseau jusqu’à ${radius} autour du point affiché. Compte environ ${size} Mo dans une grande ville, moins ailleurs.'
+	String sheetHint({required Object radius, required Object size}) => 'La carte restera visible sans réseau jusqu’à ${radius} autour du point affiché. Compte environ ${size} Mo dans une grande ville, moins ailleurs.';
 
 	/// fr: 'Tu n’es pas en Wi-Fi, le téléchargement utilisera tes données mobiles.'
 	String get mobileData => 'Tu n’es pas en Wi-Fi, le téléchargement utilisera tes données mobiles.';
+
+	/// fr: 'Rayon : ${radius}'
+	String radius({required Object radius}) => 'Rayon : ${radius}';
 
 	/// fr: 'Nom de la zone'
 	String get name => 'Nom de la zone';
@@ -1109,8 +1112,8 @@ class Translations$map$zones$fr {
 	/// fr: 'Télécharger la zone affichée'
 	String get downloadViewed => 'Télécharger la zone affichée';
 
-	/// fr: '${size} Mo · ${date}'
-	String details({required Object size, required Object date}) => '${size} Mo · ${date}';
+	/// fr: '${radius} · ${size} Mo · ${date}'
+	String details({required Object radius, required Object size, required Object date}) => '${radius} · ${size} Mo · ${date}';
 
 	/// fr: 'Supprimer ${name}'
 	String delete({required Object name}) => 'Supprimer ${name}';
@@ -2375,8 +2378,9 @@ extension on Translations {
 			'map.areaCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, zero: 'Aucun spot dans cette zone', one: '${n} spot dans cette zone', other: '${n} spots dans cette zone', ), 
 			'map.zones.suggest' => 'Garder cette zone hors ligne',
 			'map.zones.sheetTitle' => 'Télécharger cette zone ?',
-			'map.zones.sheetHint' => 'La carte restera visible sans réseau jusqu’à 5 km autour du point affiché. Compte environ 25 Mo dans une grande ville, moins ailleurs.',
+			'map.zones.sheetHint' => ({required Object radius, required Object size}) => 'La carte restera visible sans réseau jusqu’à ${radius} autour du point affiché. Compte environ ${size} Mo dans une grande ville, moins ailleurs.',
 			'map.zones.mobileData' => 'Tu n’es pas en Wi-Fi, le téléchargement utilisera tes données mobiles.',
+			'map.zones.radius' => ({required Object radius}) => 'Rayon : ${radius}',
 			'map.zones.name' => 'Nom de la zone',
 			'map.zones.defaultName' => ({required Object n}) => 'Zone ${n}',
 			'map.zones.download' => 'Télécharger',
@@ -2386,7 +2390,7 @@ extension on Translations {
 			'map.zones.done' => 'Zone enregistrée, visible hors ligne.',
 			'map.zones.empty' => 'Aucune zone téléchargée.',
 			'map.zones.downloadViewed' => 'Télécharger la zone affichée',
-			'map.zones.details' => ({required Object size, required Object date}) => '${size} Mo · ${date}',
+			'map.zones.details' => ({required Object radius, required Object size, required Object date}) => '${radius} · ${size} Mo · ${date}',
 			'map.zones.delete' => ({required Object name}) => 'Supprimer ${name}',
 			'map.zones.deleteTitle' => 'Supprimer cette zone ?',
 			'map.zones.deleteMessage' => 'Tu pourras la télécharger à nouveau.',

@@ -664,8 +664,9 @@ class _Translations$map$zones$en extends Translations$map$zones$fr {
 	// Translations
 	@override String get suggest => 'Keep this area offline';
 	@override String get sheetTitle => 'Download this area?';
-	@override String get sheetHint => 'The map will stay visible without a network up to 5 km around the point shown. Allow about 25 MB in a big city, less elsewhere.';
+	@override String sheetHint({required Object radius, required Object size}) => 'The map will stay visible without a network up to ${radius} around the point shown. Allow about ${size} MB in a big city, less elsewhere.';
 	@override String get mobileData => 'You are not on Wi-Fi, the download will use your mobile data.';
+	@override String radius({required Object radius}) => 'Radius: ${radius}';
 	@override String get name => 'Area name';
 	@override String defaultName({required Object n}) => 'Area ${n}';
 	@override String get download => 'Download';
@@ -675,7 +676,7 @@ class _Translations$map$zones$en extends Translations$map$zones$fr {
 	@override String get done => 'Area saved, visible offline.';
 	@override String get empty => 'No downloaded areas.';
 	@override String get downloadViewed => 'Download the area shown';
-	@override String details({required Object size, required Object date}) => '${size} MB · ${date}';
+	@override String details({required Object radius, required Object size, required Object date}) => '${radius} · ${size} MB · ${date}';
 	@override String delete({required Object name}) => 'Delete ${name}';
 	@override String get deleteTitle => 'Delete this area?';
 	@override String get deleteMessage => 'You can download it again later.';
@@ -1466,8 +1467,9 @@ extension on TranslationsEn {
 			'map.areaCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: 'No spots in this area', one: '${n} spot in this area', other: '${n} spots in this area', ), 
 			'map.zones.suggest' => 'Keep this area offline',
 			'map.zones.sheetTitle' => 'Download this area?',
-			'map.zones.sheetHint' => 'The map will stay visible without a network up to 5 km around the point shown. Allow about 25 MB in a big city, less elsewhere.',
+			'map.zones.sheetHint' => ({required Object radius, required Object size}) => 'The map will stay visible without a network up to ${radius} around the point shown. Allow about ${size} MB in a big city, less elsewhere.',
 			'map.zones.mobileData' => 'You are not on Wi-Fi, the download will use your mobile data.',
+			'map.zones.radius' => ({required Object radius}) => 'Radius: ${radius}',
 			'map.zones.name' => 'Area name',
 			'map.zones.defaultName' => ({required Object n}) => 'Area ${n}',
 			'map.zones.download' => 'Download',
@@ -1477,7 +1479,7 @@ extension on TranslationsEn {
 			'map.zones.done' => 'Area saved, visible offline.',
 			'map.zones.empty' => 'No downloaded areas.',
 			'map.zones.downloadViewed' => 'Download the area shown',
-			'map.zones.details' => ({required Object size, required Object date}) => '${size} MB · ${date}',
+			'map.zones.details' => ({required Object radius, required Object size, required Object date}) => '${radius} · ${size} MB · ${date}',
 			'map.zones.delete' => ({required Object name}) => 'Delete ${name}',
 			'map.zones.deleteTitle' => 'Delete this area?',
 			'map.zones.deleteMessage' => 'You can download it again later.',

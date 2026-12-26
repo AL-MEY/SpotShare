@@ -8,7 +8,11 @@ abstract interface class MapZoneRepository {
 
   // Avancement de 0 à 1 ; le flux se termine quand la zone est enregistrée.
   // En échec, rien n'est gardé.
-  Stream<double> download({required String name, required GeoPosition center});
+  Stream<double> download({
+    required String name,
+    required GeoPosition center,
+    required double radiusInMeters,
+  });
 
   Future<void> delete(int id);
 }

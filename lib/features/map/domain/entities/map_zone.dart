@@ -7,16 +7,15 @@ class MapZone {
     required this.id,
     required this.name,
     required this.center,
+    required this.radiusInMeters,
     required this.sizeInBytes,
     required this.downloadedAt,
   });
 
-  // OpenFreeMap (serveur gratuit) demande de petits téléchargements : 50 Mo au plus par demande.
-  static const radiusInMeters = 5000.0;
-
   final int id;
   final String name;
   final GeoPosition center;
+  final double radiusInMeters;
   final int sizeInBytes;
   final DateTime downloadedAt;
 

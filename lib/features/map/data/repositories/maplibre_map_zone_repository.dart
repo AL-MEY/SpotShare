@@ -64,6 +64,7 @@ class MapLibreMapZoneRepository implements MapZoneRepository {
   Stream<double> download({
     required String name,
     required GeoPosition center,
+    required double radiusInMeters,
   }) async* {
     _downloading = true;
     int? regionId;
@@ -72,7 +73,7 @@ class MapLibreMapZoneRepository implements MapZoneRepository {
     try {
       final manager = await _manager;
       final events = manager
-          .downloadRegion(definition: _definition(center))
+          .downloadRegion(definition: _definition(center, radiusInMeters))
           // Tuile refusée ou coupure passagère : MapLibre réessaie seul, inutile de tout annuler.
           .handleError(
             (_) {},
@@ -130,8 +131,11 @@ class MapLibreMapZoneRepository implements MapZoneRepository {
     );
   }
 
-  OfflineRegionDefinition _definition(GeoPosition center) {
-    const latitudeSpan = MapZone.radiusInMeters / _metersPerDegree;
+  OfflineRegionDefinition _definition(
+    GeoPosition center,
+    double radiusInMeters,
+  ) {
+    final latitudeSpan = radiusInMeters / _metersPerDegree;
     final longitudeSpan =
         latitudeSpan / math.cos(center.latitude * math.pi / 180);
     return OfflineTilePyramidRegionDefinition(
@@ -163,6 +167,9 @@ class MapLibreMapZoneRepository implements MapZoneRepository {
             latitude: (bounds.south + bounds.north) / 2,
             longitude: (bounds.west + bounds.east) / 2,
           ),
+          // Déduit du carré enregistré, arrondi au mètre.
+          radiusInMeters: ((bounds.north - bounds.south) / 2 * _metersPerDegree)
+              .roundToDouble(),
           sizeInBytes: size,
           downloadedAt: DateTime.fromMillisecondsSinceEpoch(date),
         ),

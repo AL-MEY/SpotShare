@@ -23,6 +23,7 @@ MapZone _zone(GeoPosition center) => MapZone(
   id: 1,
   name: 'Centre',
   center: center,
+  radiusInMeters: 5000,
   sizeInBytes: 21400000,
   downloadedAt: DateTime(2026, 12, 26),
 );
@@ -60,6 +61,7 @@ void main() {
     await tester.tap(find.text('Télécharger'));
     await tester.pumpAndSettle();
     expect(zones.requested.single.name, 'Maison');
+    expect(zones.requested.single.radiusInMeters, 5000);
 
     zones.progress.add(0.42);
     await tester.pumpAndSettle();
@@ -69,6 +71,28 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Zone enregistrée, visible hors ligne.'), findsOneWidget);
     expect(find.text(_suggestion), findsNothing);
+  });
+
+  testWidgets('le rayon choisi change le poids annoncé et la zone demandée', (
+    tester,
+  ) async {
+    final zones = FakeMapZoneRepository();
+    await pumpMap(tester, zones: zones);
+    await tester.tap(find.text(_suggestion));
+    await tester.pumpAndSettle();
+    expect(find.text('Rayon : 5 km'), findsOneWidget);
+    expect(find.textContaining('25 Mo'), findsOneWidget);
+
+    // Glisser jusqu'au bout du curseur.
+    await tester.drag(find.byType(Slider), const Offset(400, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Rayon : 10 km'), findsOneWidget);
+    expect(find.textContaining('45 Mo'), findsOneWidget);
+
+    await tester.tap(find.text('Télécharger'));
+    await tester.pumpAndSettle();
+    expect(zones.requested.single.radiusInMeters, 10000);
+    zones.finish();
   });
 
   testWidgets('une zone déjà téléchargée n\'est pas proposée ; plus loin, si', (
@@ -88,7 +112,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(_suggestion), findsOneWidget);
 
-    // Trop loin pour qu'une zone de 5 km ait un sens.
+    // Trop loin pour qu'une zone ait un sens.
     container.read(mapZoomProvider.notifier).update(9);
     await tester.pumpAndSettle();
     expect(find.text(_suggestion), findsNothing);
@@ -121,7 +145,7 @@ void main() {
     final container = await pumpMap(tester, zones: zones);
     container
         .read(mapZoneDownloadProvider.notifier)
-        .start(name: 'Paris', center: defaultMapCenter)
+        .start(name: 'Paris', center: defaultMapCenter, radiusInMeters: 5000)
         .ignore();
     zones.progress.addError(const NetworkFailure());
     await tester.pumpAndSettle();
@@ -141,7 +165,7 @@ void main() {
     );
     container.read(routerProvider).go(AppRoutes.profileSettings);
     await tester.pumpAndSettle();
-    expect(find.text('22 Mo · 26 déc. 2026'), findsOneWidget);
+    expect(find.text('5 km · 22 Mo · 26 déc. 2026'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Supprimer Centre'));
     await tester.pumpAndSettle();

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/core/error/failure_message.dart';
+import 'package:spotshare/core/format/distance_label.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/core/widgets/confirm_dialog.dart';
 import 'package:spotshare/features/map/domain/entities/map_zone.dart';
@@ -49,7 +50,13 @@ class MapZoneTile extends ConsumerWidget {
         color: context.appTheme.colors.foregroundMuted,
       ),
       title: Text(zone.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text(t.map.zones.details(size: megabytes, date: date)),
+      subtitle: Text(
+        t.map.zones.details(
+          radius: distanceLabel(t, zone.radiusInMeters),
+          size: megabytes,
+          date: date,
+        ),
+      ),
       trailing: IconButton(
         icon: deleting
             ? SizedBox.square(

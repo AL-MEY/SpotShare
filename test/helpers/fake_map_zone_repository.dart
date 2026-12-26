@@ -11,7 +11,8 @@ class FakeMapZoneRepository implements MapZoneRepository {
 
   final List<MapZone> _zones;
   final progress = StreamController<double>();
-  final requested = <({String name, GeoPosition center})>[];
+  final requested =
+      <({String name, GeoPosition center, double radiusInMeters})>[];
 
   // Fin du téléchargement. Rien à attendre : sans écran à l'écoute, close() ne répondrait jamais.
   void finish() => unawaited(progress.close());
@@ -23,8 +24,9 @@ class FakeMapZoneRepository implements MapZoneRepository {
   Stream<double> download({
     required String name,
     required GeoPosition center,
+    required double radiusInMeters,
   }) async* {
-    requested.add((name: name, center: center));
+    requested.add((name: name, center: center, radiusInMeters: radiusInMeters));
     await for (final value in progress.stream) {
       yield value;
     }
@@ -34,6 +36,7 @@ class FakeMapZoneRepository implements MapZoneRepository {
         id: _zones.length + 1,
         name: name,
         center: center,
+        radiusInMeters: radiusInMeters,
         sizeInBytes: 21400000,
         downloadedAt: DateTime(2026, 12, 26),
       ),

@@ -14,7 +14,7 @@ import 'package:spotshare/features/spot/domain/entities/geo_position.dart';
 // MapLibre exige un style en https pour télécharger : hosting/map-style.json, sans clé ni donnée privée.
 const _zoneStylePath = '/map-style.json';
 
-// De plus loin, la carte montre bien plus que les 5 km d'une zone.
+// De plus loin, la carte montre bien plus que ce qu'une zone peut garder.
 const minSuggestionZoom = 12.0;
 
 final mapZoneRepositoryProvider = Provider<MapZoneRepository>((ref) {
@@ -104,13 +104,14 @@ class MapZoneDownloader extends Notifier<MapZoneDownload> {
   Future<void> start({
     required String name,
     required GeoPosition center,
+    required double radiusInMeters,
   }) async {
     if (state is MapZoneDownloading) return;
     state = const MapZoneDownloading(0);
     try {
       final progress = ref
           .read(mapZoneRepositoryProvider)
-          .download(name: name, center: center);
+          .download(name: name, center: center, radiusInMeters: radiusInMeters);
       await for (final value in progress) {
         state = MapZoneDownloading(value);
       }

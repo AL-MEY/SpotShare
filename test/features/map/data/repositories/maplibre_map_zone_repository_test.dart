@@ -71,8 +71,8 @@ void main() {
     ).thenAnswer((_) async => _region);
   });
 
-  Stream<double> download() =>
-      repository.download(name: 'Paris', center: paris);
+  Stream<double> download({double radiusInMeters = 5000}) => repository
+      .download(name: 'Paris', center: paris, radiusInMeters: radiusInMeters);
 
   test('télécharge 5 km autour du point, puis enregistre la zone', () async {
     events
@@ -133,6 +133,20 @@ void main() {
     });
   }
 
+  test('le rayon choisi élargit la zone', () async {
+    events.add(_progress(4, complete: true));
+    await download(radiusInMeters: 10000).drain<void>();
+
+    final definition =
+        verify(
+              () => manager.downloadRegion(
+                definition: captureAny(named: 'definition'),
+              ),
+            ).captured.single
+            as OfflineRegionDefinition;
+    expect(definition.bounds.north - paris.latitude, closeTo(0.0898, 0.001));
+  });
+
   test('style absent du serveur : échec, pas une zone vide', () async {
     events.add(_progress(1, complete: true, tiles: 0));
 
@@ -152,6 +166,8 @@ void main() {
 
     expect(zones.map((z) => z.name), ['Paris', 'Lyon']);
     expect(zones.first.center.latitude, 48.5);
+    // Carré d'un degré de haut : un demi-degré de rayon.
+    expect(zones.first.radiusInMeters, 55660);
     verify(() => manager.deleteRegion(regionId: 7)).called(1);
   });
 
