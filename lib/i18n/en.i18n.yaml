@@ -406,6 +406,8 @@ spot:
     spotPhoto: Spot photo
     seeReview: See the review
     thumbnail: Photo ${n}
+network:
+  offline: Offline
 spotEditor:
   published: Spot published!
   createTitle: New spot

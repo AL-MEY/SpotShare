@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/core/error/failure_message.dart';
+import 'package:spotshare/core/network/connectivity_provider.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/core/widgets/app_message.dart';
+import 'package:spotshare/core/widgets/offline_banner.dart';
 import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
 import 'package:spotshare/features/profile/domain/entities/profile_tab.dart';
 import 'package:spotshare/features/profile/presentation/providers/profile_providers.dart';
@@ -30,6 +32,7 @@ class ProfileContent extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final spacing = context.appTheme.spacing;
+    final online = ref.watch(isOnlineNowProvider);
     final isMe = ref.watch(currentUserIdProvider) == userId;
     // Les favoris sont privés : seul mon profil a l'onglet.
     final tab = isMe ? ref.watch(profileTabProvider) : ProfileTab.spots;
@@ -59,6 +62,7 @@ class ProfileContent extends ConsumerWidget {
               child: Column(
                 spacing: spacing.spacingL,
                 children: [
+                  if (!online) const OfflineBanner(),
                   ProfileHeader(userId: userId, isMe: isMe),
                   ProfileStatsRow(userId: userId),
                   if (isMe) const ProfileTabs(),

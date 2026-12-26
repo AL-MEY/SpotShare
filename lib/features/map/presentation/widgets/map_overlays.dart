@@ -1,19 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spotshare/core/network/connectivity_provider.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/core/widgets/offline_banner.dart';
 import 'package:spotshare/features/map/presentation/widgets/map_category_chips.dart';
 import 'package:spotshare/features/map/presentation/widgets/map_locate_button.dart';
 import 'package:spotshare/features/map/presentation/widgets/map_search_bar.dart';
 import 'package:spotshare/features/map/presentation/widgets/map_spot_count.dart';
 import 'package:spotshare/features/map/presentation/widgets/map_tilt_button.dart';
 
-class MapOverlays extends StatelessWidget {
+class MapOverlays extends ConsumerWidget {
   const MapOverlays({this.notice, super.key});
 
   // Affiché à gauche, en face des boutons ronds.
   final Widget? notice;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final online = ref.watch(isOnlineNowProvider);
     final spacing = context.appTheme.spacing;
     return SafeArea(
       child: Column(
@@ -40,7 +44,11 @@ class MapOverlays extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: spacing.spacingXs,
-                    children: [const MapSpotCount(), ?notice],
+                    children: [
+                      const MapSpotCount(),
+                      if (!online) const OfflineBanner(),
+                      ?notice,
+                    ],
                   ),
                 ),
                 Column(

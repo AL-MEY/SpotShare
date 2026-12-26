@@ -53,6 +53,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$map$fr map = Translations$map$fr.internal(_root);
 	late final Translations$feed$fr feed = Translations$feed$fr.internal(_root);
 	late final Translations$spot$fr spot = Translations$spot$fr.internal(_root);
+	late final Translations$network$fr network = Translations$network$fr.internal(_root);
 	late final Translations$spotEditor$fr spotEditor = Translations$spotEditor$fr.internal(_root);
 	late final Translations$share$fr share = Translations$share$fr.internal(_root);
 }
@@ -542,6 +543,18 @@ class Translations$spot$fr {
 	late final Translations$spot$reviews$fr reviews = Translations$spot$reviews$fr.internal(_root);
 	late final Translations$spot$composer$fr composer = Translations$spot$composer$fr.internal(_root);
 	late final Translations$spot$media$fr media = Translations$spot$media$fr.internal(_root);
+}
+
+// Path: network
+class Translations$network$fr {
+	Translations$network$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Hors ligne'
+	String get offline => 'Hors ligne';
 }
 
 // Path: spotEditor
@@ -2420,6 +2433,7 @@ extension on Translations {
 			'spot.media.spotPhoto' => 'Photo du spot',
 			'spot.media.seeReview' => 'Voir l’avis',
 			'spot.media.thumbnail' => ({required Object n}) => 'Photo ${n}',
+			'network.offline' => 'Hors ligne',
 			'spotEditor.published' => 'Spot publié !',
 			'spotEditor.createTitle' => 'Nouveau spot',
 			'spotEditor.editTitle' => 'Modifier le spot',

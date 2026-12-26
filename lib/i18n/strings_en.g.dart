@@ -51,6 +51,7 @@ class TranslationsEn extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$map$en map = _Translations$map$en._(_root);
 	@override late final _Translations$feed$en feed = _Translations$feed$en._(_root);
 	@override late final _Translations$spot$en spot = _Translations$spot$en._(_root);
+	@override late final _Translations$network$en network = _Translations$network$en._(_root);
 	@override late final _Translations$spotEditor$en spotEditor = _Translations$spotEditor$en._(_root);
 	@override late final _Translations$share$en share = _Translations$share$en._(_root);
 }
@@ -323,6 +324,16 @@ class _Translations$spot$en extends Translations$spot$fr {
 	@override late final _Translations$spot$reviews$en reviews = _Translations$spot$reviews$en._(_root);
 	@override late final _Translations$spot$composer$en composer = _Translations$spot$composer$en._(_root);
 	@override late final _Translations$spot$media$en media = _Translations$spot$media$en._(_root);
+}
+
+// Path: network
+class _Translations$network$en extends Translations$network$fr {
+	_Translations$network$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get offline => 'Offline';
 }
 
 // Path: spotEditor
@@ -1572,6 +1583,7 @@ extension on TranslationsEn {
 			'spot.media.spotPhoto' => 'Spot photo',
 			'spot.media.seeReview' => 'See the review',
 			'spot.media.thumbnail' => ({required Object n}) => 'Photo ${n}',
+			'network.offline' => 'Offline',
 			'spotEditor.published' => 'Spot published!',
 			'spotEditor.createTitle' => 'New spot',
 			'spotEditor.editTitle' => 'Edit spot',
