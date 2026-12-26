@@ -115,23 +115,24 @@ void main() {
     expect(editor.created, hasLength(1));
   });
 
-  testWidgets('affiche l\'erreur, garde la saisie et permet de réessayer', (
-    tester,
-  ) async {
-    editor.failure = const NetworkFailure();
-    final container = await pump(tester);
-    await fillValidDraft(tester, container);
+  testWidgets(
+    'affiche le refus du serveur, garde la saisie et permet de réessayer',
+    (tester) async {
+      editor.failure = const PermissionFailure();
+      final container = await pump(tester);
+      await fillValidDraft(tester, container);
 
-    await tapVisible(tester, find.text('Publier'));
-    await tester.pumpAndSettle();
-    expect(find.text('Pas de connexion'), findsOneWidget);
-    expect(find.byType(SpotEditorPage), findsOneWidget);
+      await tapVisible(tester, find.text('Publier'));
+      await tester.pumpAndSettle();
+      expect(find.text('Action non autorisée'), findsOneWidget);
+      expect(find.byType(SpotEditorPage), findsOneWidget);
 
-    editor.failure = null;
-    await tester.tap(find.text('Réessayer'));
-    await tester.pumpAndSettle();
+      editor.failure = null;
+      await tester.tap(find.text('Réessayer'));
+      await tester.pumpAndSettle();
 
-    expect(editor.created.single.draft.title, 'Café du coin');
-    expect(find.byType(SpotDetailPage), findsOneWidget);
-  });
+      expect(editor.created.single.draft.title, 'Café du coin');
+      expect(find.byType(SpotDetailPage), findsOneWidget);
+    },
+  );
 }

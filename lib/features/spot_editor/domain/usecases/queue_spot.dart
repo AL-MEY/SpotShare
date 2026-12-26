@@ -14,11 +14,16 @@ class QueueSpot {
   final DateTime Function() _now;
 
   // Sans réseau, ni recherche d'adresse ni adresse d'une position : il suffit d'avoir l'une des deux.
-  Future<PendingSpot> call(SpotDraft draft, {required String authorId}) {
+  // [spotId] est fourni quand un envoi direct vient d'échouer : le spot garde l'id de ce premier essai.
+  Future<PendingSpot> call(
+    SpotDraft draft, {
+    required String authorId,
+    String? spotId,
+  }) {
     final cleaned = SpotDraftRules.validatedOffline(draft);
     return _queue.add(
       PendingSpot(
-        spotId: _editor.newSpotId(),
+        spotId: spotId ?? _editor.newSpotId(),
         authorId: authorId,
         draft: cleaned,
         queuedAt: _now(),

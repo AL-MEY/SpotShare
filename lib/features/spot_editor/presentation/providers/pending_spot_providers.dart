@@ -9,6 +9,7 @@ import 'package:spotshare/features/spot_editor/domain/entities/address_suggestio
 import 'package:spotshare/features/spot_editor/domain/entities/pending_spot.dart';
 import 'package:spotshare/features/spot_editor/domain/repositories/pending_spot_repository.dart';
 import 'package:spotshare/features/spot_editor/domain/usecases/confirm_pending_location.dart';
+import 'package:spotshare/features/spot_editor/domain/usecases/publish_spot.dart';
 import 'package:spotshare/features/spot_editor/domain/usecases/queue_spot.dart';
 import 'package:spotshare/features/spot_editor/domain/usecases/sync_pending_spots.dart';
 import 'package:spotshare/features/spot_editor/presentation/providers/spot_editor_providers.dart';
@@ -24,6 +25,14 @@ final queueSpotProvider = Provider(
   (ref) => QueueSpot(
     ref.watch(pendingSpotRepositoryProvider),
     ref.watch(spotEditorRepositoryProvider),
+  ),
+);
+
+final publishSpotProvider = Provider(
+  (ref) => PublishSpot(
+    ref.watch(spotEditorRepositoryProvider),
+    ref.watch(createSpotProvider),
+    ref.watch(queueSpotProvider),
   ),
 );
 

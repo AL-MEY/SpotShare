@@ -48,6 +48,16 @@ void main() {
     },
   );
 
+  test('garde l\'id d\'un envoi direct qui vient d\'échouer', () async {
+    final pending = await queueSpot(
+      buildDraft(),
+      authorId: 'uid',
+      spotId: 'direct-1',
+    );
+
+    expect(pending.spotId, 'direct-1');
+  });
+
   test('n\'écrit rien sur le serveur', () async {
     await queueSpot(buildDraft(), authorId: 'uid');
 

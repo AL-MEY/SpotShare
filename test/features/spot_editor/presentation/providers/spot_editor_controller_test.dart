@@ -3,11 +3,12 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotshare/core/error/failure.dart';
+import 'package:spotshare/features/spot_editor/domain/entities/spot_save_result.dart';
 import 'package:spotshare/features/spot_editor/presentation/providers/spot_editor_providers.dart';
 
 void main() {
   late ProviderContainer container;
-  late List<AsyncValue<String?>> states;
+  late List<AsyncValue<SpotSaveResult?>> states;
 
   setUp(() {
     container = ProviderContainer();
@@ -29,15 +30,16 @@ void main() {
     expect(state.isLoading, isFalse);
   });
 
-  test('passe de loading à data avec l\'id du spot enregistré', () async {
-    final done = Completer<String>();
+  test('passe de loading à data avec le résultat de l\'envoi', () async {
+    final done = Completer<SpotSaveResult>();
 
     final saving = controller().save(() => done.future);
     expect(states.single.isLoading, isTrue);
-    done.complete('s1');
+    done.complete(const SpotSaved('s1'));
     await saving;
 
-    expect(states.last, const AsyncData<String?>('s1'));
+    expect(states.last.value, isA<SpotSaved>());
+    expect(states.last.value?.spotId, 's1');
   });
 
   test('passe de loading à error quand l\'enregistrement échoue', () async {

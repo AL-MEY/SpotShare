@@ -147,6 +147,35 @@ void main() {
     );
   });
 
+  testWidgets(
+    'connecté sans internet, le spot part en file au lieu d\'échouer',
+    (tester) async {
+      connectivity = FakeConnectivity();
+      geocoding.failure = null;
+      editor.failure = const NetworkFailure();
+      final container = await pumpEditor(
+        tester,
+        editor: editor,
+        pending: queue,
+        connectivity: connectivity,
+        geocoding: geocoding,
+      );
+      await fillOfflineDraft(tester, container);
+
+      await tapVisible(tester, find.text('Publier'));
+      await tester.pumpAndSettle();
+
+      expect(queue.spots.single.draft.title, 'Café du coin');
+      expect(find.byType(MapPage), findsOneWidget);
+      expect(find.byType(SpotEditorPage), findsNothing);
+      expect(
+        find.text('Spot enregistré. Il sera publié au retour du réseau.'),
+        findsOneWidget,
+      );
+      expect(find.text('1 spot en attente'), findsOneWidget);
+    },
+  );
+
   testWidgets('hors ligne, un spot ne peut pas être modifié', (tester) async {
     await pumpEditor(
       tester,
