@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/feedback/app_haptics.dart';
-import 'package:spotshare/core/network/connectivity_provider.dart';
 import 'package:spotshare/features/feed/presentation/providers/feed_providers.dart';
 import 'package:spotshare/features/feed/presentation/widgets/feed_heart_burst.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
@@ -28,7 +27,6 @@ class _FeedDoubleTapLikeState extends ConsumerState<FeedDoubleTapLike> {
   int _burst = 0;
 
   void _onDoubleTap() {
-    if (!ref.read(isOnlineNowProvider)) return;
     AppHaptics.success();
     setState(() => _burst++);
     final alreadyFavorite =

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:spotshare/core/network/connectivity_provider.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/core/widgets/favorite_heart.dart';
 import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
@@ -23,7 +22,6 @@ class FeedFavoriteAction extends ConsumerWidget {
     final favorite = ref.watch(isFavoriteProvider(spot.id)).value ?? false;
     final enabled =
         ref.watch(currentUserIdProvider) != null &&
-        ref.watch(isOnlineNowProvider) &&
         !ref.watch(feedFavoriteControllerProvider).isLoading;
     return FeedActionButton(
       tooltip: favorite ? t.favoriteRemove : t.favoriteAdd,

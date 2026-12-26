@@ -117,13 +117,14 @@ void main() {
     expect(bed.favorites.writes.last, (spotId: spotId, favorite: false));
   });
 
-  testWidgets('hors ligne, le cœur est désactivé', (tester) async {
+  testWidgets('hors ligne, le cœur marche aussi', (tester) async {
     final bed = SpotTestBed();
     await bed.pump(tester, location: detail, online: false);
 
     await tester.tap(find.byTooltip('Ajouter aux favoris'));
     await tester.pumpAndSettle();
-    expect(bed.favorites.writes, isEmpty);
+    expect(bed.favorites.writes.single, (spotId: spotId, favorite: true));
+    expect(find.byTooltip('Retirer des favoris'), findsOneWidget);
   });
 
   testWidgets('Y aller affiche le temps à pied et ouvre l’itinéraire', (
