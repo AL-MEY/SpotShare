@@ -85,6 +85,7 @@ Les `Failure` sont **levées** (`throw`), pas renvoyées dans un `Either`/`Resul
 ## Réseau
 
 - `core/network/connectivity_provider.dart` : `connectivityProvider` expose `Connectivity` (surchargeable en test) et `isOnlineProvider` (`StreamProvider<bool>`) émet l'état initial puis chaque changement. En ligne = au moins un résultat différent de `ConnectivityResult.none`. Les widgets lisent `isOnlineNowProvider` (`bool`) : en ligne tant que l'état n'est pas encore connu. **Limite** : « en ligne » veut dire « connecté à un réseau », pas « internet répond » (Wi-Fi sans internet). Une écriture ne doit donc pas se fier à ce seul état : elle a un délai et traite `NetworkFailure`.
+- `core/network/offline_writer.dart` : `OfflineWriter` (`offlineWriterProvider`) envoie une écriture Firestore sans bloquer l'écran quand le réseau manque (voir « Écritures hors ligne »).
 - `core/providers/firebase_storage_provider.dart` : `firebaseStorageProvider`, l'instance de Storage utilisée partout. Sans réseau, elle réessaie 20 s (`storageRetryTime`) au lieu de 10 minutes ; un envoi lent mais qui avance n'est pas coupé.
 
 ## Navigation
@@ -502,7 +503,8 @@ Exigence : consultation hors-ligne des spots déjà chargés, navigation continu
 
 1. **Lecture** : spots, auteurs et favoris sont lus dans la base locale Drift, que Firestore met à jour (*stale-while-revalidate*, ci-dessous). Les avis et réponses s'appuient sur le cache natif de Firestore.
 2. **Images** : `CachedNetworkImage` pour le cache disque des images distantes.
-3. **Création hors-ligne** : implémentée par la file d'attente ci-dessous. L'édition et la suppression exigent le réseau (bouton désactivé).
+3. **Création hors-ligne** : implémentée par la file d'attente ci-dessous. L'édition et la suppression d'un spot exigent le réseau (bouton désactivé).
+4. **Favoris, avis et réponses** : possibles hors ligne, sauf un avis avec une nouvelle photo (voir « Écritures hors ligne »).
 
 ### Base locale (Drift)
 
@@ -519,8 +521,18 @@ Exigence : consultation hors-ligne des spots déjà chargés, navigation continu
 - **Supprimer** : seulement sur une réponse confirmée par le serveur (`isFromCache` faux), et seulement dans la partie que cette réponse décrit en entier : la période couverte par une page de spots récents, ou une cellule de geohash complète. Un spot absent parce que la limite de la requête l'a écarté est gardé.
 - **Résultat vide** (`EmptyMeaning`) : confirmé par le serveur, la liste est vraiment vide ; venu du cache, on n'en sait rien, donc `NetworkFailure` après 2 s (le temps que le serveur réponde). L'écran dit alors « aucun spot enregistré sur ton appareil » (`errors.notLoaded`, `failure.loadMessage`) au lieu de « Aucun spot » ou « Spot indisponible ».
 - **Erreur du serveur** : ignorée à l'écran si des données locales sont affichées.
-- **Favori** : `setFavorite` écrit d'abord dans Drift, puis dans Firestore, et revient en arrière si le serveur refuse.
+- **Favori** : `setFavorite` écrit d'abord dans Drift, puis dans Firestore, et revient en arrière si le serveur refuse. Tant que le serveur n'a pas fixé la date d'un favori, Drift garde sa date locale (`savePending`) : l'ordre de la liste ne change pas.
 - `includeMetadataChanges: true` est nécessaire sur les flux Firestore : sans lui, une réponse identique au cache ne prévient pas que le serveur l'a confirmée.
+
+### Écritures hors ligne
+
+Mettre un favori, écrire, modifier ou supprimer son avis, répondre ou supprimer sa réponse : ce ne sont que des documents, donc la file d'attente de Firestore suffit. Elle est gardée sur l'appareil, survit à la fermeture de l'app et part au retour du réseau, dès que l'app est ouverte.
+
+- **Problème réglé par `OfflineWriter`** : le `Future` d'une écriture Firestore ne se termine qu'à la réponse du serveur, donc jamais sans réseau. Hors ligne, on ne l'attend pas ; en ligne, on l'attend 5 s au plus (Wi-Fi sans internet). Les repositories `FirebaseFavoriteRepository` et `FirebaseReviewRepository` passent toutes leurs écritures par lui.
+- **Refus du serveur** : en ligne, une `Failure` s'affiche comme avant. Après coup (retour du réseau), Firestore annule l'écriture et `undo` remet Drift dans l'état précédent, sans message.
+- **Avis avec une nouvelle photo** : impossible hors ligne, la photo doit d'abord partir dans Storage. L'ajout de photo est désactivé et « Publier » se bloque si `ReviewDraft.hasNewPhotos` ; les photos déjà en ligne ne gênent pas.
+- **Limite** : un avis déjà écrit depuis un autre appareil et jamais chargé ici n'est pas connu hors ligne. L'app propose alors d'en écrire un nouveau, que les règles Firestore refusent au retour du réseau : l'ancien avis reste.
+- **Compteurs** (`favoriteCount`, `ratingCount`…) : calculés par les Functions, ils ne bougent qu'après l'envoi.
 
 ### File d'attente des spots créés hors ligne
 

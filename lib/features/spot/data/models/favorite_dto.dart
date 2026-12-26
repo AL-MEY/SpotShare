@@ -11,14 +11,16 @@ class FavoriteDto {
     if (spot == null) return null;
     return FavoriteDto(
       spotId: spot.id,
-      // createdAt est null tant que l'écriture locale est en attente.
       createdAt: switch (snapshot.data()?['createdAt']) {
         final Timestamp t => t.toDate(),
-        _ => DateTime.now(),
+        _ => null,
       },
     );
   }
 
   final String spotId;
-  final DateTime createdAt;
+  // Null tant que l'écriture attend le serveur, qui fixe la date.
+  final DateTime? createdAt;
+
+  bool get isPending => createdAt == null;
 }

@@ -1,4 +1,5 @@
 import 'package:spotshare/core/error/firebase_failure.dart';
+import 'package:spotshare/core/network/offline_writer.dart';
 import 'package:spotshare/features/spot/data/datasources/review_remote_data_source.dart';
 import 'package:spotshare/features/spot/data/mappers/review_mapper.dart';
 import 'package:spotshare/features/spot/data/mappers/review_reply_mapper.dart';
@@ -12,10 +13,14 @@ import 'package:spotshare/features/spot/domain/entities/spot_review.dart';
 import 'package:spotshare/features/spot/domain/repositories/review_repository.dart';
 
 class FirebaseReviewRepository implements ReviewRepository {
-  FirebaseReviewRepository(this._remote, {DateTime Function()? clock})
-    : _clock = clock ?? DateTime.now;
+  FirebaseReviewRepository(
+    this._remote,
+    this._write, {
+    DateTime Function()? clock,
+  }) : _clock = clock ?? DateTime.now;
 
   final ReviewRemoteDataSource _remote;
+  final OfflineWriter _write;
   final DateTime Function() _clock;
 
   @override
@@ -67,27 +72,19 @@ class FirebaseReviewRepository implements ReviewRepository {
         highlights: [for (final h in highlights) h.name],
         photoUrls: urls,
       );
-      if (isNew) {
-        await _remote.createReview(spotId, userId, content);
-      } else {
-        await _remote.updateReview(spotId, userId, content);
-      }
+      await _write(
+        () => isNew
+            ? _remote.createReview(spotId, userId, content)
+            : _remote.updateReview(spotId, userId, content),
+      );
     } on Object catch (e) {
       throw failureFrom(e);
     }
   }
 
   @override
-  Future<void> deleteReview({
-    required String spotId,
-    required String userId,
-  }) async {
-    try {
-      await _remote.deleteReview(spotId, userId);
-    } on Object catch (e) {
-      throw failureFrom(e);
-    }
-  }
+  Future<void> deleteReview({required String spotId, required String userId}) =>
+      _write(() => _remote.deleteReview(spotId, userId));
 
   @override
   Stream<List<ReviewReply>> watchReplies({
@@ -105,24 +102,12 @@ class FirebaseReviewRepository implements ReviewRepository {
     required String reviewId,
     required String authorId,
     required String text,
-  }) async {
-    try {
-      await _remote.addReply(spotId, reviewId, authorId, text);
-    } on Object catch (e) {
-      throw failureFrom(e);
-    }
-  }
+  }) => _write(() => _remote.addReply(spotId, reviewId, authorId, text));
 
   @override
   Future<void> deleteReply({
     required String spotId,
     required String reviewId,
     required String replyId,
-  }) async {
-    try {
-      await _remote.deleteReply(spotId, reviewId, replyId);
-    } on Object catch (e) {
-      throw failureFrom(e);
-    }
-  }
+  }) => _write(() => _remote.deleteReply(spotId, reviewId, replyId));
 }

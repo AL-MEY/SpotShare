@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:spotshare/core/error/failure.dart';
+import 'package:spotshare/core/network/offline_writer.dart';
 import 'package:spotshare/features/spot/data/datasources/review_remote_data_source.dart';
 import 'package:spotshare/features/spot/data/repositories/firebase_review_repository.dart';
 import 'package:spotshare/features/spot/domain/entities/rating.dart';
@@ -16,6 +19,7 @@ class _MockRemote extends Mock implements ReviewRemoteDataSource {}
 class _MockStorage extends Mock implements FirebaseStorage {}
 
 void main() {
+  final online = OfflineWriter(() => true);
   late FakeFirebaseFirestore firestore;
   late FirebaseReviewRepository repository;
 
@@ -23,6 +27,7 @@ void main() {
     firestore = FakeFirebaseFirestore();
     repository = FirebaseReviewRepository(
       ReviewRemoteDataSource(firestore, _MockStorage()),
+      online,
     );
   });
 
@@ -120,9 +125,42 @@ void main() {
     expect((await firestore.doc('spots/s1/reviews/u1').get()).exists, isFalse);
   });
 
+  test('hors ligne, avis et réponses n\'attendent pas le serveur', () async {
+    final remote = _MockRemote();
+    final repo = FirebaseReviewRepository(remote, OfflineWriter(() => false));
+    Future<void> pending(_) => Completer<void>().future;
+    when(() => remote.createReview('s1', 'u1', any())).thenAnswer(pending);
+    when(() => remote.addReply('s1', 'u2', 'u1', 'Oui')).thenAnswer(pending);
+    when(() => remote.deleteReply('s1', 'u2', 'r1')).thenAnswer(pending);
+    when(() => remote.deleteReview('s1', 'u1')).thenAnswer(pending);
+
+    await repo.saveReview(
+      spotId: 's1',
+      userId: 'u1',
+      rating: Rating(4),
+      text: 'Super',
+      isNew: true,
+    );
+    await repo.addReply(
+      spotId: 's1',
+      reviewId: 'u2',
+      authorId: 'u1',
+      text: 'Oui',
+    );
+    await repo.deleteReply(spotId: 's1', reviewId: 'u2', replyId: 'r1');
+    await repo.deleteReview(spotId: 's1', userId: 'u1');
+
+    verifyInOrder([
+      () => remote.createReview('s1', 'u1', any()),
+      () => remote.addReply('s1', 'u2', 'u1', 'Oui'),
+      () => remote.deleteReply('s1', 'u2', 'r1'),
+      () => remote.deleteReview('s1', 'u1'),
+    ]);
+  });
+
   test('convertit les erreurs en Failure', () async {
     final remote = _MockRemote();
-    final repo = FirebaseReviewRepository(remote);
+    final repo = FirebaseReviewRepository(remote, online);
     when(() => remote.watchReviews('s1', 10, const ReviewQuery())).thenAnswer(
       (_) => Stream.error(FirebaseException(plugin: 'f', code: 'unavailable')),
     );
@@ -151,6 +189,7 @@ void main() {
       final remote = _MockRemote();
       final repo = FirebaseReviewRepository(
         remote,
+        online,
         clock: () => DateTime.fromMillisecondsSinceEpoch(42),
       );
       when(

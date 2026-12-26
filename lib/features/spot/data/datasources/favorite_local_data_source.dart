@@ -23,6 +23,10 @@ class FavoriteLocalDataSource {
   Future<void> save(FavoriteRow row) =>
       _database.into(_table).insertOnConflictUpdate(row);
 
+  // Favori en attente du serveur : s'il est déjà là, sa date locale est gardée.
+  Future<void> savePending(FavoriteRow row) =>
+      _database.into(_table).insert(row, mode: InsertMode.insertOrIgnore);
+
   Future<void> delete(String spotId, String userId) => (_database.delete(
     _table,
   )..where((t) => t.spotId.equals(spotId) & t.userId.equals(userId))).go();
@@ -32,13 +36,18 @@ class FavoriteLocalDataSource {
   Future<void> saveFavoritesOf(
     String userId,
     List<FavoriteRow> rows, {
+    required List<FavoriteRow> pending,
     required bool isConfirmed,
     required bool isLastPage,
   }) => _database.transaction(() async {
     if (isConfirmed && (rows.isNotEmpty || isLastPage)) {
       final delete = _database.delete(_table)
         ..where((t) => t.userId.equals(userId))
-        ..where((t) => t.spotId.isNotIn([for (final r in rows) r.spotId]));
+        ..where(
+          (t) => t.spotId.isNotIn([
+            for (final r in [...rows, ...pending]) r.spotId,
+          ]),
+        );
       if (!isLastPage) {
         final oldest = rows
             .map((r) => r.createdAtMicros)
@@ -48,7 +57,9 @@ class FavoriteLocalDataSource {
       await delete.go();
     }
     await _database.batch(
-      (batch) => batch.insertAllOnConflictUpdate(_table, rows),
+      (batch) => batch
+        ..insertAllOnConflictUpdate(_table, rows)
+        ..insertAll(_table, pending, mode: InsertMode.insertOrIgnore),
     );
   });
 }

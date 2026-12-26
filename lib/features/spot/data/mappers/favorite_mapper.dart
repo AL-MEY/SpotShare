@@ -5,6 +5,6 @@ extension FavoriteDtoMapper on FavoriteDto {
   FavoriteRow toRow(String userId) => FavoriteRow(
     userId: userId,
     spotId: spotId,
-    createdAtMicros: createdAt.microsecondsSinceEpoch,
+    createdAtMicros: (createdAt ?? DateTime.now()).microsecondsSinceEpoch,
   );
 }

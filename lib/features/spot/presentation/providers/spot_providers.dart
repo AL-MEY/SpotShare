@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:spotshare/core/network/offline_writer.dart';
 import 'package:spotshare/core/providers/app_database_provider.dart';
 import 'package:spotshare/core/providers/firebase_storage_provider.dart';
 import 'package:spotshare/core/providers/image_picker_provider.dart';
@@ -51,6 +52,7 @@ final reviewRepositoryProvider = Provider<ReviewRepository>(
       FirebaseFirestore.instance,
       ref.watch(firebaseStorageProvider),
     ),
+    ref.watch(offlineWriterProvider),
   ),
 );
 
@@ -58,6 +60,7 @@ final favoriteRepositoryProvider = Provider<FavoriteRepository>(
   (ref) => FirebaseFavoriteRepository(
     FavoriteRemoteDataSource(FirebaseFirestore.instance),
     FavoriteLocalDataSource(ref.watch(appDatabaseProvider)),
+    ref.watch(offlineWriterProvider),
   ),
 );
 
