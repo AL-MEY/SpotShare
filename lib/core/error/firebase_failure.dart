@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:developer';
 
 import 'package:firebase_core/firebase_core.dart';
@@ -7,10 +8,14 @@ void Function(Object error, StackTrace stack)? onUnknownFailure;
 
 Failure failureFrom(Object error) => switch (error) {
   Failure() => error,
+  // retry-limit-exceeded : Storage a réessayé un envoi jusqu'à sa limite de temps, faute de réseau.
   FirebaseException(
-    code: 'unavailable' || 'deadline-exceeded' || 'network-request-failed',
-  ) =>
-    const NetworkFailure(),
+    code: 'unavailable' ||
+        'deadline-exceeded' ||
+        'network-request-failed' ||
+        'retry-limit-exceeded',
+  ) ||
+  TimeoutException() => const NetworkFailure(),
   FirebaseException(code: 'unauthenticated') => const UnauthenticatedFailure(),
   FirebaseException(code: 'permission-denied' || 'unauthorized') =>
     const PermissionFailure(),

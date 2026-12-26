@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotshare/core/error/failure.dart';
@@ -22,6 +24,14 @@ void main() {
       isA<PermissionFailure>(),
     );
     expect(failureFrom(_firebase('not-found')), isA<NotFoundFailure>());
+  });
+
+  test('un envoi abandonné faute de réseau est une panne réseau', () {
+    expect(
+      failureFrom(_firebase('retry-limit-exceeded')),
+      isA<NetworkFailure>(),
+    );
+    expect(failureFrom(TimeoutException('trop long')), isA<NetworkFailure>());
   });
 
   test('laisse passer une Failure déjà typée', () {
