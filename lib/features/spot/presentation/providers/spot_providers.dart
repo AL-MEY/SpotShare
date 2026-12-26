@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:spotshare/core/providers/firebase_storage_provider.dart';
 import 'package:spotshare/core/providers/image_picker_provider.dart';
 import 'package:spotshare/core/providers/submit_controller.dart';
 import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
@@ -43,7 +43,7 @@ final reviewRepositoryProvider = Provider<ReviewRepository>(
   (ref) => FirebaseReviewRepository(
     ReviewRemoteDataSource(
       FirebaseFirestore.instance,
-      FirebaseStorage.instance,
+      ref.watch(firebaseStorageProvider),
     ),
   ),
 );
