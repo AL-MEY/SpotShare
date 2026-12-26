@@ -56,6 +56,7 @@ void main() {
       styleUrl: _definition.styleUrl,
       createManager: () async => manager,
       now: () => DateTime.fromMillisecondsSinceEpoch(42),
+      stallLimit: const Duration(milliseconds: 50),
     );
     when(() => manager.downloadRegion(definition: any(named: 'definition')))
         .thenAnswer((_) => events.stream);
@@ -100,35 +101,37 @@ void main() {
     verifyNever(() => manager.deleteRegion(regionId: any(named: 'regionId')));
   });
 
-  test('réseau perdu : NetworkFailure et rien n\'est gardé', () async {
-    events
-      ..add(_progress(1))
-      ..addError(
-        const OfflineResourceException(
-          regionId: 7,
-          reason: OfflineResourceErrorReason.connection,
-        ),
+  test(
+    'réseau perdu pour de bon : NetworkFailure et rien n\'est gardé',
+    () async {
+      events
+        ..add(_progress(1))
+        ..addError(
+          const OfflineResourceException(
+            regionId: 7,
+            reason: OfflineResourceErrorReason.connection,
+          ),
+        );
+
+      await expectLater(
+        download(),
+        emitsInOrder([0.25, emitsError(isA<NetworkFailure>())]),
       );
+      verify(() => manager.deleteRegion(regionId: 7)).called(1);
+    },
+  );
 
-    await expectLater(
-      download(),
-      emitsInOrder([0.25, emitsError(isA<NetworkFailure>())]),
-    );
-    verify(() => manager.deleteRegion(regionId: 7)).called(1);
-  });
+  for (final reason in OfflineResourceErrorReason.values) {
+    test('une tuile en échec (${reason.name}) n\'arrête pas tout', () async {
+      events
+        ..add(_progress(1))
+        ..addError(OfflineResourceException(regionId: 7, reason: reason))
+        ..add(_progress(4, complete: true));
 
-  test('une tuile refusée n\'arrête pas le téléchargement', () async {
-    events
-      ..addError(
-        const OfflineResourceException(
-          regionId: 7,
-          reason: OfflineResourceErrorReason.rateLimit,
-        ),
-      )
-      ..add(_progress(4, complete: true));
-
-    expect(await download().toList(), isEmpty);
-  });
+      expect(await download().toList(), [0.25]);
+      verifyNever(() => manager.deleteRegion(regionId: any(named: 'regionId')));
+    });
+  }
 
   test('style absent du serveur : échec, pas une zone vide', () async {
     events.add(_progress(1, complete: true, tiles: 0));

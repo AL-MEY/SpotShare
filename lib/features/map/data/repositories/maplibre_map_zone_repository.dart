@@ -14,14 +14,13 @@ class MapLibreMapZoneRepository implements MapZoneRepository {
     required this._styleUrl,
     this._createManager = OfflineManager.createInstance,
     this._now = DateTime.now,
+    this._stallLimit = const Duration(seconds: 30),
   });
 
   // En dessous du zoom 8 on voit tout le pays ; au-delà de 14, la carte agrandit les tuiles du niveau 14.
   static const _minZoom = 8.0;
   static const _maxZoom = 14.0;
   static const _metersPerDegree = 111320.0;
-  // Sans aucune nouvelle pendant ce temps, on abandonne.
-  static const _stallLimit = Duration(seconds: 30);
 
   // Clés des informations rangées avec chaque zone.
   static const _name = 'name';
@@ -31,6 +30,8 @@ class MapLibreMapZoneRepository implements MapZoneRepository {
   final String _styleUrl;
   final Future<OfflineManager> Function() _createManager;
   final DateTime Function() _now;
+  // Sans aucun progrès pendant ce temps, on abandonne.
+  final Duration _stallLimit;
 
   Future<OfflineManager>? _opened;
   var _downloading = false;
@@ -72,8 +73,11 @@ class MapLibreMapZoneRepository implements MapZoneRepository {
       final manager = await _manager;
       final events = manager
           .downloadRegion(definition: _definition(center))
-          // MapLibre réessaie seul une tuile refusée ; sans réseau, on arrête tout de suite.
-          .handleError((_) {}, test: _isRetried)
+          // Tuile refusée ou coupure passagère : MapLibre réessaie seul, inutile de tout annuler.
+          .handleError(
+            (_) {},
+            test: (error) => error is OfflineResourceException,
+          )
           .timeout(_stallLimit);
       await for (final event in events) {
         regionId = event.region.id;
@@ -88,8 +92,6 @@ class MapLibreMapZoneRepository implements MapZoneRepository {
         yield event.progress ?? 0;
       }
       if (!saved) throw const NetworkFailure();
-    } on OfflineResourceException {
-      throw const NetworkFailure();
     } catch (e) {
       throw failureFrom(e);
     } finally {
@@ -111,10 +113,6 @@ class MapLibreMapZoneRepository implements MapZoneRepository {
       throw failureFrom(e);
     }
   }
-
-  static bool _isRetried(Object? error) =>
-      error is OfflineResourceException &&
-      error.reason != OfflineResourceErrorReason.connection;
 
   // Le nom et la taille ne sont écrits qu'à la fin : une zone sans eux est incomplète.
   Future<void> _save(
