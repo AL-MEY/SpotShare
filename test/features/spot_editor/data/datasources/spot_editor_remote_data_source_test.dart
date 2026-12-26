@@ -11,6 +11,14 @@ import 'package:mocktail/mocktail.dart';
 import 'package:spotshare/features/spot_editor/data/datasources/spot_editor_remote_data_source.dart';
 import 'package:spotshare/features/spot_editor/data/models/spot_write_dto.dart';
 
+// Le faux Firestore ne connaît pas waitForPendingWrites. Par défaut, rien n'attend d'être envoyé.
+class _Firestore extends FakeFirebaseFirestore {
+  Future<void> pendingWrites = Future.value();
+
+  @override
+  Future<void> waitForPendingWrites() => pendingWrites;
+}
+
 class _MockStorage extends Mock implements FirebaseStorage {}
 
 class _MockReference extends Mock implements Reference {}
@@ -38,7 +46,7 @@ const _dto = SpotWriteDto(
 );
 
 void main() {
-  late FakeFirebaseFirestore firestore;
+  late _Firestore firestore;
   late _MockStorage storage;
   late SpotEditorRemoteDataSource dataSource;
 
@@ -48,7 +56,7 @@ void main() {
   });
 
   setUp(() {
-    firestore = FakeFirebaseFirestore();
+    firestore = _Firestore();
     storage = _MockStorage();
     dataSource = SpotEditorRemoteDataSource(firestore, storage);
   });
@@ -73,6 +81,19 @@ void main() {
 
     expect(await dataSource.spotExists('s1'), isTrue);
     expect(await dataSource.spotExists('ghost'), isFalse);
+  });
+
+  test('spotExists abandonne si des écritures restent bloquées', () async {
+    final offline = SpotEditorRemoteDataSource(
+      firestore..pendingWrites = Completer<void>().future,
+      storage,
+      serverTimeout: Duration.zero,
+    );
+
+    await expectLater(
+      offline.spotExists('s1'),
+      throwsA(isA<TimeoutException>()),
+    );
   });
 
   test('createSpot écrit le document sous l\'id demandé', () async {
