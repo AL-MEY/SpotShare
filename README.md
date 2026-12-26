@@ -15,7 +15,7 @@ fvm flutter run --flavor dev -t lib/main_dev.dart
 
 Deux flavors : `dev` (`com.almey.spotshare.dev`, projet Firebase `spotshare-dev-b6185`) et `prod` (`com.almey.spotshare`, projet `spotshare-b7f94`). Chaque flavor a son point d'entrée `lib/main_<flavor>.dart`. Fonctionnement et problèmes connus : [docs/flavors.md](docs/flavors.md).
 
-Après modification des traductions (`lib/i18n/*.i18n.yaml`) ou du thème (`lib/core/theme/`), régénérer le code :
+Après modification des traductions (`lib/i18n/*.i18n.yaml`) du thème (`lib/core/theme/`) ou des tables de la base locale (`lib/core/database/`), régénérer le code :
 
 ```bash
 ./scripts/generate_theme_and_i18n.sh
@@ -83,10 +83,11 @@ Détails : [docs/backend-firebase.md](docs/backend-firebase.md#données-de-démo
 | `geolocator` | Position de l'utilisateur et demande de permission, pour centrer la carte et chercher les spots proches |
 | `connectivity_plus` | Détection du réseau pour le mode hors-ligne et la synchronisation différée |
 | `shared_preferences` | Persistance locale des réglages (thème et langue choisis, page Réglages) |
-| `path_provider` | Dossier « documents » de l'app, pour garder les spots créés hors ligne et une copie de leurs photos jusqu'à leur publication : le cache où `image_picker` range les photos peut être vidé par le système. Plugin officiel de l'équipe Flutter, déjà présent indirectement (via `cached_network_image`) |
+| `drift`, `drift_flutter` | Base locale SQLite du mode hors-ligne : tables et requêtes typées, vérifiées à la compilation, et requêtes observables qui se branchent directement sur les `StreamProvider`. `drift_flutter` ouvre la base sur Android et iOS |
+| `path_provider` | Dossier « documents » de l'app, pour garder une copie des photos des spots créés hors ligne jusqu'à leur publication : le cache où `image_picker` range les photos peut être vidé par le système. Plugin officiel de l'équipe Flutter, déjà présent indirectement (via `cached_network_image`) |
 | `slang`, `slang_flutter`, `intl`, `flutter_localizations` | Traductions FR/EN typées, générées depuis des fichiers YAML |
 | `theme_tailor_annotation` | Tokens de thème typés (espacements, rayons, couleurs hors Material) via `ThemeExtension` |
-| dev : `build_runner`, `theme_tailor` | Génération de code du thème (les traductions sont générées par la CLI de `slang`) |
+| dev : `build_runner`, `theme_tailor`, `drift_dev` | Génération de code du thème et de la base locale (les traductions sont générées par la CLI de `slang`) |
 | dev : `mocktail` | Mocks de test sans génération de code |
 | dev : `fake_cloud_firestore` | Firestore en mémoire pour tester DTO, sources de données et repositories sans vrai Firebase |
 
@@ -101,4 +102,4 @@ Cloud Functions (`functions/package.json`) :
 | dev : `tsx` | Exécution directe des scripts TypeScript (`npm run seed`, `npm run set-admin`) |
 | dev : `@firebase/rules-unit-testing`, `firebase` | Tests des règles Firestore et Storage contre les émulateurs (`npm run test:rules`) |
 
-Choix écartés : `riverpod_generator` (incompatible avec `theme_tailor` 3.x, providers écrits à la main) ; moteur de base locale (Drift, Isar…) encore à trancher.
+Choix écartés : `riverpod_generator` (incompatible avec `theme_tailor` 3.x, providers écrits à la main) ; Isar (maintenance incertaine) et Hive (clé-valeur, sans requêtes ni relations) comme base locale ; un simple fichier JSON, relu et réécrit en entier à chaque changement.
