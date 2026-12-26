@@ -18,7 +18,8 @@ lib/
 │   ├── network/               # connectivityProvider, isOnlineProvider, isOnlineNowProvider
 │   ├── providers/             # notifiers génériques (SubmitController), imagePickerProvider,
 │   │                          # videoControllerFactoryProvider (lecteur vidéo), externalUrlLauncherProvider (lien externe),
-│   │                          # firebaseProjectIdProvider et shareTextProvider (partage, surchargés en test)
+│   │                          # firebaseProjectIdProvider et shareTextProvider (partage, surchargés en test),
+│   │                          # firebaseFunctionsProvider et firebaseStorageProvider (instances Firebase réglées à un seul endroit)
 │   ├── router/                # go_router + routes, appLink (lien https partageable, Dart pur), tag Hero et taille de vignette partagés (spot_media_transition.dart)
 │   ├── theme/                 # ThemeData clair/sombre + AppTheme (theme_tailor)
 │   └── widgets/               # widgets génériques réutilisables (AppButton, AppIconButton, ShareLinkButton, AppChip, AppSegmentedControl, AppCard, AppMessage, showConfirmDialog, FavoriteHeart, AppTextField, AppNavigationBar, ErrorBottomSheet, AuthorAvatar,
@@ -73,7 +74,7 @@ presentation  ──►  domain  ◄──  data
 Tout est dans `core/error/` :
 
 - `failure.dart` : sealed class `Failure implements Exception`, Dart pur (importable depuis le domaine). Sous-types : `NetworkFailure`, `UnauthenticatedFailure`, `PermissionFailure`, `NotFoundFailure`, `UnknownFailure`, pour l'auth `InvalidCredentialsFailure`, `EmailAlreadyUsedFailure`, `WeakPasswordFailure`, pour le profil `UsernameTakenFailure`, et pour la position `LocationDeniedFailure` (permission refusée), `LocationUnavailableFailure` (localisation coupée ou position introuvable). La classe étant `sealed`, tout sous-type se déclare dans ce fichier. `asFailure(error)` convertit l'erreur d'un `AsyncValue` en `Failure` (`UnknownFailure` si elle n'en est pas une) avant d'afficher son message.
-- `firebase_failure.dart` : `failureFrom(error)` convertit une exception technique en `Failure`. Les repositories l'appellent dans leur `catch` : `catch (e) { throw failureFrom(e); }`. Les codes propres à une feature (ex. `wrong-password`) se traitent dans son repository avant de retomber sur `failureFrom`. Une erreur non reconnue est aussi transmise à `onUnknownFailure`, que `main.dart` branche sur Crashlytics (voir [backend-firebase.md](backend-firebase.md#crashlytics)) ; les erreurs attendues (réseau, droits…) ne sont pas envoyées.
+- `firebase_failure.dart` : `failureFrom(error)` convertit une exception technique en `Failure`. Les repositories l'appellent dans leur `catch` : `catch (e) { throw failureFrom(e); }`. Les codes propres à une feature (ex. `wrong-password`) se traitent dans son repository avant de retomber sur `failureFrom`. Une erreur non reconnue est aussi transmise à `onUnknownFailure`, que `main.dart` branche sur Crashlytics (voir [backend-firebase.md](backend-firebase.md#crashlytics)) ; les erreurs attendues (réseau, droits…) ne sont pas envoyées. Un envoi abandonné faute de réseau (`retry-limit-exceeded` de Storage, `TimeoutException`) est une `NetworkFailure`, pas un refus.
 - `failure_message.dart` : `failure.title(t)` et `failure.message(t)` renvoient les textes localisés (`errors.<type>.title` / `.message` dans les `.i18n.yaml`). Les `switch` sont exhaustifs : un nouveau sous-type ne compile pas sans ses textes.
 - `core/widgets/error_bottom_sheet.dart` : `showErrorBottomSheet(context, failure, onRetry: …)` affiche l'erreur à l'utilisateur (icône, titre et message selon le type de `Failure`, bouton « Réessayer » si `onRetry` est fourni). À déclencher depuis un `ref.listen`, pas depuis `build`.
 
@@ -81,7 +82,8 @@ Les `Failure` sont **levées** (`throw`), pas renvoyées dans un `Either`/`Resul
 
 ## Réseau
 
-- `core/network/connectivity_provider.dart` : `connectivityProvider` expose `Connectivity` (surchargeable en test) et `isOnlineProvider` (`StreamProvider<bool>`) émet l'état initial puis chaque changement. En ligne = au moins un résultat différent de `ConnectivityResult.none`. Les widgets lisent `isOnlineNowProvider` (`bool`) : en ligne tant que l'état n'est pas encore connu.
+- `core/network/connectivity_provider.dart` : `connectivityProvider` expose `Connectivity` (surchargeable en test) et `isOnlineProvider` (`StreamProvider<bool>`) émet l'état initial puis chaque changement. En ligne = au moins un résultat différent de `ConnectivityResult.none`. Les widgets lisent `isOnlineNowProvider` (`bool`) : en ligne tant que l'état n'est pas encore connu. **Limite** : « en ligne » veut dire « connecté à un réseau », pas « internet répond » (Wi-Fi sans internet). Une écriture ne doit donc pas se fier à ce seul état : elle a un délai et traite `NetworkFailure`.
+- `core/providers/firebase_storage_provider.dart` : `firebaseStorageProvider`, l'instance de Storage utilisée partout. Sans réseau, elle réessaie 20 s (`storageRetryTime`) au lieu de 10 minutes ; un envoi lent mais qui avance n'est pas coupé.
 
 ## Navigation
 
@@ -341,11 +343,12 @@ domain/  entities/spot_draft.dart              SpotDraft : ce que l'utilisateur 
          entities/spot_draft_issue.dart        SpotDraftIssue : code d'un problème (traduit par la présentation)
          entities/spot_permissions.dart        SpotPermissions.canEdit / canDelete (auteur, administrateur)
          entities/pending_spot.dart            PendingSpot : spot créé hors ligne, en attente de publication
+         entities/spot_save_result.dart        SpotSaveResult scellé : SpotSaved (en ligne) | SpotQueued (mis en file)
          entities/address_suggestion.dart      AddressSuggestion : libellé + position
          repositories/                         spot_editor_repository (créer, modifier, supprimer, spotExists),
                                                geocoding_repository (adresse <-> position),
                                                pending_spot_repository (la file d'attente de l'appareil)
-         usecases/                             create_spot, update_spot, delete_spot, search_address,
+         usecases/                             create_spot, publish_spot, update_spot, delete_spot, search_address,
                                                reverse_geocode, queue_spot, sync_pending_spots
 data/    models/                               spot_write_dto (la Map envoyée à Firestore), address_suggestion_dto,
                                                pending_spot_dto (le JSON de la file)
@@ -397,7 +400,7 @@ presentation/
 - **Étape affichée** : état visuel local de `SpotEditorForm` (`setState`) : l'étape courante et la plus lointaine atteinte. En création, l'indicateur n'ouvre qu'une étape déjà atteinte ; en édition, toutes.
 - `draftIssuesVisibleProvider(spotId)` : vrai après un « Continuer » ou un envoi refusé, remis à faux à chaque changement d'étape. Tant qu'il est vrai, les erreurs de l'étape affichée apparaissent, celles des champs de texte comprises (le `Form` passe en `AutovalidateMode.always`).
 - **Validation par étape** : « Continuer » calcule `SpotDraftRules.all` (ou `allOffline` pour une création hors ligne) sur le brouillon complet et ne garde que les problèmes de l'étape affichée (`EditorStep.of`) : une étape suivante incomplète ne bloque pas. L'envoi final vérifie tout et ouvre la première étape fautive (`EditorStep.firstWithIssue`). Les champs de texte d'une autre étape ne sont pas montés : ce sont les mêmes règles, appliquées au texte des contrôleurs, qui les vérifient.
-- `spotEditorControllerProvider` (`AsyncNotifier<String?>`) porte initial / loading / data / error de l'envoi ; sa valeur est l'id du spot enregistré, pour ouvrir sa fiche.
+- `spotEditorControllerProvider` (`AsyncNotifier<SpotSaveResult?>`) porte initial / loading / data / error de l'envoi ; sa valeur dit ce qu'est devenu le spot : `SpotSaved` ouvre sa fiche, `SpotQueued` revient à la carte avec le message de mise en attente.
 - En édition, `editedSpotProvider(spotId)` lit le spot **une seule fois** (`watchSpot(id).first`, via `spotRepositoryProvider`) : un compteur qui change pendant la saisie ne réinitialise pas le formulaire.
 
 ### Écrans et navigation
@@ -506,7 +509,8 @@ Le cache de Firestore sait mettre un document en attente, pas un fichier : une p
 - **Placer un spot enregistré avec une adresse tapée** : au retour du réseau, `SyncPendingSpots` cherche cette adresse. `AddressSuggestion.clearChoice` ne tranche à la place de l'utilisateur que si c'est sûr à 100 % : exactement une suggestion est `isExact`, c'est-à-dire que le service a reconnu toute l'adresse et qu'elle désigne un lieu précis (un bâtiment, pas une rue ni une ville : « rue de Rivoli » sans numéro ne suffit pas). C'est la Cloud Function qui en décide (`isExactMatch`), parce que c'est elle qui voit la réponse complète du service. Dans tous les autres cas, y compris un résultat unique mais incertain, le spot reste `needsLocation` et l'utilisateur choisit dans `ConfirmAddressSheet` (`ConfirmPendingLocation`). Un spot mal placé en silence serait pire qu'un spot publié avec un geste de plus.
 - **Stockage** (`PendingSpotLocalDataSource`) : un fichier `pending_spots/queue.json` dans le dossier « documents » de l'app (`path_provider`), et une copie des photos dans `pending_spots/<spotId>/`. Les photos choisies vivent dans le cache de l'app, que le système peut vider : la copie les met à l'abri. Le fichier est écrit à côté puis renommé, pour ne jamais rester coupé en deux.
 - **Publication** (`SyncPendingSpots`) : du plus ancien au plus récent. Si l'adresse manquait, elle est cherchée à partir de la position. Pas de réseau (`NetworkFailure`) : on s'arrête, tout reste en attente. Autre refus : le spot passe en échec et les suivants continuent.
-- **Rejouer sans doublon** : l'id est fixé à la mise en attente et les photos portent des noms stables (`photo_<n>`), donc un envoi rejoué réécrit les mêmes fichiers et le même document. Si le spot existe déjà (`spotExists`, essai coupé juste avant le retrait de la file), il sort simplement de la file.
-- **Déclenchement** : `pendingSpotsSyncProvider`, gardé en vie par `SpotShareApp` (`ref.listen`), relance la publication au démarrage, à chaque retour du réseau (`isOnlineProvider`) et à chaque changement d'utilisateur. Un seul passage à la fois.
+- **Envoi direct qui échoue** (Wi-Fi sans internet, coupure pendant l'envoi) : `PublishSpot` essaie de publier ; sur `NetworkFailure`, il met le spot en file avec le **même id**. Un refus du serveur (droits, contenu) reste une erreur affichée. L'écriture Firestore est bornée à 15 s (`SpotEditorRemoteDataSource`), sinon elle attendrait le serveur sans fin.
+- **Rejouer sans doublon** : l'id est fixé à la mise en attente et les photos portent des noms stables (`photo_<n>`), donc un envoi rejoué réécrit les mêmes fichiers et le même document. Si le spot existe déjà (`spotExists`, essai coupé juste avant le retrait de la file), il sort simplement de la file. `spotExists` interroge le serveur, jamais le cache, après avoir laissé partir les écritures Firestore en attente : une création coupée par le délai peut encore être en route.
+- **Déclenchement** : `pendingSpotsSyncProvider`, gardé en vie par `SpotShareApp` (`ref.listen`), relance la publication au démarrage, à chaque retour du réseau (`isOnlineProvider`) et à chaque changement d'utilisateur. Un seul passage à la fois. Un Wi-Fi sans internet ne signale pas le retour d'internet : tant qu'un spot est `waiting` et que l'appareil se dit connecté, un nouvel essai part toutes les minutes (`PendingSpotsSync.retryDelay`).
 - **Écran** : `PendingSpotsBanner` (pastille sur la carte) compte les spots en attente de l'utilisateur connecté et ouvre `PendingSpotsSheet`, où l'on peut retirer un spot, renvoyer un spot refusé ou confirmer l'adresse d'un spot à placer.
 - **Limite** : la publication n'a lieu que lorsque l'app est ouverte (pas de tâche de fond).
