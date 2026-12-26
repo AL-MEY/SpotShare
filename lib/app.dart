@@ -16,7 +16,7 @@ class SpotShareApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Garde la synchronisation en vie tant que l'app tourne : les spots créés hors ligne partent au retour du réseau.
     ref.listen(pendingSpotsSyncProvider, (_, _) {});
-    // De même pour les photos des spots, téléchargées à l'avance en Wi-Fi.
+    // De même pour les photos des spots, téléchargées à l'avance selon les Réglages.
     ref.listen(spotCoversPreloadProvider, (_, _) {});
     return MaterialApp.router(
       routerConfig: ref.watch(routerProvider),

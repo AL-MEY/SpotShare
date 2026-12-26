@@ -122,6 +122,16 @@ settings:
   languageSystem: Système
   languageFrench: Français
   languageEnglish: English
+  photoDownload: Photos hors ligne
+  photoDownloadHint: Télécharge à l’avance la première photo des spots enregistrés sur ton appareil.
+  photoDownloadWifi: Wi-Fi seulement
+  photoDownloadAlways: Toujours
+  photoDownloadNever: Jamais
+  mapDownload: Carte hors ligne
+  mapDownloadHint: En Wi-Fi, la carte peut te proposer de télécharger la zone affichée. Rien n’est téléchargé sans ton accord.
+  mapDownloadSuggest: Me proposer
+  mapDownloadNever: Jamais
+  mapZones: Zones téléchargées
   account: Compte
   debug: Debug
   crashTest: Déclencher une erreur de test
@@ -190,6 +200,26 @@ map:
     zero: Aucun spot dans cette zone
     one: ${n} spot dans cette zone
     other: ${n} spots dans cette zone
+  zones:
+    suggest: Garder cette zone hors ligne
+    sheetTitle: Télécharger cette zone ?
+    sheetHint: La carte restera visible sans réseau jusqu’à 5 km autour du point affiché. Compte environ 25 Mo dans une grande ville, moins ailleurs.
+    mobileData: Tu n’es pas en Wi-Fi, le téléchargement utilisera tes données mobiles.
+    name: Nom de la zone
+    defaultName: Zone ${n}
+    download: Télécharger
+    neverSuggest: Ne plus me proposer
+    downloading: Téléchargement ${percent} %
+    failed: Zone non téléchargée
+    done: Zone enregistrée, visible hors ligne.
+    empty: Aucune zone téléchargée.
+    downloadViewed: Télécharger la zone affichée
+    details: ${size} Mo · ${date}
+    delete: Supprimer ${name}
+    deleteTitle: Supprimer cette zone ?
+    deleteMessage: Tu pourras la télécharger à nouveau.
+    cancel: Annuler
+    confirmDelete: Supprimer
   noMatch: Aucun spot ne correspond à ta recherche.
   cluster:
     one: ${n} spot regroupé

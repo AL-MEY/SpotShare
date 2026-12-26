@@ -6,13 +6,18 @@ import 'package:spotshare/features/auth/presentation/providers/auth_providers.da
 import 'package:spotshare/features/settings/presentation/providers/settings_providers.dart';
 import 'package:spotshare/features/settings/presentation/widgets/crash_test_button.dart';
 import 'package:spotshare/features/settings/presentation/widgets/language_selector.dart';
+import 'package:spotshare/features/settings/presentation/widgets/map_download_selector.dart';
+import 'package:spotshare/features/settings/presentation/widgets/photo_download_selector.dart';
 import 'package:spotshare/features/settings/presentation/widgets/settings_section.dart';
 import 'package:spotshare/features/settings/presentation/widgets/theme_selector.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
-// Thème, langue et déconnexion. Les choix sont gardés sur le téléphone.
+// Thème, langue, téléchargements et déconnexion. Les choix sont gardés sur le téléphone.
 class SettingsPage extends ConsumerWidget {
-  const SettingsPage({super.key});
+  const SettingsPage({this.mapZones, super.key});
+
+  // Zones de carte téléchargées : elles viennent de la feature map, par le routeur.
+  final Widget? mapZones;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -32,6 +37,18 @@ class SettingsPage extends ConsumerWidget {
               title: t.settings.language,
               child: const LanguageSelector(),
             ),
+            SettingsSection(
+              title: t.settings.photoDownload,
+              hint: t.settings.photoDownloadHint,
+              child: const PhotoDownloadSelector(),
+            ),
+            SettingsSection(
+              title: t.settings.mapDownload,
+              hint: t.settings.mapDownloadHint,
+              child: const MapDownloadSelector(),
+            ),
+            if (mapZones case final mapZones?)
+              SettingsSection(title: t.settings.mapZones, child: mapZones),
             SettingsSection(
               title: t.settings.account,
               child: AppButton(

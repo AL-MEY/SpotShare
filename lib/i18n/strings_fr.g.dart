@@ -309,6 +309,36 @@ class Translations$settings$fr {
 	/// fr: 'English'
 	String get languageEnglish => 'English';
 
+	/// fr: 'Photos hors ligne'
+	String get photoDownload => 'Photos hors ligne';
+
+	/// fr: 'Télécharge à l’avance la première photo des spots enregistrés sur ton appareil.'
+	String get photoDownloadHint => 'Télécharge à l’avance la première photo des spots enregistrés sur ton appareil.';
+
+	/// fr: 'Wi-Fi seulement'
+	String get photoDownloadWifi => 'Wi-Fi seulement';
+
+	/// fr: 'Toujours'
+	String get photoDownloadAlways => 'Toujours';
+
+	/// fr: 'Jamais'
+	String get photoDownloadNever => 'Jamais';
+
+	/// fr: 'Carte hors ligne'
+	String get mapDownload => 'Carte hors ligne';
+
+	/// fr: 'En Wi-Fi, la carte peut te proposer de télécharger la zone affichée. Rien n’est téléchargé sans ton accord.'
+	String get mapDownloadHint => 'En Wi-Fi, la carte peut te proposer de télécharger la zone affichée. Rien n’est téléchargé sans ton accord.';
+
+	/// fr: 'Me proposer'
+	String get mapDownloadSuggest => 'Me proposer';
+
+	/// fr: 'Jamais'
+	String get mapDownloadNever => 'Jamais';
+
+	/// fr: 'Zones téléchargées'
+	String get mapZones => 'Zones téléchargées';
+
 	/// fr: 'Compte'
 	String get account => 'Compte';
 
@@ -421,6 +451,8 @@ class Translations$map$fr {
 		one: '${n} spot dans cette zone',
 		other: '${n} spots dans cette zone',
 	);
+
+	late final Translations$map$zones$fr zones = Translations$map$zones$fr.internal(_root);
 
 	/// fr: 'Aucun spot ne correspond à ta recherche.'
 	String get noMatch => 'Aucun spot ne correspond à ta recherche.';
@@ -1028,6 +1060,72 @@ class Translations$errors$unknown$fr {
 
 	/// fr: 'Une erreur est survenue. Réessaie.'
 	String get message => 'Une erreur est survenue. Réessaie.';
+}
+
+// Path: map.zones
+class Translations$map$zones$fr {
+	Translations$map$zones$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Garder cette zone hors ligne'
+	String get suggest => 'Garder cette zone hors ligne';
+
+	/// fr: 'Télécharger cette zone ?'
+	String get sheetTitle => 'Télécharger cette zone ?';
+
+	/// fr: 'La carte restera visible sans réseau jusqu’à 5 km autour du point affiché. Compte environ 25 Mo dans une grande ville, moins ailleurs.'
+	String get sheetHint => 'La carte restera visible sans réseau jusqu’à 5 km autour du point affiché. Compte environ 25 Mo dans une grande ville, moins ailleurs.';
+
+	/// fr: 'Tu n’es pas en Wi-Fi, le téléchargement utilisera tes données mobiles.'
+	String get mobileData => 'Tu n’es pas en Wi-Fi, le téléchargement utilisera tes données mobiles.';
+
+	/// fr: 'Nom de la zone'
+	String get name => 'Nom de la zone';
+
+	/// fr: 'Zone ${n}'
+	String defaultName({required Object n}) => 'Zone ${n}';
+
+	/// fr: 'Télécharger'
+	String get download => 'Télécharger';
+
+	/// fr: 'Ne plus me proposer'
+	String get neverSuggest => 'Ne plus me proposer';
+
+	/// fr: 'Téléchargement ${percent} %'
+	String downloading({required Object percent}) => 'Téléchargement ${percent} %';
+
+	/// fr: 'Zone non téléchargée'
+	String get failed => 'Zone non téléchargée';
+
+	/// fr: 'Zone enregistrée, visible hors ligne.'
+	String get done => 'Zone enregistrée, visible hors ligne.';
+
+	/// fr: 'Aucune zone téléchargée.'
+	String get empty => 'Aucune zone téléchargée.';
+
+	/// fr: 'Télécharger la zone affichée'
+	String get downloadViewed => 'Télécharger la zone affichée';
+
+	/// fr: '${size} Mo · ${date}'
+	String details({required Object size, required Object date}) => '${size} Mo · ${date}';
+
+	/// fr: 'Supprimer ${name}'
+	String delete({required Object name}) => 'Supprimer ${name}';
+
+	/// fr: 'Supprimer cette zone ?'
+	String get deleteTitle => 'Supprimer cette zone ?';
+
+	/// fr: 'Tu pourras la télécharger à nouveau.'
+	String get deleteMessage => 'Tu pourras la télécharger à nouveau.';
+
+	/// fr: 'Annuler'
+	String get cancel => 'Annuler';
+
+	/// fr: 'Supprimer'
+	String get confirmDelete => 'Supprimer';
 }
 
 // Path: map.place
@@ -2218,6 +2316,16 @@ extension on Translations {
 			'settings.languageSystem' => 'Système',
 			'settings.languageFrench' => 'Français',
 			'settings.languageEnglish' => 'English',
+			'settings.photoDownload' => 'Photos hors ligne',
+			'settings.photoDownloadHint' => 'Télécharge à l’avance la première photo des spots enregistrés sur ton appareil.',
+			'settings.photoDownloadWifi' => 'Wi-Fi seulement',
+			'settings.photoDownloadAlways' => 'Toujours',
+			'settings.photoDownloadNever' => 'Jamais',
+			'settings.mapDownload' => 'Carte hors ligne',
+			'settings.mapDownloadHint' => 'En Wi-Fi, la carte peut te proposer de télécharger la zone affichée. Rien n’est téléchargé sans ton accord.',
+			'settings.mapDownloadSuggest' => 'Me proposer',
+			'settings.mapDownloadNever' => 'Jamais',
+			'settings.mapZones' => 'Zones téléchargées',
 			'settings.account' => 'Compte',
 			'settings.debug' => 'Debug',
 			'settings.crashTest' => 'Déclencher une erreur de test',
@@ -2265,6 +2373,25 @@ extension on Translations {
 			'map.feed' => 'Flux',
 			'map.nearbyCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, zero: 'Aucun spot autour de toi', one: '${n} spot autour de toi', other: '${n} spots autour de toi', ), 
 			'map.areaCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, zero: 'Aucun spot dans cette zone', one: '${n} spot dans cette zone', other: '${n} spots dans cette zone', ), 
+			'map.zones.suggest' => 'Garder cette zone hors ligne',
+			'map.zones.sheetTitle' => 'Télécharger cette zone ?',
+			'map.zones.sheetHint' => 'La carte restera visible sans réseau jusqu’à 5 km autour du point affiché. Compte environ 25 Mo dans une grande ville, moins ailleurs.',
+			'map.zones.mobileData' => 'Tu n’es pas en Wi-Fi, le téléchargement utilisera tes données mobiles.',
+			'map.zones.name' => 'Nom de la zone',
+			'map.zones.defaultName' => ({required Object n}) => 'Zone ${n}',
+			'map.zones.download' => 'Télécharger',
+			'map.zones.neverSuggest' => 'Ne plus me proposer',
+			'map.zones.downloading' => ({required Object percent}) => 'Téléchargement ${percent} %',
+			'map.zones.failed' => 'Zone non téléchargée',
+			'map.zones.done' => 'Zone enregistrée, visible hors ligne.',
+			'map.zones.empty' => 'Aucune zone téléchargée.',
+			'map.zones.downloadViewed' => 'Télécharger la zone affichée',
+			'map.zones.details' => ({required Object size, required Object date}) => '${size} Mo · ${date}',
+			'map.zones.delete' => ({required Object name}) => 'Supprimer ${name}',
+			'map.zones.deleteTitle' => 'Supprimer cette zone ?',
+			'map.zones.deleteMessage' => 'Tu pourras la télécharger à nouveau.',
+			'map.zones.cancel' => 'Annuler',
+			'map.zones.confirmDelete' => 'Supprimer',
 			'map.noMatch' => 'Aucun spot ne correspond à ta recherche.',
 			'map.cluster' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} spot regroupé', other: '${n} spots regroupés', ), 
 			'map.place.title' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} spot à cet endroit', other: '${n} spots à cet endroit', ), 

@@ -38,6 +38,12 @@ class AppPreferencesController extends Notifier<AppPreferences> {
     await _update(state.copyWith(language: language));
   }
 
+  Future<void> setPhotoDownload(PhotoDownloadPreference photoDownload) =>
+      _update(state.copyWith(photoDownload: photoDownload));
+
+  Future<void> setMapDownload(MapDownloadPreference mapDownload) =>
+      _update(state.copyWith(mapDownload: mapDownload));
+
   Future<void> _update(AppPreferences preferences) async {
     if (preferences == state) return;
     state = preferences;

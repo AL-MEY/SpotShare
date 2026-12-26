@@ -22,6 +22,8 @@ void main() {
     const chosen = AppPreferences(
       theme: ThemePreference.dark,
       language: LanguagePreference.english,
+      photoDownload: PhotoDownloadPreference.always,
+      mapDownload: MapDownloadPreference.never,
     );
 
     await repository.save(chosen);

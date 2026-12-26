@@ -12,9 +12,11 @@ class FakeConnectivity implements Connectivity {
   final _changes = StreamController<List<ConnectivityResult>>.broadcast();
 
   // Simule la perte ou le retour du réseau pendant un test.
-  void setOnline(bool online) {
-    _results = [_resultFor(online)];
-    _changes.add(_results);
+  void setOnline(bool online) => emit([_resultFor(online)]);
+
+  void emit(List<ConnectivityResult> results) {
+    _results = results;
+    _changes.add(results);
   }
 
   @override

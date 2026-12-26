@@ -1,11 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 
-// Un titre de section et son réglage dessous.
+// Un titre de section, une explication facultative et le réglage dessous.
 class SettingsSection extends StatelessWidget {
-  const SettingsSection({super.key, required this.title, required this.child});
+  const SettingsSection({
+    super.key,
+    required this.title,
+    this.hint,
+    required this.child,
+  });
 
   final String title;
+  final String? hint;
   final Widget child;
 
   @override
@@ -21,6 +27,13 @@ class SettingsSection extends StatelessWidget {
             header: true,
             child: Text(title, style: theme.textStyles.h3),
           ),
+          if (hint case final hint?)
+            Text(
+              hint,
+              style: theme.textStyles.b3.copyWith(
+                color: theme.colors.foregroundMuted,
+              ),
+            ),
           child,
         ],
       ),

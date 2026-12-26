@@ -122,6 +122,16 @@ settings:
   languageSystem: System
   languageFrench: Français
   languageEnglish: English
+  photoDownload: Offline photos
+  photoDownloadHint: Downloads the first photo of the spots saved on your device ahead of time.
+  photoDownloadWifi: Wi-Fi only
+  photoDownloadAlways: Always
+  photoDownloadNever: Never
+  mapDownload: Offline map
+  mapDownloadHint: On Wi-Fi, the map can offer to download the area you are viewing. Nothing is downloaded without your approval.
+  mapDownloadSuggest: Ask me
+  mapDownloadNever: Never
+  mapZones: Downloaded areas
   account: Account
   debug: Debug
   crashTest: Trigger a test error
@@ -190,6 +200,26 @@ map:
     zero: No spots in this area
     one: ${n} spot in this area
     other: ${n} spots in this area
+  zones:
+    suggest: Keep this area offline
+    sheetTitle: Download this area?
+    sheetHint: The map will stay visible without a network up to 5 km around the point shown. Allow about 25 MB in a big city, less elsewhere.
+    mobileData: You are not on Wi-Fi, the download will use your mobile data.
+    name: Area name
+    defaultName: Area ${n}
+    download: Download
+    neverSuggest: Don’t ask again
+    downloading: Downloading ${percent}%
+    failed: Area not downloaded
+    done: Area saved, visible offline.
+    empty: No downloaded areas.
+    downloadViewed: Download the area shown
+    details: ${size} MB · ${date}
+    delete: Delete ${name}
+    deleteTitle: Delete this area?
+    deleteMessage: You can download it again later.
+    cancel: Cancel
+    confirmDelete: Delete
   noMatch: No spot matches your search.
   cluster:
     one: ${n} grouped spot
