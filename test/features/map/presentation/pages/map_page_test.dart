@@ -452,7 +452,9 @@ void main() {
 
     expect(find.text('Pas de connexion'), findsOneWidget);
     expect(
-      find.text('Tu es hors ligne et cette zone n’a pas encore été chargée.'),
+      find.text(
+        'Tu es hors ligne, aucun spot de cette zone n’est enregistré sur ton appareil.',
+      ),
       findsOneWidget,
     );
     expect(find.byType(SpotCard), findsNothing);

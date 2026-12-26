@@ -153,7 +153,9 @@ void main() {
       spots: FakeSpotRepository()..failure = const NetworkFailure(),
     );
     expect(
-      find.text('Tu es hors ligne et ces spots n’ont pas encore été chargés.'),
+      find.text(
+        'Tu es hors ligne, aucun de ces spots n’est enregistré sur ton appareil.',
+      ),
       findsOneWidget,
     );
 
@@ -161,7 +163,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.bySemanticsLabel('Spot pas encore chargé, tu es hors ligne'),
+      find.bySemanticsLabel(
+        'Tu es hors ligne, ce spot n’est pas enregistré sur ton appareil',
+      ),
       findsOneWidget,
     );
     expect(find.bySemanticsLabel('Spot indisponible'), findsNothing);

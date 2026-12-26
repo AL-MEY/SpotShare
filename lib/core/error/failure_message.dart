@@ -16,7 +16,7 @@ extension FailureMessage on Failure {
     UnknownFailure() => t.errors.unknown.title,
   };
 
-  // Pour une liste de spots vide hors ligne : on ne sait pas s'il n'y en a pas, elle n'a juste jamais été chargée.
+  // Liste vide hors ligne : on ne sait pas s'il n'y a aucun spot, seulement qu'aucun n'est sur l'appareil.
   String loadMessage(Translations t, {required String notLoaded}) =>
       this is NetworkFailure ? notLoaded : message(t);
 

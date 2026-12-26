@@ -134,9 +134,9 @@ errors:
     title: No connection
     message: Can’t connect. Check your network.
   notLoaded:
-    area: You’re offline and this area hasn’t been loaded yet.
-    spots: You’re offline and these spots haven’t been loaded yet.
-    spot: Spot not loaded yet, you’re offline
+    area: You’re offline, no spot from this area is saved on your device.
+    spots: You’re offline, none of these spots are saved on your device.
+    spot: You’re offline, this spot isn’t saved on your device
   unauthenticated:
     title: Sign-in required
     message: Sign in to continue.

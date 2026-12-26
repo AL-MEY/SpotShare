@@ -134,9 +134,9 @@ errors:
     title: Pas de connexion
     message: Connexion impossible. Vérifie ton réseau.
   notLoaded:
-    area: Tu es hors ligne et cette zone n’a pas encore été chargée.
-    spots: Tu es hors ligne et ces spots n’ont pas encore été chargés.
-    spot: Spot pas encore chargé, tu es hors ligne
+    area: Tu es hors ligne, aucun spot de cette zone n’est enregistré sur ton appareil.
+    spots: Tu es hors ligne, aucun de ces spots n’est enregistré sur ton appareil.
+    spot: Tu es hors ligne, ce spot n’est pas enregistré sur ton appareil
   unauthenticated:
     title: Connexion requise
     message: Connecte-toi pour continuer.

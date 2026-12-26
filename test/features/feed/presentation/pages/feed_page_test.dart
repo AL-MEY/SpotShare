@@ -402,7 +402,7 @@ void main() {
   });
 
   testWidgets(
-    'hors ligne et jamais chargé : le dit, sans parler de flux vide',
+    'hors ligne et rien d\'enregistré : le dit, sans parler de flux vide',
     (tester) async {
       await pumpFeed(
         tester,
@@ -411,7 +411,7 @@ void main() {
 
       expect(
         find.text(
-          'Tu es hors ligne et ces spots n’ont pas encore été chargés.',
+          'Tu es hors ligne, aucun de ces spots n’est enregistré sur ton appareil.',
         ),
         findsOneWidget,
       );

@@ -517,7 +517,7 @@ Exigence : consultation hors-ligne des spots déjà chargés, navigation continu
 
 - **Enregistrer** : chaque réponse de Firestore est écrite dans Drift ; les spots identiques ne sont pas réécrits, pour ne pas faire relire tous les écrans ouverts.
 - **Supprimer** : seulement sur une réponse confirmée par le serveur (`isFromCache` faux), et seulement dans la partie que cette réponse décrit en entier : la période couverte par une page de spots récents, ou une cellule de geohash complète. Un spot absent parce que la limite de la requête l'a écarté est gardé.
-- **Résultat vide** (`EmptyMeaning`) : confirmé par le serveur, la liste est vraiment vide ; venu du cache, on n'en sait rien, donc `NetworkFailure` après 2 s (le temps que le serveur réponde). L'écran dit alors « pas encore chargé » (`errors.notLoaded`, `failure.loadMessage`) au lieu de « Aucun spot » ou « Spot indisponible ».
+- **Résultat vide** (`EmptyMeaning`) : confirmé par le serveur, la liste est vraiment vide ; venu du cache, on n'en sait rien, donc `NetworkFailure` après 2 s (le temps que le serveur réponde). L'écran dit alors « aucun spot enregistré sur ton appareil » (`errors.notLoaded`, `failure.loadMessage`) au lieu de « Aucun spot » ou « Spot indisponible ».
 - **Erreur du serveur** : ignorée à l'écran si des données locales sont affichées.
 - **Favori** : `setFavorite` écrit d'abord dans Drift, puis dans Firestore, et revient en arrière si le serveur refuse.
 - `includeMetadataChanges: true` est nécessaire sur les flux Firestore : sans lui, une réponse identique au cache ne prévient pas que le serveur l'a confirmée.

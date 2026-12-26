@@ -518,9 +518,9 @@ class _Translations$errors$notLoaded$en extends Translations$errors$notLoaded$fr
 	final TranslationsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get area => 'You’re offline and this area hasn’t been loaded yet.';
-	@override String get spots => 'You’re offline and these spots haven’t been loaded yet.';
-	@override String get spot => 'Spot not loaded yet, you’re offline';
+	@override String get area => 'You’re offline, no spot from this area is saved on your device.';
+	@override String get spots => 'You’re offline, none of these spots are saved on your device.';
+	@override String get spot => 'You’re offline, this spot isn’t saved on your device';
 }
 
 // Path: errors.unauthenticated
@@ -1351,9 +1351,9 @@ extension on TranslationsEn {
 			'common.chooseFromGallery' => 'Choose from gallery',
 			'errors.network.title' => 'No connection',
 			'errors.network.message' => 'Can’t connect. Check your network.',
-			'errors.notLoaded.area' => 'You’re offline and this area hasn’t been loaded yet.',
-			'errors.notLoaded.spots' => 'You’re offline and these spots haven’t been loaded yet.',
-			'errors.notLoaded.spot' => 'Spot not loaded yet, you’re offline',
+			'errors.notLoaded.area' => 'You’re offline, no spot from this area is saved on your device.',
+			'errors.notLoaded.spots' => 'You’re offline, none of these spots are saved on your device.',
+			'errors.notLoaded.spot' => 'You’re offline, this spot isn’t saved on your device',
 			'errors.unauthenticated.title' => 'Sign-in required',
 			'errors.unauthenticated.message' => 'Sign in to continue.',
 			'errors.permissionDenied.title' => 'Not allowed',

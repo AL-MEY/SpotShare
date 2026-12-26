@@ -857,14 +857,14 @@ class Translations$errors$notLoaded$fr {
 
 	// Translations
 
-	/// fr: 'Tu es hors ligne et cette zone n’a pas encore été chargée.'
-	String get area => 'Tu es hors ligne et cette zone n’a pas encore été chargée.';
+	/// fr: 'Tu es hors ligne, aucun spot de cette zone n’est enregistré sur ton appareil.'
+	String get area => 'Tu es hors ligne, aucun spot de cette zone n’est enregistré sur ton appareil.';
 
-	/// fr: 'Tu es hors ligne et ces spots n’ont pas encore été chargés.'
-	String get spots => 'Tu es hors ligne et ces spots n’ont pas encore été chargés.';
+	/// fr: 'Tu es hors ligne, aucun de ces spots n’est enregistré sur ton appareil.'
+	String get spots => 'Tu es hors ligne, aucun de ces spots n’est enregistré sur ton appareil.';
 
-	/// fr: 'Spot pas encore chargé, tu es hors ligne'
-	String get spot => 'Spot pas encore chargé, tu es hors ligne';
+	/// fr: 'Tu es hors ligne, ce spot n’est pas enregistré sur ton appareil'
+	String get spot => 'Tu es hors ligne, ce spot n’est pas enregistré sur ton appareil';
 }
 
 // Path: errors.unauthenticated
@@ -2190,9 +2190,9 @@ extension on Translations {
 			'common.chooseFromGallery' => 'Choisir dans la galerie',
 			'errors.network.title' => 'Pas de connexion',
 			'errors.network.message' => 'Connexion impossible. Vérifie ton réseau.',
-			'errors.notLoaded.area' => 'Tu es hors ligne et cette zone n’a pas encore été chargée.',
-			'errors.notLoaded.spots' => 'Tu es hors ligne et ces spots n’ont pas encore été chargés.',
-			'errors.notLoaded.spot' => 'Spot pas encore chargé, tu es hors ligne',
+			'errors.notLoaded.area' => 'Tu es hors ligne, aucun spot de cette zone n’est enregistré sur ton appareil.',
+			'errors.notLoaded.spots' => 'Tu es hors ligne, aucun de ces spots n’est enregistré sur ton appareil.',
+			'errors.notLoaded.spot' => 'Tu es hors ligne, ce spot n’est pas enregistré sur ton appareil',
 			'errors.unauthenticated.title' => 'Connexion requise',
 			'errors.unauthenticated.message' => 'Connecte-toi pour continuer.',
 			'errors.permissionDenied.title' => 'Action non autorisée',
