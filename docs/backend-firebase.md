@@ -9,7 +9,7 @@
 | Cloud Storage | photos des spots et avatars |
 | Cloud Functions | logique serveur critique + proxy des API tierces (cartographie, géocodage) |
 | Firebase Crashlytics | rapports de plantage et d'erreurs inattendues de l'app |
-| Firebase Hosting | domaine des liens partagés : page web « Ouvrir dans SpotShare » et fichiers `.well-known` |
+| Firebase Hosting | domaine des liens partagés : page web « Ouvrir dans SpotShare » et fichiers `.well-known` ; style `map-style.json` des zones de carte hors ligne |
 
 ## Authentification
 
@@ -212,6 +212,7 @@ Tout est dans `hosting/`, partagé par les deux sites :
 | `index.html` | page servie pour toute URL : « Ouvrir dans SpotShare » (Android) + liens vers les stores |
 | `well-known/<flavor>/assetlinks.json` | Android : package du flavor + empreintes SHA-256 autorisées |
 | `well-known/<flavor>/apple-app-site-association.json` | iOS : `<TeamID>.<bundle id>` + chemins `/spots/*` et `/users/*` |
+| `map-style.json` | source des tuiles, lue par MapLibre pour télécharger une zone de carte (voir [architecture.md](architecture.md#zones-de-carte-hors-ligne)) |
 
 Dans `firebase.json`, deux entrées `hosting` (cibles `dev` et `prod`, rattachées à leur site dans `.firebaserc`) ne diffèrent que par leurs `rewrites` : `/.well-known/…` renvoie vers le fichier du bon flavor. Les deux sites servent donc la même page, mais chacun ses propres `.well-known`.
 

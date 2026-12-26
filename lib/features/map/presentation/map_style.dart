@@ -4,7 +4,13 @@ import 'dart:ui';
 import 'package:spotshare/core/theme/app_theme.dart';
 
 const _source = 'openmaptiles';
-const _tilesUrl = 'https://tiles.openfreemap.org/planet';
+// « latest » : adresse fixe des tuiles. Celle que publie OpenFreeMap porte une date et change chaque semaine :
+// une zone téléchargée ne serait plus retrouvée.
+const _tilesUrl = 'https://tiles.openfreemap.org/planet/latest/{z}/{x}/{y}.pbf';
+const _attribution =
+    '<a href="https://openfreemap.org">OpenFreeMap</a> '
+    '<a href="https://www.openmaptiles.org/">&copy; OpenMapTiles</a> '
+    'Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
 const buildingsMinZoom = 14.0;
 const buildings3dLayerId = 'building-3d';
 const buildingsFlatLayerId = 'building-flat';
@@ -16,7 +22,14 @@ const _tallBuildingHeight = 60;
 String buildMapStyle(AppColorsTheme colors) => jsonEncode({
   'version': 8,
   'sources': {
-    _source: {'type': 'vector', 'url': _tilesUrl},
+    // Même source dans hosting/map-style.json, lu pour télécharger une zone.
+    _source: {
+      'type': 'vector',
+      'tiles': [_tilesUrl],
+      'minzoom': 0,
+      'maxzoom': 14,
+      'attribution': _attribution,
+    },
   },
   // Lumière de côté : les façades se détachent des toits.
   'light': {
