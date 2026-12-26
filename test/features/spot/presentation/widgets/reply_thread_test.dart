@@ -206,6 +206,46 @@ void main() {
     expect(reviews.addedReplies, [(reviewId: 'other', text: 'Oui')]);
   });
 
+  testWidgets('hors ligne, des réponses pas chargées sont expliquées', (
+    tester,
+  ) async {
+    await pumpList(
+      tester,
+      initial: [buildReview(replyCount: 1)],
+      online: false,
+    );
+    reviews.emitReplies('other', []);
+    await openThread(tester, 'Voir la réponse');
+    expect(find.textContaining('aucune réponse à cet avis'), findsOneWidget);
+
+    reviews.emitReplies('other', [buildReply(text: 'Merci')]);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Merci'), findsOneWidget);
+    expect(find.textContaining('aucune réponse à cet avis'), findsNothing);
+  });
+
+  testWidgets('en ligne, un fil vide ne parle pas de l’appareil', (
+    tester,
+  ) async {
+    await pumpList(tester, initial: [buildReview(replyCount: 1)]);
+    reviews.emitReplies('other', []);
+    await openThread(tester, 'Voir la réponse');
+
+    expect(find.textContaining('aucune réponse à cet avis'), findsNothing);
+  });
+
+  testWidgets('hors ligne, un avis sans réponse n’affiche pas de message', (
+    tester,
+  ) async {
+    await pumpList(tester, initial: [buildReview()], online: false);
+    reviews.emitReplies('other', []);
+    await openThread(tester);
+
+    expect(find.byType(ReplyComposer), findsOneWidget);
+    expect(find.textContaining('aucune réponse à cet avis'), findsNothing);
+  });
+
   testWidgets('hors ligne, des avis pas chargés ne sont pas « aucun avis »', (
     tester,
   ) async {

@@ -391,6 +391,7 @@ spot:
       photosBlocked: You’re offline, a new photo can’t be sent. Remove it or try again with a connection.
       replyHint: Your reply will be sent once you’re back online
       notLoaded: You’re offline, no review of this spot is saved on your device.
+      repliesNotLoaded: You’re offline, no reply to this review is saved on your device.
     showMore: Show more reviews
     reply: Reply
     showReplies:

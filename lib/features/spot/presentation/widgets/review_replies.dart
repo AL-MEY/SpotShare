@@ -62,7 +62,11 @@ class _ReviewRepliesState extends ConsumerState<ReviewReplies> {
           ),
         ),
         if (_expanded)
-          ReplyThread(reviewKey: widget.reviewKey, canReply: canReply),
+          ReplyThread(
+            reviewKey: widget.reviewKey,
+            replyCount: replyCount,
+            canReply: canReply,
+          ),
       ],
     );
   }

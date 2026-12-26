@@ -2138,6 +2138,9 @@ class Translations$spot$reviews$offline$fr {
 
 	/// fr: 'Tu es hors ligne, aucun avis de ce spot n’est enregistré sur ton appareil.'
 	String get notLoaded => 'Tu es hors ligne, aucun avis de ce spot n’est enregistré sur ton appareil.';
+
+	/// fr: 'Tu es hors ligne, aucune réponse à cet avis n’est enregistrée sur ton appareil.'
+	String get repliesNotLoaded => 'Tu es hors ligne, aucune réponse à cet avis n’est enregistrée sur ton appareil.';
 }
 
 // Path: spot.composer.ratingLabels
@@ -2523,6 +2526,7 @@ extension on Translations {
 			'spot.reviews.offline.photosBlocked' => 'Tu es hors ligne, une nouvelle photo ne peut pas être envoyée. Retire-la ou réessaie avec du réseau.',
 			'spot.reviews.offline.replyHint' => 'Ta réponse partira au retour du réseau',
 			'spot.reviews.offline.notLoaded' => 'Tu es hors ligne, aucun avis de ce spot n’est enregistré sur ton appareil.',
+			'spot.reviews.offline.repliesNotLoaded' => 'Tu es hors ligne, aucune réponse à cet avis n’est enregistrée sur ton appareil.',
 			'spot.reviews.showMore' => 'Voir plus d’avis',
 			'spot.reviews.reply' => 'Répondre',
 			'spot.reviews.showReplies' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Voir la réponse', other: 'Voir les ${n} réponses', ), 

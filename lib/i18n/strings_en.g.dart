@@ -1237,6 +1237,7 @@ class _Translations$spot$reviews$offline$en extends Translations$spot$reviews$of
 	@override String get photosBlocked => 'You’re offline, a new photo can’t be sent. Remove it or try again with a connection.';
 	@override String get replyHint => 'Your reply will be sent once you’re back online';
 	@override String get notLoaded => 'You’re offline, no review of this spot is saved on your device.';
+	@override String get repliesNotLoaded => 'You’re offline, no reply to this review is saved on your device.';
 }
 
 // Path: spot.composer.ratingLabels
@@ -1612,6 +1613,7 @@ extension on TranslationsEn {
 			'spot.reviews.offline.photosBlocked' => 'You’re offline, a new photo can’t be sent. Remove it or try again with a connection.',
 			'spot.reviews.offline.replyHint' => 'Your reply will be sent once you’re back online',
 			'spot.reviews.offline.notLoaded' => 'You’re offline, no review of this spot is saved on your device.',
+			'spot.reviews.offline.repliesNotLoaded' => 'You’re offline, no reply to this review is saved on your device.',
 			'spot.reviews.showMore' => 'Show more reviews',
 			'spot.reviews.reply' => 'Reply',
 			'spot.reviews.showReplies' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Show reply', other: 'Show ${n} replies', ), 

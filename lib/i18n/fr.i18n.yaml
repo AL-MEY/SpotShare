@@ -391,6 +391,7 @@ spot:
       photosBlocked: Tu es hors ligne, une nouvelle photo ne peut pas être envoyée. Retire-la ou réessaie avec du réseau.
       replyHint: Ta réponse partira au retour du réseau
       notLoaded: Tu es hors ligne, aucun avis de ce spot n’est enregistré sur ton appareil.
+      repliesNotLoaded: Tu es hors ligne, aucune réponse à cet avis n’est enregistrée sur ton appareil.
     showMore: Voir plus d’avis
     reply: Répondre
     showReplies:
