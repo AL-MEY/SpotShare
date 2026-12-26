@@ -354,7 +354,12 @@ spot:
     ownSpot: "C’est ton spot : tu ne peux pas lui donner d’avis, mais tu peux répondre aux avis."
     none: Aucun avis pour le moment. Donne le premier !
     noneForAuthor: Aucun avis pour le moment.
-    offlineAction: Connexion requise pour cette action.
+    offline:
+      queued: Avis enregistré. Il sera publié au retour du réseau.
+      reviewLater: Tu es hors ligne, ton avis sera publié au retour du réseau.
+      photosBlocked: Tu es hors ligne, une nouvelle photo ne peut pas être envoyée. Retire-la ou réessaie avec du réseau.
+      replyHint: Ta réponse partira au retour du réseau
+      notLoaded: Tu es hors ligne, aucun avis de ce spot n’est enregistré sur ton appareil.
     showMore: Voir plus d’avis
     reply: Répondre
     showReplies:

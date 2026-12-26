@@ -8,6 +8,7 @@ import 'package:spotshare/features/spot/domain/entities/spot.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
 
 import '../../../helpers/fake_auth_repository.dart';
+import '../../../helpers/fake_connectivity.dart';
 import '../../../helpers/fake_favorite_repository.dart';
 import '../../../helpers/fake_location_repository.dart';
 import '../../../helpers/fake_review_repository.dart';
@@ -41,6 +42,7 @@ class SpotTestBed {
     WidgetTester tester, {
     String? location,
     bool online = true,
+    FakeConnectivity? connectivity,
     List<Override> overrides = const [],
   }) async {
     addTearDown(spots.dispose);
@@ -53,6 +55,7 @@ class SpotTestBed {
       favorites: favorites,
       location: this.location,
       online: online,
+      connectivity: connectivity,
       overrides: [
         reviewRepositoryProvider.overrideWithValue(reviews),
         spotAuthorRepositoryProvider.overrideWithValue(authors),

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:spotshare/core/network/connectivity_provider.dart';
 import 'package:spotshare/core/widgets/app_button.dart';
 import 'package:spotshare/core/widgets/confirm_dialog.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
@@ -33,7 +32,6 @@ class DeleteMyReviewButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final online = ref.watch(isOnlineNowProvider);
     final busy =
         ref.watch(deleteReviewControllerProvider).isLoading ||
         ref.watch(saveReviewControllerProvider).isLoading;
@@ -42,7 +40,7 @@ class DeleteMyReviewButton extends ConsumerWidget {
       icon: Icons.delete_outline_rounded,
       variant: AppButtonVariant.danger,
       size: AppButtonSize.small,
-      onPressed: online && !busy ? () => _delete(context, ref) : null,
+      onPressed: !busy ? () => _delete(context, ref) : null,
     );
   }
 }

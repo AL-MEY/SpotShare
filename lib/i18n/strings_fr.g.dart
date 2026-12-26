@@ -1452,8 +1452,7 @@ class Translations$spot$reviews$fr {
 	/// fr: 'Aucun avis pour le moment.'
 	String get noneForAuthor => 'Aucun avis pour le moment.';
 
-	/// fr: 'Connexion requise pour cette action.'
-	String get offlineAction => 'Connexion requise pour cette action.';
+	late final Translations$spot$reviews$offline$fr offline = Translations$spot$reviews$offline$fr.internal(_root);
 
 	/// fr: 'Voir plus d’avis'
 	String get showMore => 'Voir plus d’avis';
@@ -2003,6 +2002,30 @@ class Translations$spot$reviews$sort$fr {
 	String get best => 'Mieux notés';
 }
 
+// Path: spot.reviews.offline
+class Translations$spot$reviews$offline$fr {
+	Translations$spot$reviews$offline$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Avis enregistré. Il sera publié au retour du réseau.'
+	String get queued => 'Avis enregistré. Il sera publié au retour du réseau.';
+
+	/// fr: 'Tu es hors ligne, ton avis sera publié au retour du réseau.'
+	String get reviewLater => 'Tu es hors ligne, ton avis sera publié au retour du réseau.';
+
+	/// fr: 'Tu es hors ligne, une nouvelle photo ne peut pas être envoyée. Retire-la ou réessaie avec du réseau.'
+	String get photosBlocked => 'Tu es hors ligne, une nouvelle photo ne peut pas être envoyée. Retire-la ou réessaie avec du réseau.';
+
+	/// fr: 'Ta réponse partira au retour du réseau'
+	String get replyHint => 'Ta réponse partira au retour du réseau';
+
+	/// fr: 'Tu es hors ligne, aucun avis de ce spot n’est enregistré sur ton appareil.'
+	String get notLoaded => 'Tu es hors ligne, aucun avis de ce spot n’est enregistré sur ton appareil.';
+}
+
 // Path: spot.composer.ratingLabels
 class Translations$spot$composer$ratingLabels$fr {
 	Translations$spot$composer$ratingLabels$fr.internal(this._root);
@@ -2351,7 +2374,11 @@ extension on Translations {
 			'spot.reviews.ownSpot' => 'C’est ton spot : tu ne peux pas lui donner d’avis, mais tu peux répondre aux avis.',
 			'spot.reviews.none' => 'Aucun avis pour le moment. Donne le premier !',
 			'spot.reviews.noneForAuthor' => 'Aucun avis pour le moment.',
-			'spot.reviews.offlineAction' => 'Connexion requise pour cette action.',
+			'spot.reviews.offline.queued' => 'Avis enregistré. Il sera publié au retour du réseau.',
+			'spot.reviews.offline.reviewLater' => 'Tu es hors ligne, ton avis sera publié au retour du réseau.',
+			'spot.reviews.offline.photosBlocked' => 'Tu es hors ligne, une nouvelle photo ne peut pas être envoyée. Retire-la ou réessaie avec du réseau.',
+			'spot.reviews.offline.replyHint' => 'Ta réponse partira au retour du réseau',
+			'spot.reviews.offline.notLoaded' => 'Tu es hors ligne, aucun avis de ce spot n’est enregistré sur ton appareil.',
 			'spot.reviews.showMore' => 'Voir plus d’avis',
 			'spot.reviews.reply' => 'Répondre',
 			'spot.reviews.showReplies' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Voir la réponse', other: 'Voir les ${n} réponses', ), 

@@ -882,7 +882,7 @@ class _Translations$spot$reviews$en extends Translations$spot$reviews$fr {
 	@override String get ownSpot => 'This is your spot: you can’t review it, but you can reply to reviews.';
 	@override String get none => 'No reviews yet. Be the first!';
 	@override String get noneForAuthor => 'No reviews yet.';
-	@override String get offlineAction => 'Connection required for this action.';
+	@override late final _Translations$spot$reviews$offline$en offline = _Translations$spot$reviews$offline$en._(_root);
 	@override String get showMore => 'Show more reviews';
 	@override String get reply => 'Reply';
 	@override String showReplies({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
@@ -1172,6 +1172,20 @@ class _Translations$spot$reviews$sort$en extends Translations$spot$reviews$sort$
 	@override String get label => 'Sort reviews';
 	@override String get recent => 'Most recent';
 	@override String get best => 'Highest rated';
+}
+
+// Path: spot.reviews.offline
+class _Translations$spot$reviews$offline$en extends Translations$spot$reviews$offline$fr {
+	_Translations$spot$reviews$offline$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get queued => 'Review saved. It will be published once you’re back online.';
+	@override String get reviewLater => 'You’re offline, your review will be published once you’re back online.';
+	@override String get photosBlocked => 'You’re offline, a new photo can’t be sent. Remove it or try again with a connection.';
+	@override String get replyHint => 'Your reply will be sent once you’re back online';
+	@override String get notLoaded => 'You’re offline, no review of this spot is saved on your device.';
 }
 
 // Path: spot.composer.ratingLabels
@@ -1512,7 +1526,11 @@ extension on TranslationsEn {
 			'spot.reviews.ownSpot' => 'This is your spot: you can’t review it, but you can reply to reviews.',
 			'spot.reviews.none' => 'No reviews yet. Be the first!',
 			'spot.reviews.noneForAuthor' => 'No reviews yet.',
-			'spot.reviews.offlineAction' => 'Connection required for this action.',
+			'spot.reviews.offline.queued' => 'Review saved. It will be published once you’re back online.',
+			'spot.reviews.offline.reviewLater' => 'You’re offline, your review will be published once you’re back online.',
+			'spot.reviews.offline.photosBlocked' => 'You’re offline, a new photo can’t be sent. Remove it or try again with a connection.',
+			'spot.reviews.offline.replyHint' => 'Your reply will be sent once you’re back online',
+			'spot.reviews.offline.notLoaded' => 'You’re offline, no review of this spot is saved on your device.',
 			'spot.reviews.showMore' => 'Show more reviews',
 			'spot.reviews.reply' => 'Reply',
 			'spot.reviews.showReplies' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Show reply', other: 'Show ${n} replies', ), 

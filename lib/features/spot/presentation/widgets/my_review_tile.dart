@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/core/widgets/app_button.dart';
 import 'package:spotshare/core/widgets/rating_stars.dart';
@@ -9,14 +10,14 @@ import 'package:spotshare/features/spot/presentation/widgets/review_navigation.d
 import 'package:spotshare/features/spot/presentation/widgets/review_replies.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
-class MyReviewTile extends StatelessWidget {
+class MyReviewTile extends ConsumerWidget {
   const MyReviewTile({super.key, required this.spotId, required this.review});
 
   final String spotId;
   final SpotReview review;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = context.appTheme;
     return Container(
       padding: EdgeInsets.all(theme.spacing.spacingS),
@@ -44,7 +45,7 @@ class MyReviewTile extends StatelessWidget {
               size: AppButtonSize.small,
               label: context.t.spot.reviews.edit,
               variant: AppButtonVariant.muted,
-              onPressed: () => openReviewComposer(context, spotId),
+              onPressed: () => openReviewComposer(context, ref, spotId),
             ),
           ),
           ReviewBody(spotId: spotId, review: review),

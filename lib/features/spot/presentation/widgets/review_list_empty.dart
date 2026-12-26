@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spotshare/core/network/connectivity_provider.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
 import 'package:spotshare/features/spot/domain/entities/review_query.dart';
@@ -25,9 +26,16 @@ class ReviewListEmpty extends ConsumerWidget {
       spotContentProvider(spotId)
           .select((s) => userId != null && s.value?.authorId == userId),
     );
+    // Le spot a des avis mais aucun n'est sur l'appareil : « aucun avis » serait faux.
+    final notLoaded =
+        !ref.watch(isOnlineNowProvider) &&
+        ref.watch(
+          spotProvider(spotId).select((s) => (s.value?.ratingCount ?? 0) > 0),
+        );
     final text = switch (filtered) {
       true => t.noMatch,
       false when hasMine => null,
+      false when notLoaded => t.offline.notLoaded,
       false when ownSpot => t.noneForAuthor,
       false => t.none,
     };

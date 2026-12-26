@@ -8,11 +8,13 @@ import 'package:spotshare/features/spot/domain/entities/review_highlight.dart';
 import 'package:spotshare/features/spot/domain/entities/review_photo_draft.dart';
 import 'package:spotshare/features/spot/presentation/pages/review_composer_page.dart';
 import 'package:spotshare/features/spot/presentation/pages/spot_reviews_page.dart';
+import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
 import 'package:spotshare/features/spot/presentation/widgets/add_review_photo_button.dart';
 import 'package:spotshare/features/spot/presentation/widgets/review_draft_photo_tile.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_reviews_card_actions.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_section_tabs.dart';
 
+import '../../../../helpers/fake_connectivity.dart';
 import '../../../../helpers/fake_review_repository.dart';
 import '../../../../helpers/haptics.dart';
 import '../../../../helpers/spot_fixtures.dart';
@@ -28,12 +30,14 @@ void main() {
   Future<SpotTestBed> pumpComposer(
     WidgetTester tester, {
     FakeReviewRepository? reviews,
+    FakeConnectivity? connectivity,
   }) async {
     setSurface(tester, const Size(390, 900));
     final bed = SpotTestBed(reviews: reviews);
     await bed.pump(
       tester,
       location: AppRoutes.spotDetail(spotId),
+      connectivity: connectivity,
       overrides: [imagePickerProvider.overrideWithValue(picker)],
     );
     await bed.go(tester, AppRoutes.spotReviews(spotId));
@@ -121,6 +125,52 @@ void main() {
     expect(find.byType(ReviewComposerPage), findsNothing);
     expect(find.byType(SpotReviewsPage), findsOneWidget);
     expect(find.text('Merci, ton avis est publié !'), findsWidgets);
+  });
+
+  testWidgets('hors ligne, un avis sans photo est mis en attente', (
+    tester,
+  ) async {
+    final bed = await pumpComposer(
+      tester,
+      connectivity: FakeConnectivity(online: false),
+    );
+    await tester.tap(find.byTooltip('Donner 4 étoiles'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Tu es hors ligne, ton avis sera publié au retour du réseau.'),
+      findsOneWidget,
+    );
+
+    await tester.tap(inComposer(find.text('Publier mon avis')));
+    await tester.pumpAndSettle();
+
+    expect(bed.reviews.saved.single.rating, 4);
+    expect(find.byType(ReviewComposerPage), findsNothing);
+    expect(
+      find.text('Avis enregistré. Il sera publié au retour du réseau.'),
+      findsWidgets,
+    );
+  });
+
+  testWidgets('réseau perdu avec une nouvelle photo : publication bloquée', (
+    tester,
+  ) async {
+    final connectivity = FakeConnectivity();
+    final bed = await pumpComposer(tester, connectivity: connectivity);
+    bed.container.read(reviewDraftProvider(spotId).notifier)
+      ..setRating(4)
+      ..addPhotos(['/tmp/review.jpg']);
+
+    connectivity.setOnline(false);
+    await tester.pumpAndSettle();
+    await tester.tap(inComposer(find.text('Publier mon avis')));
+    await tester.pumpAndSettle();
+
+    expect(bed.reviews.saved, isEmpty);
+    expect(
+      find.textContaining('une nouvelle photo ne peut pas être envoyée'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('une photo ajoutée peut être retirée', (tester) async {

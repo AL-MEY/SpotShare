@@ -354,7 +354,12 @@ spot:
     ownSpot: "This is your spot: you can’t review it, but you can reply to reviews."
     none: No reviews yet. Be the first!
     noneForAuthor: No reviews yet.
-    offlineAction: Connection required for this action.
+    offline:
+      queued: Review saved. It will be published once you’re back online.
+      reviewLater: You’re offline, your review will be published once you’re back online.
+      photosBlocked: You’re offline, a new photo can’t be sent. Remove it or try again with a connection.
+      replyHint: Your reply will be sent once you’re back online
+      notLoaded: You’re offline, no review of this spot is saved on your device.
     showMore: Show more reviews
     reply: Reply
     showReplies:

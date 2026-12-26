@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:spotshare/core/network/connectivity_provider.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/core/widgets/image_source_sheet.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
@@ -31,7 +32,8 @@ class AddReviewPhotoButton extends ConsumerWidget {
       reviewDraftProvider(spotId).select((d) => d.photoRoom > 0),
     );
     final sending = ref.watch(saveReviewControllerProvider).isLoading;
-    final enabled = hasRoom && !sending;
+    final online = ref.watch(isOnlineNowProvider);
+    final enabled = hasRoom && !sending && online;
     return CustomPaint(
       painter: DashedCirclePainter(
         color: enabled ? colors.foregroundMuted : colors.border,
