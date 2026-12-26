@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:spotshare/core/network/connectivity_provider.dart';
+import 'package:spotshare/core/providers/app_database_provider.dart';
 import 'package:spotshare/core/providers/submit_controller.dart';
 import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
 import 'package:spotshare/features/spot_editor/data/datasources/pending_spot_local_data_source.dart';
@@ -19,7 +20,10 @@ import 'package:spotshare/i18n/strings.g.dart';
 
 final pendingSpotRepositoryProvider = Provider<PendingSpotRepository>(
   (ref) => LocalPendingSpotRepository(
-    PendingSpotLocalDataSource(getApplicationDocumentsDirectory),
+    PendingSpotLocalDataSource(
+      ref.watch(appDatabaseProvider),
+      getApplicationDocumentsDirectory,
+    ),
   ),
 );
 

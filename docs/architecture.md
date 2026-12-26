@@ -10,6 +10,7 @@ lib/
 ├── app.dart                   # MaterialApp.router, thèmes, localisation
 ├── core/                      # transverse, sans logique métier de feature
 │   ├── collection/            # listEquals pour l'égalité des entités (Dart pur)
+│   ├── database/              # AppDatabase (Drift / SQLite), ses tables et leurs convertisseurs
 │   ├── error/                 # Failure, exceptions typées
 │   ├── feedback/              # AppHaptics : intensité des retours haptiques (tap, selection, success, error)
 │   ├── format/                # formats selon la langue (nombre à une décimale, distance « 350 m » / « 1,2 km » / « 2 km »)
@@ -19,7 +20,8 @@ lib/
 │   ├── providers/             # notifiers génériques (SubmitController), imagePickerProvider,
 │   │                          # videoControllerFactoryProvider (lecteur vidéo), externalUrlLauncherProvider (lien externe),
 │   │                          # firebaseProjectIdProvider et shareTextProvider (partage, surchargés en test),
-│   │                          # firebaseFunctionsProvider et firebaseStorageProvider (instances Firebase réglées à un seul endroit)
+│   │                          # firebaseFunctionsProvider et firebaseStorageProvider (instances Firebase réglées à un seul endroit),
+│   │                          # appDatabaseProvider (connexion unique à la base locale)
 │   ├── router/                # go_router + routes, appLink (lien https partageable, Dart pur), tag Hero et taille de vignette partagés (spot_media_transition.dart)
 │   ├── theme/                 # ThemeData clair/sombre + AppTheme (theme_tailor)
 │   └── widgets/               # widgets génériques réutilisables (AppButton, AppIconButton, ShareLinkButton, AppChip, AppSegmentedControl, AppCard, AppMessage, showConfirmDialog, FavoriteHeart, AppTextField, AppNavigationBar, ErrorBottomSheet, AuthorAvatar,
@@ -65,7 +67,7 @@ presentation  ──►  domain  ◄──  data
 
 ## Data
 
-- DTO séparés des entités : ce sont eux qui connaissent le format Firestore / JSON.
+- DTO séparés des entités : ce sont eux qui connaissent le format Firestore / JSON. Pour une table Drift, la classe de ligne générée (`PendingSpotRow`) joue ce rôle : pas de DTO en plus.
 - Le mapper est le seul endroit qui convertit DTO ↔ entité.
 - Le repository orchestre remote + local et convertit les exceptions techniques en `Failure`.
 
@@ -250,7 +252,7 @@ presentation/
                                                spot_media_pager, gallery_thumbnail_strip, reply_thread…
 ```
 
-- Lecture directe sur Firestore, avec son cache natif hors-ligne : pas de base locale pour l'instant : le repository masque la source, une base locale pourra s'y brancher plus tard sans toucher la fiche. Toutes les lectures sont exposées en `Stream` (les écritures sont des `Future`).
+- Lecture directe sur Firestore, avec son cache natif hors-ligne : les spots ne sont pas encore dans la base locale (Drift) : le repository masque la source, elle pourra s'y brancher sans toucher la fiche. Toutes les lectures sont exposées en `Stream` (les écritures sont des `Future`).
 - Spot absent : `NotFoundFailure` si la réponse vient du serveur, `NetworkFailure` si elle vient du cache (on ne sait pas encore s'il existe).
 - Spot mal formé (champ requis absent ou mal typé) : écarté des listes ; `watchSpot` le traite comme introuvable (`NotFoundFailure`).
 - Média sans `type` ou sans champ requis : ignoré par le mapper, le reste du spot s'affiche. Catégorie inconnue : `SpotCategory.other`.
@@ -350,11 +352,10 @@ domain/  entities/spot_draft.dart              SpotDraft : ce que l'utilisateur 
                                                pending_spot_repository (la file d'attente de l'appareil)
          usecases/                             create_spot, publish_spot, update_spot, delete_spot, search_address,
                                                reverse_geocode, queue_spot, sync_pending_spots
-data/    models/                               spot_write_dto (la Map envoyée à Firestore), address_suggestion_dto,
-                                               pending_spot_dto (le JSON de la file)
+data/    models/                               spot_write_dto (la Map envoyée à Firestore), address_suggestion_dto
          mappers/                              spot_draft_mapper, address_suggestion_mapper, pending_spot_mapper
          datasources/                          spot_editor_remote (Firestore + Storage), geocoding_remote (Cloud Functions),
-                                               pending_spot_local (fichier JSON + photos sur l'appareil)
+                                               pending_spot_local (table Drift + photos sur l'appareil)
          repositories/                         firebase_spot_editor, firebase_geocoding, local_pending_spot
 presentation/
          providers/spot_editor_providers.dart  infrastructure, brouillon, envoi, suppression
@@ -497,9 +498,16 @@ Rebuilds : `SpotMap` ne dépend que du thème. Seul `SpotMarkersLayer` se recons
 
 Exigence : consultation hors-ligne des spots déjà chargés, navigation continue sans réseau, capture photo offline avec synchronisation différée.
 
-1. **Lecture** : la feature `spot` s'appuie sur le cache natif de Firestore (voir la section Spot). Une base locale comme source de vérité (stale-while-revalidate) reste à trancher par l'équipe (Drift, Isar, Hive…) et à documenter dans le README.
+1. **Lecture** : la feature `spot` s'appuie sur le cache natif de Firestore (voir la section Spot). La base locale retenue est Drift (voir ci-dessous) ; elle ne contient pour l'instant que la file d'attente.
 2. **Images** : `CachedNetworkImage` pour le cache disque des images distantes.
 3. **Création hors-ligne** : implémentée par la file d'attente ci-dessous. L'édition et la suppression exigent le réseau (bouton désactivé).
+
+### Base locale (Drift)
+
+- `core/database/app_database.dart` : `AppDatabase`, une base SQLite dans le dossier « documents » de l'app (`spotshare.sqlite`). Les tables sont dans `core/database/` et ne connaissent que des types simples (textes, nombres) : `core` ne dépend d'aucune feature, c'est le mapper de la feature qui convertit une ligne en entité.
+- `appDatabaseProvider` ouvre l'unique connexion. Seules les sources de données (`data/datasources/`) s'en servent.
+- Une requête `.watch()` émet à nouveau à chaque écriture dans la table : pas de `StreamController` à tenir à jour.
+- **Changer une table** : modifier la classe, augmenter `schemaVersion`, écrire la migration (`MigrationStrategy.onUpgrade`), puis lancer `./scripts/generate_theme_and_i18n.sh`. Sans migration, l'app plante sur un téléphone qui a déjà l'ancienne table. `app_database.g.dart` est généré et versionné.
 
 ### File d'attente des spots créés hors ligne
 
@@ -507,7 +515,7 @@ Le cache de Firestore sait mettre un document en attente, pas un fichier : une p
 
 - **Mise en attente** : hors ligne, le bouton du formulaire devient « Enregistrer hors ligne ». `QueueSpot` valide le brouillon avec `SpotDraftRules.allOffline`, fixe l'id du futur spot et l'ajoute à la file. Sans réseau on ne peut ni chercher une adresse ni trouver celle d'une position : il suffit donc de l'une des deux. Avec une position (« Utiliser ma position ») le spot est `waiting` ; avec une simple adresse tapée il est `needsLocation`.
 - **Placer un spot enregistré avec une adresse tapée** : au retour du réseau, `SyncPendingSpots` cherche cette adresse. `AddressSuggestion.clearChoice` ne tranche à la place de l'utilisateur que si c'est sûr à 100 % : exactement une suggestion est `isExact`, c'est-à-dire que le service a reconnu toute l'adresse et qu'elle désigne un lieu précis (un bâtiment, pas une rue ni une ville : « rue de Rivoli » sans numéro ne suffit pas). C'est la Cloud Function qui en décide (`isExactMatch`), parce que c'est elle qui voit la réponse complète du service. Dans tous les autres cas, y compris un résultat unique mais incertain, le spot reste `needsLocation` et l'utilisateur choisit dans `ConfirmAddressSheet` (`ConfirmPendingLocation`). Un spot mal placé en silence serait pire qu'un spot publié avec un geste de plus.
-- **Stockage** (`PendingSpotLocalDataSource`) : un fichier `pending_spots/queue.json` dans le dossier « documents » de l'app (`path_provider`), et une copie des photos dans `pending_spots/<spotId>/`. Les photos choisies vivent dans le cache de l'app, que le système peut vider : la copie les met à l'abri. Le fichier est écrit à côté puis renommé, pour ne jamais rester coupé en deux.
+- **Stockage** (`PendingSpotLocalDataSource`) : une ligne par spot dans la table `pending_spots`, et une copie des photos dans `<documents>/pending_spots/<spotId>/` (`path_provider`). Une photo reste un fichier : la base ne garde que son nom, car sur iOS le chemin complet du dossier change à chaque mise à jour de l'app. Les photos choisies vivent dans le cache de l'app, que le système peut vider : la copie les met à l'abri. Chaque écriture SQLite est entière ou absente, même si l'app est tuée au milieu. L'ancien fichier `queue.json` n'est pas importé.
 - **Publication** (`SyncPendingSpots`) : du plus ancien au plus récent. Si l'adresse manquait, elle est cherchée à partir de la position. Pas de réseau (`NetworkFailure`) : on s'arrête, tout reste en attente. Autre refus : le spot passe en échec et les suivants continuent.
 - **Envoi direct qui échoue** (Wi-Fi sans internet, coupure pendant l'envoi) : `PublishSpot` essaie de publier ; sur `NetworkFailure`, il met le spot en file avec le **même id**. Un refus du serveur (droits, contenu) reste une erreur affichée. L'écriture Firestore est bornée à 15 s (`SpotEditorRemoteDataSource`), sinon elle attendrait le serveur sans fin.
 - **Rejouer sans doublon** : l'id est fixé à la mise en attente et les photos portent des noms stables (`photo_<n>`), donc un envoi rejoué réécrit les mêmes fichiers et le même document. Si le spot existe déjà (`spotExists`, essai coupé juste avant le retrait de la file), il sort simplement de la file. `spotExists` interroge le serveur, jamais le cache, après avoir laissé partir les écritures Firestore en attente : une création coupée par le délai peut encore être en route.

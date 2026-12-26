@@ -1,52 +1,57 @@
-import 'dart:convert';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_category.dart';
 import 'package:spotshare/features/spot_editor/data/mappers/pending_spot_mapper.dart';
-import 'package:spotshare/features/spot_editor/data/models/pending_spot_dto.dart';
+import 'package:spotshare/features/spot_editor/domain/entities/draft_media.dart';
 import 'package:spotshare/features/spot_editor/domain/entities/pending_spot.dart';
 import 'package:spotshare/features/spot_editor/domain/entities/spot_draft.dart';
 
 import '../../../../helpers/spot_draft_fixtures.dart';
 
-// Passe par le texte JSON, comme le fichier de la file.
-PendingSpot _roundTrip(PendingSpot spot) {
-  final json = jsonEncode(spot.toDto().toJson());
-  final decoded = jsonDecode(json) as Map<String, dynamic>;
-  return PendingSpotDto.fromJson(decoded).toEntity();
-}
+const _photosRoot = '/documents/pending_spots';
+
+// La photo est déjà dans le dossier du spot, comme après LocalPendingSpotRepository.add.
+const _kept = [LocalPhoto('$_photosRoot/p1/photo_0.jpg')];
+
+PendingSpot _roundTrip(PendingSpot spot) =>
+    spot.toRow().toEntity(photosRoot: _photosRoot);
 
 void main() {
-  test('un spot en attente ressort du JSON à l\'identique', () {
+  test('un spot en attente ressort de sa ligne à l\'identique', () {
     final spot = buildPending(
-      draft: buildDraft(category: SpotCategory.streetArt, address: ''),
+      draft: buildDraft(
+        category: SpotCategory.streetArt,
+        address: '',
+        media: _kept,
+      ),
       status: PendingSpotStatus.failed,
     );
 
     expect(_roundTrip(spot), spot);
   });
 
-  test('une position aux coordonnées entières reste lisible', () {
-    final dto = PendingSpotDto.fromJson({
-      ...buildPending().toDto().toJson(),
-      'latitude': 48,
-      'longitude': 2,
-    });
+  test('les photos suivent le dossier de l\'app quand il change de place', () {
+    final row = buildPending(draft: buildDraft(media: _kept)).toRow();
 
-    expect(dto.toEntity().draft.location?.latitude, 48.0);
+    expect(row.photoNames, ['photo_0.jpg']);
+    expect(row.toEntity(photosRoot: '/ailleurs').draft.media, const [
+      LocalPhoto('/ailleurs/p1/photo_0.jpg'),
+    ]);
   });
 
   test('un statut inconnu est relu comme « en attente »', () {
-    final dto = PendingSpotDto.fromJson({
-      ...buildPending().toDto().toJson(),
-      'status': 'futur-statut',
-    });
+    final row = buildPending().toRow().copyWith(status: 'futur-statut');
 
-    expect(dto.toEntity().status, PendingSpotStatus.waiting);
+    expect(
+      row.toEntity(photosRoot: _photosRoot).status,
+      PendingSpotStatus.waiting,
+    );
   });
 
   test('un spot pas encore placé garde une position absente', () {
-    final unplaced = buildUnplacedPending();
+    final placed = buildUnplacedPending();
+    final unplaced = placed.copyWith(
+      draft: placed.draft.copyWith(media: _kept),
+    );
 
     final restored = _roundTrip(unplaced);
 
@@ -57,6 +62,6 @@ void main() {
   test('refuse d\'écrire un spot sans catégorie', () {
     final incomplete = buildPending(draft: const SpotDraft(title: 'Café'));
 
-    expect(incomplete.toDto, throwsStateError);
+    expect(incomplete.toRow, throwsStateError);
   });
 }

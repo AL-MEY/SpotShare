@@ -1,11 +1,11 @@
+import 'package:spotshare/core/database/app_database.dart';
 import 'package:spotshare/features/spot/domain/entities/geo_position.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_category.dart';
-import 'package:spotshare/features/spot_editor/data/models/pending_spot_dto.dart';
 import 'package:spotshare/features/spot_editor/domain/entities/draft_media.dart';
 import 'package:spotshare/features/spot_editor/domain/entities/pending_spot.dart';
 import 'package:spotshare/features/spot_editor/domain/entities/spot_draft.dart';
 
-extension PendingSpotDtoMapper on PendingSpotDto {
+extension PendingSpotRowMapper on PendingSpotRow {
   GeoPosition? get _location => switch ((latitude, longitude)) {
     (final latitude?, final longitude?) => GeoPosition(
       latitude: latitude,
@@ -14,11 +14,12 @@ extension PendingSpotDtoMapper on PendingSpotDto {
     _ => null,
   };
 
-  PendingSpot toEntity() => PendingSpot(
+  // [photosRoot] : dossier qui contient un dossier de photos par spot.
+  PendingSpot toEntity({required String photosRoot}) => PendingSpot(
     spotId: spotId,
     authorId: authorId,
     queuedAt: DateTime.fromMillisecondsSinceEpoch(queuedAtMillis),
-    // Valeur inconnue (fichier d'une version plus récente) : on retentera plutôt que de perdre le spot.
+    // Valeur inconnue (écrite par une version plus récente) : on retentera plutôt que de perdre le spot.
     status: PendingSpotStatus.values.firstWhere(
       (s) => s.name == status,
       orElse: () => PendingSpotStatus.waiting,
@@ -32,7 +33,9 @@ extension PendingSpotDtoMapper on PendingSpotDto {
       ),
       address: address,
       location: _location,
-      media: [for (final path in photoPaths) LocalPhoto(path)],
+      media: [
+        for (final name in photoNames) LocalPhoto('$photosRoot/$spotId/$name'),
+      ],
       tags: tags,
     ),
   );
@@ -40,10 +43,10 @@ extension PendingSpotDtoMapper on PendingSpotDto {
 
 extension PendingSpotMapper on PendingSpot {
   // Un spot en file a toujours une catégorie : QueueSpot l'a vérifié avant. Sa position, elle, peut encore manquer.
-  PendingSpotDto toDto() {
+  PendingSpotRow toRow() {
     final category = draft.category;
     if (category == null) throw StateError('spot en attente sans catégorie');
-    return PendingSpotDto(
+    return PendingSpotRow(
       spotId: spotId,
       authorId: authorId,
       queuedAtMillis: queuedAt.millisecondsSinceEpoch,
@@ -54,9 +57,9 @@ extension PendingSpotMapper on PendingSpot {
       address: draft.address,
       latitude: draft.location?.latitude,
       longitude: draft.location?.longitude,
-      photoPaths: [
+      photoNames: [
         for (final media in draft.media)
-          if (media case LocalPhoto(:final path)) path,
+          if (media case LocalPhoto(:final path)) path.split('/').last,
       ],
       tags: draft.tags,
     );
