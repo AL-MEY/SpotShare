@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotshare/app.dart';
+import 'package:spotshare/core/images/app_image_cache.dart';
 import 'package:spotshare/core/network/connectivity_provider.dart';
 import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
 import 'package:spotshare/features/map/presentation/location_picker.dart';
@@ -78,6 +79,8 @@ Future<ProviderContainer> pumpApp(
           geocoding ?? FakeGeocodingRepository(),
         ),
         pendingSpotRepositoryProvider.overrideWithValue(pendingRepository),
+        // Pas de téléchargement en test.
+        imageDownloaderProvider.overrideWithValue((_) async {}),
         favoriteRepositoryProvider.overrideWithValue(favoriteRepository),
         preferencesRepositoryProvider.overrideWithValue(
           preferences ?? FakePreferencesRepository(),

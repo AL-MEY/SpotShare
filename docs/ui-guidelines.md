@@ -34,7 +34,7 @@
 
 ## Images
 
-- `CachedNetworkImage` pour toute image distante, avec `memCacheWidth`/`memCacheHeight` adaptés à la taille affichée et un placeholder.
+- `CachedNetworkImage` pour toute image distante, avec `memCacheWidth`/`memCacheHeight` adaptés à la taille affichée et un placeholder. Pas de `cacheManager` à préciser : le cache de l'app est réglé une fois dans `main.dart` (voir « Images hors ligne » dans `docs/architecture.md`).
 - Image d'arrivée d'un `Hero` (fiche, plein écran) : `SpotPreviewImage`, sans fondu, qui affiche d'abord la version déjà décodée par l'écran précédent (même URL et même largeur de décodage, ex. `spotListThumbnailSize`) puis la remplace par la version nette.
 - Plein écran d'un média : route en fondu (`CustomTransitionPage`), pour que seul le `Hero` bouge ; une vidéo vole sous forme d'affiche (`SpotVideoPoster`, cadrée comme le lecteur).
 - Fiche spot, liste des avis et formulaire d'avis : routes transparentes posées sur la carte (`opaque: false`, `Scaffold` au fond transparent) ; la carte reste visible et on ne quitte jamais le contexte du spot. Plein écran d'un média : fond noir dans les deux thèmes.
@@ -68,6 +68,7 @@ Leur apparence vient des thèmes Material posés dans `app_theme_impl.dart` (`fi
 - `AppCard` : carte blanche flottante (`surface`, coins `rL`, ombre `float`), le bloc de base de la fiche spot.
 - `FavoriteHeart(favorite: …)` : cœur plein ou vide qui grossit en changeant d'état, partagé par le bouton favori de la fiche et celui du feed.
 - `AppNavigationBar` : barre de navigation flottante en pilule (`navBar`). Prend une liste d'`AppNavigationDestination` (icône, libellé) : la destination sélectionnée devient une pilule claire avec son libellé, les autres restent des icônes (libellé en tooltip). `isPrimary: true` : action centrale cerclée (ajouter un spot), jamais affichée comme sélectionnée. Chaque destination touchée donne un retour haptique (`AppHaptics.selection`).
+- `NoticePill` : information courte posée sur un écran (spots en attente) ; `OfflineBanner` est sa version « Hors ligne ».
 
 ## Retours haptiques
 

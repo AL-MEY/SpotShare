@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:spotshare/app.dart';
 import 'package:spotshare/core/error/firebase_failure.dart';
+import 'package:spotshare/core/images/app_image_cache.dart';
 import 'package:spotshare/features/settings/data/repositories/shared_preferences_repository.dart';
 import 'package:spotshare/features/settings/presentation/apply_language.dart';
 import 'package:spotshare/features/settings/presentation/providers/settings_providers.dart';
@@ -19,6 +20,7 @@ Future<void> runMainApp(
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: firebaseOptions);
   _sendErrorsToCrashlytics();
+  useAppImageCache();
   // Réglages lus avant le premier écran : bonne langue et bon thème dès l'ouverture.
   final preferences = SharedPreferencesRepository(
     await SharedPreferences.getInstance(),

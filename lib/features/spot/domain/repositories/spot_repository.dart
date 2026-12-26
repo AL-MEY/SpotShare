@@ -6,6 +6,9 @@ abstract interface class SpotRepository {
 
   Stream<List<Spot>> watchRecentSpots({int limit = 20});
 
+  // Spots déjà gardés sur l'appareil, du plus récent au plus ancien, sans interroger le serveur.
+  Stream<List<Spot>> watchSavedSpots({required int limit});
+
   // Spots créés par [authorId], du plus récent au plus ancien.
   Stream<List<Spot>> watchSpotsByAuthor(String authorId, {int limit = 50});
 

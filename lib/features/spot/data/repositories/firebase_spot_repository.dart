@@ -1,6 +1,7 @@
 import 'package:spotshare/core/database/app_database.dart';
 import 'package:spotshare/core/database/local_first_stream.dart';
 import 'package:spotshare/core/error/failure.dart';
+import 'package:spotshare/core/error/firebase_failure.dart';
 import 'package:spotshare/core/geo/geo_distance.dart';
 import 'package:spotshare/core/geo/geohash.dart';
 import 'package:spotshare/features/spot/data/datasources/spot_local_data_source.dart';
@@ -48,6 +49,13 @@ class FirebaseSpotRepository implements SpotRepository {
   @override
   Stream<List<Spot>> watchRecentSpots({int limit = 20}) =>
       _watchRecent(_remote.watchRecentSpots(limit), limit: limit);
+
+  @override
+  Stream<List<Spot>> watchSavedSpots({required int limit}) => _local
+      .recentSpots(limit)
+      .watch()
+      .map(_toSpots)
+      .handleError((Object e) => throw failureFrom(e));
 
   @override
   Stream<List<Spot>> watchSpotsByAuthor(String authorId, {int limit = 50}) =>

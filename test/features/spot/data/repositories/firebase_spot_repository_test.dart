@@ -210,6 +210,18 @@ void main() {
       ]);
     });
 
+    test('les spots gardés se lisent sans interroger le serveur', () async {
+      await seenAfter([
+        (data: [dto('b', 2), dto('a', 1)], isFromCache: false),
+      ]);
+      clearInteractions(remote);
+
+      final saved = await repository.watchSavedSpots(limit: 10).first;
+
+      expect(saved.map((s) => s.id), ['b', 'a']);
+      verifyZeroInteractions(remote);
+    });
+
     test('un spot supprimé sur le serveur disparaît', () async {
       final seen = await seenAfter([
         (data: [dto('b', 2), dto('a', 1)], isFromCache: false),

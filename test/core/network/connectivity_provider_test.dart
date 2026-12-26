@@ -15,7 +15,7 @@ void main() {
 
   setUp(() {
     connectivity = _MockConnectivity();
-    changes = StreamController<List<ConnectivityResult>>();
+    changes = StreamController<List<ConnectivityResult>>.broadcast();
     addTearDown(changes.close);
     when(() => connectivity.onConnectivityChanged)
         .thenAnswer((_) => changes.stream);
@@ -38,6 +38,14 @@ void main() {
     givenInitial([ConnectivityResult.wifi]);
 
     expect(await firstValue(), isTrue);
+  });
+
+  test('le réseau mobile est en ligne, mais pas en Wi-Fi', () async {
+    givenInitial([ConnectivityResult.mobile]);
+    container.listen(isOnWifiProvider, (_, _) {});
+
+    expect(await firstValue(), isTrue);
+    expect(await container.read(isOnWifiProvider.future), isFalse);
   });
 
   test('hors ligne quand aucune connexion', () async {

@@ -5,6 +5,7 @@ import 'package:spotshare/core/router/app_router.dart';
 import 'package:spotshare/core/theme/app_theme_impl.dart';
 import 'package:spotshare/features/settings/presentation/apply_language.dart';
 import 'package:spotshare/features/settings/presentation/providers/settings_providers.dart';
+import 'package:spotshare/features/spot/presentation/providers/spot_covers_preload_provider.dart';
 import 'package:spotshare/features/spot_editor/presentation/providers/pending_spot_providers.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
@@ -15,6 +16,8 @@ class SpotShareApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Garde la synchronisation en vie tant que l'app tourne : les spots créés hors ligne partent au retour du réseau.
     ref.listen(pendingSpotsSyncProvider, (_, _) {});
+    // De même pour les photos des spots, téléchargées à l'avance en Wi-Fi.
+    ref.listen(spotCoversPreloadProvider, (_, _) {});
     return MaterialApp.router(
       routerConfig: ref.watch(routerProvider),
       onGenerateTitle: (context) => context.t.app.title,

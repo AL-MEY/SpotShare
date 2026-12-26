@@ -10,6 +10,7 @@ lib/
 ├── app.dart                   # MaterialApp.router, thèmes, localisation
 ├── core/                      # transverse, sans logique métier de feature
 │   ├── collection/            # listEquals pour l'égalité des entités (Dart pur)
+│   ├── images/                # cache d'images de l'app (500 images, 90 jours) et imageDownloaderProvider
 │   ├── database/              # AppDatabase (Drift / SQLite), ses tables, LocalFirstStream (lire Drift, mettre à jour depuis Firestore)
 │   ├── error/                 # Failure, exceptions typées
 │   ├── feedback/              # AppHaptics : intensité des retours haptiques (tap, selection, success, error)
@@ -24,7 +25,7 @@ lib/
 │   │                          # appDatabaseProvider (connexion unique à la base locale)
 │   ├── router/                # go_router + routes, appLink (lien https partageable, Dart pur), tag Hero et taille de vignette partagés (spot_media_transition.dart)
 │   ├── theme/                 # ThemeData clair/sombre + AppTheme (theme_tailor)
-│   └── widgets/               # widgets génériques réutilisables (AppButton, AppIconButton, ShareLinkButton, AppChip, AppSegmentedControl, AppCard, AppMessage, showConfirmDialog, FavoriteHeart, AppTextField, AppNavigationBar, ErrorBottomSheet, AuthorAvatar,
+│   └── widgets/               # widgets génériques réutilisables (AppButton, AppIconButton, ShareLinkButton, AppChip, AppSegmentedControl, AppCard, AppMessage, NoticePill, OfflineBanner, showConfirmDialog, FavoriteHeart, AppTextField, AppNavigationBar, ErrorBottomSheet, AuthorAvatar,
 │                              # openExternalUrl : ouvre un lien externe, SnackBar en cas d'échec…)
 │                              # et spot_category_ui.dart : icône et libellé d'une catégorie (carte, fiche, formulaire)
 ├── i18n/                      # fr.i18n.yaml, en.i18n.yaml + strings*.g.dart (slang)
@@ -84,7 +85,7 @@ Les `Failure` sont **levées** (`throw`), pas renvoyées dans un `Either`/`Resul
 
 ## Réseau
 
-- `core/network/connectivity_provider.dart` : `connectivityProvider` expose `Connectivity` (surchargeable en test) et `isOnlineProvider` (`StreamProvider<bool>`) émet l'état initial puis chaque changement. En ligne = au moins un résultat différent de `ConnectivityResult.none`. Les widgets lisent `isOnlineNowProvider` (`bool`) : en ligne tant que l'état n'est pas encore connu. **Limite** : « en ligne » veut dire « connecté à un réseau », pas « internet répond » (Wi-Fi sans internet). Une écriture ne doit donc pas se fier à ce seul état : elle a un délai et traite `NetworkFailure`.
+- `core/network/connectivity_provider.dart` : `connectivityProvider` expose `Connectivity` (surchargeable en test) et `isOnlineProvider` (`StreamProvider<bool>`) émet l'état initial puis chaque changement. En ligne = au moins un résultat différent de `ConnectivityResult.none`. `isOnWifiProvider` dit de la même façon si l'appareil est en Wi-Fi ou en Ethernet (téléchargements à l'avance). Les widgets lisent `isOnlineNowProvider` (`bool`) : en ligne tant que l'état n'est pas encore connu. **Limite** : « en ligne » veut dire « connecté à un réseau », pas « internet répond » (Wi-Fi sans internet). Une écriture ne doit donc pas se fier à ce seul état : elle a un délai et traite `NetworkFailure`.
 - `core/network/offline_writer.dart` : `OfflineWriter` (`offlineWriterProvider`) envoie une écriture Firestore sans bloquer l'écran quand le réseau manque (voir « Écritures hors ligne »).
 - `core/providers/firebase_storage_provider.dart` : `firebaseStorageProvider`, l'instance de Storage utilisée partout. Sans réseau, elle réessaie 20 s (`storageRetryTime`) au lieu de 10 minutes ; un envoi lent mais qui avance n'est pas coupé.
 
@@ -225,7 +226,7 @@ domain/  entities/spot.dart                    Spot (titre, catégorie, position
          entities/spot_media.dart              SpotMedia scellé : SpotPhoto | SpotVideo
          entities/                             geo_position, spot_category, rating, spot_review, review_reply, spot_author
          repositories/spot_repository.dart     watchSpot(id), watchRecentSpots(limit:), watchNearbySpots(center, radiusInMeters:),
-                                               watchSpotsByAuthor(authorId, limit:)
+                                               watchSpotsByAuthor(authorId, limit:), watchSavedSpots(limit:) (Drift seulement)
          repositories/favorite_repository.dart watchIsFavorite, watchFavoriteSpotIds(userId, limit:), setFavorite
          repositories/review_repository.dart   watchReviews(spotId, limit:), watchMyReview, saveReview, deleteReview,
                                                watchReplies(spotId, reviewId, limit:), addReply, deleteReply
@@ -239,6 +240,7 @@ data/    models/                               spot_dto, review_dto, review_repl
          repositories/firebase_*_repository.dart  orchestrent les sources et convertissent en Failure
 presentation/
          providers/spot_providers.dart         tous les providers de la feature (voir ci-dessous)
+         providers/spot_covers_preload_provider.dart  spotCoversPreloadProvider : photos des spots gardés, téléchargées en Wi-Fi
          providers/spot_distance_providers.dart  position de l'utilisateur et distance au spot (lit getCurrentPositionProvider de map)
          providers/review_draft.dart           ReviewDraft : note, points forts et photos de l'avis en cours d'écriture
          providers/spot_gallery_item.dart      SpotGalleryItem : un média de la galerie plein écran (spot ou avis)
@@ -502,7 +504,7 @@ Rebuilds : `SpotMap` ne dépend que du thème. Seul `SpotMarkersLayer` se recons
 Exigence : consultation hors-ligne des spots déjà chargés, navigation continue sans réseau, capture photo offline avec synchronisation différée.
 
 1. **Lecture** : spots, auteurs et favoris sont lus dans la base locale Drift, que Firestore met à jour (*stale-while-revalidate*, ci-dessous). Les avis et réponses s'appuient sur le cache natif de Firestore.
-2. **Images** : `CachedNetworkImage` pour le cache disque des images distantes.
+2. **Images** : `CachedNetworkImage` et le cache disque de l'app, avec téléchargement à l'avance en Wi-Fi (voir « Images hors ligne »).
 3. **Création hors-ligne** : implémentée par la file d'attente ci-dessous. L'édition et la suppression d'un spot exigent le réseau (bouton désactivé).
 4. **Favoris, avis et réponses** : possibles hors ligne, sauf un avis avec une nouvelle photo (voir « Écritures hors ligne »).
 
@@ -533,6 +535,17 @@ Mettre un favori, écrire, modifier ou supprimer son avis, répondre ou supprime
 - **Avis avec une nouvelle photo** : impossible hors ligne, la photo doit d'abord partir dans Storage. L'ajout de photo est désactivé et « Publier » se bloque si `ReviewDraft.hasNewPhotos` ; les photos déjà en ligne ne gênent pas.
 - **Limite** : un avis déjà écrit depuis un autre appareil et jamais chargé ici n'est pas connu hors ligne. L'app propose alors d'en écrire un nouveau, que les règles Firestore refusent au retour du réseau : l'ancien avis reste.
 - **Compteurs** (`favoriteCount`, `ratingCount`…) : calculés par les Functions, ils ne bougent qu'après l'envoi.
+
+### Images hors ligne
+
+- **Cache** (`core/images/app_image_cache.dart`) : `useAppImageCache()`, appelé dans `main.dart`, donne à tous les `CachedNetworkImage` un même cache de 500 images (environ 200 Mo) gardées 90 jours, au lieu de 200 images et 30 jours par défaut. Au-delà, les plus anciennement vues sont effacées.
+- **Téléchargement à l'avance** : `spotCoversPreloadProvider`, gardé en vie par `SpotShareApp`, télécharge en Wi-Fi la première photo (ou l'aperçu de la vidéo) des 200 spots les plus récents de la base locale, une à la fois. Il recommence quand la liste change ou quand le Wi-Fi revient ; une image déjà gardée n'est pas retéléchargée.
+- **Pas gardés à l'avance** : les autres photos d'un spot, celles des avis et les avatars restent disponibles s'ils ont déjà été affichés. Les vidéos ne sont jamais gardées.
+- **Limite** : ce cache est dans le dossier temporaire de l'app ; le système peut le vider s'il manque de place.
+
+### Bandeau hors ligne
+
+`OfflineBanner` (pastille « Hors ligne », `core/widgets/`) s'affiche en haut de la carte, du feed et du profil quand `isOnlineNowProvider` est faux. Il partage le style de `PendingSpotsBanner` grâce à `NoticePill` : une icône, un texte court et, si besoin, une action.
 
 ### File d'attente des spots créés hors ligne
 
