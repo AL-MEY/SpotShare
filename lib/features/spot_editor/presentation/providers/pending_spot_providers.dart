@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:spotshare/core/network/connectivity_provider.dart';
@@ -76,6 +78,9 @@ final pendingSpotsSyncProvider = AsyncNotifierProvider<PendingSpotsSync, int>(
 );
 
 class PendingSpotsSync extends AsyncNotifier<int> {
+  // Délai avant de réessayer quand l'appareil se dit connecté mais que l'envoi ne passe pas.
+  static const retryDelay = Duration(minutes: 1);
+
   Future<void> _previousRun = Future.value();
 
   @override
@@ -84,6 +89,7 @@ class PendingSpotsSync extends AsyncNotifier<int> {
     final isOnline = ref.watch(isOnlineProvider).value ?? false;
     final userId = ref.watch(currentUserIdProvider);
     if (!isOnline || userId == null) return Future.value(0);
+    _retryWhileWaiting();
     final sync = ref.read(syncPendingSpotsProvider);
     // Un passage à la fois : deux envois simultanés du même spot se gêneraient.
     final run = _previousRun.then(
@@ -94,6 +100,23 @@ class PendingSpotsSync extends AsyncNotifier<int> {
     );
     _previousRun = run.then<void>((_) {}, onError: (_) {});
     return run;
+  }
+
+  // Un Wi-Fi sans internet ne prévient pas quand internet revient : tant qu'un spot attend, on réessaie régulièrement.
+  void _retryWhileWaiting() {
+    Timer? timer;
+    ref.onDispose(() => timer?.cancel());
+    ref.listen(pendingSpotsProvider, (_, spots) {
+      final isWaiting = (spots.value ?? const []).any(
+        (spot) => spot.status == PendingSpotStatus.waiting,
+      );
+      if (isWaiting) {
+        timer ??= Timer(retryDelay, ref.invalidateSelf);
+      } else {
+        timer?.cancel();
+        timer = null;
+      }
+    }, fireImmediately: true);
   }
 
   // L'utilisateur a choisi l'adresse d'un spot à placer : il peut partir, on relance la publication.
