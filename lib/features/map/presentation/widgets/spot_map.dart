@@ -5,6 +5,7 @@ import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/features/map/presentation/map_style.dart';
 import 'package:spotshare/features/map/presentation/maplibre_camera.dart';
 import 'package:spotshare/features/map/presentation/providers/map_providers.dart';
+import 'package:spotshare/features/map/presentation/providers/map_zone_providers.dart';
 import 'package:spotshare/features/map/presentation/widgets/spot_markers_layer.dart';
 import 'package:spotshare/features/spot/domain/entities/geo_position.dart';
 
@@ -46,16 +47,15 @@ class SpotMap extends ConsumerWidget {
         ),
         onCameraMoveEnd: (event) {
           final camera = event.camera;
+          final center = GeoPosition(
+            latitude: camera.center.lat,
+            longitude: camera.center.lon,
+          );
           ref.read(mapZoomProvider.notifier).update(camera.zoom);
+          ref.read(viewedMapCenterProvider.notifier).follow(center);
           ref
               .read(movedSearchAreaProvider.notifier)
-              .follow(
-                GeoPosition(
-                  latitude: camera.center.lat,
-                  longitude: camera.center.lon,
-                ),
-                zoom: camera.zoom,
-              );
+              .follow(center, zoom: camera.zoom);
         },
         onClick: (_) => ref.read(selectedSpotIdProvider.notifier).select(null),
         children: [

@@ -32,7 +32,7 @@ Les règles Firestore et Storage et les index Firestore sont versionnés (`fires
 ./scripts/deploy-rules.sh all --dry-run  # vérifie la compilation sans déployer
 ```
 
-La page web des liens partagés et les fichiers `.well-known` (App Links / Universal Links) sont dans `hosting/` :
+La page web des liens partagés, les fichiers `.well-known` (App Links / Universal Links) et le style lu pour télécharger une zone de carte (`map-style.json`) sont dans `hosting/` :
 
 ```bash
 ./scripts/deploy-hosting.sh dev            # ou prod, ou all pour les deux

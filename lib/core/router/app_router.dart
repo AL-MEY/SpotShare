@@ -15,6 +15,7 @@ import 'package:spotshare/features/map/presentation/location_picker.dart';
 import 'package:spotshare/features/map/presentation/pages/map_page.dart';
 import 'package:spotshare/features/map/presentation/providers/map_providers.dart';
 import 'package:spotshare/features/map/presentation/widgets/map_navigation_bar.dart';
+import 'package:spotshare/features/map/presentation/widgets/map_zones_list.dart';
 import 'package:spotshare/features/onboarding/presentation/pages/location_permission_page.dart';
 import 'package:spotshare/features/profile/domain/entities/user_profile.dart';
 import 'package:spotshare/features/profile/presentation/pages/profile_edit_page.dart';
@@ -271,7 +272,9 @@ final routerProvider = Provider<GoRouter>((ref) {
               ),
               GoRoute(
                 path: AppRoutes._settingsSegment,
-                builder: (context, state) => const SettingsPage(),
+                // La liste des zones vient de map : settings l'affiche sans connaître cette feature.
+                builder: (context, state) =>
+                    const SettingsPage(mapZones: MapZonesList()),
               ),
             ],
           ),

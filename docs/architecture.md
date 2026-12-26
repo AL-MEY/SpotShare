@@ -192,29 +192,32 @@ presentation/
 
 ## Réglages
 
-Feature `settings` : thème et langue, gardés **sur le téléphone** (`shared_preferences`), pas dans Firestore : ce sont des choix de l'appareil, lus avant le premier écran.
+Feature `settings` : thème, langue et préférences de téléchargement, gardés **sur le téléphone** (`shared_preferences`), pas dans Firestore : ce sont des choix de l'appareil, lus avant le premier écran.
 
 ```
-domain/  entities/app_preferences.dart         AppPreferences (theme, language), ThemePreference
-                                               (system | light | dark), LanguagePreference
-                                               (system | french | english)
+domain/  entities/app_preferences.dart         AppPreferences (theme, language, photoDownload, mapDownload),
+                                               ThemePreference (system | light | dark),
+                                               LanguagePreference (system | french | english),
+                                               PhotoDownloadPreference (wifiOnly | always | never),
+                                               MapDownloadPreference (suggest | never)
          repositories/preferences_repository.dart  load() synchrone, save(preferences)
 data/    repositories/shared_preferences_repository.dart  le nom de l'enum en texte ; valeur
-                                               absente ou inconnue = « système »
+                                               absente ou inconnue = le premier choix
 presentation/
          apply_language.dart                   applyLanguage (LocaleSettings de slang),
                                                ThemePreference.themeMode (ThemeMode de Flutter)
          providers/settings_providers.dart     preferencesRepositoryProvider (remplacé dans main.dart),
                                                languageApplierProvider, appPreferencesProvider,
                                                showDebugToolsProvider (vrai en flavor dev)
-         pages/settings_page.dart              thème, langue, « Se déconnecter », section Debug
+         pages/settings_page.dart              thème, langue, téléchargements, « Se déconnecter », section Debug
                                                (flavor dev uniquement)
          widgets/                              settings_section, theme_selector, language_selector,
+                                               photo_download_selector, map_download_selector,
                                                crash_test_button (erreur de test Crashlytics)
 ```
 
 - `main.dart` ouvre `SharedPreferences` avant `runApp`, applique la langue enregistrée puis remplace `preferencesRepositoryProvider` : thème et langue sont les bons dès le premier écran, d'où un `load()` synchrone.
-- `AppPreferencesController` (`Notifier`) : `setTheme` / `setLanguage` changent l'écran tout de suite puis écrivent sur le téléphone (rien si le choix ne change pas). `setLanguage` passe par `languageApplierProvider` (`applyLanguage`), remplaçable dans les tests.
+- `AppPreferencesController` (`Notifier`) : `setTheme` / `setLanguage` / `setPhotoDownload` / `setMapDownload` changent l'écran tout de suite puis écrivent sur le téléphone (rien si le choix ne change pas). `setLanguage` passe par `languageApplierProvider` (`applyLanguage`), remplaçable dans les tests.
 - `SpotShareApp` lit `appPreferencesProvider` pour le `themeMode` de `MaterialApp` ; la langue suit `TranslationProvider` de slang.
 
 ## Spot
@@ -240,7 +243,7 @@ data/    models/                               spot_dto, review_dto, review_repl
          repositories/firebase_*_repository.dart  orchestrent les sources et convertissent en Failure
 presentation/
          providers/spot_providers.dart         tous les providers de la feature (voir ci-dessous)
-         providers/spot_covers_preload_provider.dart  spotCoversPreloadProvider : photos des spots gardés, téléchargées en Wi-Fi
+         providers/spot_covers_preload_provider.dart  spotCoversPreloadProvider : photos des spots gardés, téléchargées selon les Réglages
          providers/spot_distance_providers.dart  position de l'utilisateur et distance au spot (lit getCurrentPositionProvider de map)
          providers/review_draft.dart           ReviewDraft : note, points forts et photos de l'avis en cours d'écriture
          providers/spot_gallery_item.dart      SpotGalleryItem : un média de la galerie plein écran (spot ou avis)
@@ -416,7 +419,7 @@ presentation/
 - `SpotEditorPage` : une seule page pour deux modes. En édition : indicateur pendant le chargement, `SpotEditorUnavailable` si le spot est introuvable ou n'est pas celui de l'utilisateur.
 - **Assistant en 4 étapes** (1 Photos, 2 Lieu, 3 Infos, 4 Tags) : `SpotEditorFrame` empile l'en-tête (`SpotEditorHeader` : fermer, titre), l'indicateur d'étapes (`EditorStepIndicator`), le contenu de l'étape (`SpotEditorStepBody`) et la barre du bas (`SpotEditorBottomBar` : « Retour », « Continuer », puis « Publier » / « Enregistrer » / « Enregistrer hors ligne » à la dernière étape). Colonne centrée de 600 px au plus : même rendu sur tablette. Changer d'étape fait glisser le contenu dans le sens de la navigation (`AnimatedSwitcher` de `SpotEditorStepBody`) avec un léger retour haptique ; un « Continuer » ou un envoi refusé donne un retour plus marqué (`heavyImpact`).
 - Après une création, la fiche **remplace** le formulaire (`pushReplacement`) ; après une édition, retour à la fiche déjà dessous. Le bouton fermer demande confirmation s'il y a des modifications (`showConfirmDialog` de core) ; le retour du système (`PopScope`) revient d'abord à l'étape précédente. Avant d'ouvrir la fiche d'un nouveau spot, `showSpotPublished` affiche une coche animée « Spot publié ! » environ une seconde, avec un retour haptique (`mediumImpact`) ; une modification ou une mise en attente hors ligne donne un retour plus léger (`lightImpact`).
-- **Inversion de dépendance entre features** : la fiche (`spot`) et la carte (`map`) affichent des widgets de `spot_editor` sans l'importer, et inversement. `SpotDetailPage` reçoit un `actionsBuilder` et `MapPage` un `notice` ; c'est le routeur (`core`) qui y branche `SpotOwnerMenu` et `PendingSpotsBanner`. De même, `SpotEditorPage` reçoit un `locationPicker` (voir « Lieu »).
+- **Inversion de dépendance entre features** : la fiche (`spot`) et la carte (`map`) affichent des widgets de `spot_editor` sans l'importer, et inversement. `SpotDetailPage` reçoit un `actionsBuilder` et `MapPage` un `notice` ; c'est le routeur (`core`) qui y branche `SpotOwnerMenu` et `PendingSpotsBanner`. `SettingsPage` reçoit de la même façon `mapZones` (`MapZonesList`, de `map`). De même, `SpotEditorPage` reçoit un `locationPicker` (voir « Lieu »).
 
 ### Photos et annotation
 
@@ -458,8 +461,10 @@ domain/  entities/map_marker.dart              MapMarker scellé : SpotMarker | 
                                                choose_cluster_tap (zoomer ou ouvrir la liste d'un groupe),
                                                sort_spots (plus récents / plus aimés)
 data/    repositories/geolocator_location_repository.dart  permission + position (geolocator), converties en Failure
+         repositories/maplibre_map_zone_repository.dart  zones de carte téléchargées (OfflineManager de MapLibre)
 presentation/
-         providers/map_providers.dart          tous les providers de la feature (voir ci-dessous)
+         providers/map_providers.dart          providers de la carte (voir ci-dessous)
+         providers/map_zone_providers.dart     zones hors ligne : liste, proposition, téléchargement, suppression
          map_style.dart                        buildMapStyle(colors) : style MapLibre depuis les tokens du thème
          maplibre_camera.dart                  MapLibreCamera : implémente MapCamera sur le contrôleur MapLibre
          pages/map_page.dart                   MapPage : carrousel de cartes en bas (téléphone) ou colonne à gauche (écran large)
@@ -470,7 +475,9 @@ presentation/
                                                map_bottom_panel (bas), map_overlay_fade, spot_pin_label,
                                                nearby_spots_carousel, spot_carousel, spot_card,
                                                nearby_spots_panel, nearby_spots_list, place_spots_sheet,
-                                               place_spots_sort_switch, place_spot_tile…
+                                               place_spots_sort_switch, place_spot_tile,
+                                               map_zone_notice (carte), download_zone_sheet,
+                                               map_zones_list et map_zone_tile (Réglages)…
 ```
 
 - **Moteur** : `maplibre` rend la carte dans une `Texture` Flutter. Les marqueurs sont des widgets (`WidgetLayer`), pas des images : même thème, mêmes `Semantics`, mêmes tests que le reste de l'app. Les tuiles vectorielles viennent d'OpenFreeMap (données OpenStreetMap, sans clé d'API) ; l'attribution reste affichée sur la carte (`SourceAttribution`).
@@ -497,6 +504,8 @@ presentation/
 - **Caméra** : `mapCameraProvider` porte le `MapCamera` de la carte affichée. `MapCanvas` l'écoute pour le garder en vie tant que la page existe.
 - **Fiche ouverte** : `spotFocusProvider` (`SpotFocus`) contient l'id du spot dont la fiche est affichée par-dessus la carte. Le routeur appelle `focus(spot)` à l'ouverture (sélection du spot, caméra en `MapFraming.top`) et `release()` à la fermeture (le spot reste sélectionné et revient au centre de la zone libre). `MapCanvas` l'écoute aussi pour le garder en vie.
 
+- **Zones hors ligne** (`map_zone_providers.dart`) : `mapZonesProvider` (zones de l'appareil), `viewedMapCenterProvider` (centre de la carte, suivi à chaque mouvement), `suggestsMapZoneProvider` (faut-il proposer ?), `mapZoneDownloadProvider` et `mapZoneDeletionProvider` (gardés en vie). Voir « Zones de carte hors ligne ».
+
 Rebuilds : `SpotMap` ne dépend que du thème. Seul `SpotMarkersLayer` se reconstruit quand les spots, la sélection ou la position changent ; chaque `SpotCard` n'observe que sa propre sélection (`select`), la pastille du nombre de spots et les états du carrousel observent chacun leur provider.
 
 ## Offline et persistance locale
@@ -504,9 +513,10 @@ Rebuilds : `SpotMap` ne dépend que du thème. Seul `SpotMarkersLayer` se recons
 Exigence : consultation hors-ligne des spots déjà chargés, navigation continue sans réseau, capture photo offline avec synchronisation différée.
 
 1. **Lecture** : spots, auteurs et favoris sont lus dans la base locale Drift, que Firestore met à jour (*stale-while-revalidate*, ci-dessous). Les avis et réponses s'appuient sur le cache natif de Firestore.
-2. **Images** : `CachedNetworkImage` et le cache disque de l'app, avec téléchargement à l'avance en Wi-Fi (voir « Images hors ligne »).
+2. **Images** : `CachedNetworkImage` et le cache disque de l'app, avec téléchargement à l'avance selon les Réglages (voir « Images hors ligne »).
 3. **Création hors-ligne** : implémentée par la file d'attente ci-dessous. L'édition et la suppression d'un spot exigent le réseau (bouton désactivé).
 4. **Favoris, avis et réponses** : possibles hors ligne, sauf un avis avec une nouvelle photo (voir « Écritures hors ligne »).
+5. **Carte** : zones de 5 km téléchargées à la demande (voir « Zones de carte hors ligne »).
 
 ### Base locale (Drift)
 
@@ -539,9 +549,19 @@ Mettre un favori, écrire, modifier ou supprimer son avis, répondre ou supprime
 ### Images hors ligne
 
 - **Cache** (`core/images/app_image_cache.dart`) : `useAppImageCache()`, appelé dans `main.dart`, donne à tous les `CachedNetworkImage` un même cache de 500 images (environ 200 Mo) gardées 90 jours, au lieu de 200 images et 30 jours par défaut. Au-delà, les plus anciennement vues sont effacées.
-- **Téléchargement à l'avance** : `spotCoversPreloadProvider`, gardé en vie par `SpotShareApp`, télécharge en Wi-Fi la première photo (ou l'aperçu de la vidéo) des 200 spots les plus récents de la base locale, une à la fois. Il recommence quand la liste change ou quand le Wi-Fi revient ; une image déjà gardée n'est pas retéléchargée.
+- **Téléchargement à l'avance** : `spotCoversPreloadProvider`, gardé en vie par `SpotShareApp`, télécharge la première photo (ou l'aperçu de la vidéo) des 200 spots les plus récents de la base locale, une à la fois. Le réglage « Photos hors ligne » décide quand : en Wi-Fi seulement (par défaut), toujours ou jamais. Il recommence quand la liste change ou quand le réseau revient ; une image déjà gardée n'est pas retéléchargée.
 - **Pas gardés à l'avance** : les autres photos d'un spot, celles des avis et les avatars restent disponibles s'ils ont déjà été affichés. Les vidéos ne sont jamais gardées.
 - **Limite** : ce cache est dans le dossier temporaire de l'app ; le système peut le vider s'il manque de place.
+
+### Zones de carte hors ligne
+
+- **Où** : dans la feature `map`. `MapZoneRepository` (domaine) liste, télécharge et supprime des `MapZone` ; `MapLibreMapZoneRepository` s'appuie sur l'`OfflineManager` de MapLibre. Les zones vivent dans la base de MapLibre, celle que la carte lit déjà : rien à changer pour les afficher, et Drift n'en garde pas de copie.
+- **Avec l'accord de l'utilisateur** : en Wi-Fi, si le réglage est « Me proposer » et qu'aucune zone ne couvre le centre de la carte (zoom 12 au moins), `MapZoneNotice` affiche une pastille. Elle ouvre `DownloadZoneSheet` (taille annoncée, nom, « Télécharger », « Ne plus me proposer »). Refermer la feuille fait taire la proposition jusqu'au prochain lancement. Les Réglages (`MapZonesList`) listent et suppriment les zones, et permettent d'en ajouter une à tout moment, y compris en données mobiles (la feuille le signale).
+- **Contenu** : un carré qui va jusqu'à 5 km de chaque côté du centre, zooms 8 à 14 (la carte agrandit le niveau 14 au-delà), soit environ 90 tuiles et 21 Mo à Paris. OpenFreeMap est un service gratuit qui demande de petits téléchargements lancés par l'utilisateur : ni zone plus grande, ni téléchargement automatique.
+- **Adresse des tuiles** : `https://tiles.openfreemap.org/planet/latest/…`. MapLibre retrouve une tuile par son adresse ; celle que publie OpenFreeMap porte une date et change chaque semaine, donc une zone deviendrait introuvable. Limite : `latest` répond, mais OpenFreeMap ne le documente pas.
+- **Style** : MapLibre exige un style en https pour télécharger. `hosting/map-style.json` ne contient que la source de tuiles, sans calque ; les couleurs restent celles de `buildMapStyle`. Un test vérifie que les deux sources sont identiques. Tant que ce fichier n'est pas déployé (`./scripts/deploy-hosting.sh`), un téléchargement échoue avec « Zone non téléchargée ».
+- **Échecs** : `MapZoneDownloader` (`mapZoneDownloadProvider`, un téléchargement à la fois, qui continue si on change d'écran) passe à `MapZoneFailed` si le réseau tombe ou si rien n'avance pendant 30 s, et le morceau est effacé. Le nom et la taille ne sont écrits qu'à la fin : une zone sans eux (app fermée en cours de route) est supprimée à la lecture suivante.
+- **Limite** : supprimer une zone prend quelques secondes, et ses tuiles peuvent rester un temps dans le cache courant de MapLibre.
 
 ### Bandeau hors ligne
 

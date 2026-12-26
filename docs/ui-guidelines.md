@@ -68,7 +68,7 @@ Leur apparence vient des thèmes Material posés dans `app_theme_impl.dart` (`fi
 - `AppCard` : carte blanche flottante (`surface`, coins `rL`, ombre `float`), le bloc de base de la fiche spot.
 - `FavoriteHeart(favorite: …)` : cœur plein ou vide qui grossit en changeant d'état, partagé par le bouton favori de la fiche et celui du feed.
 - `AppNavigationBar` : barre de navigation flottante en pilule (`navBar`). Prend une liste d'`AppNavigationDestination` (icône, libellé) : la destination sélectionnée devient une pilule claire avec son libellé, les autres restent des icônes (libellé en tooltip). `isPrimary: true` : action centrale cerclée (ajouter un spot), jamais affichée comme sélectionnée. Chaque destination touchée donne un retour haptique (`AppHaptics.selection`).
-- `NoticePill` : information courte posée sur un écran (spots en attente) ; `OfflineBanner` est sa version « Hors ligne ».
+- `NoticePill` : information courte posée sur un écran (spots en attente, téléchargement d'une zone de carte) ; `OfflineBanner` est sa version « Hors ligne ».
 
 ## Retours haptiques
 

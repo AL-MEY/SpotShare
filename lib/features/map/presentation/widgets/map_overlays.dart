@@ -8,6 +8,7 @@ import 'package:spotshare/features/map/presentation/widgets/map_locate_button.da
 import 'package:spotshare/features/map/presentation/widgets/map_search_bar.dart';
 import 'package:spotshare/features/map/presentation/widgets/map_spot_count.dart';
 import 'package:spotshare/features/map/presentation/widgets/map_tilt_button.dart';
+import 'package:spotshare/features/map/presentation/widgets/map_zone_notice.dart';
 
 class MapOverlays extends ConsumerWidget {
   const MapOverlays({this.notice, super.key});
@@ -48,6 +49,7 @@ class MapOverlays extends ConsumerWidget {
                       const MapSpotCount(),
                       if (!online) const OfflineBanner(),
                       ?notice,
+                      const MapZoneNotice(),
                     ],
                   ),
                 ),

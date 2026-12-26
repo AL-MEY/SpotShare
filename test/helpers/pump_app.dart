@@ -7,6 +7,7 @@ import 'package:spotshare/core/network/connectivity_provider.dart';
 import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
 import 'package:spotshare/features/map/presentation/location_picker.dart';
 import 'package:spotshare/features/map/presentation/providers/map_providers.dart';
+import 'package:spotshare/features/map/presentation/providers/map_zone_providers.dart';
 import 'package:spotshare/features/profile/presentation/providers/profile_providers.dart';
 import 'package:spotshare/features/settings/presentation/providers/settings_providers.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
@@ -20,6 +21,7 @@ import 'fake_favorite_repository.dart';
 import 'fake_geocoding_repository.dart';
 import 'fake_location_picker.dart';
 import 'fake_location_repository.dart';
+import 'fake_map_zone_repository.dart';
 import 'fake_pending_spot_repository.dart';
 import 'fake_preferences_repository.dart';
 import 'fake_profile_repository.dart';
@@ -40,6 +42,7 @@ Future<ProviderContainer> pumpApp(
   FakeConnectivity? connectivity,
   FakeFavoriteRepository? favorites,
   FakePreferencesRepository? preferences,
+  FakeMapZoneRepository? zones,
   bool online = true,
   List<Override> overrides = const [],
 }) async {
@@ -53,6 +56,8 @@ Future<ProviderContainer> pumpApp(
   addTearDown(pendingRepository.dispose);
   final favoriteRepository = favorites ?? FakeFavoriteRepository();
   addTearDown(favoriteRepository.dispose);
+  final zoneRepository = zones ?? FakeMapZoneRepository();
+  addTearDown(zoneRepository.finish);
   await tester.runAsync(() => LocaleSettings.setLocale(locale));
   await tester.pumpWidget(
     ProviderScope(
@@ -81,6 +86,7 @@ Future<ProviderContainer> pumpApp(
         pendingSpotRepositoryProvider.overrideWithValue(pendingRepository),
         // Pas de téléchargement en test.
         imageDownloaderProvider.overrideWithValue((_) async {}),
+        mapZoneRepositoryProvider.overrideWithValue(zoneRepository),
         favoriteRepositoryProvider.overrideWithValue(favoriteRepository),
         preferencesRepositoryProvider.overrideWithValue(
           preferences ?? FakePreferencesRepository(),
