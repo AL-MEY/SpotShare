@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/features/spot_editor/presentation/annotation_stroke.dart';
 import 'package:spotshare/features/spot_editor/presentation/providers/annotation_providers.dart';
@@ -36,12 +37,12 @@ class AnnotationToolbar extends ConsumerWidget {
           IconButton(
             icon: const Icon(Icons.undo),
             tooltip: t.undo,
-            onPressed: hasStrokes ? strokes.undo : null,
+            onPressed: AppHaptics.withTap(hasStrokes ? strokes.undo : null),
           ),
           IconButton(
             icon: const Icon(Icons.delete_outline),
             tooltip: t.clear,
-            onPressed: hasStrokes ? strokes.clear : null,
+            onPressed: AppHaptics.withTap(hasStrokes ? strokes.clear : null),
           ),
         ],
       ),

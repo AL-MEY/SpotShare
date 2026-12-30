@@ -15,6 +15,7 @@ import 'package:spotshare/features/spot/domain/entities/spot.dart';
 import 'package:spotshare/features/spot_editor/domain/entities/spot_draft.dart';
 import 'package:spotshare/features/spot_editor/domain/entities/spot_draft_issue.dart';
 import 'package:spotshare/features/spot_editor/domain/entities/spot_draft_rules.dart';
+import 'package:spotshare/features/spot_editor/domain/entities/spot_save_result.dart';
 import 'package:spotshare/features/spot_editor/presentation/editor_step.dart';
 import 'package:spotshare/features/spot_editor/presentation/providers/pending_spot_providers.dart';
 import 'package:spotshare/features/spot_editor/presentation/providers/spot_editor_providers.dart';
@@ -115,12 +116,12 @@ class _SpotEditorFormState extends ConsumerState<SpotEditorForm> {
       return;
     }
     final spotId = _spotId;
-    final createSpot = ref.read(createSpotProvider);
+    final publishSpot = ref.read(publishSpotProvider);
     final updateSpot = ref.read(updateSpotProvider);
     ref.read(spotEditorControllerProvider.notifier).save(() async {
-      if (spotId == null) return createSpot(draft, authorId: userId);
+      if (spotId == null) return publishSpot(draft, authorId: userId);
       await updateSpot(spotId, draft, authorId: userId);
-      return spotId;
+      return SpotSaved(spotId);
     });
   }
 
@@ -172,8 +173,10 @@ class _SpotEditorFormState extends ConsumerState<SpotEditorForm> {
       switch (next) {
         case AsyncError(:final Failure error):
           showErrorBottomSheet(context, error, onRetry: _submit);
-        case AsyncData(:final value?):
-          _onSaved(value);
+        case AsyncData(value: SpotSaved(:final spotId)):
+          _onSaved(spotId);
+        case AsyncData(value: SpotQueued()):
+          _onQueued();
         default:
       }
     });

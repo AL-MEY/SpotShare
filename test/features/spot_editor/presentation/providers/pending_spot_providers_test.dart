@@ -105,6 +105,26 @@ void main() {
       expect(queue.spots, isEmpty);
     });
 
+    testWidgets('en ligne sans internet, réessaie jusqu\'à la publication', (
+      tester,
+    ) async {
+      final container = containerWith([buildPending()]);
+      editor.failure = const NetworkFailure();
+      await tester.pump();
+      await tester.pump();
+      expect(queue.spots.single.status, PendingSpotStatus.waiting);
+
+      // Internet revient, sans que l'appareil signale un changement de réseau.
+      editor.failure = null;
+      await tester.pump(PendingSpotsSync.retryDelay);
+      await tester.pump();
+      await container.read(pendingSpotsSyncProvider.future);
+
+      expect(editor.created.single.spotId, 'p1');
+      expect(queue.spots, isEmpty);
+      await tester.pump();
+    });
+
     test('un refus laisse le spot en échec dans la file', () async {
       final container = containerWith([buildPending()]);
       editor.failingSpots['p1'] = const PermissionFailure();

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/providers/video_player_provider.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_media.dart';
@@ -99,7 +100,7 @@ class _SpotVideoPlayerState extends ConsumerState<SpotVideoPlayer> {
     if (!_controller.value.isInitialized) {
       return GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: () => _playRequested = true,
+        onTap: AppHaptics.withTap(() => _playRequested = true),
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -122,7 +123,7 @@ class _SpotVideoPlayerState extends ConsumerState<SpotVideoPlayer> {
       ),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: _togglePlay,
+        onTap: AppHaptics.withTap(_togglePlay),
         child: Stack(
           fit: StackFit.expand,
           children: [

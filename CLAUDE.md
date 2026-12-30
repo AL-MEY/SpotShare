@@ -2,7 +2,7 @@
 
 App sociale Flutter (Android + iOS) de partage de spots (cafés, points de vue, street art…). Projet de cours noté : tout code doit pouvoir être expliqué et modifié par l'équipe en soutenance.
 
-Stack : Flutter / Dart 3 · Riverpod · Firebase (Auth, Firestore, Cloud Functions, Crashlytics) · Clean Architecture feature-first.
+Stack : Flutter / Dart 3 · Riverpod · Firebase (Auth, Firestore, Cloud Functions, Crashlytics) · Drift (base locale) · Clean Architecture feature-first.
 
 ## Commandes
 
@@ -13,11 +13,11 @@ flutter pub get
 flutter analyze                 # doit afficher "No issues found!"
 flutter test
 dart format .
-./scripts/generate_theme_and_i18n.sh  # après modif des .i18n.yaml (slang) ou du thème (theme_tailor)
+./scripts/generate_theme_and_i18n.sh  # après modif des .i18n.yaml (slang) du thème (theme_tailor) ou des tables (drift)
 ./scripts/deploy-rules.sh dev|prod|all [--dry-run]  # après modif de firestore.rules / firestore.indexes.json / storage.rules
 (cd functions && npm run build && npm test)  # tests unitaires des Cloud Functions
 ./scripts/deploy-functions.sh dev|prod|all [--dry-run]  # après modif de functions/src
-./scripts/deploy-hosting.sh dev|prod|all [--dry-run]  # après modif de hosting/ (page web des liens, .well-known)
+./scripts/deploy-hosting.sh dev|prod|all [--dry-run]  # après modif de hosting/ (page web des liens, .well-known, map-style.json)
 flutter run --flavor dev -t lib/main_dev.dart   # toujours un flavor (dev | prod), voir docs/flavors.md
 ```
 

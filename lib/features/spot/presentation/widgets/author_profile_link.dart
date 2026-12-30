@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/router/app_router.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 
@@ -18,7 +19,9 @@ class AuthorProfileLink extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       borderRadius: BorderRadius.circular(context.appTheme.radius.rS),
-      onTap: () => context.push(AppRoutes.userProfile(authorId)),
+      onTap: AppHaptics.withTap(
+        () => context.push(AppRoutes.userProfile(authorId)),
+      ),
       child: child,
     );
   }

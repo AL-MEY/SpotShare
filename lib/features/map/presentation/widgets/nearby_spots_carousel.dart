@@ -35,7 +35,10 @@ class NearbySpotsCarousel extends ConsumerWidget {
               child: AppMessage(
                 icon: Icons.error_outline,
                 title: failure.title(t),
-                message: failure.message(t),
+                message: failure.loadMessage(
+                  t,
+                  notLoaded: t.errors.notLoaded.area,
+                ),
                 actions: [
                   AppButton(
                     label: t.errors.retry,

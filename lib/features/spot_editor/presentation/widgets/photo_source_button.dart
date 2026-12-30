@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 
 class PhotoSourceButton extends StatelessWidget {
@@ -19,7 +20,7 @@ class PhotoSourceButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = context.appTheme;
     return OutlinedButton.icon(
-      onPressed: onPressed,
+      onPressed: AppHaptics.withTap(onPressed),
       icon: Icon(icon),
       label: Text(label),
       style: OutlinedButton.styleFrom(

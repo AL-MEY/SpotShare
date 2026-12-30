@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:spotshare/core/error/failure.dart';
+import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/network/connectivity_provider.dart';
 import 'package:spotshare/core/router/app_router.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
@@ -71,9 +72,15 @@ class SpotOwnerMenu extends ConsumerWidget {
         backgroundColor: colors.mediaButton,
         foregroundColor: colors.onMedia,
       ),
-      onSelected: (action) => switch (action) {
-        _SpotAction.edit => context.push(AppRoutes.spotEdit(spot.id)),
-        _SpotAction.delete => _delete(context, ref),
+      onOpened: AppHaptics.tap,
+      onSelected: (action) {
+        AppHaptics.selection();
+        switch (action) {
+          case _SpotAction.edit:
+            context.push(AppRoutes.spotEdit(spot.id));
+          case _SpotAction.delete:
+            _delete(context, ref);
+        }
       },
       itemBuilder: (_) => [
         if (canEdit)

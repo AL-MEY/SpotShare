@@ -81,19 +81,21 @@ class _ReplyComposerState extends ConsumerState<ReplyComposer> {
         children: [
           TextFormField(
             controller: _controller,
-            enabled: online && !sending,
+            enabled: !sending,
             minLines: 1,
             maxLines: 4,
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(
-              hintText: online ? t.reviews.replyHint : t.reviews.offlineAction,
+              hintText: online
+                  ? t.reviews.replyHint
+                  : t.reviews.offline.replyHint,
             ),
             validator: _validate,
           ),
           AppButton(
             label: t.reviews.send,
             isLoading: sending,
-            onPressed: online ? () => _send(userId) : null,
+            onPressed: () => _send(userId),
           ),
         ],
       ),

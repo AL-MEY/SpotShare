@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
 import 'package:spotshare/features/spot_editor/presentation/pill_input_decoration.dart';
@@ -72,7 +73,7 @@ class _SpotTagsFieldState extends ConsumerState<SpotTagsField> {
                 child: IconButton.filled(
                   icon: const Icon(Icons.add),
                   tooltip: t.tags.add,
-                  onPressed: isFull ? null : _add,
+                  onPressed: AppHaptics.withTap(isFull ? null : _add),
                 ),
               ),
             ),

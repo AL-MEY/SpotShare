@@ -53,6 +53,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$map$fr map = Translations$map$fr.internal(_root);
 	late final Translations$feed$fr feed = Translations$feed$fr.internal(_root);
 	late final Translations$spot$fr spot = Translations$spot$fr.internal(_root);
+	late final Translations$network$fr network = Translations$network$fr.internal(_root);
 	late final Translations$spotEditor$fr spotEditor = Translations$spotEditor$fr.internal(_root);
 	late final Translations$share$fr share = Translations$share$fr.internal(_root);
 }
@@ -308,6 +309,36 @@ class Translations$settings$fr {
 	/// fr: 'English'
 	String get languageEnglish => 'English';
 
+	/// fr: 'Photos hors ligne'
+	String get photoDownload => 'Photos hors ligne';
+
+	/// fr: 'Télécharge à l’avance la première photo des spots enregistrés sur ton appareil.'
+	String get photoDownloadHint => 'Télécharge à l’avance la première photo des spots enregistrés sur ton appareil.';
+
+	/// fr: 'Wi-Fi seulement'
+	String get photoDownloadWifi => 'Wi-Fi seulement';
+
+	/// fr: 'Toujours'
+	String get photoDownloadAlways => 'Toujours';
+
+	/// fr: 'Jamais'
+	String get photoDownloadNever => 'Jamais';
+
+	/// fr: 'Carte hors ligne'
+	String get mapDownload => 'Carte hors ligne';
+
+	/// fr: 'En Wi-Fi, la carte peut te proposer de télécharger la zone affichée. Rien n’est téléchargé sans ton accord.'
+	String get mapDownloadHint => 'En Wi-Fi, la carte peut te proposer de télécharger la zone affichée. Rien n’est téléchargé sans ton accord.';
+
+	/// fr: 'Me proposer'
+	String get mapDownloadSuggest => 'Me proposer';
+
+	/// fr: 'Jamais'
+	String get mapDownloadNever => 'Jamais';
+
+	/// fr: 'Zones téléchargées'
+	String get mapZones => 'Zones téléchargées';
+
 	/// fr: 'Compte'
 	String get account => 'Compte';
 
@@ -344,6 +375,7 @@ class Translations$errors$fr {
 
 	// Translations
 	late final Translations$errors$network$fr network = Translations$errors$network$fr.internal(_root);
+	late final Translations$errors$notLoaded$fr notLoaded = Translations$errors$notLoaded$fr.internal(_root);
 	late final Translations$errors$unauthenticated$fr unauthenticated = Translations$errors$unauthenticated$fr.internal(_root);
 	late final Translations$errors$permissionDenied$fr permissionDenied = Translations$errors$permissionDenied$fr.internal(_root);
 	late final Translations$errors$notFound$fr notFound = Translations$errors$notFound$fr.internal(_root);
@@ -419,6 +451,8 @@ class Translations$map$fr {
 		one: '${n} spot dans cette zone',
 		other: '${n} spots dans cette zone',
 	);
+
+	late final Translations$map$zones$fr zones = Translations$map$zones$fr.internal(_root);
 
 	/// fr: 'Aucun spot ne correspond à ta recherche.'
 	String get noMatch => 'Aucun spot ne correspond à ta recherche.';
@@ -541,6 +575,18 @@ class Translations$spot$fr {
 	late final Translations$spot$reviews$fr reviews = Translations$spot$reviews$fr.internal(_root);
 	late final Translations$spot$composer$fr composer = Translations$spot$composer$fr.internal(_root);
 	late final Translations$spot$media$fr media = Translations$spot$media$fr.internal(_root);
+}
+
+// Path: network
+class Translations$network$fr {
+	Translations$network$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Hors ligne'
+	String get offline => 'Hors ligne';
 }
 
 // Path: spotEditor
@@ -848,6 +894,24 @@ class Translations$errors$network$fr {
 	String get message => 'Connexion impossible. Vérifie ton réseau.';
 }
 
+// Path: errors.notLoaded
+class Translations$errors$notLoaded$fr {
+	Translations$errors$notLoaded$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Tu es hors ligne, aucun spot de cette zone n’est enregistré sur ton appareil.'
+	String get area => 'Tu es hors ligne, aucun spot de cette zone n’est enregistré sur ton appareil.';
+
+	/// fr: 'Tu es hors ligne, aucun de ces spots n’est enregistré sur ton appareil.'
+	String get spots => 'Tu es hors ligne, aucun de ces spots n’est enregistré sur ton appareil.';
+
+	/// fr: 'Tu es hors ligne, ce spot n’est pas enregistré sur ton appareil'
+	String get spot => 'Tu es hors ligne, ce spot n’est pas enregistré sur ton appareil';
+}
+
 // Path: errors.unauthenticated
 class Translations$errors$unauthenticated$fr {
 	Translations$errors$unauthenticated$fr.internal(this._root);
@@ -996,6 +1060,75 @@ class Translations$errors$unknown$fr {
 
 	/// fr: 'Une erreur est survenue. Réessaie.'
 	String get message => 'Une erreur est survenue. Réessaie.';
+}
+
+// Path: map.zones
+class Translations$map$zones$fr {
+	Translations$map$zones$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Garder cette zone hors ligne'
+	String get suggest => 'Garder cette zone hors ligne';
+
+	/// fr: 'Télécharger cette zone ?'
+	String get sheetTitle => 'Télécharger cette zone ?';
+
+	/// fr: 'La carte restera visible sans réseau jusqu’à ${radius} autour du point affiché. Compte environ ${size} Mo dans une grande ville, moins ailleurs.'
+	String sheetHint({required Object radius, required Object size}) => 'La carte restera visible sans réseau jusqu’à ${radius} autour du point affiché. Compte environ ${size} Mo dans une grande ville, moins ailleurs.';
+
+	/// fr: 'Tu n’es pas en Wi-Fi, le téléchargement utilisera tes données mobiles.'
+	String get mobileData => 'Tu n’es pas en Wi-Fi, le téléchargement utilisera tes données mobiles.';
+
+	/// fr: 'Rayon : ${radius}'
+	String radius({required Object radius}) => 'Rayon : ${radius}';
+
+	/// fr: 'Nom de la zone'
+	String get name => 'Nom de la zone';
+
+	/// fr: 'Zone ${n}'
+	String defaultName({required Object n}) => 'Zone ${n}';
+
+	/// fr: 'Télécharger'
+	String get download => 'Télécharger';
+
+	/// fr: 'Ne plus me proposer'
+	String get neverSuggest => 'Ne plus me proposer';
+
+	/// fr: 'Téléchargement ${percent} %'
+	String downloading({required Object percent}) => 'Téléchargement ${percent} %';
+
+	/// fr: 'Zone non téléchargée'
+	String get failed => 'Zone non téléchargée';
+
+	/// fr: 'Zone enregistrée, visible hors ligne.'
+	String get done => 'Zone enregistrée, visible hors ligne.';
+
+	/// fr: 'Aucune zone téléchargée.'
+	String get empty => 'Aucune zone téléchargée.';
+
+	/// fr: 'Télécharger la zone affichée'
+	String get downloadViewed => 'Télécharger la zone affichée';
+
+	/// fr: '${radius} · ${size} Mo · ${date}'
+	String details({required Object radius, required Object size, required Object date}) => '${radius} · ${size} Mo · ${date}';
+
+	/// fr: 'Supprimer ${name}'
+	String delete({required Object name}) => 'Supprimer ${name}';
+
+	/// fr: 'Supprimer cette zone ?'
+	String get deleteTitle => 'Supprimer cette zone ?';
+
+	/// fr: 'Tu pourras la télécharger à nouveau.'
+	String get deleteMessage => 'Tu pourras la télécharger à nouveau.';
+
+	/// fr: 'Annuler'
+	String get cancel => 'Annuler';
+
+	/// fr: 'Supprimer'
+	String get confirmDelete => 'Supprimer';
 }
 
 // Path: map.place
@@ -1433,8 +1566,7 @@ class Translations$spot$reviews$fr {
 	/// fr: 'Aucun avis pour le moment.'
 	String get noneForAuthor => 'Aucun avis pour le moment.';
 
-	/// fr: 'Connexion requise pour cette action.'
-	String get offlineAction => 'Connexion requise pour cette action.';
+	late final Translations$spot$reviews$offline$fr offline = Translations$spot$reviews$offline$fr.internal(_root);
 
 	/// fr: 'Voir plus d’avis'
 	String get showMore => 'Voir plus d’avis';
@@ -1984,6 +2116,33 @@ class Translations$spot$reviews$sort$fr {
 	String get best => 'Mieux notés';
 }
 
+// Path: spot.reviews.offline
+class Translations$spot$reviews$offline$fr {
+	Translations$spot$reviews$offline$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Avis enregistré. Il sera publié au retour du réseau.'
+	String get queued => 'Avis enregistré. Il sera publié au retour du réseau.';
+
+	/// fr: 'Tu es hors ligne, ton avis sera publié au retour du réseau.'
+	String get reviewLater => 'Tu es hors ligne, ton avis sera publié au retour du réseau.';
+
+	/// fr: 'Tu es hors ligne, une nouvelle photo ne peut pas être envoyée. Retire-la ou réessaie avec du réseau.'
+	String get photosBlocked => 'Tu es hors ligne, une nouvelle photo ne peut pas être envoyée. Retire-la ou réessaie avec du réseau.';
+
+	/// fr: 'Ta réponse partira au retour du réseau'
+	String get replyHint => 'Ta réponse partira au retour du réseau';
+
+	/// fr: 'Tu es hors ligne, aucun avis de ce spot n’est enregistré sur ton appareil.'
+	String get notLoaded => 'Tu es hors ligne, aucun avis de ce spot n’est enregistré sur ton appareil.';
+
+	/// fr: 'Tu es hors ligne, aucune réponse à cet avis n’est enregistrée sur ton appareil.'
+	String get repliesNotLoaded => 'Tu es hors ligne, aucune réponse à cet avis n’est enregistrée sur ton appareil.';
+}
+
 // Path: spot.composer.ratingLabels
 class Translations$spot$composer$ratingLabels$fr {
 	Translations$spot$composer$ratingLabels$fr.internal(this._root);
@@ -2163,6 +2322,16 @@ extension on Translations {
 			'settings.languageSystem' => 'Système',
 			'settings.languageFrench' => 'Français',
 			'settings.languageEnglish' => 'English',
+			'settings.photoDownload' => 'Photos hors ligne',
+			'settings.photoDownloadHint' => 'Télécharge à l’avance la première photo des spots enregistrés sur ton appareil.',
+			'settings.photoDownloadWifi' => 'Wi-Fi seulement',
+			'settings.photoDownloadAlways' => 'Toujours',
+			'settings.photoDownloadNever' => 'Jamais',
+			'settings.mapDownload' => 'Carte hors ligne',
+			'settings.mapDownloadHint' => 'En Wi-Fi, la carte peut te proposer de télécharger la zone affichée. Rien n’est téléchargé sans ton accord.',
+			'settings.mapDownloadSuggest' => 'Me proposer',
+			'settings.mapDownloadNever' => 'Jamais',
+			'settings.mapZones' => 'Zones téléchargées',
 			'settings.account' => 'Compte',
 			'settings.debug' => 'Debug',
 			'settings.crashTest' => 'Déclencher une erreur de test',
@@ -2171,6 +2340,9 @@ extension on Translations {
 			'common.chooseFromGallery' => 'Choisir dans la galerie',
 			'errors.network.title' => 'Pas de connexion',
 			'errors.network.message' => 'Connexion impossible. Vérifie ton réseau.',
+			'errors.notLoaded.area' => 'Tu es hors ligne, aucun spot de cette zone n’est enregistré sur ton appareil.',
+			'errors.notLoaded.spots' => 'Tu es hors ligne, aucun de ces spots n’est enregistré sur ton appareil.',
+			'errors.notLoaded.spot' => 'Tu es hors ligne, ce spot n’est pas enregistré sur ton appareil',
 			'errors.unauthenticated.title' => 'Connexion requise',
 			'errors.unauthenticated.message' => 'Connecte-toi pour continuer.',
 			'errors.permissionDenied.title' => 'Action non autorisée',
@@ -2207,6 +2379,26 @@ extension on Translations {
 			'map.feed' => 'Flux',
 			'map.nearbyCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, zero: 'Aucun spot autour de toi', one: '${n} spot autour de toi', other: '${n} spots autour de toi', ), 
 			'map.areaCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, zero: 'Aucun spot dans cette zone', one: '${n} spot dans cette zone', other: '${n} spots dans cette zone', ), 
+			'map.zones.suggest' => 'Garder cette zone hors ligne',
+			'map.zones.sheetTitle' => 'Télécharger cette zone ?',
+			'map.zones.sheetHint' => ({required Object radius, required Object size}) => 'La carte restera visible sans réseau jusqu’à ${radius} autour du point affiché. Compte environ ${size} Mo dans une grande ville, moins ailleurs.',
+			'map.zones.mobileData' => 'Tu n’es pas en Wi-Fi, le téléchargement utilisera tes données mobiles.',
+			'map.zones.radius' => ({required Object radius}) => 'Rayon : ${radius}',
+			'map.zones.name' => 'Nom de la zone',
+			'map.zones.defaultName' => ({required Object n}) => 'Zone ${n}',
+			'map.zones.download' => 'Télécharger',
+			'map.zones.neverSuggest' => 'Ne plus me proposer',
+			'map.zones.downloading' => ({required Object percent}) => 'Téléchargement ${percent} %',
+			'map.zones.failed' => 'Zone non téléchargée',
+			'map.zones.done' => 'Zone enregistrée, visible hors ligne.',
+			'map.zones.empty' => 'Aucune zone téléchargée.',
+			'map.zones.downloadViewed' => 'Télécharger la zone affichée',
+			'map.zones.details' => ({required Object radius, required Object size, required Object date}) => '${radius} · ${size} Mo · ${date}',
+			'map.zones.delete' => ({required Object name}) => 'Supprimer ${name}',
+			'map.zones.deleteTitle' => 'Supprimer cette zone ?',
+			'map.zones.deleteMessage' => 'Tu pourras la télécharger à nouveau.',
+			'map.zones.cancel' => 'Annuler',
+			'map.zones.confirmDelete' => 'Supprimer',
 			'map.noMatch' => 'Aucun spot ne correspond à ta recherche.',
 			'map.cluster' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} spot regroupé', other: '${n} spots regroupés', ), 
 			'map.place.title' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} spot à cet endroit', other: '${n} spots à cet endroit', ), 
@@ -2329,7 +2521,12 @@ extension on Translations {
 			'spot.reviews.ownSpot' => 'C’est ton spot : tu ne peux pas lui donner d’avis, mais tu peux répondre aux avis.',
 			'spot.reviews.none' => 'Aucun avis pour le moment. Donne le premier !',
 			'spot.reviews.noneForAuthor' => 'Aucun avis pour le moment.',
-			'spot.reviews.offlineAction' => 'Connexion requise pour cette action.',
+			'spot.reviews.offline.queued' => 'Avis enregistré. Il sera publié au retour du réseau.',
+			'spot.reviews.offline.reviewLater' => 'Tu es hors ligne, ton avis sera publié au retour du réseau.',
+			'spot.reviews.offline.photosBlocked' => 'Tu es hors ligne, une nouvelle photo ne peut pas être envoyée. Retire-la ou réessaie avec du réseau.',
+			'spot.reviews.offline.replyHint' => 'Ta réponse partira au retour du réseau',
+			'spot.reviews.offline.notLoaded' => 'Tu es hors ligne, aucun avis de ce spot n’est enregistré sur ton appareil.',
+			'spot.reviews.offline.repliesNotLoaded' => 'Tu es hors ligne, aucune réponse à cet avis n’est enregistrée sur ton appareil.',
 			'spot.reviews.showMore' => 'Voir plus d’avis',
 			'spot.reviews.reply' => 'Répondre',
 			'spot.reviews.showReplies' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Voir la réponse', other: 'Voir les ${n} réponses', ), 
@@ -2371,6 +2568,7 @@ extension on Translations {
 			'spot.media.spotPhoto' => 'Photo du spot',
 			'spot.media.seeReview' => 'Voir l’avis',
 			'spot.media.thumbnail' => ({required Object n}) => 'Photo ${n}',
+			'network.offline' => 'Hors ligne',
 			'spotEditor.published' => 'Spot publié !',
 			'spotEditor.createTitle' => 'Nouveau spot',
 			'spotEditor.editTitle' => 'Modifier le spot',

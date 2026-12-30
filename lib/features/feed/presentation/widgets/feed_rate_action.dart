@@ -1,32 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/format/one_decimal.dart';
-import 'package:spotshare/core/router/app_router.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/features/feed/presentation/widgets/feed_action_button.dart';
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
+import 'package:spotshare/features/spot/presentation/widgets/review_navigation.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
 // Étoile et note moyenne : ouvre le formulaire d'avis par-dessus le feed.
-class FeedRateAction extends StatelessWidget {
+class FeedRateAction extends ConsumerWidget {
   const FeedRateAction({super.key, required this.spot});
 
   final Spot spot;
 
-  Future<void> _rate(BuildContext context) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final message = context.t.spot.reviews.published;
-    // Le formulaire renvoie true une fois l'avis publié.
-    final published = await context.push<bool>(
-      AppRoutes.spotReviewCompose(spot.id),
-    );
-    if (published ?? false) {
-      messenger.showSnackBar(SnackBar(content: Text(message)));
-    }
-  }
-
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t;
     return FeedActionButton(
       tooltip: t.feed.actions.rate,
@@ -35,7 +23,7 @@ class FeedRateAction extends StatelessWidget {
           : formatOneDecimal(t, spot.averageRating),
       iconColor: context.appTheme.colors.accent,
       icon: const Icon(Icons.star_rounded),
-      onPressed: () => _rate(context),
+      onPressed: () => openReviewComposer(context, ref, spot.id),
     );
   }
 }

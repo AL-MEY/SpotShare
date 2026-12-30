@@ -74,6 +74,13 @@ class FakeSpotRepository implements SpotRepository {
     yield* _recentController.stream;
   }
 
+  @override
+  Stream<List<Spot>> watchSavedSpots({required int limit}) async* {
+    List<Spot> saved() => [...nearby, ...recent].take(limit).toList();
+    yield saved();
+    yield* _changes.stream.map((_) => saved());
+  }
+
   // Les spots connus (spot, proches, récents) de cet auteur, du plus récent au plus ancien.
   @override
   Stream<List<Spot>> watchSpotsByAuthor(

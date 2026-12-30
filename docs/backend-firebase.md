@@ -9,7 +9,7 @@
 | Cloud Storage | photos des spots et avatars |
 | Cloud Functions | logique serveur critique + proxy des API tierces (cartographie, géocodage) |
 | Firebase Crashlytics | rapports de plantage et d'erreurs inattendues de l'app |
-| Firebase Hosting | domaine des liens partagés : page web « Ouvrir dans SpotShare » et fichiers `.well-known` |
+| Firebase Hosting | domaine des liens partagés : page web « Ouvrir dans SpotShare » et fichiers `.well-known` ; style `map-style.json` des zones de carte hors ligne |
 
 ## Authentification
 
@@ -89,7 +89,7 @@ Firestore garde un cache local (activé par défaut sur mobile) : le profil s'af
 L'écriture est optimiste : `set` met à jour le cache local tout de suite, le flux du profil émet et le routeur part sur l'accueil sans attendre le serveur (hors-ligne compris : l'envoi se fait au retour du réseau). Si le serveur refuse ensuite l'écriture, le document disparaît du cache et le routeur ramène vers la création du profil, sans message d'erreur. D'où une validation client identique aux règles : longueurs vérifiées côté client (`UserProfile.lengthOf`, qui compte des points de code). Attention : `size()` dans les règles compte des unités UTF-16, donc un emoji vaut 2 côté règles et 1 côté client ; un texte proche de la limite avec des emojis peut passer la validation client et être refusé par le serveur.
 
 Limites connues :
-- avec un nouvel avatar, l'upload Storage passe avant l'écriture : hors-ligne, le bouton reste en chargement jusqu'au retour du réseau ou à l'échec de l'upload ;
+- avec un nouvel avatar, l'upload Storage passe avant l'écriture : hors-ligne, le bouton reste en chargement jusqu'au retour du réseau ou à l'échec de l'upload (20 s, `firebaseStorageProvider`) ;
 - si l'upload réussit mais que l'écriture échoue, le fichier reste orphelin dans Storage.
 - l'ancien avatar n'est jamais supprimé (et `storage.rules` n'autorise pas la suppression) : à ajouter avec la page d'édition du profil, seul endroit où un avatar peut être remplacé.
 
@@ -212,6 +212,7 @@ Tout est dans `hosting/`, partagé par les deux sites :
 | `index.html` | page servie pour toute URL : « Ouvrir dans SpotShare » (Android) + liens vers les stores |
 | `well-known/<flavor>/assetlinks.json` | Android : package du flavor + empreintes SHA-256 autorisées |
 | `well-known/<flavor>/apple-app-site-association.json` | iOS : `<TeamID>.<bundle id>` + chemins `/spots/*` et `/users/*` |
+| `map-style.json` | source des tuiles, lue par MapLibre pour télécharger une zone de carte (voir [architecture.md](architecture.md#zones-de-carte-hors-ligne)) |
 
 Dans `firebase.json`, deux entrées `hosting` (cibles `dev` et `prod`, rattachées à leur site dans `.firebaserc`) ne diffèrent que par leurs `rewrites` : `/.well-known/…` renvoie vers le fichier du bon flavor. Les deux sites servent donc la même page, mais chacun ses propres `.well-known`.
 

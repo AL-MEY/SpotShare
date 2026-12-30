@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/core/widgets/app_button.dart';
 
 // Demande de confirmation avant une action qui fait perdre quelque chose (supprimer, abandonner).
 // Vrai si l'utilisateur confirme ; le bouton de confirmation est en rouge.
@@ -16,16 +16,15 @@ Future<bool> showConfirmDialog(
       title: Text(title),
       content: Text(message),
       actions: [
-        TextButton(
+        AppButton(
+          label: cancelLabel,
+          variant: AppButtonVariant.text,
           onPressed: () => Navigator.pop(dialogContext, false),
-          child: Text(cancelLabel),
         ),
-        TextButton(
+        AppButton(
+          label: confirmLabel,
+          variant: AppButtonVariant.danger,
           onPressed: () => Navigator.pop(dialogContext, true),
-          style: TextButton.styleFrom(
-            foregroundColor: dialogContext.appTheme.colors.error,
-          ),
-          child: Text(confirmLabel),
         ),
       ],
     ),

@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:spotshare/core/network/connectivity_provider.dart';
+import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/core/widgets/confirm_dialog.dart';
 import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
@@ -76,11 +76,10 @@ class _DeleteButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final online = ref.watch(isOnlineNowProvider);
     return IconButton(
       icon: const Icon(Icons.delete_outline),
       tooltip: context.t.spot.reviews.delete,
-      onPressed: online ? () => _delete(context, ref) : null,
+      onPressed: AppHaptics.withTap(() => _delete(context, ref)),
     );
   }
 }

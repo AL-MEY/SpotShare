@@ -50,7 +50,7 @@ class SpotReviewsCardActions extends ConsumerWidget {
               icon: myReview.value == null ? Icons.star_rounded : null,
               variant: AppButtonVariant.muted,
               onPressed: () =>
-                  openReviewComposer(context, spotId, openListAfter: true),
+                  openReviewComposer(context, ref, spotId, openListAfter: true),
             ),
           ),
       ],

@@ -1,50 +1,47 @@
-import 'dart:convert';
 import 'dart:io';
 
-import 'package:spotshare/features/spot_editor/data/models/pending_spot_dto.dart';
+import 'package:drift/drift.dart';
+import 'package:spotshare/core/database/app_database.dart';
 
 // Seul fichier qui lit et écrit la file d'attente sur l'appareil :
-// <documents>/pending_spots/queue.json, et un dossier de photos par spot à côté.
+// une ligne par spot dans la base, ses photos dans <documents>/pending_spots/<spotId>/.
 class PendingSpotLocalDataSource {
-  PendingSpotLocalDataSource(this._documentsDirectory);
+  PendingSpotLocalDataSource(this._database, this._documentsDirectory);
 
-  static const _folder = 'pending_spots';
-  static const _queueFile = 'queue.json';
-
+  final AppDatabase _database;
   // Dossier « documents » de l'app : contrairement au cache, le système ne le vide pas.
   final Future<Directory> Function() _documentsDirectory;
 
-  Future<Directory> _root() async {
-    final documents = await _documentsDirectory();
-    return Directory('${documents.path}/$_folder').create(recursive: true);
-  }
+  $PendingSpotsTable get _table => _database.pendingSpots;
 
-  Future<List<PendingSpotDto>> read() async {
-    final root = await _root();
-    final file = File('${root.path}/$_queueFile');
-    if (!file.existsSync()) return [];
-    try {
-      final items = jsonDecode(await file.readAsString()) as List<dynamic>;
-      return [
-        for (final item in items)
-          PendingSpotDto.fromJson(item as Map<String, dynamic>),
-      ];
-    } on FormatException {
-      // Fichier illisible : on repart d'une file vide plutôt que de bloquer l'app à chaque démarrage.
-      return [];
-    }
-  }
+  // Du plus ancien au plus récent ; à date égale, dans l'ordre d'ajout.
+  SimpleSelectStatement<$PendingSpotsTable, PendingSpotRow> _oldestFirst() =>
+      _database.select(_table)..orderBy([
+        (t) => OrderingTerm.asc(t.queuedAtMillis),
+        (t) => OrderingTerm.asc(t.rowId),
+      ]);
 
-  Future<void> write(List<PendingSpotDto> spots) async {
-    final root = await _root();
-    // Écrit à côté puis renomme : une app tuée en pleine écriture ne laisse pas un fichier coupé en deux.
-    final temporary = File('${root.path}/$_queueFile.tmp');
-    await temporary.writeAsString(
-      jsonEncode([for (final spot in spots) spot.toJson()]),
-      flush: true,
-    );
-    await temporary.rename('${root.path}/$_queueFile');
-  }
+  Stream<List<PendingSpotRow>> watch() => _oldestFirst().watch();
+
+  Future<List<PendingSpotRow>> read() => _oldestFirst().get();
+
+  Future<void> insert(PendingSpotRow spot) =>
+      _database.into(_table).insertOnConflictUpdate(spot);
+
+  Future<void> replace(PendingSpotRow spot) =>
+      _database.update(_table).replace(spot);
+
+  Future<void> setStatus(String spotId, String status) =>
+      (_database.update(_table)..where((t) => t.spotId.equals(spotId))).write(
+        PendingSpotsCompanion(status: Value(status)),
+      );
+
+  Future<void> delete(String spotId) =>
+      (_database.delete(_table)..where((t) => t.spotId.equals(spotId))).go();
+
+  // Dossier qui contient un dossier de photos par spot.
+  Future<String> photosRoot() async =>
+      '${(await _documentsDirectory()).path}/pending_spots';
 
   // Copie la photo dans le dossier du spot et renvoie son nouveau chemin.
   Future<String> keepPhoto({
@@ -52,8 +49,7 @@ class PendingSpotLocalDataSource {
     required int index,
     required String sourcePath,
   }) async {
-    final root = await _root();
-    final folder = await Directory('${root.path}/$spotId')
+    final folder = await Directory('${await photosRoot()}/$spotId')
         .create(recursive: true);
     final extension = sourcePath.split('.').last.toLowerCase();
     final copy = await File(sourcePath)
@@ -62,8 +58,7 @@ class PendingSpotLocalDataSource {
   }
 
   Future<void> deletePhotos(String spotId) async {
-    final root = await _root();
-    final folder = Directory('${root.path}/$spotId');
+    final folder = Directory('${await photosRoot()}/$spotId');
     if (folder.existsSync()) await folder.delete(recursive: true);
   }
 }

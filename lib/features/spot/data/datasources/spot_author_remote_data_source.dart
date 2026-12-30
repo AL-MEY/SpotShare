@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:spotshare/core/database/local_first_stream.dart';
 import 'package:spotshare/features/spot/data/models/spot_author_dto.dart';
 
 class SpotAuthorRemoteDataSource {
@@ -6,11 +7,15 @@ class SpotAuthorRemoteDataSource {
 
   final FirebaseFirestore _firestore;
 
-  // Le cache vide d'un profil absent est ignoré : on attend le serveur.
-  Stream<SpotAuthorDto?> watchAuthor(String userId) => _firestore
+  // includeMetadataChanges : prévient aussi quand le serveur confirme ce que le cache disait déjà.
+  Stream<RemoteAnswer<SpotAuthorDto?>> watchAuthor(String userId) => _firestore
       .collection('users')
       .doc(userId)
-      .snapshots()
-      .where((s) => s.exists || !s.metadata.isFromCache)
-      .map((s) => s.exists ? SpotAuthorDto.fromFirestore(s) : null);
+      .snapshots(includeMetadataChanges: true)
+      .map(
+        (s) => (
+          data: s.exists ? SpotAuthorDto.fromFirestore(s) : null,
+          isFromCache: s.metadata.isFromCache,
+        ),
+      );
 }

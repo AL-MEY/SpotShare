@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/router/app_router.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/core/widgets/spot_category_ui.dart';
@@ -76,8 +77,9 @@ class ProfileSpotTile extends StatelessWidget {
               child: InkWell(
                 // go et non push : la fiche est transparente, faite pour se poser
                 // sur la carte. Sur le profil, les deux pages se chevaucheraient.
-                onTap: () =>
-                    context.go(AppRoutes.spotDetail(spot.id), extra: spot),
+                onTap: AppHaptics.withTap(
+                  () => context.go(AppRoutes.spotDetail(spot.id), extra: spot),
+                ),
               ),
             ),
           ],

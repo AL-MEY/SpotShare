@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/router/app_router.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_gallery_item.dart';
@@ -63,7 +64,10 @@ class _SpotGalleryViewerState extends State<SpotGalleryViewer> {
                 items: items,
                 controller: _controller,
                 current: current,
-                onPageChanged: (i) => setState(() => _current = i),
+                onPageChanged: (i) {
+                  AppHaptics.selection();
+                  setState(() => _current = i);
+                },
                 onDismiss: _close,
               ),
             ),

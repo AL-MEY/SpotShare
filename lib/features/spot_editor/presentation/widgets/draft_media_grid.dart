@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/core/widgets/image_source_sheet.dart';
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
@@ -18,11 +17,7 @@ class DraftMediaGrid extends ConsumerWidget {
   final String? spotId;
 
   Future<void> _pick(BuildContext context, WidgetRef ref) async {
-    final source = await showModalBottomSheet<ImageSource>(
-      context: context,
-      showDragHandle: true,
-      builder: (_) => const ImageSourceSheet(),
-    );
+    final source = await showImageSourceSheet(context);
     if (source == null || !context.mounted) return;
     await ref.read(spotDraftProvider(spotId).notifier).pickPhotos(source);
   }

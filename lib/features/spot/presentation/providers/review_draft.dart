@@ -24,6 +24,9 @@ class ReviewDraft {
 
   bool get canAddHighlight => highlights.length < SpotReview.maxHighlights;
 
+  // Une nouvelle photo doit d'abord être envoyée dans Storage : impossible sans réseau.
+  bool get hasNewPhotos => photos.any((photo) => photo is NewReviewPhoto);
+
   int get photoRoom => SpotReview.maxPhotos - photos.length;
 
   bool matches(SpotReview review, String text) =>
@@ -34,7 +37,7 @@ class ReviewDraft {
         for (final photo in photos)
           if (photo case PublishedReviewPhoto(:final url)) url,
       ]) &&
-      photos.every((photo) => photo is PublishedReviewPhoto);
+      !hasNewPhotos;
 
   ReviewDraft copyWith({
     int? rating,

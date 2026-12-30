@@ -17,7 +17,6 @@ Future<void> showFeedZoneSheet(
   context: context,
   isScrollControlled: true,
   showDragHandle: true,
-  backgroundColor: context.appTheme.colors.surface,
   builder: (_) => FeedZoneSheet(locationPicker: locationPicker),
 );
 
@@ -49,7 +48,7 @@ class FeedZoneSheet extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: spacing.spacingM,
           children: [
-            Text(t.title, style: theme.textStyles.h2),
+            Text(t.title, style: theme.textStyles.h3),
             Text(t.center, style: theme.textStyles.l1),
             const FeedZoneModeSwitch(),
             AnimatedSize(

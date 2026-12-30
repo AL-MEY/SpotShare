@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/widgets/app_text_field.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
@@ -37,7 +38,9 @@ class _PasswordFieldState extends State<PasswordField> {
         icon: Icon(
           _obscured ? Icons.visibility_outlined : Icons.visibility_off_outlined,
         ),
-        onPressed: () => setState(() => _obscured = !_obscured),
+        onPressed: AppHaptics.withTap(
+          () => setState(() => _obscured = !_obscured),
+        ),
       ),
       textInputAction: TextInputAction.done,
       autofillHints: [

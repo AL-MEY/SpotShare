@@ -5,6 +5,7 @@ import 'package:spotshare/core/error/failure_message.dart';
 import 'package:spotshare/core/widgets/app_button.dart';
 import 'package:spotshare/core/widgets/app_message.dart';
 import 'package:spotshare/core/widgets/location_picker.dart';
+import 'package:spotshare/features/feed/domain/entities/feed_tab.dart';
 import 'package:spotshare/features/feed/presentation/providers/feed_providers.dart';
 import 'package:spotshare/features/feed/presentation/widgets/feed_zone_sheet.dart';
 import 'package:spotshare/features/map/presentation/providers/map_providers.dart';
@@ -33,11 +34,15 @@ class FeedLoadError extends ConsumerWidget {
       LocationDeniedFailure() || LocationUnavailableFailure() => true,
       _ => false,
     };
+    final notLoaded = switch (ref.watch(feedTabProvider)) {
+      FeedTab.forYou => t.errors.notLoaded.spots,
+      FeedTab.nearby => t.errors.notLoaded.area,
+    };
     return AppMessage(
       onMedia: true,
       icon: noPosition ? Icons.location_off_rounded : Icons.cloud_off_rounded,
       title: failure.title(t),
-      message: failure.message(t),
+      message: failure.loadMessage(t, notLoaded: notLoaded),
       actions: [
         AppButton(
           label: t.errors.retry,

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spotshare/core/network/connectivity_provider.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/core/widgets/location_picker.dart';
+import 'package:spotshare/core/widgets/offline_banner.dart';
 import 'package:spotshare/features/feed/domain/entities/feed_tab.dart';
 import 'package:spotshare/features/feed/presentation/providers/feed_providers.dart';
 import 'package:spotshare/features/feed/presentation/widgets/feed_category_chips.dart';
@@ -17,6 +19,7 @@ class FeedHeader extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final spacing = context.appTheme.spacing;
+    final online = ref.watch(isOnlineNowProvider);
     final nearby = ref.watch(
       feedTabProvider.select((tab) => tab == FeedTab.nearby),
     );
@@ -28,6 +31,7 @@ class FeedHeader extends ConsumerWidget {
         children: [
           const FeedTabSwitch(),
           const FeedCategoryChips(),
+          if (!online) const OfflineBanner(),
           AnimatedSwitcher(
             duration: Durations.medium2,
             child: nearby

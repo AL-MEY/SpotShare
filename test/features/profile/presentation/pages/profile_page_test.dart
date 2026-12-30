@@ -129,7 +129,7 @@ void main() {
   testWidgets('favoris en erreur : un message et « Réessayer », pas un '
       'chargement sans fin', (tester) async {
     final favorites = FakeFavoriteRepository({garden.id})
-      ..failure = const NetworkFailure();
+      ..failure = const PermissionFailure();
     await pumpProfile(tester, favorites: favorites);
 
     await tester.tap(find.text('Favoris'));
@@ -142,6 +142,34 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.bySemanticsLabel('Jardin secret'), findsOneWidget);
+  });
+
+  testWidgets('hors ligne, un spot jamais chargé n\'est pas dit supprimé', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await pumpProfile(
+      tester,
+      spots: FakeSpotRepository()..failure = const NetworkFailure(),
+    );
+    expect(
+      find.text(
+        'Tu es hors ligne, aucun de ces spots n’est enregistré sur ton appareil.',
+      ),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Favoris'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.bySemanticsLabel(
+        'Tu es hors ligne, ce spot n’est pas enregistré sur ton appareil',
+      ),
+      findsOneWidget,
+    );
+    expect(find.bySemanticsLabel('Spot indisponible'), findsNothing);
+    handle.dispose();
   });
 
   testWidgets('sans spot publié : une invitation à en ajouter un', (

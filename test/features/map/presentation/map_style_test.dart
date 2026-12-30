@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -48,6 +49,15 @@ void main() {
       paint(style, buildings3dLayerId)['fill-extrusion-color'],
       containsAll([hex(dark.mapBuilding), hex(dark.mapBuildingTall)]),
     );
+  });
+
+  // Une adresse différente, et les zones téléchargées ne seraient plus retrouvées.
+  test('le style des zones hors ligne a la même source de tuiles', () {
+    final hosted = jsonDecode(
+      File('hosting/map-style.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
+
+    expect(hosted['sources'], styleOf(light)['sources']);
   });
 
   test('le style change entre clair et sombre', () {

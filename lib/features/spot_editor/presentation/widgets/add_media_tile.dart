@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/features/spot_editor/presentation/dashed_border_painter.dart';
 import 'package:spotshare/i18n/strings.g.dart';
@@ -29,7 +30,7 @@ class AddMediaTile extends StatelessWidget {
             type: MaterialType.transparency,
             child: InkWell(
               borderRadius: borderRadius,
-              onTap: onTap,
+              onTap: AppHaptics.withTap(onTap),
               child: Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,

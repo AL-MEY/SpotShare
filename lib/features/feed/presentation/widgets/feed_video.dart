@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/providers/video_player_provider.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/features/feed/presentation/providers/feed_providers.dart';
@@ -139,7 +140,7 @@ class _FeedVideoState extends ConsumerState<FeedVideo> {
       label: _pausedByUser ? t.play : t.pause,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: _togglePause,
+        onTap: AppHaptics.withTap(_togglePause),
         child: Stack(
           fit: StackFit.expand,
           children: [

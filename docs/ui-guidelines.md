@@ -34,7 +34,7 @@
 
 ## Images
 
-- `CachedNetworkImage` pour toute image distante, avec `memCacheWidth`/`memCacheHeight` adaptés à la taille affichée et un placeholder.
+- `CachedNetworkImage` pour toute image distante, avec `memCacheWidth`/`memCacheHeight` adaptés à la taille affichée et un placeholder. Pas de `cacheManager` à préciser : le cache de l'app est réglé une fois dans `main.dart` (voir « Images hors ligne » dans `docs/architecture.md`).
 - Image d'arrivée d'un `Hero` (fiche, plein écran) : `SpotPreviewImage`, sans fondu, qui affiche d'abord la version déjà décodée par l'écran précédent (même URL et même largeur de décodage, ex. `spotListThumbnailSize`) puis la remplace par la version nette.
 - Plein écran d'un média : route en fondu (`CustomTransitionPage`), pour que seul le `Hero` bouge ; une vidéo vole sous forme d'affiche (`SpotVideoPoster`, cadrée comme le lecteur).
 - Fiche spot, liste des avis et formulaire d'avis : routes transparentes posées sur la carte (`opaque: false`, `Scaffold` au fond transparent) ; la carte reste visible et on ne quitte jamais le contexte du spot. Plein écran d'un média : fond noir dans les deux thèmes.
@@ -68,11 +68,17 @@ Leur apparence vient des thèmes Material posés dans `app_theme_impl.dart` (`fi
 - `AppCard` : carte blanche flottante (`surface`, coins `rL`, ombre `float`), le bloc de base de la fiche spot.
 - `FavoriteHeart(favorite: …)` : cœur plein ou vide qui grossit en changeant d'état, partagé par le bouton favori de la fiche et celui du feed.
 - `AppNavigationBar` : barre de navigation flottante en pilule (`navBar`). Prend une liste d'`AppNavigationDestination` (icône, libellé) : la destination sélectionnée devient une pilule claire avec son libellé, les autres restent des icônes (libellé en tooltip). `isPrimary: true` : action centrale cerclée (ajouter un spot), jamais affichée comme sélectionnée. Chaque destination touchée donne un retour haptique (`AppHaptics.selection`).
+- `RadiusSlider` : curseur à crans pour choisir un rayon dans une liste (`radiiInMeters`, `index`, `onChanged`, `onChangeEnd`), partagé par la zone du feed et le téléchargement d'une zone de carte.
+- `showImageSourceSheet(context)` : feuille « appareil photo / galerie », partagée par l'avatar, les photos d'un avis et celles d'un spot. Renvoie l'`ImageSource`, ou `null` si elle est refermée.
+- `MediaTileButton` : petit bouton rond dans le coin d'une photo (la retirer), pour les photos d'un spot et d'un avis.
+- `RatingStars` : note en étoiles, en lecture seule. Pour choisir une note : `ReviewRatingPicker` (feature `spot`).
+- `NoticePill` : information courte posée sur un écran (spots en attente, téléchargement d'une zone de carte) ; `OfflineBanner` est sa version « Hors ligne ». Fond `surface`, pour se détacher de la page en clair comme en sombre.
 
 ## Retours haptiques
 
-- Toujours `AppHaptics` (`core/feedback/app_haptics.dart`), jamais `HapticFeedback` directement : une même intention vibre pareil partout. `tap` (bouton touché), `selection` (choix, onglet, page, cible), `success` (publication, enregistrement, j'aime), `error` (formulaire incomplet).
-- Les composants de `core/widgets/` (`AppButton`, `AppIconButton`, `AppChip`, `AppSegmentedControl`, `AppNavigationBar`) et `FeedActionButton` le font déjà : ne pas en rajouter dans leur `onTap` / `onPressed`.
+- Toujours `AppHaptics` (`core/feedback/app_haptics.dart`), jamais `HapticFeedback` directement : une même intention vibre pareil partout. `tap` (bouton, carte ou photo touchés), `selection` (choix, onglet, page, cible), `success` (publication, enregistrement, j'aime), `error` (formulaire incomplet, message d'erreur).
+- Les composants de `core/widgets/` (`AppButton`, `AppIconButton`, `AppChip`, `AppSegmentedControl`, `AppNavigationBar`, `NoticePill`, `showConfirmDialog`, `showErrorBottomSheet`) et `FeedActionButton` le font déjà : ne pas en rajouter dans leur `onTap` / `onPressed`.
+- Sur un widget Material brut (`InkWell`, `IconButton`, `ListTile`…) : `onTap: AppHaptics.withTap(action)` pour un bouton, `AppHaptics.withSelection(action)` pour un choix. Une action nulle reste nulle, le bouton est donc toujours désactivé.
 
 ## Affichage des erreurs
 

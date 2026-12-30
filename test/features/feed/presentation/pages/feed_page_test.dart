@@ -1,5 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotshare/core/error/failure.dart';
@@ -73,6 +74,7 @@ void main() {
     FakeLocationRepository? location,
     FakeVideoPlayerController? video,
     List<String>? preloaded,
+    bool online = true,
   }) async {
     await tester.binding.setSurfaceSize(const Size(400, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -85,6 +87,7 @@ void main() {
       favorites: favorites,
       location: location,
       auth: FakeAuthRepository(FakeAuthRepository.user),
+      online: online,
       overrides: [
         reviewRepositoryProvider.overrideWithValue(FakeReviewRepository()),
         spotAuthorRepositoryProvider.overrideWithValue(authors),
@@ -171,6 +174,42 @@ void main() {
       ]);
     },
   );
+
+  for (final (online, message) in [
+    (true, 'Merci, ton avis est publié !'),
+    (false, 'Avis enregistré. Il sera publié au retour du réseau.'),
+  ]) {
+    testWidgets('noter depuis le feed annonce « $message »', (tester) async {
+      await pumpFeed(
+        tester,
+        spots: FakeSpotRepository(recent: [garden], spot: garden),
+        online: online,
+      );
+
+      await tester.tap(find.byTooltip('Noter').hitTestable());
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Donner 4 étoiles'));
+      await tester.pumpAndSettle();
+      final haptics = recordHaptics(tester);
+      await tester.tap(find.text('Publier mon avis'));
+      await tester.pumpAndSettle();
+
+      expect(find.text(message), findsOneWidget);
+      expect(haptics, contains('HapticFeedbackType.mediumImpact'));
+    });
+  }
+
+  testWidgets('les icônes de la barre d’état foncent en allant au profil', (
+    tester,
+  ) async {
+    await pumpFeed(tester);
+    expect(SystemChrome.latestStyle, SystemUiOverlayStyle.light);
+
+    await tester.tap(find.byTooltip('Profil'));
+    await tester.pumpAndSettle();
+
+    expect(SystemChrome.latestStyle, SystemUiOverlayStyle.dark);
+  });
 
   testWidgets('l’onglet Carte revient à la carte', (tester) async {
     final container = await pumpFeed(tester);
@@ -400,6 +439,23 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets(
+    'hors ligne et rien d\'enregistré : le dit, sans parler de flux vide',
+    (tester) async {
+      await pumpFeed(
+        tester,
+        spots: FakeSpotRepository()..failure = const NetworkFailure(),
+      );
+
+      expect(
+        find.text(
+          'Tu es hors ligne, aucun de ces spots n’est enregistré sur ton appareil.',
+        ),
+        findsOneWidget,
+      );
+    },
+  );
 
   group('À proximité', () {
     testWidgets('cherche autour de ma position, sur 2 km par défaut', (

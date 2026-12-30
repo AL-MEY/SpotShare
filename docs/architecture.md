@@ -10,6 +10,8 @@ lib/
 ├── app.dart                   # MaterialApp.router, thèmes, localisation
 ├── core/                      # transverse, sans logique métier de feature
 │   ├── collection/            # listEquals pour l'égalité des entités (Dart pur)
+│   ├── images/                # cache d'images de l'app (500 images, 90 jours) et imageDownloaderProvider
+│   ├── database/              # AppDatabase (Drift / SQLite), ses tables, LocalFirstStream (lire Drift, mettre à jour depuis Firestore)
 │   ├── error/                 # Failure, exceptions typées
 │   ├── feedback/              # AppHaptics : intensité des retours haptiques (tap, selection, success, error)
 │   ├── format/                # formats selon la langue (nombre à une décimale, distance « 350 m » / « 1,2 km » / « 2 km »)
@@ -18,10 +20,12 @@ lib/
 │   ├── network/               # connectivityProvider, isOnlineProvider, isOnlineNowProvider
 │   ├── providers/             # notifiers génériques (SubmitController), imagePickerProvider,
 │   │                          # videoControllerFactoryProvider (lecteur vidéo), externalUrlLauncherProvider (lien externe),
-│   │                          # firebaseProjectIdProvider et shareTextProvider (partage, surchargés en test)
+│   │                          # firebaseProjectIdProvider et shareTextProvider (partage, surchargés en test),
+│   │                          # firebaseFunctionsProvider et firebaseStorageProvider (instances Firebase réglées à un seul endroit),
+│   │                          # appDatabaseProvider (connexion unique à la base locale)
 │   ├── router/                # go_router + routes, appLink (lien https partageable, Dart pur), tag Hero et taille de vignette partagés (spot_media_transition.dart)
 │   ├── theme/                 # ThemeData clair/sombre + AppTheme (theme_tailor)
-│   └── widgets/               # widgets génériques réutilisables (AppButton, AppIconButton, ShareLinkButton, AppChip, AppSegmentedControl, AppCard, AppMessage, showConfirmDialog, FavoriteHeart, AppTextField, AppNavigationBar, ErrorBottomSheet, AuthorAvatar,
+│   └── widgets/               # widgets génériques réutilisables (AppButton, AppIconButton, ShareLinkButton, AppChip, AppSegmentedControl, AppCard, AppMessage, NoticePill, OfflineBanner, showConfirmDialog, FavoriteHeart, AppTextField, AppNavigationBar, ErrorBottomSheet, AuthorAvatar,
 │                              # openExternalUrl : ouvre un lien externe, SnackBar en cas d'échec…)
 │                              # et spot_category_ui.dart : icône et libellé d'une catégorie (carte, fiche, formulaire)
 ├── i18n/                      # fr.i18n.yaml, en.i18n.yaml + strings*.g.dart (slang)
@@ -64,7 +68,7 @@ presentation  ──►  domain  ◄──  data
 
 ## Data
 
-- DTO séparés des entités : ce sont eux qui connaissent le format Firestore / JSON.
+- DTO séparés des entités : ce sont eux qui connaissent le format Firestore / JSON. Pour une table Drift, la classe de ligne générée (`PendingSpotRow`) joue ce rôle : pas de DTO en plus.
 - Le mapper est le seul endroit qui convertit DTO ↔ entité.
 - Le repository orchestre remote + local et convertit les exceptions techniques en `Failure`.
 
@@ -73,7 +77,7 @@ presentation  ──►  domain  ◄──  data
 Tout est dans `core/error/` :
 
 - `failure.dart` : sealed class `Failure implements Exception`, Dart pur (importable depuis le domaine). Sous-types : `NetworkFailure`, `UnauthenticatedFailure`, `PermissionFailure`, `NotFoundFailure`, `UnknownFailure`, pour l'auth `InvalidCredentialsFailure`, `EmailAlreadyUsedFailure`, `WeakPasswordFailure`, pour le profil `UsernameTakenFailure`, et pour la position `LocationDeniedFailure` (permission refusée), `LocationUnavailableFailure` (localisation coupée ou position introuvable). La classe étant `sealed`, tout sous-type se déclare dans ce fichier. `asFailure(error)` convertit l'erreur d'un `AsyncValue` en `Failure` (`UnknownFailure` si elle n'en est pas une) avant d'afficher son message.
-- `firebase_failure.dart` : `failureFrom(error)` convertit une exception technique en `Failure`. Les repositories l'appellent dans leur `catch` : `catch (e) { throw failureFrom(e); }`. Les codes propres à une feature (ex. `wrong-password`) se traitent dans son repository avant de retomber sur `failureFrom`. Une erreur non reconnue est aussi transmise à `onUnknownFailure`, que `main.dart` branche sur Crashlytics (voir [backend-firebase.md](backend-firebase.md#crashlytics)) ; les erreurs attendues (réseau, droits…) ne sont pas envoyées.
+- `firebase_failure.dart` : `failureFrom(error)` convertit une exception technique en `Failure`. Les repositories l'appellent dans leur `catch` : `catch (e) { throw failureFrom(e); }`. Les codes propres à une feature (ex. `wrong-password`) se traitent dans son repository avant de retomber sur `failureFrom`. Une erreur non reconnue est aussi transmise à `onUnknownFailure`, que `main.dart` branche sur Crashlytics (voir [backend-firebase.md](backend-firebase.md#crashlytics)) ; les erreurs attendues (réseau, droits…) ne sont pas envoyées. Un envoi abandonné faute de réseau (`retry-limit-exceeded` de Storage, `TimeoutException`) est une `NetworkFailure`, pas un refus.
 - `failure_message.dart` : `failure.title(t)` et `failure.message(t)` renvoient les textes localisés (`errors.<type>.title` / `.message` dans les `.i18n.yaml`). Les `switch` sont exhaustifs : un nouveau sous-type ne compile pas sans ses textes.
 - `core/widgets/error_bottom_sheet.dart` : `showErrorBottomSheet(context, failure, onRetry: …)` affiche l'erreur à l'utilisateur (icône, titre et message selon le type de `Failure`, bouton « Réessayer » si `onRetry` est fourni). À déclencher depuis un `ref.listen`, pas depuis `build`.
 
@@ -81,7 +85,9 @@ Les `Failure` sont **levées** (`throw`), pas renvoyées dans un `Either`/`Resul
 
 ## Réseau
 
-- `core/network/connectivity_provider.dart` : `connectivityProvider` expose `Connectivity` (surchargeable en test) et `isOnlineProvider` (`StreamProvider<bool>`) émet l'état initial puis chaque changement. En ligne = au moins un résultat différent de `ConnectivityResult.none`. Les widgets lisent `isOnlineNowProvider` (`bool`) : en ligne tant que l'état n'est pas encore connu.
+- `core/network/connectivity_provider.dart` : `connectivityProvider` expose `Connectivity` (surchargeable en test) et `isOnlineProvider` (`StreamProvider<bool>`) émet l'état initial puis chaque changement. En ligne = au moins un résultat différent de `ConnectivityResult.none`. `isOnWifiProvider` dit de la même façon si l'appareil est en Wi-Fi ou en Ethernet (téléchargements à l'avance). Les widgets lisent `isOnlineNowProvider` (`bool`) : en ligne tant que l'état n'est pas encore connu. **Limite** : « en ligne » veut dire « connecté à un réseau », pas « internet répond » (Wi-Fi sans internet). Une écriture ne doit donc pas se fier à ce seul état : elle a un délai et traite `NetworkFailure`.
+- `core/network/offline_writer.dart` : `OfflineWriter` (`offlineWriterProvider`) envoie une écriture Firestore sans bloquer l'écran quand le réseau manque (voir « Écritures hors ligne »).
+- `core/providers/firebase_storage_provider.dart` : `firebaseStorageProvider`, l'instance de Storage utilisée partout. Sans réseau, elle réessaie 20 s (`storageRetryTime`) au lieu de 10 minutes ; un envoi lent mais qui avance n'est pas coupé.
 
 ## Navigation
 
@@ -171,7 +177,7 @@ presentation/
                                                favorite_spot_tile, profile_spot_grid,
                                                profile_spot_tile, profile_message
                                                (le choix appareil photo / galerie est dans core :
-                                               ImageSourceSheet et imagePickerProvider)
+                                               showImageSourceSheet et imagePickerProvider)
 ```
 
 - Le profil (`users/{uid}`) est distinct du compte (`AppUser`, Firebase Auth) : l'auth sait *qui* est connecté, le profil est ce que la communauté voit. L'e-mail n'est jamais copié dans le profil.
@@ -186,29 +192,32 @@ presentation/
 
 ## Réglages
 
-Feature `settings` : thème et langue, gardés **sur le téléphone** (`shared_preferences`), pas dans Firestore : ce sont des choix de l'appareil, lus avant le premier écran.
+Feature `settings` : thème, langue et préférences de téléchargement, gardés **sur le téléphone** (`shared_preferences`), pas dans Firestore : ce sont des choix de l'appareil, lus avant le premier écran.
 
 ```
-domain/  entities/app_preferences.dart         AppPreferences (theme, language), ThemePreference
-                                               (system | light | dark), LanguagePreference
-                                               (system | french | english)
+domain/  entities/app_preferences.dart         AppPreferences (theme, language, photoDownload, mapDownload),
+                                               ThemePreference (system | light | dark),
+                                               LanguagePreference (system | french | english),
+                                               PhotoDownloadPreference (wifiOnly | always | never),
+                                               MapDownloadPreference (suggest | never)
          repositories/preferences_repository.dart  load() synchrone, save(preferences)
 data/    repositories/shared_preferences_repository.dart  le nom de l'enum en texte ; valeur
-                                               absente ou inconnue = « système »
+                                               absente ou inconnue = le premier choix
 presentation/
          apply_language.dart                   applyLanguage (LocaleSettings de slang),
                                                ThemePreference.themeMode (ThemeMode de Flutter)
          providers/settings_providers.dart     preferencesRepositoryProvider (remplacé dans main.dart),
                                                languageApplierProvider, appPreferencesProvider,
                                                showDebugToolsProvider (vrai en flavor dev)
-         pages/settings_page.dart              thème, langue, « Se déconnecter », section Debug
+         pages/settings_page.dart              thème, langue, téléchargements, « Se déconnecter », section Debug
                                                (flavor dev uniquement)
          widgets/                              settings_section, theme_selector, language_selector,
+                                               photo_download_selector, map_download_selector,
                                                crash_test_button (erreur de test Crashlytics)
 ```
 
 - `main.dart` ouvre `SharedPreferences` avant `runApp`, applique la langue enregistrée puis remplace `preferencesRepositoryProvider` : thème et langue sont les bons dès le premier écran, d'où un `load()` synchrone.
-- `AppPreferencesController` (`Notifier`) : `setTheme` / `setLanguage` changent l'écran tout de suite puis écrivent sur le téléphone (rien si le choix ne change pas). `setLanguage` passe par `languageApplierProvider` (`applyLanguage`), remplaçable dans les tests.
+- `AppPreferencesController` (`Notifier`) : `setTheme` / `setLanguage` / `setPhotoDownload` / `setMapDownload` changent l'écran tout de suite puis écrivent sur le téléphone (rien si le choix ne change pas). `setLanguage` passe par `languageApplierProvider` (`applyLanguage`), remplaçable dans les tests.
 - `SpotShareApp` lit `appPreferencesProvider` pour le `themeMode` de `MaterialApp` ; la langue suit `TranslationProvider` de slang.
 
 ## Spot
@@ -220,18 +229,21 @@ domain/  entities/spot.dart                    Spot (titre, catégorie, position
          entities/spot_media.dart              SpotMedia scellé : SpotPhoto | SpotVideo
          entities/                             geo_position, spot_category, rating, spot_review, review_reply, spot_author
          repositories/spot_repository.dart     watchSpot(id), watchRecentSpots(limit:), watchNearbySpots(center, radiusInMeters:),
-                                               watchSpotsByAuthor(authorId, limit:)
+                                               watchSpotsByAuthor(authorId, limit:), watchSavedSpots(limit:) (Drift seulement)
          repositories/favorite_repository.dart watchIsFavorite, watchFavoriteSpotIds(userId, limit:), setFavorite
          repositories/review_repository.dart   watchReviews(spotId, limit:), watchMyReview, saveReview, deleteReview,
                                                watchReplies(spotId, reviewId, limit:), addReply, deleteReply
          repositories/spot_author_repository.dart  watchAuthor(userId)
          usecases/                             save_review et add_reply (trim du texte), delete_review, delete_reply
-data/    models/                               spot_dto, review_dto, review_reply_dto, spot_author_dto (format Firestore)
-         mappers/                              DTO -> entité ; spot_mapper ignore les médias mal formés et renvoie null pour un spot incomplet, review_mapper et review_reply_mapper les avis et réponses mal formés
-         datasources/                          un fichier par source : spot, review (avis et réponses), spot_author
-         repositories/firebase_*_repository.dart  orchestrent la source et convertissent en Failure
+data/    models/                               spot_dto, review_dto, review_reply_dto, spot_author_dto, favorite_dto (format Firestore)
+         mappers/                              DTO -> entité ; spot_mapper ignore les médias mal formés et renvoie null pour un spot incomplet, review_mapper et review_reply_mapper les avis et réponses mal formés ;
+                                               spot_row_mapper, spot_author_mapper, favorite_mapper : vers et depuis les lignes Drift
+         datasources/*_remote_data_source.dart  Firestore : spot, review (avis et réponses), spot_author, favorite
+         datasources/*_local_data_source.dart  Drift : spot, spot_author, favorite
+         repositories/firebase_*_repository.dart  orchestrent les sources et convertissent en Failure
 presentation/
          providers/spot_providers.dart         tous les providers de la feature (voir ci-dessous)
+         providers/spot_covers_preload_provider.dart  spotCoversPreloadProvider : photos des spots gardés, téléchargées selon les Réglages
          providers/spot_distance_providers.dart  position de l'utilisateur et distance au spot (lit getCurrentPositionProvider de map)
          providers/review_draft.dart           ReviewDraft : note, points forts et photos de l'avis en cours d'écriture
          providers/spot_gallery_item.dart      SpotGalleryItem : un média de la galerie plein écran (spot ou avis)
@@ -248,13 +260,13 @@ presentation/
                                                spot_media_pager, gallery_thumbnail_strip, reply_thread…
 ```
 
-- Lecture directe sur Firestore, avec son cache natif hors-ligne : pas de base locale pour l'instant : le repository masque la source, une base locale pourra s'y brancher plus tard sans toucher la fiche. Toutes les lectures sont exposées en `Stream` (les écritures sont des `Future`).
+- Spots, auteurs et favoris : l'écran lit Drift, Firestore met Drift à jour (`LocalFirstStream`, voir « Lecture locale d'abord »). Avis et réponses : lecture directe sur Firestore, avec son cache natif hors-ligne. Toutes les lectures sont exposées en `Stream` (les écritures sont des `Future`).
 - Spot absent : `NotFoundFailure` si la réponse vient du serveur, `NetworkFailure` si elle vient du cache (on ne sait pas encore s'il existe).
 - Spot mal formé (champ requis absent ou mal typé) : écarté des listes ; `watchSpot` le traite comme introuvable (`NotFoundFailure`).
 - Média sans `type` ou sans champ requis : ignoré par le mapper, le reste du spot s'affiche. Catégorie inconnue : `SpotCategory.other`.
 - Avis : `spots/{id}/reviews/{uid}` (note 1 à 5 et message facultatif), l'id du document est l'uid, donc un seul avis par utilisateur par construction ; du plus récent au plus ancien. Réponses : `spots/{id}/reviews/{uid}/replies/{id}`, à un seul niveau, du plus ancien au plus récent ; l'avis porte `replyCount`.
-- Auteur : lu dans `users/{uid}` par la source de données propre à `spot` (`SpotAuthorRemoteDataSource`), sans importer `profile`. Un profil absent du cache est ignoré jusqu'à la réponse du serveur. « par Nom » sur la fiche, la photo et le nom d'un avis ou d'une réponse ouvrent le profil de l'auteur (`AuthorProfileLink` → `AppRoutes.userProfile`). La photo ronde d'un auteur (`AuthorAvatar`) est dans `core/widgets`, partagée avec le profil.
-- `averageRating`, `ratingCount` (le nombre d'avis), `favoriteCount` et `replyCount` (sur l'avis) sont écrits côté serveur par les Cloud Functions (recomptage des avis, réponses et favoris) : le client ne les modifie jamais. Le `geohash` (calculé depuis `location`) n'existe que dans Firestore : ni l'entité ni le DTO ne le portent, seule la requête de zone le lit. Voir [backend-firebase.md](backend-firebase.md#cloud-functions).
+- Auteur : lu dans `users/{uid}` par la source de données propre à `spot` (`SpotAuthorRemoteDataSource`), sans importer `profile`. Un auteur jamais chargé reste en attente jusqu'à la réponse du serveur, sans message d'erreur. « par Nom » sur la fiche, la photo et le nom d'un avis ou d'une réponse ouvrent le profil de l'auteur (`AuthorProfileLink` → `AppRoutes.userProfile`). La photo ronde d'un auteur (`AuthorAvatar`) est dans `core/widgets`, partagée avec le profil.
+- `averageRating`, `ratingCount` (le nombre d'avis), `favoriteCount` et `replyCount` (sur l'avis) sont écrits côté serveur par les Cloud Functions (recomptage des avis, réponses et favoris) : le client ne les modifie jamais. Le `geohash` (calculé depuis `location`) n'est pas dans l'entité : le DTO et la table Drift le gardent pour chercher les spots d'une zone. Voir [backend-firebase.md](backend-firebase.md#cloud-functions).
 
 ### Écrans
 
@@ -268,7 +280,7 @@ Tout reste au-dessus de la carte de l'accueil : la fiche, la liste des avis et l
 - **Carte** : la fiche ne connaît pas la carte. Le routeur lui passe `onSpotShown` (appelé une fois, après la frame, quand le spot est connu) et `onClosed` (à la fermeture), qui appellent `spotFocusProvider.focus(spot)` et `release()` de `map`.
 - **Tous les avis** (`SpotReviewsPage`, panneau `SpotSheet`) : résumé, filtres (`ReviewFilterChips` : tous, 5 ★, 4 ★, 3 ★ et moins), nombre d'avis du filtre (lu dans `ratingDistribution`) et tri (`ReviewSortBar` : plus récents, mieux notés), mon avis épinglé en haut (`MyReviewTile`, bordure `action`, « Modifier »), puis `ReviewList` (« Voir plus » par 20, `ReviewTile` par avis : auteur, note, texte, points forts, photos 72 × 72). En bas, « Donner mon avis », ou « Retour à la fiche » quand j'ai déjà un avis ou que je suis l'auteur.
 - **Formulaire d'avis** (`ReviewComposerPage`, panneau sur un voile) : note obligatoire (5 étoiles et libellé), points forts proposés selon la catégorie (`ReviewHighlight.suggestionsFor`, 6 au plus), texte facultatif de 500 caractères, jusqu'à 4 photos (`ImageSourceSheet`, `imagePickerProvider`). En modification, il est pré-rempli avec mon avis (photos déjà en ligne gardées en `PublishedReviewPhoto`) et propose « Supprimer mon avis » après confirmation ; sans changement, il se ferme sans écrire. Publié, il se ferme avec `true` : `openReviewComposer` affiche « Merci, ton avis est publié ! » et, depuis la fiche, ouvre la liste des avis.
-- **Réponses** : « Répondre » n'existe que sur un avis avec message ; `ReviewReplies` (boutons « Répondre » / « Voir les N réponses » et fil déplié, sous chaque `ReviewTile` comme sous `MyReviewTile`), `ReplyThread` (fil à un niveau, lu seulement une fois déplié, « Voir plus » par 20), `ReplyTile` (suppression de ses propres réponses après confirmation) et `ReplyComposer`. Supprimer un avis supprime ses réponses (Function `onReviewDeleted`).
+- **Réponses** : « Répondre » n'existe que sur un avis avec message ; `ReviewReplies` (boutons « Répondre » / « Voir les N réponses » et fil déplié, sous chaque `ReviewTile` comme sous `MyReviewTile`), `ReplyThread` (fil à un niveau, lu seulement une fois déplié, « Voir plus » par 20 ; hors ligne, il dit si aucune réponse n'est enregistrée sur l'appareil), `ReplyTile` (suppression de ses propres réponses après confirmation) et `ReplyComposer`. Supprimer un avis supprime ses réponses (Function `onReviewDeleted`).
 - **Visionneuse** (`SpotMediaViewerPage`, fond noir dans les deux thèmes) : la galerie (`spotGalleryProvider`) contient les médias du spot puis les photos des avis. `SpotGalleryViewer` affiche le compteur « 2 / 12 », `SpotMediaPager` (`ZoomablePhoto` avec pager bloqué tant que la photo est zoomée, ou `SpotVideoPlayer`), glisser vers le bas pour fermer, l'auteur de la photo (`GalleryAuthorRow`, « Voir l'avis » pour une photo d'avis) et les miniatures (`GalleryThumbnailStrip`) pour sauter à une photo.
 - **Entrée** : la fiche s'ouvre depuis la liste de la carte (`NearbySpotTile`) et depuis le feed, qui portent le même `Hero` que la photo de la carte Aperçu.
 
@@ -321,7 +333,7 @@ presentation/
 - **Préchargement des photos** : à chaque spot affiché, `FeedSpotsPageView` télécharge à l'avance les autres médias de ce spot (son carrousel) et le premier média des 3 spots suivants (l'aperçu pour une vidéo), une seule fois chacun. `precacheFeedPhoto` les décode à la largeur de l'écran, avec la même clé de cache que `FeedPhoto` (`ResizeImage` autour de `CachedNetworkImageProvider`) : la photo s'affiche sans attendre. Passe par `feedPhotoPreloaderProvider`, surchargé en test.
 - **Post seul** (`FeedSpotPostPage`) : `FeedSpotView`, la même vue que les cartes du flux, sur `spotProvider(spotId)`, sans barre de navigation (`withNavigationBar: false`), avec un bouton retour ; le titre ramène à la fiche. Le feed n'est pas réutilisé : il ne contient que les spots de la zone choisie.
 - **Auteur** (`FeedSpotAuthor`) : photo et nom de l'auteur en haut des infos de la carte (`spotAuthorProvider`, « Auteur inconnu » sans nom), un tap ouvre son profil (`AuthorProfileLink` de `spot`).
-- **Gestes** : double-tap = ajouter aux favoris (jamais retirer, cœur animé à l'endroit touché, retour haptique) ; toucher le titre ouvre la fiche (`Hero` sur le premier média) ; toucher la description (si elle dépasse 2 lignes) la déplie sur place, photo assombrie, et la replie au tap suivant (`feedDescriptionExpandedProvider(spotId)`, `autoDispose` : repliée quand la carte quitte l'écran ; au-delà de 40 % de l'écran, le texte défile) ; la bulle des avis ouvre `SpotReviewsPage` qui monte du bas ; « Y aller » ouvre l'itinéraire comme sur la fiche.
+- **Gestes** : double-tap = ajouter aux favoris (jamais retirer, cœur animé à l'endroit touché, retour haptique) ; toucher le titre ouvre la fiche (`Hero` sur le premier média) ; toucher la description (si elle dépasse 2 lignes) la déplie sur place, photo assombrie, et la replie au tap suivant (`feedDescriptionExpandedProvider(spotId)`, `autoDispose` : repliée quand la carte quitte l'écran ; au-delà de 40 % de l'écran, le texte défile) ; la bulle des avis ouvre `SpotReviewsPage` qui monte du bas ; l'étoile ouvre le formulaire d'avis par `openReviewComposer`, comme la fiche (même message, publié ou en attente du réseau) ; « Y aller » ouvre l'itinéraire comme sur la fiche.
 
 ### Providers
 
@@ -341,17 +353,17 @@ domain/  entities/spot_draft.dart              SpotDraft : ce que l'utilisateur 
          entities/spot_draft_issue.dart        SpotDraftIssue : code d'un problème (traduit par la présentation)
          entities/spot_permissions.dart        SpotPermissions.canEdit / canDelete (auteur, administrateur)
          entities/pending_spot.dart            PendingSpot : spot créé hors ligne, en attente de publication
+         entities/spot_save_result.dart        SpotSaveResult scellé : SpotSaved (en ligne) | SpotQueued (mis en file)
          entities/address_suggestion.dart      AddressSuggestion : libellé + position
          repositories/                         spot_editor_repository (créer, modifier, supprimer, spotExists),
                                                geocoding_repository (adresse <-> position),
                                                pending_spot_repository (la file d'attente de l'appareil)
-         usecases/                             create_spot, update_spot, delete_spot, search_address,
+         usecases/                             create_spot, publish_spot, update_spot, delete_spot, search_address,
                                                reverse_geocode, queue_spot, sync_pending_spots
-data/    models/                               spot_write_dto (la Map envoyée à Firestore), address_suggestion_dto,
-                                               pending_spot_dto (le JSON de la file)
+data/    models/                               spot_write_dto (la Map envoyée à Firestore), address_suggestion_dto
          mappers/                              spot_draft_mapper, address_suggestion_mapper, pending_spot_mapper
          datasources/                          spot_editor_remote (Firestore + Storage), geocoding_remote (Cloud Functions),
-                                               pending_spot_local (fichier JSON + photos sur l'appareil)
+                                               pending_spot_local (table Drift + photos sur l'appareil)
          repositories/                         firebase_spot_editor, firebase_geocoding, local_pending_spot
 presentation/
          providers/spot_editor_providers.dart  infrastructure, brouillon, envoi, suppression
@@ -371,7 +383,7 @@ presentation/
                                                spot_editor_bottom_bar, spot_editor_submit, spot_editor_step_body,
                                                editor_step_title, editor_issue_text.
                                                Étape 1 : spot_photos_step, draft_media_grid, reorderable_media_tile,
-                                               draft_media_tile, media_tile_button, cover_badge, add_media_tile,
+                                               draft_media_tile, cover_badge, add_media_tile,
                                                photo_reorder_hint, photo_source_buttons, photo_source_button.
                                                Étape 2 : spot_location_step, address_search_field, address_suggestions,
                                                location_picker_panel, map_hint_pill, my_position_button, pin_address_row.
@@ -397,7 +409,7 @@ presentation/
 - **Étape affichée** : état visuel local de `SpotEditorForm` (`setState`) : l'étape courante et la plus lointaine atteinte. En création, l'indicateur n'ouvre qu'une étape déjà atteinte ; en édition, toutes.
 - `draftIssuesVisibleProvider(spotId)` : vrai après un « Continuer » ou un envoi refusé, remis à faux à chaque changement d'étape. Tant qu'il est vrai, les erreurs de l'étape affichée apparaissent, celles des champs de texte comprises (le `Form` passe en `AutovalidateMode.always`).
 - **Validation par étape** : « Continuer » calcule `SpotDraftRules.all` (ou `allOffline` pour une création hors ligne) sur le brouillon complet et ne garde que les problèmes de l'étape affichée (`EditorStep.of`) : une étape suivante incomplète ne bloque pas. L'envoi final vérifie tout et ouvre la première étape fautive (`EditorStep.firstWithIssue`). Les champs de texte d'une autre étape ne sont pas montés : ce sont les mêmes règles, appliquées au texte des contrôleurs, qui les vérifient.
-- `spotEditorControllerProvider` (`AsyncNotifier<String?>`) porte initial / loading / data / error de l'envoi ; sa valeur est l'id du spot enregistré, pour ouvrir sa fiche.
+- `spotEditorControllerProvider` (`AsyncNotifier<SpotSaveResult?>`) porte initial / loading / data / error de l'envoi ; sa valeur dit ce qu'est devenu le spot : `SpotSaved` ouvre sa fiche, `SpotQueued` revient à la carte avec le message de mise en attente.
 - En édition, `editedSpotProvider(spotId)` lit le spot **une seule fois** (`watchSpot(id).first`, via `spotRepositoryProvider`) : un compteur qui change pendant la saisie ne réinitialise pas le formulaire.
 
 ### Écrans et navigation
@@ -406,8 +418,8 @@ presentation/
 - Entrées : le « + » de la barre de navigation de la carte (`MapNavigationBar`, qui ne connaît que la route) et le menu de la fiche.
 - `SpotEditorPage` : une seule page pour deux modes. En édition : indicateur pendant le chargement, `SpotEditorUnavailable` si le spot est introuvable ou n'est pas celui de l'utilisateur.
 - **Assistant en 4 étapes** (1 Photos, 2 Lieu, 3 Infos, 4 Tags) : `SpotEditorFrame` empile l'en-tête (`SpotEditorHeader` : fermer, titre), l'indicateur d'étapes (`EditorStepIndicator`), le contenu de l'étape (`SpotEditorStepBody`) et la barre du bas (`SpotEditorBottomBar` : « Retour », « Continuer », puis « Publier » / « Enregistrer » / « Enregistrer hors ligne » à la dernière étape). Colonne centrée de 600 px au plus : même rendu sur tablette. Changer d'étape fait glisser le contenu dans le sens de la navigation (`AnimatedSwitcher` de `SpotEditorStepBody`) avec un léger retour haptique ; un « Continuer » ou un envoi refusé donne un retour plus marqué (`heavyImpact`).
-- Après une création, la fiche **remplace** le formulaire (`pushReplacement`) ; après une édition, retour à la fiche déjà dessous. Le bouton fermer demande confirmation s'il y a des modifications (`showConfirmDialog` de core) ; le retour du système (`PopScope`) revient d'abord à l'étape précédente. Avant d'ouvrir la fiche d'un nouveau spot, `showSpotPublished` affiche une coche animée « Spot publié ! » environ une seconde, avec un retour haptique (`mediumImpact`) ; une modification ou une mise en attente hors ligne donne un retour plus léger (`lightImpact`).
-- **Inversion de dépendance entre features** : la fiche (`spot`) et la carte (`map`) affichent des widgets de `spot_editor` sans l'importer, et inversement. `SpotDetailPage` reçoit un `actionsBuilder` et `MapPage` un `notice` ; c'est le routeur (`core`) qui y branche `SpotOwnerMenu` et `PendingSpotsBanner`. De même, `SpotEditorPage` reçoit un `locationPicker` (voir « Lieu »).
+- Après une création, la fiche **remplace** le formulaire (`pushReplacement`) ; après une édition, retour à la fiche déjà dessous. Le bouton fermer demande confirmation s'il y a des modifications (`showConfirmDialog` de core) ; le retour du système (`PopScope`) revient d'abord à l'étape précédente. Avant d'ouvrir la fiche d'un nouveau spot, `showSpotPublished` affiche une coche animée « Spot publié ! » environ une seconde, avec un retour haptique (`AppHaptics.success`), le même que pour une modification ou une mise en attente hors ligne.
+- **Inversion de dépendance entre features** : la fiche (`spot`) et la carte (`map`) affichent des widgets de `spot_editor` sans l'importer, et inversement. `SpotDetailPage` reçoit un `actionsBuilder` et `MapPage` un `notice` ; c'est le routeur (`core`) qui y branche `SpotOwnerMenu` et `PendingSpotsBanner`. `SettingsPage` reçoit de la même façon `mapZones` (`MapZonesList`, de `map`). De même, `SpotEditorPage` reçoit un `locationPicker` (voir « Lieu »).
 
 ### Photos et annotation
 
@@ -449,8 +461,10 @@ domain/  entities/map_marker.dart              MapMarker scellé : SpotMarker | 
                                                choose_cluster_tap (zoomer ou ouvrir la liste d'un groupe),
                                                sort_spots (plus récents / plus aimés)
 data/    repositories/geolocator_location_repository.dart  permission + position (geolocator), converties en Failure
+         repositories/maplibre_map_zone_repository.dart  zones de carte téléchargées (OfflineManager de MapLibre)
 presentation/
-         providers/map_providers.dart          tous les providers de la feature (voir ci-dessous)
+         providers/map_providers.dart          providers de la carte (voir ci-dessous)
+         providers/map_zone_providers.dart     zones hors ligne : liste, proposition, téléchargement, suppression
          map_style.dart                        buildMapStyle(colors) : style MapLibre depuis les tokens du thème
          maplibre_camera.dart                  MapLibreCamera : implémente MapCamera sur le contrôleur MapLibre
          pages/map_page.dart                   MapPage : carrousel de cartes en bas (téléphone) ou colonne à gauche (écran large)
@@ -461,7 +475,9 @@ presentation/
                                                map_bottom_panel (bas), map_overlay_fade, spot_pin_label,
                                                nearby_spots_carousel, spot_carousel, spot_card,
                                                nearby_spots_panel, nearby_spots_list, place_spots_sheet,
-                                               place_spots_sort_switch, place_spot_tile…
+                                               place_spots_sort_switch, place_spot_tile,
+                                               map_zone_notice (carte), download_zone_sheet,
+                                               map_zones_list et map_zone_tile (Réglages)…
 ```
 
 - **Moteur** : `maplibre` rend la carte dans une `Texture` Flutter. Les marqueurs sont des widgets (`WidgetLayer`), pas des images : même thème, mêmes `Semantics`, mêmes tests que le reste de l'app. Les tuiles vectorielles viennent d'OpenFreeMap (données OpenStreetMap, sans clé d'API) ; l'attribution reste affichée sur la carte (`SourceAttribution`).
@@ -488,15 +504,68 @@ presentation/
 - **Caméra** : `mapCameraProvider` porte le `MapCamera` de la carte affichée. `MapCanvas` l'écoute pour le garder en vie tant que la page existe.
 - **Fiche ouverte** : `spotFocusProvider` (`SpotFocus`) contient l'id du spot dont la fiche est affichée par-dessus la carte. Le routeur appelle `focus(spot)` à l'ouverture (sélection du spot, caméra en `MapFraming.top`) et `release()` à la fermeture (le spot reste sélectionné et revient au centre de la zone libre). `MapCanvas` l'écoute aussi pour le garder en vie.
 
+- **Zones hors ligne** (`map_zone_providers.dart`) : `mapZonesProvider` (zones de l'appareil), `viewedMapCenterProvider` (centre de la carte, suivi à chaque mouvement), `suggestsMapZoneProvider` (faut-il proposer ?), `mapZoneDownloadProvider` et `mapZoneDeletionProvider` (gardés en vie). Voir « Zones de carte hors ligne ».
+
 Rebuilds : `SpotMap` ne dépend que du thème. Seul `SpotMarkersLayer` se reconstruit quand les spots, la sélection ou la position changent ; chaque `SpotCard` n'observe que sa propre sélection (`select`), la pastille du nombre de spots et les états du carrousel observent chacun leur provider.
 
 ## Offline et persistance locale
 
 Exigence : consultation hors-ligne des spots déjà chargés, navigation continue sans réseau, capture photo offline avec synchronisation différée.
 
-1. **Lecture** : la feature `spot` s'appuie sur le cache natif de Firestore (voir la section Spot). Une base locale comme source de vérité (stale-while-revalidate) reste à trancher par l'équipe (Drift, Isar, Hive…) et à documenter dans le README.
-2. **Images** : `CachedNetworkImage` pour le cache disque des images distantes.
-3. **Création hors-ligne** : implémentée par la file d'attente ci-dessous. L'édition et la suppression exigent le réseau (bouton désactivé).
+1. **Lecture** : spots, auteurs et favoris sont lus dans la base locale Drift, que Firestore met à jour (*stale-while-revalidate*, ci-dessous). Les avis et réponses s'appuient sur le cache natif de Firestore.
+2. **Images** : `CachedNetworkImage` et le cache disque de l'app, avec téléchargement à l'avance selon les Réglages (voir « Images hors ligne »).
+3. **Création hors-ligne** : implémentée par la file d'attente ci-dessous. L'édition et la suppression d'un spot exigent le réseau (bouton désactivé).
+4. **Favoris, avis et réponses** : possibles hors ligne, sauf un avis avec une nouvelle photo (voir « Écritures hors ligne »).
+5. **Carte** : zones de 2 à 10 km téléchargées à la demande (voir « Zones de carte hors ligne »).
+
+### Base locale (Drift)
+
+- `core/database/app_database.dart` : `AppDatabase`, une base SQLite dans le dossier « documents » de l'app (`spotshare.sqlite`). Les tables sont dans `core/database/` et ne connaissent que des types simples (textes, nombres) : `core` ne dépend d'aucune feature, c'est le mapper de la feature qui convertit une ligne en entité.
+- `appDatabaseProvider` ouvre l'unique connexion. Seules les sources de données (`data/datasources/`) s'en servent.
+- Une requête `.watch()` émet à nouveau à chaque écriture dans la table : pas de `StreamController` à tenir à jour.
+- **Changer une table** : modifier la classe, augmenter `schemaVersion`, écrire la migration (`MigrationStrategy.onUpgrade`), puis lancer `./scripts/generate_theme_and_i18n.sh`. Sans migration, l'app plante sur un téléphone qui a déjà l'ancienne table. `app_database.g.dart` est généré et versionné.
+
+### Lecture locale d'abord
+
+`LocalFirstStream` (`core/database/local_first_stream.dart`) relie une requête Drift et un flux Firestore. L'écran n'écoute que Drift : les données connues s'affichent tout de suite, puis se mettent à jour quand Firestore écrit dans Drift.
+
+- **Enregistrer** : chaque réponse de Firestore est écrite dans Drift ; les spots identiques ne sont pas réécrits, pour ne pas faire relire tous les écrans ouverts.
+- **Supprimer** : seulement sur une réponse confirmée par le serveur (`isFromCache` faux), et seulement dans la partie que cette réponse décrit en entier : la période couverte par une page de spots récents, ou une cellule de geohash complète. Un spot absent parce que la limite de la requête l'a écarté est gardé.
+- **Résultat vide** (`EmptyMeaning`) : confirmé par le serveur, la liste est vraiment vide ; venu du cache, on n'en sait rien, donc `NetworkFailure` après 2 s (le temps que le serveur réponde). L'écran dit alors « aucun spot enregistré sur ton appareil » (`errors.notLoaded`, `failure.loadMessage`) au lieu de « Aucun spot » ou « Spot indisponible ».
+- **Erreur du serveur** : ignorée à l'écran si des données locales sont affichées.
+- **Favori** : `setFavorite` écrit d'abord dans Drift, puis dans Firestore, et revient en arrière si le serveur refuse. Tant que le serveur n'a pas fixé la date d'un favori, Drift garde sa date locale (`savePending`) : l'ordre de la liste ne change pas.
+- `includeMetadataChanges: true` est nécessaire sur les flux Firestore : sans lui, une réponse identique au cache ne prévient pas que le serveur l'a confirmée.
+
+### Écritures hors ligne
+
+Mettre un favori, écrire, modifier ou supprimer son avis, répondre ou supprimer sa réponse : ce ne sont que des documents, donc la file d'attente de Firestore suffit. Elle est gardée sur l'appareil, survit à la fermeture de l'app et part au retour du réseau, dès que l'app est ouverte.
+
+- **Problème réglé par `OfflineWriter`** : le `Future` d'une écriture Firestore ne se termine qu'à la réponse du serveur, donc jamais sans réseau. Hors ligne, on ne l'attend pas ; en ligne, on l'attend 5 s au plus (Wi-Fi sans internet). Les repositories `FirebaseFavoriteRepository` et `FirebaseReviewRepository` passent toutes leurs écritures par lui.
+- **Refus du serveur** : en ligne, une `Failure` s'affiche comme avant. Après coup (retour du réseau), Firestore annule l'écriture et `undo` remet Drift dans l'état précédent, sans message.
+- **Avis avec une nouvelle photo** : impossible hors ligne, la photo doit d'abord partir dans Storage. L'ajout de photo est désactivé et « Publier » se bloque si `ReviewDraft.hasNewPhotos` ; les photos déjà en ligne ne gênent pas.
+- **Limite** : un avis déjà écrit depuis un autre appareil et jamais chargé ici n'est pas connu hors ligne. L'app propose alors d'en écrire un nouveau, que les règles Firestore refusent au retour du réseau : l'ancien avis reste.
+- **Compteurs** (`favoriteCount`, `ratingCount`…) : calculés par les Functions, ils ne bougent qu'après l'envoi.
+
+### Images hors ligne
+
+- **Cache** (`core/images/app_image_cache.dart`) : `useAppImageCache()`, appelé dans `main.dart`, donne à tous les `CachedNetworkImage` un même cache de 500 images (environ 200 Mo) gardées 90 jours, au lieu de 200 images et 30 jours par défaut. Au-delà, les plus anciennement vues sont effacées.
+- **Téléchargement à l'avance** : `spotCoversPreloadProvider`, gardé en vie par `SpotShareApp`, télécharge la première photo (ou l'aperçu de la vidéo) des 200 spots les plus récents de la base locale, une à la fois. Le réglage « Photos hors ligne » décide quand : en Wi-Fi seulement (par défaut), toujours ou jamais. Il recommence quand la liste change ou quand le réseau revient ; une image déjà gardée n'est pas retéléchargée.
+- **Pas gardés à l'avance** : les autres photos d'un spot, celles des avis et les avatars restent disponibles s'ils ont déjà été affichés. Les vidéos ne sont jamais gardées.
+- **Limite** : ce cache est dans le dossier temporaire de l'app ; le système peut le vider s'il manque de place.
+
+### Zones de carte hors ligne
+
+- **Où** : dans la feature `map`. `MapZoneRepository` (domaine) liste, télécharge et supprime des `MapZone` ; `MapLibreMapZoneRepository` s'appuie sur l'`OfflineManager` de MapLibre. Les zones vivent dans la base de MapLibre, celle que la carte lit déjà : rien à changer pour les afficher, et Drift n'en garde pas de copie.
+- **Avec l'accord de l'utilisateur** : en Wi-Fi, si le réglage est « Me proposer » et qu'aucune zone ne couvre le centre de la carte (zoom 12 au moins), `MapZoneNotice` affiche une pastille. Elle ouvre `DownloadZoneSheet` (rayon, taille annoncée, nom, « Télécharger », « Ne plus me proposer »). Refermer la feuille fait taire la proposition jusqu'au prochain lancement. Les Réglages (`MapZonesList`) listent et suppriment les zones, et permettent d'en ajouter une à tout moment, y compris en données mobiles (la feuille le signale).
+- **Contenu** : un carré autour du centre, dont l'utilisateur choisit le rayon (`MapZoneRadius` : 2, 3, 5, 8 ou 10 km, 5 par défaut), zooms 8 à 14 (la carte agrandit le niveau 14 au-delà). À Paris : 18 Mo pour 5 km, 40 Mo pour 10 km. OpenFreeMap est un service gratuit qui demande des téléchargements de 50 Mo au plus, lancés par l'utilisateur : ni zone plus grande, ni téléchargement automatique. Le rayon d'une zone n'est pas enregistré à part : il se déduit de son carré.
+- **Adresse des tuiles** : `https://tiles.openfreemap.org/planet/latest/…`. MapLibre retrouve une tuile par son adresse ; celle que publie OpenFreeMap porte une date et change chaque semaine, donc une zone deviendrait introuvable. Limite : `latest` répond, mais OpenFreeMap ne le documente pas.
+- **Style** : MapLibre exige un style en https pour télécharger. `hosting/map-style.json` ne contient que la source de tuiles, sans calque ; les couleurs restent celles de `buildMapStyle`. Un test vérifie que les deux sources sont identiques. Tant que ce fichier n'est pas déployé (`./scripts/deploy-hosting.sh`), un téléchargement échoue avec « Zone non téléchargée ».
+- **Échecs** : `MapZoneDownloader` (`mapZoneDownloadProvider`, un téléchargement à la fois, qui continue si on change d'écran) passe à `MapZoneFailed` si rien n'avance pendant 30 s, et le morceau est effacé. Une tuile en échec ou une coupure passagère n'arrête rien : MapLibre réessaie seul. Le nom et la taille ne sont écrits qu'à la fin : une zone sans eux (app fermée en cours de route) est supprimée à la lecture suivante.
+- **Limite** : supprimer une zone prend quelques secondes, et ses tuiles peuvent rester un temps dans le cache courant de MapLibre.
+
+### Bandeau hors ligne
+
+`OfflineBanner` (pastille « Hors ligne », `core/widgets/`) s'affiche en haut de la carte, du feed et du profil quand `isOnlineNowProvider` est faux. Il partage le style de `PendingSpotsBanner` grâce à `NoticePill` : une icône, un texte court et, si besoin, une action.
 
 ### File d'attente des spots créés hors ligne
 
@@ -504,9 +573,10 @@ Le cache de Firestore sait mettre un document en attente, pas un fichier : une p
 
 - **Mise en attente** : hors ligne, le bouton du formulaire devient « Enregistrer hors ligne ». `QueueSpot` valide le brouillon avec `SpotDraftRules.allOffline`, fixe l'id du futur spot et l'ajoute à la file. Sans réseau on ne peut ni chercher une adresse ni trouver celle d'une position : il suffit donc de l'une des deux. Avec une position (« Utiliser ma position ») le spot est `waiting` ; avec une simple adresse tapée il est `needsLocation`.
 - **Placer un spot enregistré avec une adresse tapée** : au retour du réseau, `SyncPendingSpots` cherche cette adresse. `AddressSuggestion.clearChoice` ne tranche à la place de l'utilisateur que si c'est sûr à 100 % : exactement une suggestion est `isExact`, c'est-à-dire que le service a reconnu toute l'adresse et qu'elle désigne un lieu précis (un bâtiment, pas une rue ni une ville : « rue de Rivoli » sans numéro ne suffit pas). C'est la Cloud Function qui en décide (`isExactMatch`), parce que c'est elle qui voit la réponse complète du service. Dans tous les autres cas, y compris un résultat unique mais incertain, le spot reste `needsLocation` et l'utilisateur choisit dans `ConfirmAddressSheet` (`ConfirmPendingLocation`). Un spot mal placé en silence serait pire qu'un spot publié avec un geste de plus.
-- **Stockage** (`PendingSpotLocalDataSource`) : un fichier `pending_spots/queue.json` dans le dossier « documents » de l'app (`path_provider`), et une copie des photos dans `pending_spots/<spotId>/`. Les photos choisies vivent dans le cache de l'app, que le système peut vider : la copie les met à l'abri. Le fichier est écrit à côté puis renommé, pour ne jamais rester coupé en deux.
+- **Stockage** (`PendingSpotLocalDataSource`) : une ligne par spot dans la table `pending_spots`, et une copie des photos dans `<documents>/pending_spots/<spotId>/` (`path_provider`). Une photo reste un fichier : la base ne garde que son nom, car sur iOS le chemin complet du dossier change à chaque mise à jour de l'app. Les photos choisies vivent dans le cache de l'app, que le système peut vider : la copie les met à l'abri. Chaque écriture SQLite est entière ou absente, même si l'app est tuée au milieu. L'ancien fichier `queue.json` n'est pas importé.
 - **Publication** (`SyncPendingSpots`) : du plus ancien au plus récent. Si l'adresse manquait, elle est cherchée à partir de la position. Pas de réseau (`NetworkFailure`) : on s'arrête, tout reste en attente. Autre refus : le spot passe en échec et les suivants continuent.
-- **Rejouer sans doublon** : l'id est fixé à la mise en attente et les photos portent des noms stables (`photo_<n>`), donc un envoi rejoué réécrit les mêmes fichiers et le même document. Si le spot existe déjà (`spotExists`, essai coupé juste avant le retrait de la file), il sort simplement de la file.
-- **Déclenchement** : `pendingSpotsSyncProvider`, gardé en vie par `SpotShareApp` (`ref.listen`), relance la publication au démarrage, à chaque retour du réseau (`isOnlineProvider`) et à chaque changement d'utilisateur. Un seul passage à la fois.
+- **Envoi direct qui échoue** (Wi-Fi sans internet, coupure pendant l'envoi) : `PublishSpot` essaie de publier ; sur `NetworkFailure`, il met le spot en file avec le **même id**. Un refus du serveur (droits, contenu) reste une erreur affichée. L'écriture Firestore est bornée à 15 s (`SpotEditorRemoteDataSource`), sinon elle attendrait le serveur sans fin.
+- **Rejouer sans doublon** : l'id est fixé à la mise en attente et les photos portent des noms stables (`photo_<n>`), donc un envoi rejoué réécrit les mêmes fichiers et le même document. Si le spot existe déjà (`spotExists`, essai coupé juste avant le retrait de la file), il sort simplement de la file. `spotExists` interroge le serveur, jamais le cache, après avoir laissé partir les écritures Firestore en attente : une création coupée par le délai peut encore être en route.
+- **Déclenchement** : `pendingSpotsSyncProvider`, gardé en vie par `SpotShareApp` (`ref.listen`), relance la publication au démarrage, à chaque retour du réseau (`isOnlineProvider`) et à chaque changement d'utilisateur. Un seul passage à la fois. Un Wi-Fi sans internet ne signale pas le retour d'internet : tant qu'un spot est `waiting` et que l'appareil se dit connecté, un nouvel essai part toutes les minutes (`PendingSpotsSync.retryDelay`).
 - **Écran** : `PendingSpotsBanner` (pastille sur la carte) compte les spots en attente de l'utilisateur connecté et ouvre `PendingSpotsSheet`, où l'on peut retirer un spot, renvoyer un spot refusé ou confirmer l'adresse d'un spot à placer.
 - **Limite** : la publication n'a lieu que lorsque l'app est ouverte (pas de tâche de fond).

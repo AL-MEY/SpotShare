@@ -122,6 +122,16 @@ settings:
   languageSystem: System
   languageFrench: Français
   languageEnglish: English
+  photoDownload: Offline photos
+  photoDownloadHint: Downloads the first photo of the spots saved on your device ahead of time.
+  photoDownloadWifi: Wi-Fi only
+  photoDownloadAlways: Always
+  photoDownloadNever: Never
+  mapDownload: Offline map
+  mapDownloadHint: On Wi-Fi, the map can offer to download the area you are viewing. Nothing is downloaded without your approval.
+  mapDownloadSuggest: Ask me
+  mapDownloadNever: Never
+  mapZones: Downloaded areas
   account: Account
   debug: Debug
   crashTest: Trigger a test error
@@ -133,6 +143,10 @@ errors:
   network:
     title: No connection
     message: Can’t connect. Check your network.
+  notLoaded:
+    area: You’re offline, no spot from this area is saved on your device.
+    spots: You’re offline, none of these spots are saved on your device.
+    spot: You’re offline, this spot isn’t saved on your device
   unauthenticated:
     title: Sign-in required
     message: Sign in to continue.
@@ -186,6 +200,27 @@ map:
     zero: No spots in this area
     one: ${n} spot in this area
     other: ${n} spots in this area
+  zones:
+    suggest: Keep this area offline
+    sheetTitle: Download this area?
+    sheetHint: The map will stay visible without a network up to ${radius} around the point shown. Allow about ${size} MB in a big city, less elsewhere.
+    mobileData: You are not on Wi-Fi, the download will use your mobile data.
+    radius: "Radius: ${radius}"
+    name: Area name
+    defaultName: Area ${n}
+    download: Download
+    neverSuggest: Don’t ask again
+    downloading: Downloading ${percent}%
+    failed: Area not downloaded
+    done: Area saved, visible offline.
+    empty: No downloaded areas.
+    downloadViewed: Download the area shown
+    details: ${radius} · ${size} MB · ${date}
+    delete: Delete ${name}
+    deleteTitle: Delete this area?
+    deleteMessage: You can download it again later.
+    cancel: Cancel
+    confirmDelete: Delete
   noMatch: No spot matches your search.
   cluster:
     one: ${n} grouped spot
@@ -350,7 +385,13 @@ spot:
     ownSpot: "This is your spot: you can’t review it, but you can reply to reviews."
     none: No reviews yet. Be the first!
     noneForAuthor: No reviews yet.
-    offlineAction: Connection required for this action.
+    offline:
+      queued: Review saved. It will be published once you’re back online.
+      reviewLater: You’re offline, your review will be published once you’re back online.
+      photosBlocked: You’re offline, a new photo can’t be sent. Remove it or try again with a connection.
+      replyHint: Your reply will be sent once you’re back online
+      notLoaded: You’re offline, no review of this spot is saved on your device.
+      repliesNotLoaded: You’re offline, no reply to this review is saved on your device.
     showMore: Show more reviews
     reply: Reply
     showReplies:
@@ -397,6 +438,8 @@ spot:
     spotPhoto: Spot photo
     seeReview: See the review
     thumbnail: Photo ${n}
+network:
+  offline: Offline
 spotEditor:
   published: Spot published!
   createTitle: New spot

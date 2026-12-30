@@ -48,7 +48,7 @@ class ReviewsBottomBar extends ConsumerWidget {
               ? AppButton(
                   label: t.write,
                   icon: Icons.star_rounded,
-                  onPressed: () => openReviewComposer(context, spotId),
+                  onPressed: () => openReviewComposer(context, ref, spotId),
                 )
               : AppButton(
                   label: t.backToSpot,

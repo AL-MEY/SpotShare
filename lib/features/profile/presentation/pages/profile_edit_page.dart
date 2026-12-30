@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/features/profile/presentation/providers/profile_providers.dart';
 import 'package:spotshare/features/profile/presentation/widgets/profile_form.dart';
 import 'package:spotshare/i18n/strings.g.dart';
@@ -25,6 +26,7 @@ class ProfileEditPage extends ConsumerWidget {
                 initial: profile,
                 // Enregistré : retour au profil avec une confirmation.
                 onSaved: () {
+                  AppHaptics.success();
                   ScaffoldMessenger.of(context)
                     ..hideCurrentSnackBar()
                     ..showSnackBar(SnackBar(content: Text(t.saved)));

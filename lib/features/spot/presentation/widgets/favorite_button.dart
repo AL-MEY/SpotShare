@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/core/feedback/app_haptics.dart';
-import 'package:spotshare/core/network/connectivity_provider.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/core/widgets/error_bottom_sheet.dart';
 import 'package:spotshare/core/widgets/favorite_heart.dart';
@@ -29,9 +28,8 @@ class FavoriteButton extends ConsumerWidget {
     });
     final userId = ref.watch(currentUserIdProvider);
     final favorite = ref.watch(isFavoriteProvider(spotId)).value ?? false;
-    final online = ref.watch(isOnlineNowProvider);
     final busy = ref.watch(favoriteControllerProvider).isLoading;
-    final enabled = userId != null && online && !busy;
+    final enabled = userId != null && !busy;
     return IconButton(
       tooltip: favorite ? t.remove : t.add,
       isSelected: favorite,

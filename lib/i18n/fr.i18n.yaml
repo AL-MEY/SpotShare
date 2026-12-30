@@ -122,6 +122,16 @@ settings:
   languageSystem: Système
   languageFrench: Français
   languageEnglish: English
+  photoDownload: Photos hors ligne
+  photoDownloadHint: Télécharge à l’avance la première photo des spots enregistrés sur ton appareil.
+  photoDownloadWifi: Wi-Fi seulement
+  photoDownloadAlways: Toujours
+  photoDownloadNever: Jamais
+  mapDownload: Carte hors ligne
+  mapDownloadHint: En Wi-Fi, la carte peut te proposer de télécharger la zone affichée. Rien n’est téléchargé sans ton accord.
+  mapDownloadSuggest: Me proposer
+  mapDownloadNever: Jamais
+  mapZones: Zones téléchargées
   account: Compte
   debug: Debug
   crashTest: Déclencher une erreur de test
@@ -133,6 +143,10 @@ errors:
   network:
     title: Pas de connexion
     message: Connexion impossible. Vérifie ton réseau.
+  notLoaded:
+    area: Tu es hors ligne, aucun spot de cette zone n’est enregistré sur ton appareil.
+    spots: Tu es hors ligne, aucun de ces spots n’est enregistré sur ton appareil.
+    spot: Tu es hors ligne, ce spot n’est pas enregistré sur ton appareil
   unauthenticated:
     title: Connexion requise
     message: Connecte-toi pour continuer.
@@ -186,6 +200,27 @@ map:
     zero: Aucun spot dans cette zone
     one: ${n} spot dans cette zone
     other: ${n} spots dans cette zone
+  zones:
+    suggest: Garder cette zone hors ligne
+    sheetTitle: Télécharger cette zone ?
+    sheetHint: La carte restera visible sans réseau jusqu’à ${radius} autour du point affiché. Compte environ ${size} Mo dans une grande ville, moins ailleurs.
+    mobileData: Tu n’es pas en Wi-Fi, le téléchargement utilisera tes données mobiles.
+    radius: "Rayon : ${radius}"
+    name: Nom de la zone
+    defaultName: Zone ${n}
+    download: Télécharger
+    neverSuggest: Ne plus me proposer
+    downloading: Téléchargement ${percent} %
+    failed: Zone non téléchargée
+    done: Zone enregistrée, visible hors ligne.
+    empty: Aucune zone téléchargée.
+    downloadViewed: Télécharger la zone affichée
+    details: ${radius} · ${size} Mo · ${date}
+    delete: Supprimer ${name}
+    deleteTitle: Supprimer cette zone ?
+    deleteMessage: Tu pourras la télécharger à nouveau.
+    cancel: Annuler
+    confirmDelete: Supprimer
   noMatch: Aucun spot ne correspond à ta recherche.
   cluster:
     one: ${n} spot regroupé
@@ -350,7 +385,13 @@ spot:
     ownSpot: "C’est ton spot : tu ne peux pas lui donner d’avis, mais tu peux répondre aux avis."
     none: Aucun avis pour le moment. Donne le premier !
     noneForAuthor: Aucun avis pour le moment.
-    offlineAction: Connexion requise pour cette action.
+    offline:
+      queued: Avis enregistré. Il sera publié au retour du réseau.
+      reviewLater: Tu es hors ligne, ton avis sera publié au retour du réseau.
+      photosBlocked: Tu es hors ligne, une nouvelle photo ne peut pas être envoyée. Retire-la ou réessaie avec du réseau.
+      replyHint: Ta réponse partira au retour du réseau
+      notLoaded: Tu es hors ligne, aucun avis de ce spot n’est enregistré sur ton appareil.
+      repliesNotLoaded: Tu es hors ligne, aucune réponse à cet avis n’est enregistrée sur ton appareil.
     showMore: Voir plus d’avis
     reply: Répondre
     showReplies:
@@ -397,6 +438,8 @@ spot:
     spotPhoto: Photo du spot
     seeReview: Voir l’avis
     thumbnail: Photo ${n}
+network:
+  offline: Hors ligne
 spotEditor:
   published: Spot publié !
   createTitle: Nouveau spot

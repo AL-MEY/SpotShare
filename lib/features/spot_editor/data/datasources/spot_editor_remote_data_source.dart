@@ -6,10 +6,16 @@ import 'package:spotshare/features/spot_editor/data/models/spot_write_dto.dart';
 
 // Seul fichier de la feature qui parle à Firestore et à Storage.
 class SpotEditorRemoteDataSource {
-  SpotEditorRemoteDataSource(this._firestore, this._storage);
+  SpotEditorRemoteDataSource(
+    this._firestore,
+    this._storage, {
+    this._serverTimeout = const Duration(seconds: 15),
+  });
 
   final FirebaseFirestore _firestore;
   final FirebaseStorage _storage;
+  // Sans réseau, Firestore garde l'écriture et attend le serveur sans fin : on arrête d'attendre après ce délai.
+  final Duration _serverTimeout;
 
   CollectionReference<Map<String, dynamic>> get _spots =>
       _firestore.collection('spots');
@@ -17,14 +23,22 @@ class SpotEditorRemoteDataSource {
   // Calculé sur l'appareil, sans réseau.
   String newSpotId() => _spots.doc().id;
 
-  Future<bool> spotExists(String spotId) async =>
-      (await _spots.doc(spotId).get()).exists;
+  // Demandé au serveur, jamais au cache : une création coupée par le délai y est peut-être encore en attente d'envoi.
+  // On laisse donc d'abord partir ces écritures, sinon le même spot serait créé deux fois.
+  Future<bool> spotExists(String spotId) async {
+    await _firestore.waitForPendingWrites().timeout(_serverTimeout);
+    final snapshot = await _spots
+        .doc(spotId)
+        .get(const GetOptions(source: Source.server))
+        .timeout(_serverTimeout);
+    return snapshot.exists;
+  }
 
   Future<void> createSpot(
     String spotId,
     SpotWriteDto spot, {
     required String authorId,
-  }) => _spots.doc(spotId).set(spot.toCreate(authorId));
+  }) => _spots.doc(spotId).set(spot.toCreate(authorId)).timeout(_serverTimeout);
 
   Future<void> updateSpot(String spotId, SpotWriteDto spot) =>
       _spots.doc(spotId).update(spot.toUpdate());

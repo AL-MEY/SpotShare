@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:image_picker/image_picker.dart';
+import 'package:spotshare/core/feedback/app_haptics.dart';
+import 'package:spotshare/core/network/connectivity_provider.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/core/widgets/image_source_sheet.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
@@ -16,10 +17,7 @@ class AddReviewPhotoButton extends ConsumerWidget {
 
   Future<void> _pick(BuildContext context, WidgetRef ref) async {
     final notifier = ref.read(reviewDraftProvider(spotId).notifier);
-    final source = await showModalBottomSheet<ImageSource>(
-      context: context,
-      builder: (_) => const ImageSourceSheet(),
-    );
+    final source = await showImageSourceSheet(context);
     if (source != null) await notifier.pickPhotos(source);
   }
 
@@ -31,7 +29,8 @@ class AddReviewPhotoButton extends ConsumerWidget {
       reviewDraftProvider(spotId).select((d) => d.photoRoom > 0),
     );
     final sending = ref.watch(saveReviewControllerProvider).isLoading;
-    final enabled = hasRoom && !sending;
+    final online = ref.watch(isOnlineNowProvider);
+    final enabled = hasRoom && !sending && online;
     return CustomPaint(
       painter: DashedCirclePainter(
         color: enabled ? colors.foregroundMuted : colors.border,
@@ -39,7 +38,9 @@ class AddReviewPhotoButton extends ConsumerWidget {
       ),
       child: IconButton(
         tooltip: context.t.spot.composer.addPhotos,
-        onPressed: enabled ? () => _pick(context, ref) : null,
+        onPressed: AppHaptics.withTap(
+          enabled ? () => _pick(context, ref) : null,
+        ),
         style: IconButton.styleFrom(fixedSize: const Size.square(size)),
         icon: const Icon(Icons.add_a_photo_outlined),
       ),

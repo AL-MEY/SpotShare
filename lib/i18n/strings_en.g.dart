@@ -51,6 +51,7 @@ class TranslationsEn extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$map$en map = _Translations$map$en._(_root);
 	@override late final _Translations$feed$en feed = _Translations$feed$en._(_root);
 	@override late final _Translations$spot$en spot = _Translations$spot$en._(_root);
+	@override late final _Translations$network$en network = _Translations$network$en._(_root);
 	@override late final _Translations$spotEditor$en spotEditor = _Translations$spotEditor$en._(_root);
 	@override late final _Translations$share$en share = _Translations$share$en._(_root);
 }
@@ -184,6 +185,16 @@ class _Translations$settings$en extends Translations$settings$fr {
 	@override String get languageSystem => 'System';
 	@override String get languageFrench => 'Français';
 	@override String get languageEnglish => 'English';
+	@override String get photoDownload => 'Offline photos';
+	@override String get photoDownloadHint => 'Downloads the first photo of the spots saved on your device ahead of time.';
+	@override String get photoDownloadWifi => 'Wi-Fi only';
+	@override String get photoDownloadAlways => 'Always';
+	@override String get photoDownloadNever => 'Never';
+	@override String get mapDownload => 'Offline map';
+	@override String get mapDownloadHint => 'On Wi-Fi, the map can offer to download the area you are viewing. Nothing is downloaded without your approval.';
+	@override String get mapDownloadSuggest => 'Ask me';
+	@override String get mapDownloadNever => 'Never';
+	@override String get mapZones => 'Downloaded areas';
 	@override String get account => 'Account';
 	@override String get debug => 'Debug';
 	@override String get crashTest => 'Trigger a test error';
@@ -209,6 +220,7 @@ class _Translations$errors$en extends Translations$errors$fr {
 
 	// Translations
 	@override late final _Translations$errors$network$en network = _Translations$errors$network$en._(_root);
+	@override late final _Translations$errors$notLoaded$en notLoaded = _Translations$errors$notLoaded$en._(_root);
 	@override late final _Translations$errors$unauthenticated$en unauthenticated = _Translations$errors$unauthenticated$en._(_root);
 	@override late final _Translations$errors$permissionDenied$en permissionDenied = _Translations$errors$permissionDenied$en._(_root);
 	@override late final _Translations$errors$notFound$en notFound = _Translations$errors$notFound$en._(_root);
@@ -252,6 +264,7 @@ class _Translations$map$en extends Translations$map$fr {
 		one: '${n} spot in this area',
 		other: '${n} spots in this area',
 	);
+	@override late final _Translations$map$zones$en zones = _Translations$map$zones$en._(_root);
 	@override String get noMatch => 'No spot matches your search.';
 	@override String cluster({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '${n} grouped spot',
@@ -322,6 +335,16 @@ class _Translations$spot$en extends Translations$spot$fr {
 	@override late final _Translations$spot$reviews$en reviews = _Translations$spot$reviews$en._(_root);
 	@override late final _Translations$spot$composer$en composer = _Translations$spot$composer$en._(_root);
 	@override late final _Translations$spot$media$en media = _Translations$spot$media$en._(_root);
+}
+
+// Path: network
+class _Translations$network$en extends Translations$network$fr {
+	_Translations$network$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get offline => 'Offline';
 }
 
 // Path: spotEditor
@@ -510,6 +533,18 @@ class _Translations$errors$network$en extends Translations$errors$network$fr {
 	@override String get message => 'Can’t connect. Check your network.';
 }
 
+// Path: errors.notLoaded
+class _Translations$errors$notLoaded$en extends Translations$errors$notLoaded$fr {
+	_Translations$errors$notLoaded$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get area => 'You’re offline, no spot from this area is saved on your device.';
+	@override String get spots => 'You’re offline, none of these spots are saved on your device.';
+	@override String get spot => 'You’re offline, this spot isn’t saved on your device';
+}
+
 // Path: errors.unauthenticated
 class _Translations$errors$unauthenticated$en extends Translations$errors$unauthenticated$fr {
 	_Translations$errors$unauthenticated$en._(TranslationsEn root) : this._root = root, super.internal(root);
@@ -618,6 +653,35 @@ class _Translations$errors$unknown$en extends Translations$errors$unknown$fr {
 	// Translations
 	@override String get title => 'Oops';
 	@override String get message => 'Something went wrong. Try again.';
+}
+
+// Path: map.zones
+class _Translations$map$zones$en extends Translations$map$zones$fr {
+	_Translations$map$zones$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get suggest => 'Keep this area offline';
+	@override String get sheetTitle => 'Download this area?';
+	@override String sheetHint({required Object radius, required Object size}) => 'The map will stay visible without a network up to ${radius} around the point shown. Allow about ${size} MB in a big city, less elsewhere.';
+	@override String get mobileData => 'You are not on Wi-Fi, the download will use your mobile data.';
+	@override String radius({required Object radius}) => 'Radius: ${radius}';
+	@override String get name => 'Area name';
+	@override String defaultName({required Object n}) => 'Area ${n}';
+	@override String get download => 'Download';
+	@override String get neverSuggest => 'Don’t ask again';
+	@override String downloading({required Object percent}) => 'Downloading ${percent}%';
+	@override String get failed => 'Area not downloaded';
+	@override String get done => 'Area saved, visible offline.';
+	@override String get empty => 'No downloaded areas.';
+	@override String get downloadViewed => 'Download the area shown';
+	@override String details({required Object radius, required Object size, required Object date}) => '${radius} · ${size} MB · ${date}';
+	@override String delete({required Object name}) => 'Delete ${name}';
+	@override String get deleteTitle => 'Delete this area?';
+	@override String get deleteMessage => 'You can download it again later.';
+	@override String get cancel => 'Cancel';
+	@override String get confirmDelete => 'Delete';
 }
 
 // Path: map.place
@@ -869,7 +933,7 @@ class _Translations$spot$reviews$en extends Translations$spot$reviews$fr {
 	@override String get ownSpot => 'This is your spot: you can’t review it, but you can reply to reviews.';
 	@override String get none => 'No reviews yet. Be the first!';
 	@override String get noneForAuthor => 'No reviews yet.';
-	@override String get offlineAction => 'Connection required for this action.';
+	@override late final _Translations$spot$reviews$offline$en offline = _Translations$spot$reviews$offline$en._(_root);
 	@override String get showMore => 'Show more reviews';
 	@override String get reply => 'Reply';
 	@override String showReplies({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
@@ -1161,6 +1225,21 @@ class _Translations$spot$reviews$sort$en extends Translations$spot$reviews$sort$
 	@override String get best => 'Highest rated';
 }
 
+// Path: spot.reviews.offline
+class _Translations$spot$reviews$offline$en extends Translations$spot$reviews$offline$fr {
+	_Translations$spot$reviews$offline$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get queued => 'Review saved. It will be published once you’re back online.';
+	@override String get reviewLater => 'You’re offline, your review will be published once you’re back online.';
+	@override String get photosBlocked => 'You’re offline, a new photo can’t be sent. Remove it or try again with a connection.';
+	@override String get replyHint => 'Your reply will be sent once you’re back online';
+	@override String get notLoaded => 'You’re offline, no review of this spot is saved on your device.';
+	@override String get repliesNotLoaded => 'You’re offline, no reply to this review is saved on your device.';
+}
+
 // Path: spot.composer.ratingLabels
 class _Translations$spot$composer$ratingLabels$en extends Translations$spot$composer$ratingLabels$fr {
 	_Translations$spot$composer$ratingLabels$en._(TranslationsEn root) : this._root = root, super.internal(root);
@@ -1330,6 +1409,16 @@ extension on TranslationsEn {
 			'settings.languageSystem' => 'System',
 			'settings.languageFrench' => 'Français',
 			'settings.languageEnglish' => 'English',
+			'settings.photoDownload' => 'Offline photos',
+			'settings.photoDownloadHint' => 'Downloads the first photo of the spots saved on your device ahead of time.',
+			'settings.photoDownloadWifi' => 'Wi-Fi only',
+			'settings.photoDownloadAlways' => 'Always',
+			'settings.photoDownloadNever' => 'Never',
+			'settings.mapDownload' => 'Offline map',
+			'settings.mapDownloadHint' => 'On Wi-Fi, the map can offer to download the area you are viewing. Nothing is downloaded without your approval.',
+			'settings.mapDownloadSuggest' => 'Ask me',
+			'settings.mapDownloadNever' => 'Never',
+			'settings.mapZones' => 'Downloaded areas',
 			'settings.account' => 'Account',
 			'settings.debug' => 'Debug',
 			'settings.crashTest' => 'Trigger a test error',
@@ -1338,6 +1427,9 @@ extension on TranslationsEn {
 			'common.chooseFromGallery' => 'Choose from gallery',
 			'errors.network.title' => 'No connection',
 			'errors.network.message' => 'Can’t connect. Check your network.',
+			'errors.notLoaded.area' => 'You’re offline, no spot from this area is saved on your device.',
+			'errors.notLoaded.spots' => 'You’re offline, none of these spots are saved on your device.',
+			'errors.notLoaded.spot' => 'You’re offline, this spot isn’t saved on your device',
 			'errors.unauthenticated.title' => 'Sign-in required',
 			'errors.unauthenticated.message' => 'Sign in to continue.',
 			'errors.permissionDenied.title' => 'Not allowed',
@@ -1374,6 +1466,26 @@ extension on TranslationsEn {
 			'map.feed' => 'Feed',
 			'map.nearbyCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: 'No spots around you', one: '${n} spot around you', other: '${n} spots around you', ), 
 			'map.areaCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: 'No spots in this area', one: '${n} spot in this area', other: '${n} spots in this area', ), 
+			'map.zones.suggest' => 'Keep this area offline',
+			'map.zones.sheetTitle' => 'Download this area?',
+			'map.zones.sheetHint' => ({required Object radius, required Object size}) => 'The map will stay visible without a network up to ${radius} around the point shown. Allow about ${size} MB in a big city, less elsewhere.',
+			'map.zones.mobileData' => 'You are not on Wi-Fi, the download will use your mobile data.',
+			'map.zones.radius' => ({required Object radius}) => 'Radius: ${radius}',
+			'map.zones.name' => 'Area name',
+			'map.zones.defaultName' => ({required Object n}) => 'Area ${n}',
+			'map.zones.download' => 'Download',
+			'map.zones.neverSuggest' => 'Don’t ask again',
+			'map.zones.downloading' => ({required Object percent}) => 'Downloading ${percent}%',
+			'map.zones.failed' => 'Area not downloaded',
+			'map.zones.done' => 'Area saved, visible offline.',
+			'map.zones.empty' => 'No downloaded areas.',
+			'map.zones.downloadViewed' => 'Download the area shown',
+			'map.zones.details' => ({required Object radius, required Object size, required Object date}) => '${radius} · ${size} MB · ${date}',
+			'map.zones.delete' => ({required Object name}) => 'Delete ${name}',
+			'map.zones.deleteTitle' => 'Delete this area?',
+			'map.zones.deleteMessage' => 'You can download it again later.',
+			'map.zones.cancel' => 'Cancel',
+			'map.zones.confirmDelete' => 'Delete',
 			'map.noMatch' => 'No spot matches your search.',
 			'map.cluster' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} grouped spot', other: '${n} grouped spots', ), 
 			'map.place.title' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} spot at this place', other: '${n} spots at this place', ), 
@@ -1496,7 +1608,12 @@ extension on TranslationsEn {
 			'spot.reviews.ownSpot' => 'This is your spot: you can’t review it, but you can reply to reviews.',
 			'spot.reviews.none' => 'No reviews yet. Be the first!',
 			'spot.reviews.noneForAuthor' => 'No reviews yet.',
-			'spot.reviews.offlineAction' => 'Connection required for this action.',
+			'spot.reviews.offline.queued' => 'Review saved. It will be published once you’re back online.',
+			'spot.reviews.offline.reviewLater' => 'You’re offline, your review will be published once you’re back online.',
+			'spot.reviews.offline.photosBlocked' => 'You’re offline, a new photo can’t be sent. Remove it or try again with a connection.',
+			'spot.reviews.offline.replyHint' => 'Your reply will be sent once you’re back online',
+			'spot.reviews.offline.notLoaded' => 'You’re offline, no review of this spot is saved on your device.',
+			'spot.reviews.offline.repliesNotLoaded' => 'You’re offline, no reply to this review is saved on your device.',
 			'spot.reviews.showMore' => 'Show more reviews',
 			'spot.reviews.reply' => 'Reply',
 			'spot.reviews.showReplies' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Show reply', other: 'Show ${n} replies', ), 
@@ -1538,6 +1655,7 @@ extension on TranslationsEn {
 			'spot.media.spotPhoto' => 'Spot photo',
 			'spot.media.seeReview' => 'See the review',
 			'spot.media.thumbnail' => ({required Object n}) => 'Photo ${n}',
+			'network.offline' => 'Offline',
 			'spotEditor.published' => 'Spot published!',
 			'spotEditor.createTitle' => 'New spot',
 			'spotEditor.editTitle' => 'Edit spot',

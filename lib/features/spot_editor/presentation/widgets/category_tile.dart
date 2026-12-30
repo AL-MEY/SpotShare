@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/core/widgets/spot_category_ui.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_category.dart';
@@ -39,7 +40,7 @@ class CategoryTile extends StatelessWidget {
         ),
         child: InkWell(
           borderRadius: borderRadius,
-          onTap: onTap,
+          onTap: AppHaptics.withSelection(onTap),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             spacing: theme.spacing.spacing2xs,

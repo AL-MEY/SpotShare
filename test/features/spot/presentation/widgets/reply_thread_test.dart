@@ -30,9 +30,10 @@ void main() {
     required List<SpotReview> initial,
     bool online = true,
     bool unknownAuthor = false,
+    int ratingCount = 0,
   }) async {
     reviews = FakeReviewRepository(initial)..emitMyReview(null);
-    final spots = FakeSpotRepository(spot: buildSpot());
+    final spots = FakeSpotRepository(spot: buildSpot(ratingCount: ratingCount));
     final auth = FakeAuthRepository(FakeAuthRepository.user);
     final authors = FakeSpotAuthorRepository(
       unknownAuthor ? null : FakeSpotAuthorRepository.author,
@@ -191,11 +192,67 @@ void main() {
     expect(reviews.deletedReplies, ['mine']);
   });
 
-  testWidgets('hors ligne, le champ est désactivé', (tester) async {
+  testWidgets('hors ligne, on peut répondre et le champ prévient', (
+    tester,
+  ) async {
     await pumpList(tester, initial: [buildReview()], online: false);
     await openThread(tester);
+    expect(find.text('Ta réponse partira au retour du réseau'), findsOneWidget);
 
-    expect(tester.widget<TextField>(field()).enabled, isFalse);
+    await tester.enterText(field(), 'Oui');
+    await tester.tap(send());
+    await tester.pumpAndSettle();
+
+    expect(reviews.addedReplies, [(reviewId: 'other', text: 'Oui')]);
+  });
+
+  testWidgets('hors ligne, des réponses pas chargées sont expliquées', (
+    tester,
+  ) async {
+    await pumpList(
+      tester,
+      initial: [buildReview(replyCount: 1)],
+      online: false,
+    );
+    reviews.emitReplies('other', []);
+    await openThread(tester, 'Voir la réponse');
+    expect(find.textContaining('aucune réponse à cet avis'), findsOneWidget);
+
+    reviews.emitReplies('other', [buildReply(text: 'Merci')]);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Merci'), findsOneWidget);
+    expect(find.textContaining('aucune réponse à cet avis'), findsNothing);
+  });
+
+  testWidgets('en ligne, un fil vide ne parle pas de l’appareil', (
+    tester,
+  ) async {
+    await pumpList(tester, initial: [buildReview(replyCount: 1)]);
+    reviews.emitReplies('other', []);
+    await openThread(tester, 'Voir la réponse');
+
+    expect(find.textContaining('aucune réponse à cet avis'), findsNothing);
+  });
+
+  testWidgets('hors ligne, un avis sans réponse n’affiche pas de message', (
+    tester,
+  ) async {
+    await pumpList(tester, initial: [buildReview()], online: false);
+    reviews.emitReplies('other', []);
+    await openThread(tester);
+
+    expect(find.byType(ReplyComposer), findsOneWidget);
+    expect(find.textContaining('aucune réponse à cet avis'), findsNothing);
+  });
+
+  testWidgets('hors ligne, des avis pas chargés ne sont pas « aucun avis »', (
+    tester,
+  ) async {
+    await pumpList(tester, initial: [], online: false, ratingCount: 5);
+
+    expect(find.textContaining('aucun avis de ce spot'), findsOneWidget);
+    expect(find.textContaining('Aucun avis pour le moment'), findsNothing);
   });
 
   testWidgets('un auteur sans profil affiche Auteur inconnu', (tester) async {

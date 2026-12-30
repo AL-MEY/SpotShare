@@ -85,7 +85,11 @@ class _ReviewComposerFormState extends ConsumerState<ReviewComposerForm> {
     final theme = context.appTheme;
     final spot = widget.spot;
     final userId = ref.watch(currentUserIdProvider);
+    final t = context.t.spot.reviews.offline;
     final online = ref.watch(isOnlineNowProvider);
+    final photosBlocked =
+        !online &&
+        ref.watch(reviewDraftProvider(spot.id).select((d) => d.hasNewPhotos));
     ref.listen(saveReviewControllerProvider, (p, n) => _onDone(true, p, n));
     ref.listen(deleteReviewControllerProvider, (p, n) => _onDone(false, p, n));
     return Column(
@@ -105,7 +109,7 @@ class _ReviewComposerFormState extends ConsumerState<ReviewComposerForm> {
                 ReviewDraftPhotos(spotId: spot.id),
                 if (!online)
                   Text(
-                    context.t.spot.reviews.offlineAction,
+                    photosBlocked ? t.photosBlocked : t.reviewLater,
                     style: theme.textStyles.b2,
                   ),
                 if (widget.initial != null && userId != null)
@@ -117,7 +121,9 @@ class _ReviewComposerFormState extends ConsumerState<ReviewComposerForm> {
         ReviewComposerBottomBar(
           spotId: spot.id,
           isUpdate: widget.initial != null,
-          onPublish: userId == null || !online ? null : () => _publish(userId),
+          onPublish: userId == null || photosBlocked
+              ? null
+              : () => _publish(userId),
         ),
       ],
     );

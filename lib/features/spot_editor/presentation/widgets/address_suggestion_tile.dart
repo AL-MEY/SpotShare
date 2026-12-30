@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/features/spot_editor/domain/entities/address_suggestion.dart';
 
 class AddressSuggestionTile extends StatelessWidget {
@@ -18,7 +19,7 @@ class AddressSuggestionTile extends StatelessWidget {
       title: Text(suggestion.label),
       dense: true,
       contentPadding: EdgeInsets.zero,
-      onTap: onTap,
+      onTap: AppHaptics.withSelection(onTap),
     );
   }
 }

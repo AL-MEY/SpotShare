@@ -24,16 +24,13 @@ extension SpotDtoMapper on SpotDto {
       id: id,
       title: title,
       description: description ?? '',
-      category: SpotCategory.values.firstWhere(
-        (c) => c.name == category,
-        orElse: () => SpotCategory.other,
-      ),
+      category: spotCategoryNamed(category),
       address: address,
       location: GeoPosition(
         latitude: location.latitude,
         longitude: location.longitude,
       ),
-      media: [for (final m in media) ?_mediaToEntity(m)],
+      media: [for (final m in media) ?m.toEntity()],
       tags: tags,
       authorId: authorId,
       createdAt: createdAt,
@@ -51,19 +48,26 @@ extension SpotDtoMapper on SpotDto {
   }
 }
 
-// Un média mal formé est ignoré plutôt que de casser tout le spot.
-SpotMedia? _mediaToEntity(SpotMediaDto dto) => switch (dto) {
-  SpotMediaDto(type: 'photo', :final url?) => SpotPhoto(url: url),
-  SpotMediaDto(
-    type: 'video',
-    :final url?,
-    :final thumbnailUrl?,
-    :final durationMs?,
-  ) =>
-    SpotVideo(
-      url: url,
-      thumbnailUrl: thumbnailUrl,
-      duration: Duration(milliseconds: durationMs),
-    ),
-  _ => null,
-};
+SpotCategory spotCategoryNamed(String name) => SpotCategory.values.firstWhere(
+  (c) => c.name == name,
+  orElse: () => SpotCategory.other,
+);
+
+extension SpotMediaDtoMapper on SpotMediaDto {
+  // Null pour un média mal formé : ignoré plutôt que de casser tout le spot.
+  SpotMedia? toEntity() => switch (this) {
+    SpotMediaDto(type: 'photo', :final url?) => SpotPhoto(url: url),
+    SpotMediaDto(
+      type: 'video',
+      :final url?,
+      :final thumbnailUrl?,
+      :final durationMs?,
+    ) =>
+      SpotVideo(
+        url: url,
+        thumbnailUrl: thumbnailUrl,
+        duration: Duration(milliseconds: durationMs),
+      ),
+    _ => null,
+  };
+}

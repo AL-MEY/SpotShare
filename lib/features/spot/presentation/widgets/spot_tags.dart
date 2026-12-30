@@ -16,13 +16,16 @@ class SpotTags extends StatelessWidget {
         for (final tag in tags)
           Container(
             constraints: BoxConstraints(minHeight: theme.spacing.spacing2xl),
-            alignment: Alignment.center,
             padding: EdgeInsets.symmetric(horizontal: theme.spacing.spacingS),
             decoration: BoxDecoration(
               border: Border.all(color: theme.colors.border),
               borderRadius: BorderRadius.circular(theme.radius.full),
             ),
-            child: Text('#$tag', style: theme.textStyles.b2),
+            // widthFactor : la pastille garde la largeur de son texte.
+            child: Center(
+              widthFactor: 1,
+              child: Text('#$tag', style: theme.textStyles.b2),
+            ),
           ),
       ],
     );

@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:spotshare/core/providers/firebase_functions_provider.dart';
+import 'package:spotshare/core/providers/firebase_storage_provider.dart';
 import 'package:spotshare/core/providers/image_picker_provider.dart';
 import 'package:spotshare/core/providers/submit_controller.dart';
 import 'package:spotshare/features/spot/domain/entities/geo_position.dart';
@@ -18,6 +18,7 @@ import 'package:spotshare/features/spot_editor/data/repositories/firebase_spot_e
 import 'package:spotshare/features/spot_editor/domain/entities/draft_media.dart';
 import 'package:spotshare/features/spot_editor/domain/entities/spot_draft.dart';
 import 'package:spotshare/features/spot_editor/domain/entities/spot_draft_rules.dart';
+import 'package:spotshare/features/spot_editor/domain/entities/spot_save_result.dart';
 import 'package:spotshare/features/spot_editor/domain/repositories/geocoding_repository.dart';
 import 'package:spotshare/features/spot_editor/domain/repositories/spot_editor_repository.dart';
 import 'package:spotshare/features/spot_editor/domain/usecases/create_spot.dart';
@@ -30,7 +31,7 @@ final spotEditorRepositoryProvider = Provider<SpotEditorRepository>(
   (ref) => FirebaseSpotEditorRepository(
     SpotEditorRemoteDataSource(
       FirebaseFirestore.instance,
-      FirebaseStorage.instance,
+      ref.watch(firebaseStorageProvider),
     ),
   ),
 );
@@ -183,18 +184,18 @@ class DraftIssuesVisible extends Notifier<bool> {
 }
 
 final spotEditorControllerProvider =
-    AsyncNotifierProvider.autoDispose<SpotEditorController, String?>(
+    AsyncNotifierProvider.autoDispose<SpotEditorController, SpotSaveResult?>(
       SpotEditorController.new,
     );
 
-// Comme SubmitController, mais garde l'id du spot enregistré pour ouvrir sa fiche.
-class SpotEditorController extends AsyncNotifier<String?> {
+// Comme SubmitController, mais garde le résultat : id du spot, enregistré en ligne ou mis en file.
+class SpotEditorController extends AsyncNotifier<SpotSaveResult?> {
   @override
-  FutureOr<String?> build() => null;
+  FutureOr<SpotSaveResult?> build() => null;
 
-  Future<void> save(Future<String> Function() action) async {
+  Future<void> save(Future<SpotSaveResult> Function() action) async {
     state = const AsyncLoading();
-    final result = await AsyncValue.guard<String?>(action);
+    final result = await AsyncValue.guard<SpotSaveResult?>(action);
     if (ref.mounted) state = result;
   }
 }
