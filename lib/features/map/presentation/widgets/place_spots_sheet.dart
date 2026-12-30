@@ -20,7 +20,6 @@ Future<Spot?> showPlaceSpotsSheet(
   context: context,
   isScrollControlled: true,
   showDragHandle: true,
-  backgroundColor: context.appTheme.colors.surface,
   builder: (_) => PlaceSpotsSheet(cluster: cluster),
 );
 

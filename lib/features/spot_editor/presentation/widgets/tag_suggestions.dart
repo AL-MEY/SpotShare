@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/core/widgets/app_chip.dart';
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
 import 'package:spotshare/features/spot_editor/presentation/providers/spot_editor_providers.dart';
 import 'package:spotshare/features/spot_editor/presentation/tag_suggestions_for.dart';
@@ -44,19 +45,10 @@ class TagSuggestions extends ConsumerWidget {
           runSpacing: theme.spacing.spacingXs,
           children: [
             for (final tag in suggestions)
-              ActionChip(
-                avatar: Icon(Icons.add, size: theme.spacing.spacingM),
-                label: Text('#$tag'),
-                labelStyle: theme.textStyles.b2.copyWith(
-                  fontWeight: FontWeight.w500,
-                ),
-                backgroundColor: theme.colors.surface,
-                side: BorderSide(
-                  color: theme.colors.border,
-                  width: theme.stroke.strokeS,
-                ),
-                shape: const StadiumBorder(),
-                onPressed: () =>
+              AppChip(
+                icon: Icons.add,
+                label: '#$tag',
+                onTap: () =>
                     ref.read(spotDraftProvider(spotId).notifier).addTag(tag),
               ),
           ],
