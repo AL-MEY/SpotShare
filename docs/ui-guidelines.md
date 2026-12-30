@@ -71,6 +71,7 @@ Leur apparence vient des thèmes Material posés dans `app_theme_impl.dart` (`fi
 - `RadiusSlider` : curseur à crans pour choisir un rayon dans une liste (`radiiInMeters`, `index`, `onChanged`, `onChangeEnd`), partagé par la zone du feed et le téléchargement d'une zone de carte.
 - `showImageSourceSheet(context)` : feuille « appareil photo / galerie », partagée par l'avatar, les photos d'un avis et celles d'un spot. Renvoie l'`ImageSource`, ou `null` si elle est refermée.
 - `MediaTileButton` : petit bouton rond dans le coin d'une photo (la retirer), pour les photos d'un spot et d'un avis.
+- `RatingStars` : note en étoiles, en lecture seule. Pour choisir une note : `ReviewRatingPicker` (feature `spot`).
 - `NoticePill` : information courte posée sur un écran (spots en attente, téléchargement d'une zone de carte) ; `OfflineBanner` est sa version « Hors ligne ».
 
 ## Retours haptiques
