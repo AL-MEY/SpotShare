@@ -269,6 +269,7 @@ Tout est branché dans `_sendErrorsToCrashlytics` (`lib/main.dart`), juste aprè
 - Chaque flavor envoie à son projet Firebase. La collecte est active dans tous les modes de build, y compris debug : les erreurs de développement arrivent dans le projet dev.
 - Aucun e-mail, nom ni uid n'est ajouté aux rapports. Le SDK collecte le modèle, l'OS et un identifiant d'installation : à déclarer dans la politique de confidentialité si l'app est publiée.
 - Symboles : Android envoie son fichier de mapping par le plugin Gradle `com.google.firebase.crashlytics`, iOS ses dSYM par la build phase `FlutterFire: "flutterfire upload-crashlytics-symbols"`. L'envoi n'a lieu qu'en Release (`uploadDebugSymbols` dans `firebase.json` pour iOS) et demande le réseau.
+- Cette build phase iOS est modifiée à la main : elle cherche d'abord le script d'envoi dans `build/ios/SourcePackages`, où Flutter clone les packages Swift. Sans cela, `flutter build ipa` échoue (« Could not find the Crashlytics upload symbols script »), car `BUILD_DIR` pointe vers DerivedData pendant une archive. `scripts/flutterfire-config.sh` remet la version d'origine : après l'avoir lancé, annuler ce changement dans `ios/Runner.xcodeproj/project.pbxproj`.
 
 ### Démonstration
 

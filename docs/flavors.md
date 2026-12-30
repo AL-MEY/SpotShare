@@ -14,8 +14,10 @@ Il n'y a pas de build « sans flavor » : on précise toujours le flavor **et** 
 ```bash
 fvm flutter run --flavor dev -t lib/main_dev.dart
 fvm flutter build appbundle --release --flavor prod -t lib/main_prod.dart
-fvm flutter build ipa --release --flavor prod -t lib/main_prod.dart
+./scripts/build_ipa_release_prod.sh   # IPA prod pour App Store Connect
 ```
+
+Le script définit `BYPASS_PERMISSION_LOCATION_ALWAYS=1` avant le build. Cette variable retire de `geolocator` la demande de localisation permanente, que l'app n'utilise pas. Sans elle, App Store Connect refuse l'IPA (erreur 90683, `NSLocationAlwaysAndWhenInUseUsageDescription` manquante).
 
 `--flavor` choisit la configuration native (identifiant, nom, fichier Firebase natif). `-t` choisit le code Dart lancé, donc les options Firebase. Un mélange des deux (`--flavor prod -t lib/main_dev.dart`) donnerait une app prod branchée sur le Firebase de dev.
 
