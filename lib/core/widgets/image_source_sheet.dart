@@ -3,6 +3,14 @@ import 'package:image_picker/image_picker.dart';
 import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
+// Demande d'où vient la photo ; null si la feuille est refermée sans choix.
+Future<ImageSource?> showImageSourceSheet(BuildContext context) =>
+    showModalBottomSheet<ImageSource>(
+      context: context,
+      showDragHandle: true,
+      builder: (_) => const ImageSourceSheet(),
+    );
+
 class ImageSourceSheet extends StatelessWidget {
   const ImageSourceSheet({super.key});
 

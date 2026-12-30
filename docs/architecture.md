@@ -177,7 +177,7 @@ presentation/
                                                favorite_spot_tile, profile_spot_grid,
                                                profile_spot_tile, profile_message
                                                (le choix appareil photo / galerie est dans core :
-                                               ImageSourceSheet et imagePickerProvider)
+                                               showImageSourceSheet et imagePickerProvider)
 ```
 
 - Le profil (`users/{uid}`) est distinct du compte (`AppUser`, Firebase Auth) : l'auth sait *qui* est connecté, le profil est ce que la communauté voit. L'e-mail n'est jamais copié dans le profil.

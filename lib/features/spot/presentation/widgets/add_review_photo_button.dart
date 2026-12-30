@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/network/connectivity_provider.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
@@ -18,10 +17,7 @@ class AddReviewPhotoButton extends ConsumerWidget {
 
   Future<void> _pick(BuildContext context, WidgetRef ref) async {
     final notifier = ref.read(reviewDraftProvider(spotId).notifier);
-    final source = await showModalBottomSheet<ImageSource>(
-      context: context,
-      builder: (_) => const ImageSourceSheet(),
-    );
+    final source = await showImageSourceSheet(context);
     if (source != null) await notifier.pickPhotos(source);
   }
 

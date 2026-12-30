@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/core/widgets/image_source_sheet.dart';
@@ -78,11 +77,7 @@ class AvatarPicker extends ConsumerWidget {
   }
 
   Future<void> _showSources(BuildContext context, WidgetRef ref) async {
-    final source = await showModalBottomSheet<ImageSource>(
-      context: context,
-      showDragHandle: true,
-      builder: (_) => const ImageSourceSheet(),
-    );
+    final source = await showImageSourceSheet(context);
     if (source == null || !context.mounted) return;
     await ref.read(pickedAvatarProvider.notifier).pick(source);
   }
