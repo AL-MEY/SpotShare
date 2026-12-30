@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/core/widgets/media_tile_button.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_media.dart';
 import 'package:spotshare/features/spot_editor/domain/entities/draft_media.dart';
 import 'package:spotshare/features/spot_editor/presentation/widgets/cover_badge.dart';
 import 'package:spotshare/features/spot_editor/presentation/widgets/draft_media_image.dart';
-import 'package:spotshare/features/spot_editor/presentation/widgets/media_tile_button.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
 class DraftMediaTile extends StatelessWidget {

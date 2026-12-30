@@ -383,7 +383,7 @@ presentation/
                                                spot_editor_bottom_bar, spot_editor_submit, spot_editor_step_body,
                                                editor_step_title, editor_issue_text.
                                                Étape 1 : spot_photos_step, draft_media_grid, reorderable_media_tile,
-                                               draft_media_tile, media_tile_button, cover_badge, add_media_tile,
+                                               draft_media_tile, cover_badge, add_media_tile,
                                                photo_reorder_hint, photo_source_buttons, photo_source_button.
                                                Étape 2 : spot_location_step, address_search_field, address_suggestions,
                                                location_picker_panel, map_hint_pill, my_position_button, pin_address_row.

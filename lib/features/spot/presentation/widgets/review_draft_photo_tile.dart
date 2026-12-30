@@ -2,8 +2,8 @@ import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/core/widgets/media_tile_button.dart';
 import 'package:spotshare/features/spot/domain/entities/review_photo_draft.dart';
 import 'package:spotshare/features/spot/presentation/widgets/review_photo_strip.dart';
 import 'package:spotshare/i18n/strings.g.dart';
@@ -51,17 +51,10 @@ class ReviewDraftPhotoTile extends StatelessWidget {
           Positioned(
             top: 0,
             right: 0,
-            child: IconButton(
+            child: MediaTileButton(
+              icon: Icons.close,
               tooltip: context.t.spot.composer.removePhoto,
-              onPressed: AppHaptics.withTap(onRemove),
-              iconSize: theme.spacing.spacingM,
-              style: IconButton.styleFrom(
-                backgroundColor: colors.mediaButton,
-                foregroundColor: colors.onMedia,
-                minimumSize: Size.square(theme.spacing.spacingXl),
-                padding: EdgeInsets.zero,
-              ),
-              icon: const Icon(Icons.close_rounded),
+              onPressed: onRemove,
             ),
           ),
         ],
