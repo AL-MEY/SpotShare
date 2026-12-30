@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/widgets/notice_pill.dart';
 import 'package:spotshare/features/map/presentation/providers/map_zone_providers.dart';
 import 'package:spotshare/features/map/presentation/widgets/download_zone_sheet.dart';
@@ -14,7 +15,10 @@ class MapZoneNotice extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.map.zones;
     ref.listen(mapZoneDownloadProvider, (previous, next) {
-      if (previous is! MapZoneDownloading || next is! MapZoneIdle) return;
+      if (previous is! MapZoneDownloading) return;
+      if (next is MapZoneFailed) AppHaptics.error();
+      if (next is! MapZoneIdle) return;
+      AppHaptics.success();
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(content: Text(t.done)));

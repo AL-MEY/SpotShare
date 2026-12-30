@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 
 class TasteTile extends StatelessWidget {
@@ -37,7 +38,7 @@ class TasteTile extends StatelessWidget {
         shape: shape,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: onTap,
+          onTap: AppHaptics.withSelection(onTap),
           child: Padding(
             padding: EdgeInsets.all(theme.spacing.spacingM),
             child: Column(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/features/spot_editor/domain/entities/pending_spot.dart';
 import 'package:spotshare/features/spot_editor/presentation/providers/pending_spot_providers.dart';
@@ -25,11 +26,13 @@ class PendingSpotTile extends ConsumerWidget {
         IconButton(
           icon: const Icon(Icons.place_outlined),
           tooltip: t.confirm(title: title),
-          onPressed: () => showModalBottomSheet<void>(
-            context: context,
-            showDragHandle: true,
-            isScrollControlled: true,
-            builder: (_) => ConfirmAddressSheet(spot: spot),
+          onPressed: AppHaptics.withTap(
+            () => showModalBottomSheet<void>(
+              context: context,
+              showDragHandle: true,
+              isScrollControlled: true,
+              builder: (_) => ConfirmAddressSheet(spot: spot),
+            ),
           ),
         ),
       ),
@@ -39,8 +42,10 @@ class PendingSpotTile extends ConsumerWidget {
         IconButton(
           icon: const Icon(Icons.refresh),
           tooltip: t.retry(title: title),
-          onPressed: () =>
-              ref.read(pendingSpotsSyncProvider.notifier).retry(spot.spotId),
+          onPressed: AppHaptics.withTap(
+            () =>
+                ref.read(pendingSpotsSyncProvider.notifier).retry(spot.spotId),
+          ),
         ),
       ),
     };
@@ -60,8 +65,9 @@ class PendingSpotTile extends ConsumerWidget {
           IconButton(
             icon: const Icon(Icons.delete_outline),
             tooltip: t.remove(title: title),
-            onPressed: () =>
-                ref.read(pendingSpotRepositoryProvider).remove(spot.spotId),
+            onPressed: AppHaptics.withTap(
+              () => ref.read(pendingSpotRepositoryProvider).remove(spot.spotId),
+            ),
           ),
         ],
       ),

@@ -15,6 +15,7 @@ import '../../../../helpers/fake_auth_repository.dart';
 import '../../../../helpers/fake_connectivity.dart';
 import '../../../../helpers/fake_map_zone_repository.dart';
 import '../../../../helpers/fake_preferences_repository.dart';
+import '../../../../helpers/haptics.dart';
 import '../../../../helpers/pump_app.dart';
 
 const _suggestion = 'Garder cette zone hors ligne';
@@ -67,8 +68,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Téléchargement 42 %'), findsOneWidget);
 
+    final haptics = recordHaptics(tester);
     zones.finish();
     await tester.pumpAndSettle();
+    expect(haptics, ['HapticFeedbackType.mediumImpact']);
     expect(find.text('Zone enregistrée, visible hors ligne.'), findsOneWidget);
     expect(find.text(_suggestion), findsNothing);
   });

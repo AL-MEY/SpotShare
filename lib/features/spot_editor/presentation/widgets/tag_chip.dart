@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
@@ -20,7 +21,7 @@ class TagChip extends StatelessWidget {
       side: BorderSide.none,
       shape: const StadiumBorder(),
       deleteButtonTooltipMessage: context.t.spotEditor.tags.remove(tag: tag),
-      onDeleted: onRemove,
+      onDeleted: AppHaptics.withTap(onRemove),
     );
   }
 }

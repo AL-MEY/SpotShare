@@ -5,6 +5,8 @@ import 'package:spotshare/core/theme/app_theme_impl.dart';
 import 'package:spotshare/core/widgets/error_bottom_sheet.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
+import '../../helpers/haptics.dart';
+
 Future<void> _openSheet(
   WidgetTester tester,
   Failure failure, {
@@ -57,10 +59,15 @@ void main() {
   });
 
   testWidgets('Fermer ferme la sheet', (tester) async {
+    final haptics = recordHaptics(tester);
     await _openSheet(tester, const NotFoundFailure());
 
     await tester.tap(find.text('Fermer'));
     await tester.pumpAndSettle();
+    expect(haptics, [
+      'HapticFeedbackType.heavyImpact',
+      'HapticFeedbackType.lightImpact',
+    ]);
 
     expect(find.byType(ErrorBottomSheet), findsNothing);
   });

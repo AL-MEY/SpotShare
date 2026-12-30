@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/features/spot/domain/entities/review_photo_draft.dart';
 import 'package:spotshare/features/spot/presentation/widgets/review_photo_strip.dart';
@@ -52,7 +53,7 @@ class ReviewDraftPhotoTile extends StatelessWidget {
             right: 0,
             child: IconButton(
               tooltip: context.t.spot.composer.removePhoto,
-              onPressed: onRemove,
+              onPressed: AppHaptics.withTap(onRemove),
               iconSize: theme.spacing.spacingM,
               style: IconButton.styleFrom(
                 backgroundColor: colors.mediaButton,

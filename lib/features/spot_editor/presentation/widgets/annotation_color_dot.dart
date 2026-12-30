@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
@@ -25,7 +26,7 @@ class AnnotationColorDot extends StatelessWidget {
       selected: isSelected,
       label: context.t.spotEditor.annotation.color(n: position),
       child: InkResponse(
-        onTap: onTap,
+        onTap: AppHaptics.withSelection(onTap),
         // Zone tactile de 48 dp autour d'une pastille plus petite.
         child: SizedBox.square(
           dimension: theme.spacing.spacing4xl,

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/core/error/failure_message.dart';
+import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/format/distance_label.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/core/widgets/confirm_dialog.dart';
@@ -30,6 +31,7 @@ class MapZoneTile extends ConsumerWidget {
     try {
       await deletion.delete(zone.id);
     } on Failure catch (failure) {
+      AppHaptics.error();
       messenger.showSnackBar(SnackBar(content: Text(failure.message(t))));
     }
   }
@@ -65,7 +67,9 @@ class MapZoneTile extends ConsumerWidget {
               )
             : const Icon(Icons.delete_outline),
         tooltip: t.map.zones.delete(name: zone.name),
-        onPressed: deleting ? null : () => _delete(context, ref),
+        onPressed: AppHaptics.withTap(
+          deleting ? null : () => _delete(context, ref),
+        ),
       ),
     );
   }

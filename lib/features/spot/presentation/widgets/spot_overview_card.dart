@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/router/app_router.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/core/widgets/app_card.dart';
@@ -35,7 +36,9 @@ class SpotOverviewCard extends StatelessWidget {
               hint: context.t.spot.openPost,
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
-                onTap: () => context.push(AppRoutes.spotPost(spot.id)),
+                onTap: AppHaptics.withTap(
+                  () => context.push(AppRoutes.spotPost(spot.id)),
+                ),
                 child: SingleChildScrollView(
                   padding: EdgeInsets.symmetric(horizontal: spacing.spacingXs),
                   child: Column(

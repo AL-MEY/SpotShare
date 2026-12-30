@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
 class ImageSourceSheet extends StatelessWidget {
@@ -15,12 +16,16 @@ class ImageSourceSheet extends StatelessWidget {
           ListTile(
             leading: const Icon(Icons.photo_camera_outlined),
             title: Text(t.takePhoto),
-            onTap: () => Navigator.pop(context, ImageSource.camera),
+            onTap: AppHaptics.withSelection(
+              () => Navigator.pop(context, ImageSource.camera),
+            ),
           ),
           ListTile(
             leading: const Icon(Icons.photo_library_outlined),
             title: Text(t.chooseFromGallery),
-            onTap: () => Navigator.pop(context, ImageSource.gallery),
+            onTap: AppHaptics.withSelection(
+              () => Navigator.pop(context, ImageSource.gallery),
+            ),
           ),
         ],
       ),

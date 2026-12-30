@@ -73,8 +73,9 @@ Leur apparence vient des thèmes Material posés dans `app_theme_impl.dart` (`fi
 
 ## Retours haptiques
 
-- Toujours `AppHaptics` (`core/feedback/app_haptics.dart`), jamais `HapticFeedback` directement : une même intention vibre pareil partout. `tap` (bouton touché), `selection` (choix, onglet, page, cible), `success` (publication, enregistrement, j'aime), `error` (formulaire incomplet).
-- Les composants de `core/widgets/` (`AppButton`, `AppIconButton`, `AppChip`, `AppSegmentedControl`, `AppNavigationBar`) et `FeedActionButton` le font déjà : ne pas en rajouter dans leur `onTap` / `onPressed`.
+- Toujours `AppHaptics` (`core/feedback/app_haptics.dart`), jamais `HapticFeedback` directement : une même intention vibre pareil partout. `tap` (bouton, carte ou photo touchés), `selection` (choix, onglet, page, cible), `success` (publication, enregistrement, j'aime), `error` (formulaire incomplet, message d'erreur).
+- Les composants de `core/widgets/` (`AppButton`, `AppIconButton`, `AppChip`, `AppSegmentedControl`, `AppNavigationBar`, `NoticePill`, `showConfirmDialog`, `showErrorBottomSheet`) et `FeedActionButton` le font déjà : ne pas en rajouter dans leur `onTap` / `onPressed`.
+- Sur un widget Material brut (`InkWell`, `IconButton`, `ListTile`…) : `onTap: AppHaptics.withTap(action)` pour un bouton, `AppHaptics.withSelection(action)` pour un choix. Une action nulle reste nulle, le bouton est donc toujours désactivé.
 
 ## Affichage des erreurs
 

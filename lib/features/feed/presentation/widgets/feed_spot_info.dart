@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/features/feed/presentation/widgets/feed_spot_author.dart';
 import 'package:spotshare/features/feed/presentation/widgets/feed_spot_description.dart';
@@ -28,7 +29,7 @@ class FeedSpotInfo extends StatelessWidget {
           label: context.t.feed.actions.openSpot(title: spot.title),
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTap: onOpenSpot,
+            onTap: AppHaptics.withTap(onOpenSpot),
             child: FeedSpotHeadline(spot: spot),
           ),
         ),

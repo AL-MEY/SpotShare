@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
+import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_media.dart';
 import 'package:spotshare/features/spot_editor/domain/entities/draft_media.dart';
@@ -82,7 +83,7 @@ class DraftMediaTile extends StatelessWidget {
               label: onTap == null ? null : t.annotate(n: position),
               child: Material(
                 type: MaterialType.transparency,
-                child: InkWell(onTap: onTap),
+                child: InkWell(onTap: AppHaptics.withTap(onTap)),
               ),
             ),
             Align(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/features/spot/domain/entities/review_query.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
@@ -42,7 +43,11 @@ class ReviewSortBar extends ConsumerWidget {
         PopupMenuButton<ReviewSort>(
           tooltip: t.reviews.sort.label,
           initialValue: query.sort,
-          onSelected: ref.read(reviewQueryProvider(spotId).notifier).setSort,
+          onOpened: AppHaptics.tap,
+          onSelected: (sort) {
+            AppHaptics.selection();
+            ref.read(reviewQueryProvider(spotId).notifier).setSort(sort);
+          },
           itemBuilder: (_) => [
             for (final MapEntry(key: sort, value: label) in labels.entries)
               PopupMenuItem(value: sort, child: Text(label)),

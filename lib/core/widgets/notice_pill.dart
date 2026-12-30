@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 
 // Pastille d'information posée sur un écran : une icône et un texte court, touchable si [onTap] est donné.
@@ -27,7 +28,7 @@ class NoticePill extends StatelessWidget {
       elevation: theme.spacing.spacing3xs,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: onTap,
+        onTap: AppHaptics.withTap(onTap),
         child: Padding(
           padding: EdgeInsets.symmetric(
             horizontal: theme.spacing.spacingM,

@@ -4,6 +4,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/core/widgets/image_source_sheet.dart';
 import 'package:spotshare/features/profile/presentation/providers/profile_providers.dart';
@@ -34,7 +35,7 @@ class AvatarPicker extends ConsumerWidget {
         button: true,
         label: t.changeAvatar,
         child: InkResponse(
-          onTap: () => _showSources(context, ref),
+          onTap: AppHaptics.withTap(() => _showSources(context, ref)),
           radius: _size / 2,
           child: Container(
             width: _size,

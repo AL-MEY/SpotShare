@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/features/map/presentation/widgets/spot_card_details.dart';
 import 'package:spotshare/features/map/presentation/widgets/spot_card_thumbnail.dart';
@@ -23,7 +24,7 @@ class PlaceSpotTile extends StatelessWidget {
       borderRadius: radius,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => Navigator.of(context).pop(spot),
+        onTap: AppHaptics.withTap(() => Navigator.of(context).pop(spot)),
         child: Padding(
           padding: EdgeInsets.all(theme.spacing.spacingXs),
           child: Row(

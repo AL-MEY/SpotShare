@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/router/app_router.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/features/map/presentation/providers/map_providers.dart';
@@ -41,8 +42,9 @@ class SpotCard extends ConsumerWidget {
           ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
-            onTap: () =>
-                context.push(AppRoutes.spotDetail(spot.id), extra: spot),
+            onTap: AppHaptics.withTap(
+              () => context.push(AppRoutes.spotDetail(spot.id), extra: spot),
+            ),
             child: Padding(
               padding: EdgeInsets.all(
                 theme.spacing.spacingXs + theme.stroke.strokeM,

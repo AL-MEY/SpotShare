@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
@@ -19,7 +20,7 @@ class MyPositionButton extends StatelessWidget {
     final theme = context.appTheme;
     final iconSize = theme.spacing.spacingL;
     return ElevatedButton.icon(
-      onPressed: isLoading ? null : onPressed,
+      onPressed: AppHaptics.withTap(isLoading ? null : onPressed),
       icon: isLoading
           ? SizedBox.square(
               dimension: iconSize,

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/core/error/failure_message.dart';
+import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/core/widgets/app_button.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
 Future<void> showErrorBottomSheet(
@@ -9,6 +11,7 @@ Future<void> showErrorBottomSheet(
   Failure failure, {
   VoidCallback? onRetry,
 }) {
+  AppHaptics.error();
   return showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
@@ -63,16 +66,17 @@ class ErrorBottomSheet extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
             if (onRetry != null)
-              FilledButton(
+              AppButton(
+                label: t.errors.retry,
                 onPressed: () {
                   Navigator.of(context).pop();
                   onRetry();
                 },
-                child: Text(t.errors.retry),
               ),
-            TextButton(
+            AppButton(
+              label: t.errors.close,
+              variant: AppButtonVariant.text,
               onPressed: () => Navigator.of(context).pop(),
-              child: Text(t.errors.close),
             ),
           ],
         ),

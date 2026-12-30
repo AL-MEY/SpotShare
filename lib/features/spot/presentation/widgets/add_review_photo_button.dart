@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/network/connectivity_provider.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/core/widgets/image_source_sheet.dart';
@@ -41,7 +42,9 @@ class AddReviewPhotoButton extends ConsumerWidget {
       ),
       child: IconButton(
         tooltip: context.t.spot.composer.addPhotos,
-        onPressed: enabled ? () => _pick(context, ref) : null,
+        onPressed: AppHaptics.withTap(
+          enabled ? () => _pick(context, ref) : null,
+        ),
         style: IconButton.styleFrom(fixedSize: const Size.square(size)),
         icon: const Icon(Icons.add_a_photo_outlined),
       ),

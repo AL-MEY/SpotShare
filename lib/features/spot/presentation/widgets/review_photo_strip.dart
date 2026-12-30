@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/router/app_router.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_gallery_item.dart';
@@ -44,7 +45,7 @@ class ReviewPhotoStrip extends ConsumerWidget {
             button: true,
             label: context.t.spot.reviews.openPhoto(n: i + 1),
             child: GestureDetector(
-              onTap: () => _open(context, ref, url),
+              onTap: AppHaptics.withTap(() => _open(context, ref, url)),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(theme.radius.rS),
                 child: SizedBox.square(
