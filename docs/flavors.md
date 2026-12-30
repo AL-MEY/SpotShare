@@ -46,6 +46,7 @@ iOS ne connaît pas les flavors : Flutter les associe à un **scheme** et à des
 - 2 schemes partagés, `dev` et `prod`, dans `ios/Runner.xcodeproj/xcshareddata/xcschemes/`.
 - Par configuration : `PRODUCT_BUNDLE_IDENTIFIER`, `APP_DISPLAY_NAME` (lu par `CFBundleDisplayName` dans `Info.plist`) et un fichier `ios/Flutter/<Build>-<flavor>.xcconfig` qui inclut `Generated.xcconfig`.
 - Par configuration aussi : `GOOGLE_CLIENT_ID` et `REVERSED_CLIENT_ID` (connexion Google), lus par `GIDClientID` et l'URL scheme de `Info.plist`. Ils recopient `CLIENT_ID` et `REVERSED_CLIENT_ID` du `GoogleService-Info.plist` du flavor : à remettre à jour dans Xcode si ce fichier est régénéré avec un autre client OAuth.
+- L'icône est la même pour les deux flavors : `ios/Runner/AppIcon.icon`, à modifier avec Icon Composer (fourni avec Xcode 26+, nécessaire pour compiler). Ses calques SVG ont une version claire, sombre et teintée. iOS 26+ y applique l'effet Liquid Glass ; pour les versions plus anciennes, Xcode en génère des images fixes. Il n'y a pas d'`AppIcon.appiconset` : Xcode l'ignorerait.
 - Les plugins passent par Swift Package Manager (pas de `Podfile`). La version iOS minimale est 15.0, imposée par Firebase.
 - Chaque xcconfig exclut les architectures Intel du simulateur (`EXCLUDED_ARCHS[sdk=iphonesimulator*] = i386 x86_64`) : le moteur de carte (`maplibre_native`) n'est publié que pour le simulateur arm64. Conséquence : le simulateur iOS ne fonctionne que sur un Mac Apple Silicon ; sur un Mac Intel, utiliser un iPhone ou l'émulateur Android.
 
