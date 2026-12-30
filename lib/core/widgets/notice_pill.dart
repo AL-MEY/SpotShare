@@ -22,7 +22,8 @@ class NoticePill extends StatelessWidget {
     final theme = context.appTheme;
     final color = isError ? theme.colors.error : theme.colors.foreground;
     return Material(
-      color: theme.colors.background,
+      // surface et non background : en sombre, la pastille se confondrait avec le fond de la page.
+      color: theme.colors.surface,
       shape: const StadiumBorder(),
       shadowColor: theme.colors.scrim,
       elevation: theme.spacing.spacing3xs,
