@@ -7,6 +7,7 @@ import 'package:spotshare/core/widgets/status_bar_style.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
 import 'package:spotshare/features/spot/presentation/widgets/review_composer_form.dart';
 import 'package:spotshare/features/spot/presentation/widgets/review_composer_header.dart';
+import 'package:spotshare/features/spot/presentation/widgets/spot_detail_dismissible.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_sheet.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
@@ -38,14 +39,18 @@ class ReviewComposerPage extends ConsumerWidget {
     return StatusBarStyle.light(
       child: Scaffold(
         backgroundColor: theme.colors.scrim,
-        body: SpotSheet(
-          topGap: theme.spacing.spacingM,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ReviewComposerHeader(spotId: spotId),
-              Expanded(child: content),
-            ],
+        body: SpotDetailDismissible(
+          // Sans rebond : il décollerait la feuille du bas de l'écran.
+          returnCurve: Curves.easeOutCubic,
+          child: SpotSheet(
+            topGap: theme.spacing.spacingM,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ReviewComposerHeader(spotId: spotId),
+                Expanded(child: content),
+              ],
+            ),
           ),
         ),
       ),

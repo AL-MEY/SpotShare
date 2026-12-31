@@ -10,6 +10,7 @@ import 'package:spotshare/features/spot/presentation/pages/review_composer_page.
 import 'package:spotshare/features/spot/presentation/pages/spot_reviews_page.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
 import 'package:spotshare/features/spot/presentation/widgets/add_review_photo_button.dart';
+import 'package:spotshare/features/spot/presentation/widgets/review_composer_header.dart';
 import 'package:spotshare/features/spot/presentation/widgets/review_draft_photo_tile.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_reviews_card_actions.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_section_tabs.dart';
@@ -72,6 +73,19 @@ void main() {
       inComposer(find.text('Touche une étoile pour noter')),
       findsOneWidget,
     );
+  });
+
+  testWidgets('glisser l’en-tête vers le bas ferme sans publier', (
+    tester,
+  ) async {
+    final bed = await pumpComposer(tester);
+
+    await tester.drag(find.byType(ReviewComposerHeader), const Offset(0, 300));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ReviewComposerPage), findsNothing);
+    expect(find.byType(SpotReviewsPage), findsOneWidget);
+    expect(bed.reviews.saved, isEmpty);
   });
 
   testWidgets('publie la note, les points forts, le texte et la photo', (
