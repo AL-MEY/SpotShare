@@ -3,8 +3,17 @@ import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 
 // filled : action principale ; outlined : secondaire ; text : lien discret ; danger : lien rouge (supprimer) ;
+// dangerFilled : pilule rouge (confirmer une suppression) ;
 // muted : pilule grise ; onMedia : pilule translucide posée sur une photo.
-enum AppButtonVariant { filled, outlined, text, danger, muted, onMedia }
+enum AppButtonVariant {
+  filled,
+  outlined,
+  text,
+  danger,
+  dangerFilled,
+  muted,
+  onMedia,
+}
 
 // large : 56 px, pleine action d'écran ; medium : 48 px, dans une carte ; small : 32 px, à côté d'un texte.
 enum AppButtonSize { large, medium, small }
@@ -45,6 +54,10 @@ class AppButton extends StatelessWidget {
       AppButtonVariant.danger => TextButton.styleFrom(
         foregroundColor: colors.error,
       ),
+      AppButtonVariant.dangerFilled => FilledButton.styleFrom(
+        backgroundColor: colors.error,
+        foregroundColor: Theme.of(context).colorScheme.onError,
+      ),
       AppButtonVariant.muted => FilledButton.styleFrom(
         backgroundColor: colors.border,
         foregroundColor: colors.foreground,
@@ -63,6 +76,7 @@ class AppButton extends StatelessWidget {
         : _content(theme);
     return switch (variant) {
       AppButtonVariant.filled ||
+      AppButtonVariant.dangerFilled ||
       AppButtonVariant.muted ||
       AppButtonVariant.onMedia => FilledButton(
         onPressed: onPressed,
