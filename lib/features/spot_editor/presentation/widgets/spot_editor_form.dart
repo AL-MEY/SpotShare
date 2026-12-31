@@ -132,7 +132,8 @@ class _SpotEditorFormState extends ConsumerState<SpotEditorForm> {
       return;
     }
     await showSpotPublished(context);
-    if (mounted) context.pushReplacement(AppRoutes.spotDetail(spotId));
+    // `go` : la fiche se pose sur la carte, même si le formulaire a été ouvert depuis un autre onglet.
+    if (mounted) context.go(AppRoutes.spotDetail(spotId));
   }
 
   void _onQueued() {
