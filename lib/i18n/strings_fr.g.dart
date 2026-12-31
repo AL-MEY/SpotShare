@@ -318,8 +318,8 @@ class Translations$settings$fr {
 	/// fr: 'Télécharge à l’avance la première photo des spots enregistrés sur ton appareil.'
 	String get photoDownloadHint => 'Télécharge à l’avance la première photo des spots enregistrés sur ton appareil.';
 
-	/// fr: 'Wi-Fi seulement'
-	String get photoDownloadWifi => 'Wi-Fi seulement';
+	/// fr: 'En Wi-Fi'
+	String get photoDownloadWifi => 'En Wi-Fi';
 
 	/// fr: 'Toujours'
 	String get photoDownloadAlways => 'Toujours';
@@ -2310,7 +2310,7 @@ extension on Translations {
 			'settings.languageEnglish' => 'English',
 			'settings.photoDownload' => 'Photos hors ligne',
 			'settings.photoDownloadHint' => 'Télécharge à l’avance la première photo des spots enregistrés sur ton appareil.',
-			'settings.photoDownloadWifi' => 'Wi-Fi seulement',
+			'settings.photoDownloadWifi' => 'En Wi-Fi',
 			'settings.photoDownloadAlways' => 'Toujours',
 			'settings.photoDownloadNever' => 'Jamais',
 			'settings.mapDownload' => 'Carte hors ligne',
