@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/core/widgets/app_button.dart';
+import 'package:spotshare/core/widgets/app_top_bar.dart';
 import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
 import 'package:spotshare/features/settings/presentation/providers/settings_providers.dart';
 import 'package:spotshare/features/settings/presentation/widgets/crash_test_button.dart';
@@ -24,7 +25,7 @@ class SettingsPage extends ConsumerWidget {
     final t = context.t;
     final spacing = context.appTheme.spacing;
     return Scaffold(
-      appBar: AppBar(title: Text(t.settings.title)),
+      appBar: AppTopBar(title: t.settings.title),
       body: SafeArea(
         child: ListView(
           padding: EdgeInsets.all(spacing.spacingL),

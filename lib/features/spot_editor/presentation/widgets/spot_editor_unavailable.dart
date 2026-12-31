@@ -3,6 +3,7 @@ import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/core/error/failure_message.dart';
 import 'package:spotshare/core/widgets/app_button.dart';
 import 'package:spotshare/core/widgets/app_message.dart';
+import 'package:spotshare/core/widgets/app_top_bar.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
 // Le spot à modifier est introuvable, n'est pas le nôtre, ou n'a pas pu être chargé.
@@ -24,7 +25,7 @@ class SpotEditorUnavailable extends StatelessWidget {
     final t = context.t;
     final onRetry = this.onRetry;
     return Scaffold(
-      appBar: AppBar(title: Text(title ?? t.spotEditor.editTitle)),
+      appBar: AppTopBar(title: title ?? t.spotEditor.editTitle),
       body: SafeArea(
         child: AppMessage(
           icon: Icons.error_outline,
