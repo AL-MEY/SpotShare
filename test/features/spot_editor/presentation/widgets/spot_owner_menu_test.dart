@@ -116,7 +116,7 @@ void main() {
 
       await choose(tester, 'Supprimer');
       expect(find.text('Supprimer ce spot ?'), findsOneWidget);
-      await tester.tap(find.widgetWithText(TextButton, 'Supprimer'));
+      await tester.tap(find.widgetWithText(FilledButton, 'Supprimer'));
       await tester.pumpAndSettle();
 
       expect(editor.deleted, [spotId]);
@@ -145,7 +145,7 @@ void main() {
         expect(find.text('Modifier'), findsNothing);
         await tester.tap(find.text('Supprimer'));
         await tester.pumpAndSettle();
-        await tester.tap(find.widgetWithText(TextButton, 'Supprimer'));
+        await tester.tap(find.widgetWithText(FilledButton, 'Supprimer'));
         await tester.pumpAndSettle();
 
         expect(editor.deleted, [spotId]);
@@ -159,7 +159,7 @@ void main() {
         await pumpDetail(tester, buildSpot(authorId: 'uid'));
 
         await choose(tester, 'Supprimer');
-        await tester.tap(find.widgetWithText(TextButton, 'Supprimer'));
+        await tester.tap(find.widgetWithText(FilledButton, 'Supprimer'));
         await tester.pumpAndSettle();
 
         expect(find.text('Action non autorisée'), findsOneWidget);

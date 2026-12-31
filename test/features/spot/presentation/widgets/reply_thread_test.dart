@@ -188,7 +188,7 @@ void main() {
     expect(find.byIcon(Icons.delete_outline), findsOneWidget);
     await tester.tap(find.byIcon(Icons.delete_outline));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(TextButton, 'Supprimer'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Supprimer'));
     await tester.pumpAndSettle();
 
     expect(reviews.deletedReplies, ['mine']);

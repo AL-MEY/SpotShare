@@ -25,7 +25,7 @@ lib/
 │   │                          # appDatabaseProvider (connexion unique à la base locale)
 │   ├── router/                # go_router + routes, appLink (lien https partageable, Dart pur), tag Hero et taille de vignette partagés (spot_media_transition.dart)
 │   ├── theme/                 # ThemeData clair/sombre + AppTheme (theme_tailor)
-│   └── widgets/               # widgets génériques réutilisables (AppButton, AppIconButton, ShareLinkButton, AppChip, AppSegmentedControl, AppCard, AppMessage, NoticePill, OfflineBanner, showConfirmDialog, FavoriteHeart, AppTextField, AppNavigationBar, ErrorBottomSheet, AuthorAvatar,
+│   └── widgets/               # widgets génériques réutilisables (AppButton, AppIconButton, ShareLinkButton, AppChip, AppSegmentedControl, AppCard, AppMessage, NoticePill, OfflineBanner, AppDialog, showConfirmDialog, FavoriteHeart, AppTextField, AppNavigationBar, ErrorBottomSheet, AuthorAvatar,
 │                              # openExternalUrl : ouvre un lien externe, SnackBar en cas d'échec…)
 │                              # et spot_category_ui.dart : icône et libellé d'une catégorie (carte, fiche, formulaire)
 ├── i18n/                      # fr.i18n.yaml, en.i18n.yaml + strings*.g.dart (slang)
