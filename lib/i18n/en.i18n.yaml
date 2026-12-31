@@ -102,10 +102,7 @@ profile:
       other: Spots
     favorites: Favorites received
     reviews: Reviews received
-  tabs:
-    label: Profile content
-    spots: Spots
-    favorites: Favorites
+  favorites: Favorites
   empty:
     mySpots: You haven’t shared a spot yet. Tap + to add one.
     spots: No spot shared yet.
@@ -191,6 +188,7 @@ map:
   switchTo2d: Switch to 2D view
   switchTo3d: Switch to 3D view
   profile: Profile
+  favorites: Favorites
   feed: Feed
   nearbyCount:
     zero: No spots around you

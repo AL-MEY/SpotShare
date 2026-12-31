@@ -264,7 +264,10 @@ class Translations$profile$fr {
 	String get close => 'Fermer';
 
 	late final Translations$profile$stats$fr stats = Translations$profile$stats$fr.internal(_root);
-	late final Translations$profile$tabs$fr tabs = Translations$profile$tabs$fr.internal(_root);
+
+	/// fr: 'Favoris'
+	String get favorites => 'Favoris';
+
 	late final Translations$profile$empty$fr empty = Translations$profile$empty$fr.internal(_root);
 
 	/// fr: 'Impossible de charger les spots.'
@@ -434,6 +437,9 @@ class Translations$map$fr {
 
 	/// fr: 'Profil'
 	String get profile => 'Profil';
+
+	/// fr: 'Favoris'
+	String get favorites => 'Favoris';
 
 	/// fr: 'Flux'
 	String get feed => 'Flux';
@@ -841,24 +847,6 @@ class Translations$profile$stats$fr {
 
 	/// fr: 'Avis reçus'
 	String get reviews => 'Avis reçus';
-}
-
-// Path: profile.tabs
-class Translations$profile$tabs$fr {
-	Translations$profile$tabs$fr.internal(this._root);
-
-	final Translations _root; // ignore: unused_field
-
-	// Translations
-
-	/// fr: 'Contenu du profil'
-	String get label => 'Contenu du profil';
-
-	/// fr: 'Spots'
-	String get spots => 'Spots';
-
-	/// fr: 'Favoris'
-	String get favorites => 'Favoris';
 }
 
 // Path: profile.empty
@@ -2305,9 +2293,7 @@ extension on Translations {
 			'profile.stats.spots' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Spot', other: 'Spots', ), 
 			'profile.stats.favorites' => 'Favoris reçus',
 			'profile.stats.reviews' => 'Avis reçus',
-			'profile.tabs.label' => 'Contenu du profil',
-			'profile.tabs.spots' => 'Spots',
-			'profile.tabs.favorites' => 'Favoris',
+			'profile.favorites' => 'Favoris',
 			'profile.empty.mySpots' => 'Tu n’as pas encore partagé de spot. Touche + pour en ajouter un.',
 			'profile.empty.spots' => 'Pas encore de spot partagé.',
 			'profile.empty.favorites' => 'Touche le cœur d’un spot pour le retrouver ici.',
@@ -2376,6 +2362,7 @@ extension on Translations {
 			'map.switchTo2d' => 'Passer en vue 2D',
 			'map.switchTo3d' => 'Passer en vue 3D',
 			'map.profile' => 'Profil',
+			'map.favorites' => 'Favoris',
 			'map.feed' => 'Flux',
 			'map.nearbyCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, zero: 'Aucun spot autour de toi', one: '${n} spot autour de toi', other: '${n} spots autour de toi', ), 
 			'map.areaCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, zero: 'Aucun spot dans cette zone', one: '${n} spot dans cette zone', other: '${n} spots dans cette zone', ), 

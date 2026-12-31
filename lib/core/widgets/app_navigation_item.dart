@@ -43,13 +43,18 @@ class AppNavigationItem extends StatelessWidget {
         },
         child: SizedBox(
           height: _size,
+          // Sur un petit écran, l'icône seule accepte d'être plus étroite.
+          width: selected ? null : _size,
           child: Padding(
-            padding: EdgeInsetsDirectional.only(
-              start: spacing.spacingS,
-              end: selected ? spacing.spacingM : spacing.spacingS,
-            ),
+            padding: selected
+                ? EdgeInsetsDirectional.only(
+                    start: spacing.spacingS,
+                    end: spacing.spacingM,
+                  )
+                : EdgeInsets.zero,
             child: Row(
               mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
               spacing: spacing.spacingXs,
               children: [
                 Icon(destination.icon, color: color, size: spacing.spacingL),

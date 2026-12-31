@@ -163,7 +163,7 @@ class _Translations$profile$en extends Translations$profile$fr {
 	@override String get settings => 'Settings';
 	@override String get close => 'Close';
 	@override late final _Translations$profile$stats$en stats = _Translations$profile$stats$en._(_root);
-	@override late final _Translations$profile$tabs$en tabs = _Translations$profile$tabs$en._(_root);
+	@override String get favorites => 'Favorites';
 	@override late final _Translations$profile$empty$en empty = _Translations$profile$empty$en._(_root);
 	@override String get spotsError => 'Couldn’t load the spots.';
 	@override String get unavailableSpot => 'Spot unavailable';
@@ -253,6 +253,7 @@ class _Translations$map$en extends Translations$map$fr {
 	@override String get switchTo2d => 'Switch to 2D view';
 	@override String get switchTo3d => 'Switch to 3D view';
 	@override String get profile => 'Profile';
+	@override String get favorites => 'Favorites';
 	@override String get feed => 'Feed';
 	@override String nearbyCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		zero: 'No spots around you',
@@ -496,18 +497,6 @@ class _Translations$profile$stats$en extends Translations$profile$stats$fr {
 	);
 	@override String get favorites => 'Favorites received';
 	@override String get reviews => 'Reviews received';
-}
-
-// Path: profile.tabs
-class _Translations$profile$tabs$en extends Translations$profile$tabs$fr {
-	_Translations$profile$tabs$en._(TranslationsEn root) : this._root = root, super.internal(root);
-
-	final TranslationsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get label => 'Profile content';
-	@override String get spots => 'Spots';
-	@override String get favorites => 'Favorites';
 }
 
 // Path: profile.empty
@@ -1392,9 +1381,7 @@ extension on TranslationsEn {
 			'profile.stats.spots' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Spot', other: 'Spots', ), 
 			'profile.stats.favorites' => 'Favorites received',
 			'profile.stats.reviews' => 'Reviews received',
-			'profile.tabs.label' => 'Profile content',
-			'profile.tabs.spots' => 'Spots',
-			'profile.tabs.favorites' => 'Favorites',
+			'profile.favorites' => 'Favorites',
 			'profile.empty.mySpots' => 'You haven’t shared a spot yet. Tap + to add one.',
 			'profile.empty.spots' => 'No spot shared yet.',
 			'profile.empty.favorites' => 'Tap the heart on a spot to find it here.',
@@ -1463,6 +1450,7 @@ extension on TranslationsEn {
 			'map.switchTo2d' => 'Switch to 2D view',
 			'map.switchTo3d' => 'Switch to 3D view',
 			'map.profile' => 'Profile',
+			'map.favorites' => 'Favorites',
 			'map.feed' => 'Feed',
 			'map.nearbyCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: 'No spots around you', one: '${n} spot around you', other: '${n} spots around you', ), 
 			'map.areaCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: 'No spots in this area', one: '${n} spot in this area', other: '${n} spots in this area', ), 

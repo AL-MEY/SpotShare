@@ -41,7 +41,7 @@ void main() {
     expect(haptics, ['HapticFeedbackType.selectionClick']);
   });
 
-  testWidgets('quatre destinations tiennent dans un écran de 320 px', (
+  testWidgets('cinq destinations tiennent dans un écran de 320 px', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(320, 640));
@@ -54,7 +54,7 @@ void main() {
             child: Padding(
               padding: const EdgeInsets.all(20),
               child: AppNavigationBar(
-                selectedIndex: 0,
+                selectedIndex: 3,
                 destinations: const [
                   AppNavigationDestination(
                     icon: Icons.map_outlined,
@@ -70,6 +70,10 @@ void main() {
                     isPrimary: true,
                   ),
                   AppNavigationDestination(
+                    icon: Icons.favorite_outline_rounded,
+                    label: 'Favoris',
+                  ),
+                  AppNavigationDestination(
                     icon: Icons.person_outline,
                     label: 'Profil',
                   ),
@@ -83,6 +87,6 @@ void main() {
     );
 
     expect(tester.takeException(), isNull);
-    expect(find.text('Carte'), findsOneWidget);
+    expect(find.text('Favoris'), findsOneWidget);
   });
 }
