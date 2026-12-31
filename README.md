@@ -1,5 +1,7 @@
 # SpotShare
 
+Bonne année !!!
+
 Application sociale Flutter (Android + iOS) de partage de spots : cafés, points de vue, street art…
 
 ## Installation
