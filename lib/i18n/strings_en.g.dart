@@ -161,7 +161,7 @@ class _Translations$profile$en extends Translations$profile$fr {
 	@override String get save => 'Save';
 	@override String get saved => 'Profile saved';
 	@override String get settings => 'Settings';
-	@override String get back => 'Back';
+	@override String get close => 'Close';
 	@override late final _Translations$profile$stats$en stats = _Translations$profile$stats$en._(_root);
 	@override late final _Translations$profile$tabs$en tabs = _Translations$profile$tabs$en._(_root);
 	@override late final _Translations$profile$empty$en empty = _Translations$profile$empty$en._(_root);
@@ -1388,7 +1388,7 @@ extension on TranslationsEn {
 			'profile.save' => 'Save',
 			'profile.saved' => 'Profile saved',
 			'profile.settings' => 'Settings',
-			'profile.back' => 'Back',
+			'profile.close' => 'Close',
 			'profile.stats.spots' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Spot', other: 'Spots', ), 
 			'profile.stats.favorites' => 'Favorites received',
 			'profile.stats.reviews' => 'Reviews received',

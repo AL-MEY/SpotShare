@@ -95,7 +95,7 @@ profile:
   save: Save
   saved: Profile saved
   settings: Settings
-  back: Back
+  close: Close
   stats:
     spots(plural):
       one: Spot

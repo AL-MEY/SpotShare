@@ -249,7 +249,7 @@ void main() {
     expect(find.text('Favoris').hitTestable(), findsNothing);
     expect(find.text('Modifier le profil').hitTestable(), findsNothing);
 
-    await tester.tap(find.byTooltip('Retour'));
+    await tester.tap(find.byTooltip('Fermer'));
     await tester.pumpAndSettle();
     expect(find.text('Léa'), findsNothing);
     expect(find.byType(ProfilePage), findsOneWidget);
