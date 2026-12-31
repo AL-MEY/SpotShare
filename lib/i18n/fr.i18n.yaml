@@ -121,7 +121,7 @@ settings:
   languageEnglish: English
   photoDownload: Photos hors ligne
   photoDownloadHint: Télécharge à l’avance la première photo des spots enregistrés sur ton appareil.
-  photoDownloadWifi: Wi-Fi seulement
+  photoDownloadWifi: En Wi-Fi
   photoDownloadAlways: Toujours
   photoDownloadNever: Jamais
   mapDownload: Carte hors ligne
