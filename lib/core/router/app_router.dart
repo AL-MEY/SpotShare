@@ -18,6 +18,7 @@ import 'package:spotshare/features/map/presentation/widgets/map_navigation_bar.d
 import 'package:spotshare/features/map/presentation/widgets/map_zones_list.dart';
 import 'package:spotshare/features/onboarding/presentation/pages/location_permission_page.dart';
 import 'package:spotshare/features/profile/domain/entities/user_profile.dart';
+import 'package:spotshare/features/profile/presentation/pages/favorites_page.dart';
 import 'package:spotshare/features/profile/presentation/pages/profile_edit_page.dart';
 import 'package:spotshare/features/profile/presentation/pages/profile_loading_page.dart';
 import 'package:spotshare/features/profile/presentation/pages/profile_page.dart';
@@ -39,6 +40,8 @@ abstract final class AppRoutes {
   static const home = '/';
   static const feed = '/$_feedSegment';
   static const _feedSegment = 'feed';
+  static const favorites = '/$_favoritesSegment';
+  static const _favoritesSegment = 'favorites';
   static const welcome = '/welcome';
   // Les étapes suivantes reçoivent l'e-mail saisi en `extra`.
   static const auth = '/auth';
@@ -251,6 +254,19 @@ final routerProvider = Provider<GoRouter>((ref) {
                   selectedIndex: MapNavigationBar.feedIndex,
                 ),
                 locationPicker: ref.read(locationPickerBuilderProvider),
+              ),
+              transitionsBuilder: (_, animation, _, child) =>
+                  FadeTransition(opacity: animation, child: child),
+            ),
+          ),
+          GoRoute(
+            path: AppRoutes._favoritesSegment,
+            pageBuilder: (context, state) => CustomTransitionPage(
+              key: state.pageKey,
+              child: const FavoritesPage(
+                navigationBar: MapNavigationBar(
+                  selectedIndex: MapNavigationBar.favoritesIndex,
+                ),
               ),
               transitionsBuilder: (_, animation, _, child) =>
                   FadeTransition(opacity: animation, child: child),

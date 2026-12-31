@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/core/widgets/app_icon_button.dart';
-import 'package:spotshare/core/widgets/app_navigation_bar.dart';
+import 'package:spotshare/core/widgets/bottom_navigation_slot.dart';
 import 'package:spotshare/core/widgets/status_bar_style.dart';
 import 'package:spotshare/features/profile/presentation/widgets/profile_content.dart';
 import 'package:spotshare/features/profile/presentation/widgets/profile_share_button.dart';
@@ -23,7 +23,7 @@ class ProfilePage extends StatelessWidget {
     final navigationBar = this.navigationBar;
     final bottomInset = navigationBar == null
         ? spacing.spacingL
-        : AppNavigationBar.height + spacing.spacingL * 2;
+        : BottomNavigationSlot.insetOf(context);
     return StatusBarStyle.forBackground(
       theme.colors.background,
       child: Scaffold(
@@ -55,21 +55,7 @@ class ProfilePage extends StatelessWidget {
                 ),
               )
             else
-              Align(
-                alignment: Alignment.bottomCenter,
-                child: SafeArea(
-                  top: false,
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      spacing.spacingL,
-                      0,
-                      spacing.spacingL,
-                      spacing.spacingL,
-                    ),
-                    child: navigationBar,
-                  ),
-                ),
-              ),
+              BottomNavigationSlot(child: navigationBar),
           ],
         ),
       ),

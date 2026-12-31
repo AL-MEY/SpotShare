@@ -17,6 +17,7 @@ class AppNavigationBar extends StatelessWidget {
   final ValueChanged<int> onSelected;
 
   static const height = 64.0;
+  static const _minItemWidth = 36.0;
 
   @override
   Widget build(BuildContext context) {
@@ -30,21 +31,35 @@ class AppNavigationBar extends StatelessWidget {
         height: height,
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: theme.spacing.spacingS),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              for (final (index, destination) in destinations.indexed)
-                // L'onglet affiché a deux parts de largeur : son libellé tient sans « … » ;
-                // les autres n'affichent que leur icône.
-                Flexible(
-                  flex: index == selectedIndex ? 2 : 1,
-                  child: AppNavigationItem(
-                    destination: destination,
-                    selected: index == selectedIndex && !destination.isPrimary,
-                    onTap: () => onSelected(index),
-                  ),
-                ),
-            ],
+          child: LayoutBuilder(
+            builder: (context, constraints) => Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                for (final (index, destination) in destinations.indexed)
+                  if (index == selectedIndex && !destination.isPrimary)
+                    // Sa largeur naturelle : son libellé tient sans « … ».
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth:
+                            constraints.maxWidth -
+                            (destinations.length - 1) * _minItemWidth,
+                      ),
+                      child: AppNavigationItem(
+                        destination: destination,
+                        selected: true,
+                        onTap: () => onSelected(index),
+                      ),
+                    )
+                  else
+                    Flexible(
+                      child: AppNavigationItem(
+                        destination: destination,
+                        selected: false,
+                        onTap: () => onSelected(index),
+                      ),
+                    ),
+              ],
+            ),
           ),
         ),
       ),

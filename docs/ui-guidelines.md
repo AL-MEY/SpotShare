@@ -69,6 +69,7 @@ Leur apparence vient des thèmes Material posés dans `app_theme_impl.dart` (`fi
 - `AppSegmentedControl<T>` : choix exclusif entre quelques options (`segments` : des `ButtonSegment` Material, `selected`, `onChanged`). Style de `segmentedButtonTheme` : segment choisi en `action`.
 - `AppCard` : carte blanche flottante (`surface`, coins `rL`, ombre `float`), le bloc de base de la fiche spot.
 - `FavoriteHeart(favorite: …)` : cœur plein ou vide qui grossit en changeant d'état, partagé par le bouton favori de la fiche et celui du feed.
+- `BottomNavigationSlot(child:)` : place la barre de navigation en bas d'une page en `Stack`. `insetOf(context)` : l'espace à laisser sous le contenu.
 - `AppNavigationBar` : barre de navigation flottante en pilule (`navBar`). Prend une liste d'`AppNavigationDestination` (icône, libellé) : la destination sélectionnée devient une pilule claire avec son libellé, les autres restent des icônes (libellé en tooltip). `isPrimary: true` : action centrale cerclée (ajouter un spot), jamais affichée comme sélectionnée. Chaque destination touchée donne un retour haptique (`AppHaptics.selection`).
 - `RadiusSlider` : curseur à crans pour choisir un rayon dans une liste (`radiiInMeters`, `index`, `onChanged`, `onChangeEnd`), partagé par la zone du feed et le téléchargement d'une zone de carte.
 - `showImageSourceSheet(context)` : feuille « appareil photo / galerie », partagée par l'avatar, les photos d'un avis et celles d'un spot. Renvoie l'`ImageSource`, ou `null` si elle est refermée.

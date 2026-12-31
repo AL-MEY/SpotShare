@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/core/widgets/bottom_navigation_slot.dart';
 import 'package:spotshare/core/widgets/location_picker.dart';
 import 'package:spotshare/core/widgets/status_bar_style.dart';
 import 'package:spotshare/features/feed/presentation/widgets/feed_header.dart';
@@ -20,7 +21,6 @@ class FeedPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.appTheme;
-    final spacing = theme.spacing;
     return StatusBarStyle.light(
       child: Scaffold(
         backgroundColor: theme.colors.mediaBackground,
@@ -35,21 +35,7 @@ class FeedPage extends StatelessWidget {
                 child: FeedHeader(locationPicker: locationPicker),
               ),
             ),
-            Align(
-              alignment: Alignment.bottomCenter,
-              child: SafeArea(
-                top: false,
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    spacing.spacingL,
-                    0,
-                    spacing.spacingL,
-                    spacing.spacingL,
-                  ),
-                  child: navigationBar,
-                ),
-              ),
-            ),
+            BottomNavigationSlot(child: navigationBar),
           ],
         ),
       ),

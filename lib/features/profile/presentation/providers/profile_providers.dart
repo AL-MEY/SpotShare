@@ -10,7 +10,6 @@ import 'package:spotshare/features/auth/presentation/providers/auth_providers.da
 import 'package:spotshare/features/profile/data/datasources/profile_remote_data_source.dart';
 import 'package:spotshare/features/profile/data/repositories/firebase_profile_repository.dart';
 import 'package:spotshare/features/profile/domain/entities/profile_stats.dart';
-import 'package:spotshare/features/profile/domain/entities/profile_tab.dart';
 import 'package:spotshare/features/profile/domain/entities/user_profile.dart';
 import 'package:spotshare/features/profile/domain/repositories/profile_repository.dart';
 import 'package:spotshare/features/profile/domain/usecases/check_username.dart';
@@ -116,18 +115,6 @@ final profileStatsProvider = Provider.autoDispose.family<ProfileStats?, String>(
     return spots == null ? null : ref.watch(computeProfileStatsProvider)(spots);
   },
 );
-
-final profileTabProvider =
-    NotifierProvider.autoDispose<ProfileTabController, ProfileTab>(
-      ProfileTabController.new,
-    );
-
-class ProfileTabController extends Notifier<ProfileTab> {
-  @override
-  ProfileTab build() => ProfileTab.spots;
-
-  void select(ProfileTab tab) => state = tab;
-}
 
 final pickedAvatarProvider =
     NotifierProvider.autoDispose<PickedAvatar, String?>(PickedAvatar.new);

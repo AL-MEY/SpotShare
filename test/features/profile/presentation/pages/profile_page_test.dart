@@ -5,6 +5,7 @@ import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/core/router/app_router.dart';
 import 'package:spotshare/features/map/presentation/pages/map_page.dart';
 import 'package:spotshare/features/profile/domain/entities/user_profile.dart';
+import 'package:spotshare/features/profile/presentation/pages/favorites_page.dart';
 import 'package:spotshare/features/profile/presentation/pages/profile_edit_page.dart';
 import 'package:spotshare/features/profile/presentation/pages/profile_page.dart';
 import 'package:spotshare/features/settings/domain/entities/app_preferences.dart';
@@ -104,9 +105,10 @@ void main() {
   testWidgets('l’onglet Favoris liste mes favoris', (tester) async {
     await pumpProfile(tester);
 
-    await tester.tap(find.text('Favoris'));
+    await tester.tap(find.byTooltip('Favoris'));
     await tester.pumpAndSettle();
 
+    expect(find.byType(FavoritesPage), findsOneWidget);
     expect(find.bySemanticsLabel('Jardin secret'), findsOneWidget);
     expect(find.bySemanticsLabel('Boulangerie'), findsNothing);
   });
@@ -132,7 +134,7 @@ void main() {
       ..failure = const PermissionFailure();
     await pumpProfile(tester, favorites: favorites);
 
-    await tester.tap(find.text('Favoris'));
+    await tester.tap(find.byTooltip('Favoris'));
     await tester.pumpAndSettle();
     expect(find.text('Impossible de charger les spots.'), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsNothing);
@@ -159,7 +161,7 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.tap(find.text('Favoris'));
+    await tester.tap(find.byTooltip('Favoris'));
     await tester.pumpAndSettle();
 
     expect(
@@ -229,7 +231,7 @@ void main() {
     );
   });
 
-  testWidgets('le profil d’un autre : ses spots, sans favoris ni réglages', (
+  testWidgets('le profil d’un autre : ses spots, sans réglages', (
     tester,
   ) async {
     final profile = FakeProfileRepository()
@@ -246,7 +248,6 @@ void main() {
     expect(find.text('Léa'), findsOneWidget);
     expect(find.bySemanticsLabel('Jardin secret'), findsOneWidget);
     // Mon profil reste dessous : on ne regarde que ce qui est touchable.
-    expect(find.text('Favoris').hitTestable(), findsNothing);
     expect(find.text('Modifier le profil').hitTestable(), findsNothing);
 
     await tester.tap(find.byTooltip('Fermer'));
