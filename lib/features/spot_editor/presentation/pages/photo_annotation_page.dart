@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/core/widgets/app_button.dart';
+import 'package:spotshare/core/widgets/app_top_bar.dart';
 import 'package:spotshare/core/widgets/error_bottom_sheet.dart';
 import 'package:spotshare/features/spot_editor/domain/entities/draft_media.dart';
 import 'package:spotshare/features/spot_editor/presentation/providers/annotation_providers.dart';
@@ -74,8 +75,8 @@ class PhotoAnnotationPage extends ConsumerWidget {
     );
     final loaded = photo.value;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(t.title),
+      appBar: AppTopBar(
+        title: t.title,
         actions: [
           AppButton(
             label: t.done,

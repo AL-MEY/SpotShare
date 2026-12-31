@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/error/failure.dart';
+import 'package:spotshare/core/widgets/app_top_bar.dart';
 import 'package:spotshare/core/widgets/location_picker.dart';
 import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
 import 'package:spotshare/features/spot_editor/domain/entities/spot_permissions.dart';
@@ -31,7 +32,7 @@ class SpotEditorPage extends ConsumerWidget {
         onRetry: () => ref.invalidate(editedSpotProvider(id)),
       ),
       _ => Scaffold(
-        appBar: AppBar(title: Text(context.t.spotEditor.editTitle)),
+        appBar: AppTopBar(title: context.t.spotEditor.editTitle),
         body: const Center(child: CircularProgressIndicator()),
       ),
     };
