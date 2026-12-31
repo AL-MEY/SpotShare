@@ -9,7 +9,7 @@ import 'package:spotshare/features/profile/presentation/widgets/profile_share_bu
 import 'package:spotshare/i18n/strings.g.dart';
 
 // Profil d'un utilisateur. Avec [navigationBar] : mon onglet Profil (la barre vient du routeur,
-// comme pour le feed). Sans : un profil ouvert depuis une fiche, avec un bouton retour.
+// comme pour le feed). Sans : un profil ouvert depuis une fiche, avec un bouton fermer.
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key, required this.userId, this.navigationBar});
 
@@ -47,8 +47,8 @@ class ProfilePage extends StatelessWidget {
                   child: Padding(
                     padding: EdgeInsets.all(spacing.spacingS),
                     child: AppIconButton(
-                      icon: Icons.arrow_back,
-                      tooltip: context.t.profile.back,
+                      icon: Icons.close_rounded,
+                      tooltip: context.t.profile.close,
                       onPressed: context.pop,
                     ),
                   ),

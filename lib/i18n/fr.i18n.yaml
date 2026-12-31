@@ -95,7 +95,7 @@ profile:
   save: Enregistrer
   saved: Profil enregistré
   settings: Réglages
-  back: Retour
+  close: Fermer
   stats:
     spots(plural):
       one: Spot

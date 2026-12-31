@@ -260,8 +260,8 @@ class Translations$profile$fr {
 	/// fr: 'Réglages'
 	String get settings => 'Réglages';
 
-	/// fr: 'Retour'
-	String get back => 'Retour';
+	/// fr: 'Fermer'
+	String get close => 'Fermer';
 
 	late final Translations$profile$stats$fr stats = Translations$profile$stats$fr.internal(_root);
 	late final Translations$profile$tabs$fr tabs = Translations$profile$tabs$fr.internal(_root);
@@ -2301,7 +2301,7 @@ extension on Translations {
 			'profile.save' => 'Enregistrer',
 			'profile.saved' => 'Profil enregistré',
 			'profile.settings' => 'Réglages',
-			'profile.back' => 'Retour',
+			'profile.close' => 'Fermer',
 			'profile.stats.spots' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'Spot', other: 'Spots', ), 
 			'profile.stats.favorites' => 'Favoris reçus',
 			'profile.stats.reviews' => 'Avis reçus',
