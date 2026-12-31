@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:spotshare/core/router/app_redirect.dart';
@@ -158,6 +158,12 @@ CustomTransitionPage<Object?> _overlayPage(
   },
 );
 
+// Page classique : animation du système et, sur iOS, retour en glissant depuis la gauche.
+// Avec `builder:`, go_router 18 cherche le MaterialApp du package material_ui, pas celui de
+// flutter/material : il ne le trouve pas et ouvre la page sans animation ni geste.
+MaterialPage<Object?> _standardPage(GoRouterState state, Widget child) =>
+    MaterialPage(key: state.pageKey, child: child);
+
 CustomTransitionPage<Object?> _sheetPage(GoRouterState state, Widget child) =>
     CustomTransitionPage(
       key: state.pageKey,
@@ -268,13 +274,16 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: AppRoutes._editSegment,
-                builder: (context, state) => const ProfileEditPage(),
+                pageBuilder: (context, state) =>
+                    _standardPage(state, const ProfileEditPage()),
               ),
               GoRoute(
                 path: AppRoutes._settingsSegment,
                 // La liste des zones vient de map : settings l'affiche sans connaître cette feature.
-                builder: (context, state) =>
-                    const SettingsPage(mapZones: MapZonesList()),
+                pageBuilder: (context, state) => _standardPage(
+                  state,
+                  const SettingsPage(mapZones: MapZonesList()),
+                ),
               ),
             ],
           ),
@@ -392,26 +401,33 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: AppRoutes.auth,
-        builder: (context, state) => const EmailPage(),
+        pageBuilder: (context, state) =>
+            _standardPage(state, const EmailPage()),
         routes: [
           GoRoute(
             path: AppRoutes._passwordSegment,
             redirect: _requireEmail,
-            builder: (context, state) =>
-                PasswordPage(email: state.extra! as String),
+            pageBuilder: (context, state) => _standardPage(
+              state,
+              PasswordPage(email: state.extra! as String),
+            ),
             routes: [
               GoRoute(
                 path: AppRoutes._forgotSegment,
-                builder: (context, state) =>
-                    ForgotPasswordPage(initialEmail: state.extra! as String),
+                pageBuilder: (context, state) => _standardPage(
+                  state,
+                  ForgotPasswordPage(initialEmail: state.extra! as String),
+                ),
               ),
             ],
           ),
           GoRoute(
             path: AppRoutes._signUpSegment,
             redirect: _requireEmail,
-            builder: (context, state) =>
-                PasswordPage(email: state.extra! as String, isNewAccount: true),
+            pageBuilder: (context, state) => _standardPage(
+              state,
+              PasswordPage(email: state.extra! as String, isNewAccount: true),
+            ),
           ),
         ],
       ),
