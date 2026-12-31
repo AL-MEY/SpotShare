@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:spotshare/core/error/failure.dart';
-import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/network/connectivity_provider.dart';
 import 'package:spotshare/core/router/app_router.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/core/widgets/app_menu_button.dart';
+import 'package:spotshare/core/widgets/app_menu_option.dart';
 import 'package:spotshare/core/widgets/confirm_dialog.dart';
 import 'package:spotshare/core/widgets/error_bottom_sheet.dart';
 import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
@@ -63,7 +64,7 @@ class SpotOwnerMenu extends ConsumerWidget {
     });
     final isOnline = ref.watch(isOnlineProvider).value ?? true;
     final isDeleting = ref.watch(deleteSpotControllerProvider).isLoading;
-    return PopupMenuButton<_SpotAction>(
+    return AppMenuButton<_SpotAction>(
       tooltip: t.tooltip,
       icon: const Icon(Icons.more_vert),
       enabled: !isDeleting,
@@ -72,25 +73,25 @@ class SpotOwnerMenu extends ConsumerWidget {
         backgroundColor: colors.mediaButton,
         foregroundColor: colors.onMedia,
       ),
-      onOpened: AppHaptics.tap,
-      onSelected: (action) {
-        AppHaptics.selection();
-        switch (action) {
-          case _SpotAction.edit:
-            context.push(AppRoutes.spotEdit(spot.id));
-          case _SpotAction.delete:
-            _delete(context, ref);
-        }
+      onSelected: (action) => switch (action) {
+        _SpotAction.edit => context.push(AppRoutes.spotEdit(spot.id)),
+        _SpotAction.delete => _delete(context, ref),
       },
-      itemBuilder: (_) => [
+      options: [
         if (canEdit)
-          PopupMenuItem(value: _SpotAction.edit, child: Text(t.edit)),
+          AppMenuOption(
+            value: _SpotAction.edit,
+            label: t.edit,
+            icon: Icons.edit_outlined,
+          ),
         if (canDelete)
-          PopupMenuItem(
+          AppMenuOption(
             value: _SpotAction.delete,
+            label: t.delete,
+            icon: Icons.delete_outline_rounded,
+            isDanger: true,
             // Hors ligne, la suppression ne partirait pas : on la désactive plutôt que de la laisser en suspens.
             enabled: isOnline,
-            child: Text(t.delete),
           ),
       ],
     );
