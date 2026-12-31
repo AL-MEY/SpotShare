@@ -4,6 +4,7 @@ import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
 
+import '../../../../helpers/fake_favorite_repository.dart';
 import '../../../../helpers/fake_spot_repository.dart';
 import '../../../../helpers/spot_fixtures.dart';
 
@@ -48,6 +49,35 @@ void main() {
       container.read(spotProvider(spotId).future),
       throwsA(isA<NetworkFailure>()),
     );
+  });
+
+  test('favoriteCountProvider compte mon favori une seule fois', () async {
+    final favorites = FakeFavoriteRepository();
+    addTearDown(favorites.dispose);
+    final container = ProviderContainer(
+      overrides: [
+        favoriteRepositoryProvider.overrideWithValue(favorites),
+        currentUserIdProvider.overrideWithValue('u1'),
+      ],
+    );
+    addTearDown(container.dispose);
+    int count(int serverCount) => container
+        .listen(
+          favoriteCountProvider((spotId: spotId, serverCount: serverCount)),
+          (_, _) {},
+        )
+        .read();
+    expect(count(5), 5);
+    await pumpEventQueue();
+
+    await favorites.setFavorite(spotId: spotId, userId: 'u1', favorite: true);
+    await pumpEventQueue();
+    expect(count(5), 6);
+    expect(count(6), 6);
+
+    await favorites.setFavorite(spotId: spotId, userId: 'u1', favorite: false);
+    await pumpEventQueue();
+    expect(count(6), 5);
   });
 
   group('spotContentProvider', () {

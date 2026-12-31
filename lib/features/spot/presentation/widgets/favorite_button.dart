@@ -28,12 +28,10 @@ class FavoriteButton extends ConsumerWidget {
     });
     final userId = ref.watch(currentUserIdProvider);
     final favorite = ref.watch(isFavoriteProvider(spotId)).value ?? false;
-    final busy = ref.watch(favoriteControllerProvider).isLoading;
-    final enabled = userId != null && !busy;
     return IconButton(
       tooltip: favorite ? t.remove : t.add,
       isSelected: favorite,
-      onPressed: enabled
+      onPressed: userId != null
           ? () {
               AppHaptics.tap();
               submitFavorite(

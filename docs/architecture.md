@@ -298,7 +298,7 @@ Fichier `presentation/providers/spot_providers.dart`, écrit à la main (pas de 
 - **Actions** (`AsyncNotifierProvider.autoDispose<SubmitController, void>`) : `saveReviewControllerProvider`, `deleteReviewControllerProvider`, `deleteReplyControllerProvider`, `favoriteControllerProvider`, et `replyControllerProvider(key)` (la même classe `SubmitController`, une instance par avis, `key` étant le `ReviewKey` du spot et de l'avis : répondre à un avis ne met pas les autres en chargement, même pour les avis d'une même personne sur deux spots).
 - **Distance** : `spotViewerPositionProvider` (position de l'utilisateur, `null` si refusée) et `spotDistanceProvider(spotId)`.
 
-**Mise à jour optimiste (latency compensation)** : Firestore émet l'écriture locale immédiatement dans les flux ouverts, puis l'annule si le serveur la rejette. `myReviewProvider` et `isFavoriteProvider` restent donc de simples `StreamProvider` : pas d'état optimiste géré à la main. L'erreur de l'écriture n'arrive pas par ce flux mais par le contrôleur (`AsyncError`), affichée par `showErrorBottomSheet`.
+**Mise à jour optimiste (latency compensation)** : Firestore émet l'écriture locale immédiatement dans les flux ouverts, puis l'annule si le serveur la rejette. `myReviewProvider` et `isFavoriteProvider` restent donc de simples `StreamProvider` : pas d'état optimiste géré à la main. L'erreur de l'écriture n'arrive pas par ce flux mais par le contrôleur (`AsyncError`), affichée par `showErrorBottomSheet`. Le bouton favori et le champ de réponse ne se bloquent donc pas pendant l'envoi : le champ se vide tout de suite, et le texte y revient si le serveur refuse. Le formulaire d'avis, lui, attend la réponse avant de se fermer, pour ne pas perdre un avis refusé. Le nombre de favoris est calculé par le serveur : `favoriteCountProvider((spotId, serverCount))` lui ajoute ou retire mon favori en attendant le nouveau compteur.
 
 **Lisibles par les autres features** (le feed par exemple) : uniquement les providers d'infrastructure `spotRepositoryProvider`, `reviewRepositoryProvider`, `favoriteRepositoryProvider`, `spotAuthorRepositoryProvider`, `saveReviewProvider`, `deleteReviewProvider`, `addReplyProvider`, `deleteReplyProvider`, `setFavoriteProvider`. Les providers d'état d'écran et les contrôleurs appartiennent aux écrans de `spot`.
 
@@ -544,7 +544,7 @@ Mettre un favori, écrire, modifier ou supprimer son avis, répondre ou supprime
 - **Refus du serveur** : en ligne, une `Failure` s'affiche comme avant. Après coup (retour du réseau), Firestore annule l'écriture et `undo` remet Drift dans l'état précédent, sans message.
 - **Avis avec une nouvelle photo** : impossible hors ligne, la photo doit d'abord partir dans Storage. L'ajout de photo est désactivé et « Publier » se bloque si `ReviewDraft.hasNewPhotos` ; les photos déjà en ligne ne gênent pas.
 - **Limite** : un avis déjà écrit depuis un autre appareil et jamais chargé ici n'est pas connu hors ligne. L'app propose alors d'en écrire un nouveau, que les règles Firestore refusent au retour du réseau : l'ancien avis reste.
-- **Compteurs** (`favoriteCount`, `ratingCount`…) : calculés par les Functions, ils ne bougent qu'après l'envoi.
+- **Compteurs** (`favoriteCount`, `ratingCount`…) : calculés par les Functions, ils ne bougent qu'après l'envoi. Exception : le nombre de favoris du feed compte tout de suite mon favori (`favoriteCountProvider`).
 
 ### Images hors ligne
 

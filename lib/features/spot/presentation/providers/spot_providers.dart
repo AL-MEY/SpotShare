@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
@@ -140,6 +142,31 @@ final isFavoriteProvider = StreamProvider.autoDispose.family<bool, String>((
       .watch(favoriteRepositoryProvider)
       .watchIsFavorite(spotId: spotId, userId: userId);
 }, retry: (_, _) => null);
+
+typedef FavoriteCountKey = ({String spotId, int serverCount});
+
+class FavoriteCount extends Notifier<int> {
+  FavoriteCount(this.key);
+
+  final FavoriteCountKey key;
+
+  @override
+  int build() {
+    final isFavorite = isFavoriteProvider(key.spotId);
+    var counted = ref.read(isFavorite).value;
+    ref.listen(isFavorite, (_, next) {
+      final favorite = next.value;
+      if (favorite == null) return;
+      final before = counted ??= favorite;
+      final change = (favorite ? 1 : 0) - (before ? 1 : 0);
+      state = max(0, key.serverCount + change);
+    });
+    return key.serverCount;
+  }
+}
+
+final favoriteCountProvider = NotifierProvider.autoDispose
+    .family<FavoriteCount, int, FavoriteCountKey>(FavoriteCount.new);
 
 // Nombre d'éléments demandés, augmenté de pageSize à chaque showMore().
 class PageLimit extends Notifier<int> {
