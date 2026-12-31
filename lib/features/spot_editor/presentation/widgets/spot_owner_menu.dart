@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/core/network/connectivity_provider.dart';
 import 'package:spotshare/core/router/app_router.dart';
-import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/core/widgets/app_menu_button.dart';
 import 'package:spotshare/core/widgets/app_menu_option.dart';
 import 'package:spotshare/core/widgets/confirm_dialog.dart';
@@ -46,7 +45,6 @@ class SpotOwnerMenu extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.spotEditor.menu;
-    final colors = context.appTheme.colors;
     final userId = ref.watch(currentUserIdProvider);
     // Rôle inconnu (en cours de lecture, ou erreur) = pas administrateur.
     final isAdmin = ref.watch(isAdminProvider).value ?? false;
@@ -68,11 +66,6 @@ class SpotOwnerMenu extends ConsumerWidget {
       tooltip: t.tooltip,
       icon: const Icon(Icons.more_vert),
       enabled: !isDeleting,
-      // Même habillage que le bouton retour : lisible sur la photo.
-      style: IconButton.styleFrom(
-        backgroundColor: colors.mediaButton,
-        foregroundColor: colors.onMedia,
-      ),
       onSelected: (action) => switch (action) {
         _SpotAction.edit => context.push(AppRoutes.spotEdit(spot.id)),
         _SpotAction.delete => _delete(context, ref),

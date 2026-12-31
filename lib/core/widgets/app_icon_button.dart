@@ -25,10 +25,26 @@ class AppIconButton extends StatelessWidget {
   // 48 à côté d'un autre bouton rond de la carte, 44 dans un en-tête.
   final double size;
 
-  @override
-  Widget build(BuildContext context) {
+  // Aussi utilisé par AppMenuButton : même rond pour tous les boutons d'un en-tête.
+  static ButtonStyle styleOf(
+    BuildContext context, {
+    bool onMedia = false,
+    double size = defaultSize,
+  }) {
     final theme = context.appTheme;
     final colors = theme.colors;
+    return IconButton.styleFrom(
+      fixedSize: Size.square(size),
+      minimumSize: Size.square(size),
+      backgroundColor: onMedia ? colors.mediaButton : colors.surface,
+      foregroundColor: onMedia ? colors.onMedia : colors.foreground,
+      shadowColor: colors.scrim,
+      elevation: onMedia ? 0 : theme.spacing.spacing2xs,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return IconButton(
       tooltip: tooltip,
       onPressed: onPressed == null
@@ -37,16 +53,9 @@ class AppIconButton extends StatelessWidget {
               AppHaptics.tap();
               onPressed!();
             },
-      iconSize: theme.spacing.spacingL,
+      iconSize: context.appTheme.spacing.spacingL,
       icon: Icon(icon),
-      style: IconButton.styleFrom(
-        fixedSize: Size.square(size),
-        minimumSize: Size.square(size),
-        backgroundColor: onMedia ? colors.mediaButton : colors.surface,
-        foregroundColor: onMedia ? colors.onMedia : colors.foreground,
-        shadowColor: colors.scrim,
-        elevation: onMedia ? 0 : theme.spacing.spacing2xs,
-      ),
+      style: styleOf(context, onMedia: onMedia, size: size),
     );
   }
 }

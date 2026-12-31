@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:spotshare/core/feedback/app_haptics.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
+import 'package:spotshare/core/widgets/app_icon_button.dart';
 import 'package:spotshare/core/widgets/app_menu_option.dart';
 import 'package:spotshare/core/widgets/app_menu_row.dart';
 
@@ -13,7 +14,6 @@ class AppMenuButton<T> extends StatelessWidget {
     this.selected,
     this.enabled = true,
     this.icon,
-    this.style,
     this.child,
     super.key,
   });
@@ -25,8 +25,8 @@ class AppMenuButton<T> extends StatelessWidget {
   final ValueChanged<T> onSelected;
   final T? selected;
   final bool enabled;
+  // Bouton rond, comme AppIconButton. Sinon : [child].
   final Widget? icon;
-  final ButtonStyle? style;
   final Widget? child;
 
   @override
@@ -38,7 +38,8 @@ class AppMenuButton<T> extends StatelessWidget {
       tooltip: tooltip,
       enabled: enabled,
       icon: icon,
-      style: style,
+      iconSize: spacing.spacingL,
+      style: icon == null ? null : AppIconButton.styleOf(context),
       position: PopupMenuPosition.under,
       offset: Offset(0, spacing.spacingXs),
       color: colors.surface,
