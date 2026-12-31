@@ -22,6 +22,15 @@ class SpotShareApp extends ConsumerWidget {
       routerConfig: ref.watch(routerProvider),
       onGenerateTitle: (context) => context.t.app.title,
       debugShowCheckedModeBanner: false,
+      actions: {
+        ...WidgetsApp.defaultActions,
+        // Toucher hors d'un champ ferme le clavier, partout : par défaut Flutter ne le fait pas sur mobile.
+        // Un GestureDetector à la racine ne verrait pas les touches prises par la carte ou un bouton.
+        EditableTextTapOutsideIntent:
+            CallbackAction<EditableTextTapOutsideIntent>(
+              onInvoke: (intent) => intent.focusNode.unfocus(),
+            ),
+      },
       locale: TranslationProvider.of(context).flutterLocale,
       supportedLocales: AppLocaleUtils.supportedLocales,
       localizationsDelegates: GlobalMaterialLocalizations.delegates,

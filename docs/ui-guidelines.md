@@ -75,6 +75,10 @@ Leur apparence vient des thèmes Material posés dans `app_theme_impl.dart` (`fi
 - `RatingStars` : note en étoiles, en lecture seule. Pour choisir une note : `ReviewRatingPicker` (feature `spot`).
 - `NoticePill` : information courte posée sur un écran (spots en attente, téléchargement d'une zone de carte) ; `OfflineBanner` est sa version « Hors ligne ». Fond `surface`, pour se détacher de la page en clair comme en sombre.
 
+## Clavier
+
+Toucher hors d'un champ de saisie ferme le clavier, sur toutes les pages : `app.dart` remplace l'action `EditableTextTapOutsideIntent`, que Flutter n'applique pas au doigt sur mobile. Rien à ajouter dans un nouvel écran.
+
 ## Retours haptiques
 
 - Toujours `AppHaptics` (`core/feedback/app_haptics.dart`), jamais `HapticFeedback` directement : une même intention vibre pareil partout. `tap` (bouton, carte ou photo touchés), `selection` (choix, onglet, page, cible), `success` (publication, enregistrement, j'aime), `error` (formulaire incomplet, message d'erreur).
