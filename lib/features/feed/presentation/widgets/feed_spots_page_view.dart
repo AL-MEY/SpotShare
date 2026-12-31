@@ -18,7 +18,10 @@ class FeedSpotsPageView extends ConsumerStatefulWidget {
 
 class _FeedSpotsPageViewState extends ConsumerState<FeedSpotsPageView> {
   // Contrôleur du défilement : objet visuel propre à ce widget.
-  final _controller = PageController();
+  // Le feed rouvre sur la dernière carte vue.
+  late final _controller = PageController(
+    initialPage: ref.read(feedActiveIndexProvider),
+  );
 
   // Images déjà demandées : on ne les redemande pas en revenant en arrière.
   final _preloaded = <String>{};
@@ -27,7 +30,9 @@ class _FeedSpotsPageViewState extends ConsumerState<FeedSpotsPageView> {
   void initState() {
     super.initState();
     // Après la première image : le contexte a alors sa taille d'écran.
-    WidgetsBinding.instance.addPostFrameCallback((_) => _preload(0));
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _preload(ref.read(feedActiveIndexProvider)),
+    );
   }
 
   @override

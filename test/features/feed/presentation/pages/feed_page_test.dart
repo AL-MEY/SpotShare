@@ -294,17 +294,26 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('toucher les infos ouvre la fiche par-dessus le feed', (
-    tester,
-  ) async {
-    await pumpFeed(tester);
-
-    await tester.tap(find.text('Jardin des Plantes').hitTestable());
+  testWidgets('la fiche s’ouvre sur la carte, puis on retrouve la même carte '
+      'du feed', (tester) async {
+    final container = await pumpFeed(tester);
+    await tester.fling(find.byType(FeedPage), const Offset(0, -600), 2000);
     await tester.pumpAndSettle();
 
-    // context.push n'empile que la fiche : le feed reste dessous.
+    await tester.tap(find.text('Café du coin').hitTestable());
+    await tester.pumpAndSettle();
+
+    // La fiche est transparente : dessous, la carte et plus le feed.
     expect(find.byType(SpotDetailPage), findsOneWidget);
-    expect(find.byType(FeedPage), findsOneWidget);
+    expect(find.byType(MapPage), findsOneWidget);
+    expect(find.byType(FeedPage), findsNothing);
+
+    container.read(routerProvider).pop();
+    await tester.pumpAndSettle();
+
+    expect(currentPath(container), AppRoutes.feed);
+    expect(find.byType(SpotDetailPage), findsNothing);
+    expect(find.text('Café du coin').hitTestable(), findsOneWidget);
   });
 
   testWidgets(

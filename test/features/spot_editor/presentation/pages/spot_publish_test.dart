@@ -3,8 +3,11 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotshare/core/error/failure.dart';
+import 'package:spotshare/core/router/app_router.dart';
 import 'package:spotshare/core/widgets/app_button.dart';
 import 'package:spotshare/core/widgets/app_text_field.dart';
+import 'package:spotshare/features/map/presentation/pages/map_page.dart';
+import 'package:spotshare/features/profile/presentation/pages/profile_page.dart';
 import 'package:spotshare/features/spot/domain/entities/spot_category.dart';
 import 'package:spotshare/features/spot/presentation/pages/spot_detail_page.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
@@ -96,6 +99,25 @@ void main() {
     expect(find.byType(SpotDetailPage), findsOneWidget);
     expect(find.byType(SpotEditorPage), findsNothing);
   });
+
+  testWidgets(
+    'formulaire ouvert depuis le profil : la fiche est sur la carte',
+    (tester) async {
+      final container = await pump(tester);
+      final router = container.read(routerProvider)..go(AppRoutes.profile);
+      await tester.pumpAndSettle();
+      router.push(AppRoutes.spotCreate).ignore();
+      await tester.pumpAndSettle();
+      await fillValidDraft(tester, container);
+
+      await tapVisible(tester, find.text('Publier'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SpotDetailPage), findsOneWidget);
+      expect(find.byType(MapPage), findsOneWidget);
+      expect(find.byType(ProfilePage), findsNothing);
+    },
+  );
 
   testWidgets('un double appui sur Publier n\'écrit qu\'une fois', (
     tester,
