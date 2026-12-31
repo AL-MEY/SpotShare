@@ -6,11 +6,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/core/router/app_router.dart';
 import 'package:spotshare/core/widgets/app_text_field.dart';
+import 'package:spotshare/core/widgets/share_link_button.dart';
 import 'package:spotshare/features/map/presentation/pages/map_page.dart';
 import 'package:spotshare/features/spot/domain/entities/spot.dart';
 import 'package:spotshare/features/spot/presentation/pages/spot_detail_page.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
 import 'package:spotshare/features/spot_editor/presentation/pages/spot_editor_page.dart';
+import 'package:spotshare/features/spot_editor/presentation/widgets/spot_owner_menu.dart';
 
 import '../../../../helpers/fake_auth_repository.dart';
 import '../../../../helpers/fake_review_repository.dart';
@@ -62,6 +64,20 @@ void main() {
     await tester.tap(find.text(action));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('le menu a la même taille que le bouton de partage', (
+    tester,
+  ) async {
+    await pumpDetail(tester, buildSpot(authorId: 'uid'));
+
+    Size roundOf(Finder button) => tester.getSize(
+      find.descendant(of: button, matching: find.byType(Material)).first,
+    );
+    expect(
+      roundOf(find.byType(SpotOwnerMenu)),
+      roundOf(find.byType(ShareLinkButton)),
+    );
+  });
 
   group('modifier', () {
     testWidgets('un autre utilisateur ne voit pas le menu', (tester) async {

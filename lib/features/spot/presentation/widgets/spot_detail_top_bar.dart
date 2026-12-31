@@ -33,14 +33,7 @@ class SpotDetailTopBar extends StatelessWidget {
               message: (url) =>
                   context.t.share.spot(title: spot.title, url: url),
             ),
-          if (actions != null)
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: theme.colors.surface,
-                shape: BoxShape.circle,
-              ),
-              child: actions,
-            ),
+          ?actions,
         ],
       ),
     );
