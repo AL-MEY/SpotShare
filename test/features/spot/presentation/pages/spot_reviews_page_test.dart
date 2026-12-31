@@ -9,6 +9,7 @@ import 'package:spotshare/features/spot/presentation/pages/spot_media_viewer_pag
 import 'package:spotshare/features/spot/presentation/pages/spot_reviews_page.dart';
 import 'package:spotshare/features/spot/presentation/widgets/my_review_tile.dart';
 import 'package:spotshare/features/spot/presentation/widgets/review_tile.dart';
+import 'package:spotshare/features/spot/presentation/widgets/reviews_header.dart';
 
 import '../../../../helpers/fake_review_repository.dart';
 import '../../../../helpers/spot_fixtures.dart';
@@ -194,6 +195,46 @@ void main() {
     await tester.tap(find.text('Voir l’avis'));
     await tester.pumpAndSettle();
     expect(find.byType(SpotMediaViewerPage), findsNothing);
+    expect(find.byType(SpotReviewsPage), findsOneWidget);
+  });
+
+  testWidgets('glisser l’en-tête vers le bas ferme la feuille', (tester) async {
+    await pumpReviews(tester);
+
+    await tester.dragFrom(
+      tester.getCenter(find.byType(ReviewsHeader)),
+      const Offset(0, 300),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SpotReviewsPage), findsNothing);
+    expect(find.byType(SpotDetailPage), findsOneWidget);
+  });
+
+  testWidgets('un petit glissement remet la feuille en place', (tester) async {
+    await pumpReviews(tester);
+    final before = tester.getTopLeft(find.byType(ReviewsHeader));
+
+    await tester.dragFrom(
+      tester.getCenter(find.byType(ReviewsHeader)),
+      const Offset(0, 60),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.getTopLeft(find.byType(ReviewsHeader)), before);
+  });
+
+  testWidgets('glisser la liste la fait défiler sans fermer la feuille', (
+    tester,
+  ) async {
+    await pumpReviews(tester);
+
+    await tester.drag(
+      inReviews(find.byType(CustomScrollView)),
+      const Offset(0, 300),
+    );
+    await tester.pumpAndSettle();
+
     expect(find.byType(SpotReviewsPage), findsOneWidget);
   });
 

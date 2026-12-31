@@ -12,6 +12,7 @@ import 'package:spotshare/features/spot/presentation/widgets/review_list.dart';
 import 'package:spotshare/features/spot/presentation/widgets/review_sort_bar.dart';
 import 'package:spotshare/features/spot/presentation/widgets/reviews_bottom_bar.dart';
 import 'package:spotshare/features/spot/presentation/widgets/reviews_header.dart';
+import 'package:spotshare/features/spot/presentation/widgets/spot_detail_dismissible.dart';
 import 'package:spotshare/features/spot/presentation/widgets/spot_sheet.dart';
 
 class SpotReviewsPage extends ConsumerWidget {
@@ -34,43 +35,47 @@ class SpotReviewsPage extends ConsumerWidget {
     final padding = EdgeInsets.symmetric(horizontal: spacing.spacingL);
     return StatusBarStyle.forBackground(
       theme.colors.background,
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        bottomNavigationBar: ReviewsBottomBar(spotId: spotId),
-        body: SpotSheet(
-          topGap: spacing.spacing3xl,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: spacing.spacingS,
-            children: [
-              Padding(
-                padding: padding,
-                child: ReviewsHeader(spotId: spotId),
-              ),
-              Expanded(
-                child: CustomScrollView(
-                  slivers: [
-                    SliverPadding(
-                      padding: padding,
-                      sliver: SliverList.list(
-                        children: [
-                          if (hasReviews) RatingOverview(spotId: spotId),
-                          SizedBox(height: spacing.spacingM),
-                          ReviewFilterChips(spotId: spotId),
-                          ReviewSortBar(spotId: spotId),
-                          MyReviewSection(spotId: spotId),
-                          SizedBox(height: spacing.spacingS),
-                        ],
-                      ),
-                    ),
-                    SliverPadding(
-                      padding: padding.copyWith(bottom: spacing.spacingL),
-                      sliver: ReviewList(spotId: spotId),
-                    ),
-                  ],
+      child: SpotDetailDismissible(
+        // Sans rebond : il décollerait la feuille du bas de l'écran.
+        returnCurve: Curves.easeOutCubic,
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          bottomNavigationBar: ReviewsBottomBar(spotId: spotId),
+          body: SpotSheet(
+            topGap: spacing.spacing3xl,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: spacing.spacingS,
+              children: [
+                Padding(
+                  padding: padding,
+                  child: ReviewsHeader(spotId: spotId),
                 ),
-              ),
-            ],
+                Expanded(
+                  child: CustomScrollView(
+                    slivers: [
+                      SliverPadding(
+                        padding: padding,
+                        sliver: SliverList.list(
+                          children: [
+                            if (hasReviews) RatingOverview(spotId: spotId),
+                            SizedBox(height: spacing.spacingM),
+                            ReviewFilterChips(spotId: spotId),
+                            ReviewSortBar(spotId: spotId),
+                            MyReviewSection(spotId: spotId),
+                            SizedBox(height: spacing.spacingS),
+                          ],
+                        ),
+                      ),
+                      SliverPadding(
+                        padding: padding.copyWith(bottom: spacing.spacingL),
+                        sliver: ReviewList(spotId: spotId),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
