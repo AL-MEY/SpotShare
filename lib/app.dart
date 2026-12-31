@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:spotshare/core/router/app_router.dart';
 import 'package:spotshare/core/theme/app_theme_impl.dart';
+import 'package:spotshare/features/map/presentation/widgets/app_splash.dart';
 import 'package:spotshare/features/settings/presentation/apply_language.dart';
 import 'package:spotshare/features/settings/presentation/providers/settings_providers.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_covers_preload_provider.dart';
@@ -10,7 +11,9 @@ import 'package:spotshare/features/spot_editor/presentation/providers/pending_sp
 import 'package:spotshare/i18n/strings.g.dart';
 
 class SpotShareApp extends ConsumerWidget {
-  const SpotShareApp({super.key});
+  const SpotShareApp({this.showSplash = true, super.key});
+
+  final bool showSplash;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -22,6 +25,7 @@ class SpotShareApp extends ConsumerWidget {
       routerConfig: ref.watch(routerProvider),
       onGenerateTitle: (context) => context.t.app.title,
       debugShowCheckedModeBanner: false,
+      builder: showSplash ? (_, child) => AppSplash(child: child!) : null,
       actions: {
         ...WidgetsApp.defaultActions,
         // Toucher hors d'un champ ferme le clavier, partout : par défaut Flutter ne le fait pas sur mobile.
