@@ -40,18 +40,26 @@ class _ReplyComposerState extends ConsumerState<ReplyComposer> {
   }
 
   void _send(String userId) {
-    if (!_formKey.currentState!.validate()) return;
     final key = widget.reviewKey;
-    ref
-        .read(replyControllerProvider(key).notifier)
-        .submit(
-          () => ref.read(addReplyProvider)(
-            spotId: key.spotId,
-            reviewId: key.reviewId,
-            authorId: userId,
-            text: _controller.text,
-          ),
+    final text = _controller.text;
+    final sending = ref.read(replyControllerProvider(key)).isLoading;
+    if (sending && text.trim().isEmpty) return;
+    if (!_formKey.currentState!.validate()) return;
+    final addReply = ref.read(addReplyProvider);
+    ref.read(replyControllerProvider(key).notifier).submit(() async {
+      try {
+        await addReply(
+          spotId: key.spotId,
+          reviewId: key.reviewId,
+          authorId: userId,
+          text: text,
         );
+      } on Object {
+        if (mounted && _controller.text.isEmpty) _controller.text = text;
+        rethrow;
+      }
+    });
+    _formKey.currentState!.reset();
   }
 
   @override
@@ -61,12 +69,7 @@ class _ReplyComposerState extends ConsumerState<ReplyComposer> {
     final provider = replyControllerProvider(widget.reviewKey);
     final userId = ref.watch(currentUserIdProvider);
     final online = ref.watch(isOnlineNowProvider);
-    final sending = ref.watch(provider).isLoading;
-    ref.listen(provider, (previous, next) {
-      if (next is AsyncData && (previous?.isLoading ?? false)) {
-        // reset vide aussi l'erreur de validation affichée.
-        _formKey.currentState?.reset();
-      }
+    ref.listen(provider, (_, next) {
       final error = next.error;
       if (error is Failure) showErrorBottomSheet(context, error);
     });
@@ -81,7 +84,6 @@ class _ReplyComposerState extends ConsumerState<ReplyComposer> {
         children: [
           TextFormField(
             controller: _controller,
-            enabled: !sending,
             minLines: 1,
             maxLines: 4,
             textCapitalization: TextCapitalization.sentences,
@@ -92,11 +94,7 @@ class _ReplyComposerState extends ConsumerState<ReplyComposer> {
             ),
             validator: _validate,
           ),
-          AppButton(
-            label: t.reviews.send,
-            isLoading: sending,
-            onPressed: () => _send(userId),
-          ),
+          AppButton(label: t.reviews.send, onPressed: () => _send(userId)),
         ],
       ),
     );

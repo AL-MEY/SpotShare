@@ -20,12 +20,13 @@ class FeedFavoriteAction extends ConsumerWidget {
     final t = context.t.feed.actions;
     final colors = context.appTheme.colors;
     final favorite = ref.watch(isFavoriteProvider(spot.id)).value ?? false;
-    final enabled =
-        ref.watch(currentUserIdProvider) != null &&
-        !ref.watch(feedFavoriteControllerProvider).isLoading;
+    final count = ref.watch(
+      favoriteCountProvider((spotId: spot.id, serverCount: spot.favoriteCount)),
+    );
+    final enabled = ref.watch(currentUserIdProvider) != null;
     return FeedActionButton(
       tooltip: favorite ? t.favoriteRemove : t.favoriteAdd,
-      label: '${spot.favoriteCount}',
+      label: '$count',
       iconColor: favorite ? colors.favorite : null,
       onPressed: enabled
           ? () => submitFavorite(

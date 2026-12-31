@@ -148,30 +148,32 @@ void main() {
     expect(reviews.addedReplies, hasLength(1));
   });
 
-  testWidgets('l’envoi dans un fil ne désactive pas le champ d’un autre', (
-    tester,
-  ) async {
-    await pumpList(
-      tester,
-      initial: [
-        buildReview(authorId: 'a'),
-        buildReview(authorId: 'b'),
-      ],
-    );
-    await tester.tap(find.text('Répondre').at(0));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Répondre').at(1));
-    await tester.pumpAndSettle();
+  testWidgets('le champ se vide sans attendre le serveur', (tester) async {
+    await pumpList(tester, initial: [buildReview()]);
+    await openThread(tester);
     reviews.gate = Completer<void>();
 
     await tester.enterText(field(), 'Oui');
     await tester.tap(send());
     await tester.pump();
 
-    expect(tester.widget<TextField>(field()).enabled, isFalse);
-    expect(tester.widget<TextField>(field(1)).enabled, isTrue);
+    expect(tester.widget<TextField>(field()).controller!.text, isEmpty);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.text('Écris quelque chose avant d’envoyer.'), findsNothing);
     reviews.gate!.complete();
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('envoi refusé : le texte revient dans le champ', (tester) async {
+    await pumpList(tester, initial: [buildReview()]);
+    await openThread(tester);
+    reviews.failure = const PermissionFailure();
+
+    await tester.enterText(field(), 'Oui');
+    await tester.tap(send());
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<TextField>(field()).controller!.text, 'Oui');
   });
 
   testWidgets('la poubelle n’est que sur mes réponses et supprime après '

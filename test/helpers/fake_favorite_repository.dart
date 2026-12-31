@@ -47,9 +47,9 @@ class FakeFavoriteRepository implements FavoriteRepository {
   }) async {
     final failure = this.failure;
     if (failure != null) throw failure;
-    await gate?.future;
     writes.add((spotId: spotId, favorite: favorite));
     favorite ? favorites.add(spotId) : favorites.remove(spotId);
     _changes.add(null);
+    await gate?.future;
   }
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -10,6 +12,7 @@ import 'package:spotshare/features/feed/domain/entities/feed_zone.dart';
 import 'package:spotshare/features/feed/presentation/pages/feed_page.dart';
 import 'package:spotshare/features/feed/presentation/providers/feed_providers.dart';
 import 'package:spotshare/features/feed/presentation/widgets/feed_category_chips.dart';
+import 'package:spotshare/features/feed/presentation/widgets/feed_favorite_action.dart';
 import 'package:spotshare/features/feed/presentation/widgets/feed_heart_burst.dart';
 import 'package:spotshare/features/map/presentation/pages/map_page.dart';
 import 'package:spotshare/features/map/presentation/providers/map_providers.dart';
@@ -263,6 +266,32 @@ void main() {
       (spotId: 'garden', favorite: true),
       (spotId: 'garden', favorite: false),
     ]);
+  });
+
+  testWidgets('sans réponse du serveur, le cœur est rouge, le compteur bouge '
+      'et le bouton reste actif', (tester) async {
+    final favorites = FakeFavoriteRepository()..gate = Completer<void>();
+    await pumpFeed(tester, favorites: favorites);
+    final action = find.byType(FeedFavoriteAction).hitTestable();
+    Finder count(String value) =>
+        find.descendant(of: action, matching: find.text(value));
+    expect(count('0'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Ajouter aux favoris').hitTestable());
+    await tester.pumpAndSettle();
+
+    final button = tester.widget<IconButton>(
+      find.descendant(of: action, matching: find.byType(IconButton)),
+    );
+    expect(button.onPressed, isNotNull);
+    expect(count('1'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Retirer des favoris').hitTestable());
+    await tester.pumpAndSettle();
+
+    expect(count('0'), findsOneWidget);
+    favorites.gate!.complete();
+    await tester.pumpAndSettle();
   });
 
   testWidgets('toucher les infos ouvre la fiche par-dessus le feed', (
