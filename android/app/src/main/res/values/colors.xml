@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Même couleur que le fond du splash Flutter (mapLand). -->
+    <color name="launch_background">#EDEDEA</color>
+</resources>

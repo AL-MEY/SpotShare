@@ -44,6 +44,7 @@ Future<ProviderContainer> pumpApp(
   FakePreferencesRepository? preferences,
   FakeMapZoneRepository? zones,
   bool online = true,
+  bool showSplash = false,
   List<Override> overrides = const [],
 }) async {
   final authRepository = auth ?? FakeAuthRepository();
@@ -95,7 +96,7 @@ Future<ProviderContainer> pumpApp(
         languageApplierProvider.overrideWithValue(applyTestLanguage),
         ...overrides,
       ],
-      child: TranslationProvider(child: const SpotShareApp()),
+      child: TranslationProvider(child: SpotShareApp(showSplash: showSplash)),
     ),
   );
   return ProviderScope.containerOf(tester.element(find.byType(SpotShareApp)));
