@@ -36,16 +36,13 @@ Application sociale Flutter (Android et iOS) pour découvrir, publier et partage
 
 ## Captures d'écran
 
-<!-- À COMPLÉTER : déposer les images dans docs/screenshots/, puis retirer ce commentaire.
-
-| | Clair | Sombre |
+| | Clair, en français | Sombre, en anglais |
 |---|---|---|
-| Carte | <img src="docs/screenshots/map-light.png" width="240"> | <img src="docs/screenshots/map-dark.png" width="240"> |
-| Flux | <img src="docs/screenshots/feed-light.png" width="240"> | <img src="docs/screenshots/feed-dark.png" width="240"> |
-| Fiche spot | <img src="docs/screenshots/spot-light.png" width="240"> | <img src="docs/screenshots/spot-dark.png" width="240"> |
-| Création | <img src="docs/screenshots/editor-light.png" width="240"> | <img src="docs/screenshots/editor-dark.png" width="240"> |
-| Profil | <img src="docs/screenshots/profile-light.png" width="240"> | <img src="docs/screenshots/profile-dark.png" width="240"> |
--->
+| Carte | <img src="docs/screenshots/map-light.webp" alt="Carte, thème clair" width="240"> | <img src="docs/screenshots/map-dark.webp" alt="Carte, thème sombre" width="240"> |
+| Flux | <img src="docs/screenshots/feed-light.webp" alt="Flux, thème clair" width="240"> | <img src="docs/screenshots/feed-dark.webp" alt="Flux, thème sombre" width="240"> |
+| Fiche spot | <img src="docs/screenshots/spot-light.webp" alt="Fiche spot, thème clair" width="240"> | <img src="docs/screenshots/spot-dark.webp" alt="Fiche spot, thème sombre" width="240"> |
+| Création | <img src="docs/screenshots/editor-light.webp" alt="Création, thème clair" width="240"> | <img src="docs/screenshots/editor-dark.webp" alt="Création, thème sombre" width="240"> |
+| Profil | <img src="docs/screenshots/profile-light.webp" alt="Profil, thème clair" width="240"> | <img src="docs/screenshots/profile-dark.webp" alt="Profil, thème sombre" width="240"> |
 
 ## Architecture
 
