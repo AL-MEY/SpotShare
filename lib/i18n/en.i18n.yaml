@@ -23,11 +23,6 @@ auth:
     title: Welcome to SpotShare
     subtitle: Enter your email to sign in or create your account.
     submit: Continue
-    legalPrefix: "By continuing, you accept the "
-    terms: Terms of use
-    legalMiddle: " and the "
-    privacy: Privacy policy
-    legalSuffix: .
   passwordStep:
     edit: Edit
     forgot: Forgot password?
