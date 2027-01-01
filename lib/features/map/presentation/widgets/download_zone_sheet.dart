@@ -8,8 +8,7 @@ import 'package:spotshare/core/widgets/app_text_field.dart';
 import 'package:spotshare/core/widgets/radius_slider.dart';
 import 'package:spotshare/features/map/domain/entities/map_zone_radius.dart';
 import 'package:spotshare/features/map/presentation/providers/map_zone_providers.dart';
-import 'package:spotshare/features/settings/domain/entities/app_preferences.dart';
-import 'package:spotshare/features/settings/presentation/providers/settings_providers.dart';
+import 'package:spotshare/features/map/presentation/widgets/never_suggest_zones_button.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
 // Vrai si l'utilisateur a lancé le téléchargement.
@@ -105,34 +104,10 @@ class _DownloadZoneSheetState extends ConsumerState<DownloadZoneSheet> {
               icon: Icons.download,
               onPressed: () => _download(defaultName),
             ),
-            const _NeverSuggestButton(),
+            const NeverSuggestZonesButton(),
           ],
         ),
       ),
-    );
-  }
-}
-
-class _NeverSuggestButton extends ConsumerWidget {
-  const _NeverSuggestButton();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final suggests = ref.watch(
-      appPreferencesProvider.select(
-        (p) => p.mapDownload == MapDownloadPreference.suggest,
-      ),
-    );
-    if (!suggests) return const SizedBox.shrink();
-    return AppButton(
-      label: context.t.map.zones.neverSuggest,
-      variant: AppButtonVariant.text,
-      onPressed: () {
-        ref
-            .read(appPreferencesProvider.notifier)
-            .setMapDownload(MapDownloadPreference.never);
-        Navigator.pop(context, false);
-      },
     );
   }
 }
