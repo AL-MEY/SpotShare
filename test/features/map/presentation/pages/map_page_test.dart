@@ -135,6 +135,27 @@ void main() {
     expect(find.byType(SpotCard), findsNothing);
   });
 
+  testWidgets('la croix vide la recherche, ferme le clavier et disparaît', (
+    tester,
+  ) async {
+    await pumpMap(tester);
+    expect(find.byTooltip('Effacer la recherche'), findsNothing);
+
+    await tester.enterText(find.byType(TextField), 'jardin');
+    await tester.pumpAndSettle();
+    expect(tester.testTextInput.isVisible, isTrue);
+
+    await tester.tap(find.byTooltip('Effacer la recherche'));
+    await tester.pumpAndSettle();
+
+    final field = tester.widget<EditableText>(find.byType(EditableText));
+    expect(field.controller.text, isEmpty);
+    expect(field.focusNode.hasFocus, isFalse);
+    expect(tester.testTextInput.isVisible, isFalse);
+    expect(find.text('2 spots autour de toi'), findsOneWidget);
+    expect(find.byTooltip('Effacer la recherche'), findsNothing);
+  });
+
   testWidgets(
     'toucher un marqueur le sélectionne, recentre la carte et fait défiler les cartes',
     (tester) async {

@@ -179,6 +179,7 @@ errors:
   backHome: Back to home
 map:
   searchHint: Search a spot, a tag…
+  clearSearch: Clear search
   all: All
   recenter: Recenter on my position
   tab: Map

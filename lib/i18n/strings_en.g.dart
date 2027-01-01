@@ -244,6 +244,7 @@ class _Translations$map$en extends Translations$map$fr {
 
 	// Translations
 	@override String get searchHint => 'Search a spot, a tag…';
+	@override String get clearSearch => 'Clear search';
 	@override String get all => 'All';
 	@override String get recenter => 'Recenter on my position';
 	@override String get tab => 'Map';
@@ -1441,6 +1442,7 @@ extension on TranslationsEn {
 			'errors.close' => 'Close',
 			'errors.backHome' => 'Back to home',
 			'map.searchHint' => 'Search a spot, a tag…',
+			'map.clearSearch' => 'Clear search',
 			'map.all' => 'All',
 			'map.recenter' => 'Recenter on my position',
 			'map.tab' => 'Map',
