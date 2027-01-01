@@ -1,4 +1,22 @@
-# SpotShare
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/branding/icon-dark.png">
+    <img src="docs/branding/icon-light.png" alt="Icône de l'app SpotShare" width="140">
+  </picture>
+  &nbsp;&nbsp;
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/branding/splash-dark.gif">
+    <img src="docs/branding/splash-light.gif" alt="Animation de démarrage : l'épingle tombe puis une onde part de sa pointe" width="140">
+  </picture>
+</p>
+
+<h1 align="center">SpotShare</h1>
+
+<p align="center">
+  <a href="https://github.com/AL-MEY/SpotShare/actions/workflows/ci.yml"><img src="https://github.com/AL-MEY/SpotShare/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <img src="https://img.shields.io/badge/Flutter-3.47.9-02569B?logo=flutter&logoColor=white" alt="Flutter 3.47.9">
+  <img src="https://img.shields.io/badge/Firebase-backend-DD2C00?logo=firebase&logoColor=white" alt="Firebase backend">
+</p>
 
 Application sociale Flutter (Android et iOS) pour découvrir, publier et partager des « spots » : cafés, points de vue, street art, restaurants, parcs. Projet de fin de module Flutter, ESGI 5A (sujet 1).
 
