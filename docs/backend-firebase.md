@@ -50,7 +50,7 @@ Un administrateur peut supprimer n'importe quel spot (modération). Le rôle est
 ## Configuration
 
 - Un projet Firebase par flavor (`spotshare-dev-b6185` pour dev, `spotshare-b7f94` pour prod). La config de chaque flavor se génère avec `scripts/flutterfire-config.sh <flavor>`, jamais à la main : voir [flavors.md](flavors.md).
-- Ces fichiers contiennent des identifiants **publics** de projet Firebase : ils sont versionnés pour que le correcteur puisse builder. La sécurité repose sur les règles et l'App Check, pas sur leur secret.
+- Ces fichiers contiennent des identifiants **publics** de projet Firebase : ils sont versionnés pour que le correcteur puisse builder. La sécurité repose sur les règles Firestore et Storage, pas sur leur secret. App Check n'est pas activé.
 - Code des Cloud Functions (TypeScript, Node 22) dans `functions/`, règles à la racine (`firestore.rules`, `storage.rules`), le tout versionné avec l'app.
 
 ## Modèle de données
@@ -91,7 +91,7 @@ L'écriture est optimiste : `set` met à jour le cache local tout de suite, le f
 Limites connues :
 - avec un nouvel avatar, l'upload Storage passe avant l'écriture : hors-ligne, le bouton reste en chargement jusqu'au retour du réseau ou à l'échec de l'upload (20 s, `firebaseStorageProvider`) ;
 - si l'upload réussit mais que l'écriture échoue, le fichier reste orphelin dans Storage.
-- l'ancien avatar n'est jamais supprimé (et `storage.rules` n'autorise pas la suppression) : à ajouter avec la page d'édition du profil, seul endroit où un avatar peut être remplacé.
+- l'ancien avatar n'est jamais supprimé (et `storage.rules` n'autorise pas la suppression) : un avatar remplacé depuis la page d'édition du profil reste dans Storage.
 
 ## Règles de sécurité Firestore / Storage
 
@@ -288,7 +288,7 @@ Tout est branché dans `_sendErrorsToCrashlytics` (`lib/main.dart`), juste aprè
   ```
 
   La valeur vit dans Google Secret Manager ; seules `searchAddress` et `reverseGeocode` y ont accès (`secrets: [geocodingKey]`). Sans ce secret, le déploiement de ces deux Functions échoue. Après un changement de clé, redéployer les Functions.
-- Valeurs non secrètes mais dépendantes de l'environnement : `--dart-define-from-file=env/dev.json` ; le fichier réel est ignoré par git, un `env/example.json` documente les clés.
+- Aucune valeur non secrète ne dépend de l'environnement aujourd'hui. Si besoin : `--dart-define-from-file=env/<flavor>.json`, fichier ignoré par git, avec un `env/example.json` versionné pour documenter les clés.
 - Les fichiers `.env*` sont ignorés par git et non lisibles par l'agent IA.
 - Toute nouvelle variable doit être documentée dans le README (section variables d'environnement).
 
