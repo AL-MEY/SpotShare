@@ -37,7 +37,9 @@ class SpotOverviewCard extends StatelessWidget {
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: AppHaptics.withTap(
-                  () => context.push(AppRoutes.spotPost(spot.id)),
+                  () => context.push(
+                    AppRoutes.spotPost(spot.id, fromDetail: true),
+                  ),
                 ),
                 child: SingleChildScrollView(
                   padding: EdgeInsets.symmetric(horizontal: spacing.spacingXs),

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spotshare/core/error/failure.dart';
 import 'package:spotshare/core/router/app_router.dart';
+import 'package:spotshare/features/feed/presentation/pages/feed_spot_post_page.dart';
 import 'package:spotshare/features/map/presentation/pages/map_page.dart';
 import 'package:spotshare/features/profile/domain/entities/user_profile.dart';
 import 'package:spotshare/features/profile/presentation/pages/favorites_page.dart';
@@ -12,6 +13,7 @@ import 'package:spotshare/features/settings/domain/entities/app_preferences.dart
 import 'package:spotshare/features/settings/presentation/pages/settings_page.dart';
 import 'package:spotshare/features/spot/presentation/pages/spot_detail_page.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
+import 'package:spotshare/features/spot/presentation/widgets/spot_back_button.dart';
 
 import '../../../../helpers/fake_auth_repository.dart';
 import '../../../../helpers/fake_favorite_repository.dart';
@@ -113,20 +115,41 @@ void main() {
     expect(find.bySemanticsLabel('Boulangerie'), findsNothing);
   });
 
-  testWidgets(
-    'toucher une vignette ouvre la fiche sur la carte, pas sur le profil',
-    (tester) async {
-      await pumpProfile(tester);
-
-      await tester.tap(find.bySemanticsLabel('Boulangerie'));
+  for (final (tab, page, title) in [
+    ('Profil', ProfilePage, 'Boulangerie'),
+    ('Favoris', FavoritesPage, 'Jardin secret'),
+  ]) {
+    testWidgets('$tab : une vignette ouvre le spot en plein écran, son titre '
+        'ouvre la fiche sur la carte', (tester) async {
+      await pumpProfile(
+        tester,
+        spots: FakeSpotRepository(
+          spot: tab == 'Profil' ? bakery : garden,
+          recent: [terrace, bakery, garden],
+        ),
+      );
+      await tester.tap(find.byTooltip(tab));
       await tester.pumpAndSettle();
 
-      // La fiche est transparente : dessous, la carte et plus le profil.
+      await tester.tap(find.bySemanticsLabel(title));
+      await tester.pumpAndSettle();
+      expect(find.byType(FeedSpotPostPage), findsOneWidget);
+      expect(find.byType(SpotDetailPage), findsNothing);
+
+      await tester.tap(find.byType(SpotBackButton));
+      await tester.pumpAndSettle();
+      expect(find.byType(FeedSpotPostPage), findsNothing);
+      expect(find.byType(page), findsOneWidget);
+
+      await tester.tap(find.bySemanticsLabel(title));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(title).hitTestable());
+      await tester.pumpAndSettle();
       expect(find.byType(SpotDetailPage), findsOneWidget);
       expect(find.byType(MapPage), findsOneWidget);
-      expect(find.byType(ProfilePage), findsNothing);
-    },
-  );
+      expect(find.byType(page), findsNothing);
+    });
+  }
 
   testWidgets('favoris en erreur : un message et « Réessayer », pas un '
       'chargement sans fin', (tester) async {
