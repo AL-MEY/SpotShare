@@ -13,12 +13,19 @@ import 'package:spotshare/features/spot/presentation/providers/spot_providers.da
 import 'package:spotshare/features/spot/presentation/widgets/spot_back_button.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
-// Un spot seul, comme une carte du feed, ouvert depuis l'aperçu de la fiche.
+// Un spot seul, comme une carte du feed, ouvert depuis l'aperçu de la fiche, un profil ou les favoris.
 // On ne passe pas par le feed : il ne montre que les spots de la zone choisie.
 class FeedSpotPostPage extends ConsumerWidget {
-  const FeedSpotPostPage({super.key, required this.spotId});
+  const FeedSpotPostPage({
+    super.key,
+    required this.spotId,
+    this.fromDetail = false,
+  });
 
   final String spotId;
+
+  // Vrai si la fiche est juste dessous.
+  final bool fromDetail;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -36,10 +43,10 @@ class FeedSpotPostPage extends ConsumerWidget {
                 spot: value,
                 active: true,
                 withNavigationBar: false,
-                // On vient de la fiche : le titre y ramène.
-                onOpenSpot: () => context.canPop()
+                // Sans fiche dessous : go, car elle doit être posée sur la carte.
+                onOpenSpot: () => fromDetail && context.canPop()
                     ? context.pop()
-                    : context.go(AppRoutes.spotDetail(spotId)),
+                    : context.go(AppRoutes.spotDetail(spotId), extra: value),
               ),
               AsyncError(:final Failure error) => AppMessage(
                 onMedia: true,

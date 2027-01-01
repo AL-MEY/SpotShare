@@ -96,8 +96,9 @@ abstract final class AppRoutes {
       '${fromReviews ? '&$_fromParam=$_reviewsSegment' : ''}';
 
   // Le spot seul, en plein écran comme dans le feed.
-  static String spotPost(String spotId) =>
-      '${spotDetail(spotId)}/$_postSegment';
+  static String spotPost(String spotId, {bool fromDetail = false}) =>
+      '${spotDetail(spotId)}/$_postSegment'
+      '${fromDetail ? '?$_fromParam=$_spotsSegment' : ''}';
 
   static String spotReviews(String spotId) =>
       '${spotDetail(spotId)}/$_reviewsSegment';
@@ -386,6 +387,9 @@ final routerProvider = Provider<GoRouter>((ref) {
                   key: state.pageKey,
                   child: FeedSpotPostPage(
                     spotId: state.pathParameters['spotId']!,
+                    fromDetail:
+                        state.uri.queryParameters[AppRoutes._fromParam] ==
+                        AppRoutes._spotsSegment,
                   ),
                   transitionsBuilder: (_, animation, _, child) =>
                       FadeTransition(opacity: animation, child: child),

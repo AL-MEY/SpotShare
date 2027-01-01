@@ -75,10 +75,8 @@ class ProfileSpotTile extends StatelessWidget {
             Material(
               type: MaterialType.transparency,
               child: InkWell(
-                // go et non push : la fiche est transparente, faite pour se poser
-                // sur la carte. Sur le profil, les deux pages se chevaucheraient.
                 onTap: AppHaptics.withTap(
-                  () => context.go(AppRoutes.spotDetail(spot.id), extra: spot),
+                  () => context.push(AppRoutes.spotPost(spot.id)),
                 ),
               ),
             ),
