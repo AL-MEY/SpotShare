@@ -63,7 +63,7 @@ presentation  ──►  domain  ◄──  data
 
 - Entités immuables (`final` + `const` constructor, `copyWith`, égalité par valeur). `freezed` est acceptable si l'équipe l'adopte.
 - Value objects pour les types porteurs de règles (ex. `Rating` entre 1 et 5, `GeoPoint`).
-- Use case : une classe, une méthode `call(...)`, nommée par l'action (`CreateSpot`, `ToggleFavorite`, `GetNearbySpots`).
+- Use case : une classe, une méthode `call(...)`, nommée par l'action (`CreateSpot`, `SetFavorite`, `ClusterSpots`).
 - Les erreurs remontent sous forme typée (sealed class `Failure`), jamais des exceptions Firebase brutes. Voir « Erreurs » ci-dessous.
 
 ## Data
@@ -284,7 +284,7 @@ Tout reste au-dessus de la carte de l'accueil : la fiche, la liste des avis et l
 - **Formulaire d'avis** (`ReviewComposerPage`, panneau sur un voile) : note obligatoire (5 étoiles et libellé), points forts proposés selon la catégorie (`ReviewHighlight.suggestionsFor`, 6 au plus), texte facultatif de 500 caractères, jusqu'à 4 photos (`ImageSourceSheet`, `imagePickerProvider`). En modification, il est pré-rempli avec mon avis (photos déjà en ligne gardées en `PublishedReviewPhoto`) et propose « Supprimer mon avis » après confirmation ; sans changement, il se ferme sans écrire. Glisser l'indicateur ou l'en-tête vers le bas le ferme aussi, comme la croix : le brouillon est perdu. Publié, il se ferme avec `true` : `openReviewComposer` affiche « Merci, ton avis est publié ! » et, depuis la fiche, ouvre la liste des avis.
 - **Réponses** : « Répondre » n'existe que sur un avis avec message ; `ReviewReplies` (boutons « Répondre » / « Voir les N réponses » et fil déplié, sous chaque `ReviewTile` comme sous `MyReviewTile`), `ReplyThread` (fil à un niveau, lu seulement une fois déplié, « Voir plus » par 20 ; hors ligne, il dit si aucune réponse n'est enregistrée sur l'appareil), `ReplyTile` (suppression de ses propres réponses après confirmation) et `ReplyComposer`. Supprimer un avis supprime ses réponses (Function `onReviewDeleted`).
 - **Visionneuse** (`SpotMediaViewerPage`, fond noir dans les deux thèmes) : la galerie (`spotGalleryProvider`) contient les médias du spot puis les photos des avis. `SpotGalleryViewer` affiche le compteur « 2 / 12 », `SpotMediaPager` (`ZoomablePhoto` avec pager bloqué tant que la photo est zoomée, ou `SpotVideoPlayer`), glisser vers le bas pour fermer, l'auteur de la photo (`GalleryAuthorRow`, « Voir l'avis » pour une photo d'avis) et les miniatures (`GalleryThumbnailStrip`) pour sauter à une photo.
-- **Entrée** : la fiche s'ouvre depuis la liste de la carte (`NearbySpotTile`) et depuis le feed, qui portent le même `Hero` que la photo de la carte Aperçu.
+- **Entrée** : la fiche s'ouvre depuis les cartes de l'accueil (`SpotCard`) et depuis le feed, qui portent le même `Hero` que la photo de la carte Aperçu.
 
 ### Providers
 
