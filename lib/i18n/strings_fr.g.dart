@@ -411,6 +411,9 @@ class Translations$map$fr {
 	/// fr: 'Rechercher un spot, un tag…'
 	String get searchHint => 'Rechercher un spot, un tag…';
 
+	/// fr: 'Effacer la recherche'
+	String get clearSearch => 'Effacer la recherche';
+
 	/// fr: 'Tous'
 	String get all => 'Tous';
 
@@ -2353,6 +2356,7 @@ extension on Translations {
 			'errors.close' => 'Fermer',
 			'errors.backHome' => 'Retour à l’accueil',
 			'map.searchHint' => 'Rechercher un spot, un tag…',
+			'map.clearSearch' => 'Effacer la recherche',
 			'map.all' => 'Tous',
 			'map.recenter' => 'Recentrer sur ma position',
 			'map.tab' => 'Carte',

@@ -179,6 +179,7 @@ errors:
   backHome: Retour à l’accueil
 map:
   searchHint: Rechercher un spot, un tag…
+  clearSearch: Effacer la recherche
   all: Tous
   recenter: Recentrer sur ma position
   tab: Carte
