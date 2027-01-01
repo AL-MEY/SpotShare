@@ -2,9 +2,8 @@ import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/features/spot_editor/domain/entities/draft_media.dart';
-import 'package:spotshare/i18n/strings.g.dart';
+import 'package:spotshare/features/spot_editor/presentation/widgets/unreadable_media.dart';
 
 // L'image d'un média du brouillon : fichier de l'appareil ou image déjà en ligne.
 class DraftMediaImage extends StatelessWidget {
@@ -26,30 +25,15 @@ class DraftMediaImage extends StatelessWidget {
         File(path),
         fit: BoxFit.cover,
         cacheWidth: decodeWidth,
-        errorBuilder: (_, _, _) => const _UnreadableMedia(),
+        errorBuilder: (_, _, _) => const UnreadableMedia(),
       ),
       ExistingMedia(:final media) => CachedNetworkImage(
         imageUrl: media.previewUrl,
         fit: BoxFit.cover,
         memCacheWidth: decodeWidth,
         placeholder: (_, _) => const SizedBox.expand(),
-        errorWidget: (_, _, _) => const _UnreadableMedia(),
+        errorWidget: (_, _, _) => const UnreadableMedia(),
       ),
     };
-  }
-}
-
-class _UnreadableMedia extends StatelessWidget {
-  const _UnreadableMedia();
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Icon(
-        Icons.broken_image_outlined,
-        color: context.appTheme.colors.foregroundMuted,
-        semanticLabel: context.t.spotEditor.photos.unreadable,
-      ),
-    );
   }
 }

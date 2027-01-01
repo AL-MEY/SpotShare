@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:spotshare/core/error/failure.dart';
-import 'package:spotshare/core/error/failure_message.dart';
 import 'package:spotshare/core/network/connectivity_provider.dart';
 import 'package:spotshare/core/theme/app_theme.dart';
 import 'package:spotshare/core/widgets/app_button.dart';
 import 'package:spotshare/features/spot/presentation/providers/spot_providers.dart';
+import 'package:spotshare/features/spot/presentation/widgets/replies_status.dart';
 import 'package:spotshare/features/spot/presentation/widgets/reply_composer.dart';
 import 'package:spotshare/features/spot/presentation/widgets/reply_tile.dart';
 import 'package:spotshare/i18n/strings.g.dart';
@@ -42,7 +41,7 @@ class ReplyThread extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (replies == null)
-            _RepliesStatus(error: state.error)
+            RepliesStatus(error: state.error)
           else ...[
             if (notLoaded)
               Padding(
@@ -71,32 +70,6 @@ class ReplyThread extends ConsumerWidget {
           if (canReply) ReplyComposer(reviewKey: reviewKey),
         ],
       ),
-    );
-  }
-}
-
-// Fil sans réponses connues : en chargement, ou en erreur.
-class _RepliesStatus extends StatelessWidget {
-  const _RepliesStatus({required this.error});
-
-  final Object? error;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.appTheme;
-    final error = this.error;
-    if (error == null) {
-      return Padding(
-        padding: EdgeInsets.all(theme.spacing.spacingS),
-        child: SizedBox.square(
-          dimension: theme.spacing.spacingL,
-          child: const CircularProgressIndicator(),
-        ),
-      );
-    }
-    return Text(
-      asFailure(error).message(context.t),
-      style: theme.textStyles.b2,
     );
   }
 }

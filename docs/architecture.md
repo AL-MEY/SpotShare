@@ -479,6 +479,7 @@ presentation/
                                                nearby_spots_panel, nearby_spots_list, place_spots_sheet,
                                                place_spots_sort_switch, place_spot_tile,
                                                map_zone_notice (carte), download_zone_sheet,
+                                               never_suggest_zones_button,
                                                map_zones_list et map_zone_tile (Réglages)…
 ```
 
