@@ -41,6 +41,32 @@ void main() {
     expect(haptics, ['HapticFeedbackType.selectionClick']);
   });
 
+  testWidgets('changer d’onglet ne déplace aucun bouton', (tester) async {
+    Future<List<Rect>> pumpBar(int selectedIndex) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: lightTheme,
+          home: Scaffold(
+            body: AppNavigationBar(
+              selectedIndex: selectedIndex,
+              destinations: const [
+                AppNavigationDestination(icon: Icons.map, label: 'Carte'),
+                AppNavigationDestination(icon: Icons.person, label: 'Profil'),
+              ],
+              onSelected: (_) {},
+            ),
+          ),
+        ),
+      );
+      return [
+        for (final label in ['Carte', 'Profil'])
+          tester.getRect(find.byTooltip(label)),
+      ];
+    }
+
+    expect(await pumpBar(0), await pumpBar(1));
+  });
+
   testWidgets('cinq destinations tiennent dans un écran de 320 px', (
     tester,
   ) async {
@@ -87,6 +113,6 @@ void main() {
     );
 
     expect(tester.takeException(), isNull);
-    expect(find.text('Favoris'), findsOneWidget);
+    expect(find.byTooltip('Favoris'), findsOneWidget);
   });
 }
