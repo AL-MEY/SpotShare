@@ -405,11 +405,6 @@ class _Translations$auth$emailStep$en extends Translations$auth$emailStep$fr {
 	@override String get title => 'Welcome to SpotShare';
 	@override String get subtitle => 'Enter your email to sign in or create your account.';
 	@override String get submit => 'Continue';
-	@override String get legalPrefix => 'By continuing, you accept the ';
-	@override String get terms => 'Terms of use';
-	@override String get legalMiddle => ' and the ';
-	@override String get privacy => 'Privacy policy';
-	@override String get legalSuffix => '.';
 }
 
 // Path: auth.passwordStep
@@ -1318,11 +1313,6 @@ extension on TranslationsEn {
 			'auth.emailStep.title' => 'Welcome to SpotShare',
 			'auth.emailStep.subtitle' => 'Enter your email to sign in or create your account.',
 			'auth.emailStep.submit' => 'Continue',
-			'auth.emailStep.legalPrefix' => 'By continuing, you accept the ',
-			'auth.emailStep.terms' => 'Terms of use',
-			'auth.emailStep.legalMiddle' => ' and the ',
-			'auth.emailStep.privacy' => 'Privacy policy',
-			'auth.emailStep.legalSuffix' => '.',
 			'auth.passwordStep.edit' => 'Edit',
 			'auth.passwordStep.forgot' => 'Forgot password?',
 			'auth.passwordStep.signInTitle' => 'Welcome back!',

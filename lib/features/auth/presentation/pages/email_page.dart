@@ -8,7 +8,6 @@ import 'package:spotshare/core/widgets/error_bottom_sheet.dart';
 import 'package:spotshare/core/widgets/step_page_layout.dart';
 import 'package:spotshare/features/auth/presentation/providers/auth_providers.dart';
 import 'package:spotshare/features/auth/presentation/widgets/email_field.dart';
-import 'package:spotshare/features/auth/presentation/widgets/legal_notice.dart';
 import 'package:spotshare/features/auth/presentation/widgets/or_divider.dart';
 import 'package:spotshare/i18n/strings.g.dart';
 
@@ -64,7 +63,6 @@ class _EmailPageState extends ConsumerState<EmailPage> {
         onBack: context.pop,
         title: t.emailStep.title,
         subtitle: t.emailStep.subtitle,
-        bottom: const LegalNotice(),
         children: [
           EmailField(controller: _email, onSubmitted: _continue),
           AppButton(

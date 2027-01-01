@@ -694,21 +694,6 @@ class Translations$auth$emailStep$fr {
 
 	/// fr: 'Continuer'
 	String get submit => 'Continuer';
-
-	/// fr: 'En continuant, tu acceptes les '
-	String get legalPrefix => 'En continuant, tu acceptes les ';
-
-	/// fr: 'Conditions d’utilisation'
-	String get terms => 'Conditions d’utilisation';
-
-	/// fr: ' et la '
-	String get legalMiddle => ' et la ';
-
-	/// fr: 'Politique de confidentialité'
-	String get privacy => 'Politique de confidentialité';
-
-	/// fr: '.'
-	String get legalSuffix => '.';
 }
 
 // Path: auth.passwordStep
@@ -2232,11 +2217,6 @@ extension on Translations {
 			'auth.emailStep.title' => 'Bienvenue sur SpotShare',
 			'auth.emailStep.subtitle' => 'Entre ton e-mail pour te connecter ou créer ton compte.',
 			'auth.emailStep.submit' => 'Continuer',
-			'auth.emailStep.legalPrefix' => 'En continuant, tu acceptes les ',
-			'auth.emailStep.terms' => 'Conditions d’utilisation',
-			'auth.emailStep.legalMiddle' => ' et la ',
-			'auth.emailStep.privacy' => 'Politique de confidentialité',
-			'auth.emailStep.legalSuffix' => '.',
 			'auth.passwordStep.edit' => 'Modifier',
 			'auth.passwordStep.forgot' => 'Mot de passe oublié ?',
 			'auth.passwordStep.signInTitle' => 'Te revoilà !',

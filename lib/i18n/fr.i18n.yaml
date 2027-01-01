@@ -23,11 +23,6 @@ auth:
     title: Bienvenue sur SpotShare
     subtitle: Entre ton e-mail pour te connecter ou créer ton compte.
     submit: Continuer
-    legalPrefix: "En continuant, tu acceptes les "
-    terms: Conditions d’utilisation
-    legalMiddle: " et la "
-    privacy: Politique de confidentialité
-    legalSuffix: .
   passwordStep:
     edit: Modifier
     forgot: Mot de passe oublié ?
