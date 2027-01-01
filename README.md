@@ -1,10 +1,5 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/branding/icon-dark.png">
-    <img src="docs/branding/icon-light.png" alt="Icône de l'app SpotShare" width="140">
-  </picture>
-  &nbsp;&nbsp;
-  <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/branding/splash-dark.gif">
     <img src="docs/branding/splash-light.gif" alt="Animation de démarrage : l'épingle tombe puis une onde part de sa pointe" width="140">
   </picture>
